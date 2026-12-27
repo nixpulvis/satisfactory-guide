@@ -176,20 +176,26 @@ build("StorageContainerMk1", [-3, HIGH, 19], {}, { turns: 1 });
 
 // Power: a line of poles on each floor, and one cable up.
 const pole = (x, floor, z) => joins(build("PowerPoleMk2", [x, floor, z]), x, floor + 7.6, z);
-const top = (o, x, floor, z, h) => joins(o, x, floor + h, z);
+// The connector of each machine, from src/blueprint/power.ts in the library. The two machines for screws have a half turn.
+const CONNECTOR = { smelter: [2.2, 4.8, -3.1], constructor: [2.1, 6.85, -4.7], assembler: [4.85, 6.75, 0.75] };
+function at(o, kind, x, floor, z, turned = false) {
+  const [dx, dy, dz] = CONNECTOR[kind],
+    way = turned ? -1 : 1;
+  return joins(o, x + way * dx, floor + dy, z + way * dz);
+}
 const A = pole(-4, LOW, -14),
   B = pole(2, LOW, 8),
   C = pole(21, LOW, 0),
   D = pole(21, HIGH, 0),
   E = pole(-3, HIGH, 8);
-smelters.forEach((m, i) => wire(A, top(m, [-10, 2][i], LOW, -14, 5.5)));
-low.forEach((m, i) => wire(B, top(m, [-13, -4, 8][i], LOW, 8, 5.5)));
+smelters.forEach((m, i) => wire(A, at(m, "smelter", [-10, 2][i], LOW, -14)));
+low.forEach((m, i) => wire(B, at(m, "constructor", [-13, -4, 8][i], LOW, 8)));
 wire(A, B);
 wire(B, C);
 wire(C, D);
 wire(D, E);
-screws.forEach((m, i) => wire(E, top(m, [3.5, 12.5][i], HIGH, 7, 5.5)));
-wire(E, top(assembler, -10, HIGH, 8, 7.15));
+screws.forEach((m, i) => wire(E, at(m, "constructor", [3.5, 12.5][i], HIGH, 7, true)));
+wire(E, at(assembler, "assembler", -10, HIGH, 8));
 
 // A hypertube along the side, up to the upper floor.
 build("PipeHyperStart", [22, 2.5, -20]);
