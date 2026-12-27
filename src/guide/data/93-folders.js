@@ -1,4 +1,5 @@
-import { BLUEPRINTS, SIZES, isFluid } from "./1-blueprints.js";
+import { BLUEPRINTS, SIZES } from "./1-blueprints.js";
+import { isFluid } from "./2-recipes.js";
 import { late } from "../late.js";
 import { lanesOf } from "./4-lanes.js";
 import { product } from "./35-alternates.js";

@@ -62,7 +62,13 @@ let SKY, skyChain, skyEnd;
       const h = (x) => (d > 0 ? x / 4 : (32 - x) / 4);
       return [
         ...[0, 1, 2, 3].map((i) => ["ramp", 8 * i, 1 + (d > 0 ? 2 * i : 6 - 2 * i), 0, 8, 2, 8, d < 0]),
-        ...laneSet(n).map((z) => ["beltup", [0, 1 + h(0), z], [32, 1 + h(32), z], TOP, type === "Pipes"]),
+        ...laneSet(n).map((z) => {
+          const ends = [
+            [0, 1 + h(0), z],
+            [32, 1 + h(32), z],
+          ];
+          return type === "Pipes" ? ["pipeup", ends] : ["beltup", ...ends, TOP];
+        }),
         ...[0.5, 7.5].flatMap((z) => [
           ["beam", [0, 0.5 + h(0), z], [32, 0.5 + h(32), z], 1, "slate"],
           ["beam", [0, 4 + h(0), z], [32, 4 + h(32), z], 1, "or"],
@@ -72,19 +78,13 @@ let SKY, skyChain, skyEnd;
         ...pole(type, 16, 4.5 + h(16), 0.5),
       ];
     },
-    // The bends are parts of circles around x = 4, z = 12. There is no post at the inner corner, because the inner belt goes over that place.
+    // The bends of the belts are parts of circles around x = 4, z = 12. A pipe has an exact corner. With belts there is no post at the inner corner, because the inner belt goes over that place.
     arc = (r) => Array.from({ length: 13 }, (_, i) => [4 + r * Math.sin((i * Math.PI) / 24), 12 - r * Math.cos((i * Math.PI) / 24)]),
     corner = (type, n) => [
       ...tiles(0, 0, 16, 8, 1),
       ...tiles(8, 8, 16, 16, 1),
-      ...laneSet(n).map((z) => run(type, [[0, z], ...arc(12 - z), [16 - z, 16]])),
-      ...[
-        [0, 0],
-        [15, 0],
-        [0, 7],
-        [15, 15],
-        [8, 15],
-      ].map(([x, z]) => ["b", x, 1, z, x + 1, 4, z + 1, "slate"]),
+      ...laneSet(n).map((z) => run(type, [[0, z], ...(type === "Pipes" ? [[16 - z, z]] : arc(12 - z)), [16 - z, 16]])),
+      ...[[0, 0], [15, 0], [0, 7], [15, 15], [8, 15], ...(type === "Pipes" ? [[8, 7]] : [])].map(([x, z]) => ["b", x, 1, z, x + 1, 4, z + 1, "slate"]),
       ["b", 0, 3.5, 0, 16, 4.5, 1, "or"],
       ["b", 15, 3.5, 1, 16, 4.5, 16, "or"],
       ["b", 0, 3.5, 7, 8, 4.5, 8, "or"],
@@ -125,19 +125,14 @@ let SKY, skyChain, skyEnd;
               ["ring", x, top + TY, 4, "slate"],
             ])),
         ...(type === "Pipes"
-          ? low.flatMap((z) => [
-              on(
-                LEG,
-                run(type, [
-                  [0, z],
-                  [4, z],
-                ]),
-              ),
-              ["standpipe", 4, z, 1.6, LEG + 1.6],
-              run(type, [
-                [4, z],
-                [8, z],
-              ]),
+          ? low.map((z) => [
+              "pipeup",
+              [
+                [0, LEG + 1, z],
+                [4, LEG + 1, z],
+                [4, 1, z],
+                [8, 1, z],
+              ],
             ])
           : two
             ? [
@@ -172,9 +167,11 @@ let SKY, skyChain, skyEnd;
           ? [t, [w - a[0][0], a[0][1], a[0][2]], [w - a[1][0], a[1][1], a[1][2]], ...a.slice(2)]
           : t === "belt" || t === "pipe"
             ? [t, a[0], a[1].map(([x, z]) => [w - x, z]), ...a.slice(2)]
-            : t === "use"
-              ? [t, mirrorX(a[0], w), ...a.slice(1)]
-              : [t, w - a[0], ...a.slice(1)],
+            : t === "pipeup"
+              ? [t, a[0].map(([x, y, z]) => [w - x, y, z])]
+              : t === "use"
+                ? [t, mirrorX(a[0], w), ...a.slice(1)]
+                : [t, w - a[0], ...a.slice(1)],
     );
   SHAPES.entry.p = (t, n) => mirrorX(end(t, n, -1), 8);
   // The belts of the middle lane, the other way.
@@ -544,9 +541,14 @@ let SKY, skyChain, skyEnd;
         ["Posts", 0, 3, 15.5, 15.5],
         ["Top beams", 2.5, 3.5, 8, 0.5, 3],
       ],
-      facts: [["Bends", "6, 8 and 10 m in radius"], ...stack],
-      how: `Right and Left are the way it turns if you walk along with the ${t === "Two" ? "two outer belts" : "belts"}. There's no post at the inner corner, because the inner belt runs over that spot.`,
-      parts: ["3 foundations of 1 m", goods(t, "with a turn"), "5 metal beams, 3 m high, for the posts", "4 Painted Beams in orange, along the top"],
+      facts: [t === "Pipes" ? ["Bends", "90°, with junctions"] : ["Bends", "6, 8 and 10 m in radius"], ...stack],
+      how: `Right and Left are the way it turns if you walk along with the ${t === "Two" ? "two outer belts" : t === "Pipes" ? "pipes" : "belts"}.${t === "Pipes" ? "" : " There's no post at the inner corner, because the inner belt runs over that spot."}`,
+      parts: [
+        "3 foundations of 1 m",
+        ...(t === "Pipes" ? ["3 pipelines, with 3 pipeline junctions for the turn"] : [goods(t, "with a turn")]),
+        `${t === "Pipes" ? 6 : 5} metal beams, 3 m high, for the posts`,
+        "4 Painted Beams in orange, along the top",
+      ],
     }),
     entry: (t) => ({
       az: 0.75,
@@ -586,7 +588,7 @@ let SKY, skyChain, skyEnd;
       parts: [
         "1 foundation of 1 m",
         ...(t === "Pipes"
-          ? ["3 pipelines, straight down"]
+          ? ["3 pipelines, straight down, with 6 pipeline junctions"]
           : [t === "Double" ? "3 conveyor lifts of 16 m, and 3 of 15 m behind them" : "3 conveyor lifts, 16 m, side by side", "A short belt at each end of a lift"]),
         `4 metal beams, ${t === "Double" ? 23 : 19} m high, at the corners`,
         "4 angled Painted Beams, crossed",

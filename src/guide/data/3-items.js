@@ -122,8 +122,7 @@ const ITEMS = [
 ];
 // The same item from n machines, in the blueprint of that size.
 // The clock speed of a machine: 1 is 100%. A machine with less to do has a lower speed, thus no machine is idle. The power goes down faster than the speed (wiki).
-const clock = ([r, o]) => o / RC[r][1],
-  clockPower = (mw, speed) => mw * speed ** 1.321928;
+const clock = ([r, o]) => o / RC[r][1];
 const slots = (it) => Object.keys(it.s).length,
   sized = (it, n = slots(it)) => (SIZES[it.c] ? { ...it, c: SIZES[it.c][n - 1], s: Object.fromEntries(Object.entries(it.s).slice(0, n)), o: (it.o * n) / slots(it) } : it);
 // What the Space Elevator wants in each phase, at the normal cost. (wiki)
@@ -178,4 +177,4 @@ const PHASES = [
   },
 ];
 
-export { ITEMS, clock, clockPower, slots, sized, PHASES };
+export { ITEMS, clock, slots, sized, PHASES };

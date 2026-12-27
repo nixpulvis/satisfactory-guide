@@ -1,83 +1,36 @@
-// Recipes: rate in and out for one machine, per minute.
-const RC = {
-  "Iron Plate": [{ "Iron Ingot": 30 }, 20],
-  "Iron Rod": [{ "Iron Ingot": 15 }, 15],
-  Screws: [{ "Iron Rod": 10 }, 40],
-  Wire: [{ "Copper Ingot": 15 }, 30],
-  Cable: [{ Wire: 60 }, 30],
-  "Copper Sheet": [{ "Copper Ingot": 20 }, 10],
-  Concrete: [{ Limestone: 45 }, 15],
-  "Steel Beam": [{ "Steel Ingot": 60 }, 15],
-  "Steel Pipe": [{ "Steel Ingot": 30 }, 20],
-  "Reinforced Plate": [{ "Iron Plate": 30, Screws: 60 }, 5],
-  Rotor: [{ "Iron Rod": 20, Screws: 100 }, 4],
-  "Modular Frame": [{ "Reinforced Plate": 3, "Iron Rod": 12 }, 2],
-  "Smart Plating": [{ "Reinforced Plate": 2, Rotor: 2 }, 2],
-  "Encased Beam": [{ "Steel Beam": 18, Concrete: 36 }, 6],
-  Stator: [{ "Steel Pipe": 15, Wire: 40 }, 5],
-  Motor: [{ Rotor: 10, Stator: 10 }, 5],
-  "Versatile Framework": [{ "Modular Frame": 2.5, "Steel Beam": 30 }, 5],
-  "Automated Wiring": [{ Stator: 2.5, Cable: 50 }, 2.5],
-  Plastic: [{ "Crude Oil": 30 }, 20],
-  Rubber: [{ "Crude Oil": 30 }, 20],
-  "Circuit Board": [{ "Copper Sheet": 15, Plastic: 30 }, 7.5],
-  Computer: [{ "Circuit Board": 10, Cable: 20, Plastic: 40 }, 2.5],
-  "Heavy Modular Frame": [{ "Modular Frame": 10, "Steel Pipe": 40, "Encased Beam": 10, Screws: 240 }, 2],
-  "Adaptive Control Unit": [{ "Automated Wiring": 5, "Circuit Board": 5, "Heavy Modular Frame": 1, Computer: 2 }, 1],
-  "Radio Control Unit": [{ Computer: 2.5, "Aluminum Casing": 40, "Crystal Oscillator": 1.25 }, 2.5],
-  Supercomputer: [{ Computer: 7.5, Plastic: 52.5, "AI Limiter": 3.75, "High-Speed Connector": 5.625 }, 1.875],
-  "Turbo Motor": [{ "Cooling System": 7.5, "Radio Control Unit": 3.75, Motor: 7.5, Rubber: 45 }, 1.875],
-  "Iron Ingot": [{ "Iron Ore": 30 }, 30],
-  "Copper Ingot": [{ "Copper Ore": 30 }, 30],
-  "Caterium Ingot": [{ "Caterium Ore": 45 }, 15],
-  "Steel Ingot": [{ "Iron Ore": 45, Coal: 45 }, 45],
-  "Aluminum Ingot": [{ "Aluminum Scrap": 90, Silica: 75 }, 60],
-  Quickwire: [{ "Caterium Ingot": 12 }, 60],
-  "Quartz Crystal": [{ "Raw Quartz": 37.5 }, 22.5],
-  Silica: [{ "Raw Quartz": 22.5 }, 37.5],
-  "Aluminum Casing": [{ "Aluminum Ingot": 90 }, 60],
-  "Copper Powder": [{ "Copper Ingot": 300 }, 50],
-  "Empty Canister": [{ Plastic: 30 }, 60],
-  "Empty Fluid Tank": [{ "Aluminum Ingot": 60 }, 60],
-  "Reanimated SAM": [{ SAM: 120 }, 30],
-  "Ficsite Trigon": [{ "Ficsite Ingot": 10 }, 30],
-  "AI Limiter": [{ "Copper Sheet": 25, Quickwire: 100 }, 5],
-  "Alclad Aluminum Sheet": [{ "Aluminum Ingot": 30, "Copper Ingot": 10 }, 30],
-  "Heat Sink": [{ "Alclad Aluminum Sheet": 37.5, "Copper Sheet": 22.5 }, 7.5],
-  "Black Powder": [{ Coal: 15, Sulfur: 15 }, 30],
-  "Compacted Coal": [{ Coal: 25, Sulfur: 25 }, 25],
-  "Assembly Director System": [{ "Adaptive Control Unit": 1.5, Supercomputer: 0.75 }, 0.75],
-  "Electromagnetic Control Rod": [{ Stator: 6, "AI Limiter": 4 }, 4],
-  "Magnetic Field Generator": [{ "Versatile Framework": 2.5, "Electromagnetic Control Rod": 1 }, 1],
-  "Pressure Conversion Cube": [{ "Fused Modular Frame": 1, "Radio Control Unit": 2 }, 1],
-  "Encased Plutonium Cell": [{ "Plutonium Pellet": 10, Concrete: 20 }, 5],
-  "Crystal Oscillator": [{ "Quartz Crystal": 18, Cable: 14, "Reinforced Plate": 2.5 }, 1],
-  "High-Speed Connector": [{ Quickwire: 210, Cable: 37.5, "Circuit Board": 3.75 }, 3.75],
-  "Modular Engine": [{ Motor: 2, Rubber: 15, "Smart Plating": 2 }, 1],
-  "Thermal Propulsion Rocket": [{ "Modular Engine": 2.5, "Turbo Motor": 1, "Cooling System": 3, "Fused Modular Frame": 1 }, 1],
-  "Uranium Fuel Rod": [{ "Encased Uranium Cell": 20, "Encased Beam": 1.2, "Electromagnetic Control Rod": 2 }, 0.4],
-  "Plutonium Fuel Rod": [{ "Encased Plutonium Cell": 7.5, "Steel Beam": 4.5, "Electromagnetic Control Rod": 1.5, "Heat Sink": 2.5 }, 0.25],
-  "SAM Fluctuator": [{ "Reanimated SAM": 60, Wire: 50, "Steel Pipe": 30 }, 10],
-  "Ballistic Warp Drive": [{ "Thermal Propulsion Rocket": 1, "Singularity Cell": 5, "Superposition Oscillator": 2, "Dark Matter Crystal": 40 }, 1],
-  "Singularity Cell": [{ "Nuclear Pasta": 1, "Dark Matter Crystal": 20, "Iron Plate": 100, Concrete: 200 }, 10],
-  Fuel: [{ "Crude Oil": 60 }, 40],
-  "Residual Fuel": [{ "Heavy Oil Residue": 60 }, 40],
-  "Petroleum Coke": [{ "Heavy Oil Residue": 40 }, 120],
-  "Residual Plastic": [{ "Polymer Resin": 60, Water: 20 }, 20],
-  "Residual Rubber": [{ "Polymer Resin": 40, Water: 40 }, 20],
-  "Alumina Solution": [{ Bauxite: 120, Water: 180 }, 120],
-  "Aluminum Scrap": [{ Coal: 120, "Alumina Solution": 240 }, 360],
-  "Sulfuric Acid": [{ Sulfur: 50, Water: 50 }, 50],
-  Turbofuel: [{ "Compacted Coal": 15, Fuel: 22.5 }, 18.75],
-  Battery: [{ "Aluminum Casing": 20, "Sulfuric Acid": 50, "Alumina Solution": 40 }, 20],
-  "Cooling System": [{ "Heat Sink": 12, Rubber: 12, Water: 30, "Nitrogen Gas": 150 }, 6],
-  "Fused Modular Frame": [{ "Heavy Modular Frame": 1.5, "Aluminum Casing": 75, "Nitrogen Gas": 37.5 }, 1.5],
-  "Encased Uranium Cell": [{ Uranium: 50, Concrete: 15, "Sulfuric Acid": 40 }, 25],
-  "Nitric Acid": [{ "Iron Plate": 10, "Nitrogen Gas": 120, Water: 30 }, 30],
-  "Non-Fissile Uranium": [{ "Uranium Waste": 37.5, Silica: 25, "Nitric Acid": 15, "Sulfuric Acid": 15 }, 50],
-  "Biochemical Sculptor": [{ "Assembly Director System": 0.5, "Ficsite Trigon": 40, Water: 10 }, 2],
+import { RECIPES, isFluid as isFluidItem, itemName } from "satisfactory-blueprint-viewer/plan";
+
+// The recipes come from the data of the game in the library. This file only gives them the shape and the names that the guide uses.
+// The guide has shorter names for three items.
+const SHORT = { Screw: "Screws", "Reinforced Iron Plate": "Reinforced Plate", "Encased Industrial Beam": "Encased Beam" },
+  short = (n) => SHORT[n] ?? n,
+  // The order of the inputs sets the lanes. For these two recipes, the guide needs a different order than the game: these inputs come first.
+  FIRST = { "Radio Control Unit": ["Computer"], Supercomputer: ["Computer", "Plastic"] };
+// The name in the guide of a recipe of the game. An alternate loses the word in front of it.
+const recipeName = (name) => {
+  const n = name.replace(/^Alternate: /, "");
+  return n === name ? short(n) : n.replace(/Screw$/, "Screws").replace(/ingot$/, "Ingot");
 };
+// For each recipe: [the inputs, the output, the item that it makes, the second product as [item, rate] if there is one, the key in the library]. All rates are for one machine at 100%, for each minute.
+const RC = {};
+for (const [id, r] of Object.entries(RECIPES)) {
+  // A miner and a pump have no inputs, and they are not recipes here.
+  if (!r.in.length) continue;
+  const name = recipeName(r.name),
+    [made, by] = r.out.map(([item, n]) => [short(itemName(item)), (n * 60) / r.time]),
+    inputs = r.in.map(([item, n]) => [short(itemName(item)), (n * 60) / r.time]),
+    first = (FIRST[name] ?? []).map((k) => inputs.find(([item]) => item === k));
+  RC[name] = [Object.fromEntries([...first, ...inputs]), made[1], made[0], by, id];
+}
+// Fluids go in pipes. All other items go on belts.
+const FLUIDS = new Set(
+    Object.values(RECIPES)
+      .flatMap((r) => [...r.in, ...r.out])
+      .filter(([item]) => isFluidItem(item))
+      .map(([item]) => short(itemName(item))),
+  ),
+  isFluid = (n) => FLUIDS.has(n);
+const makes = (r) => RC[r][2],
+  recipeClass = (r) => RC[r][4];
 
-const makes = (r) => RC[r][2] || r;
-
-export { RC, makes };
+export { RC, isFluid, makes, recipeClass };

@@ -12,7 +12,6 @@ const sign = (facing) => (x, y, z, width, height, text) => ({ at: [x, y, z], wid
 
 // The name in the data: [the function of the library, the options from the numbers].
 const PARTS = {
-  standpipe: ["standpipe", (x, z, y0, y1) => ({ at: [x, y0, z], height: y1 - y0 })],
   split4: ["splitter", at],
   merge4: ["splitter", at],
   coal: ["coalGenerator", turnedAt],

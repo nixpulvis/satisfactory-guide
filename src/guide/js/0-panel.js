@@ -1,9 +1,13 @@
+import { MAT, cssColor } from "satisfactory-blueprint-viewer/model";
+
 // Makes the panels. A chapter only has <div class="wd"></div>, and this file puts all the parts of a panel in it.
 // The id of each part is the id of the chapter and one more word: stations-pick, -name, -set, -view and -info.
 // data-decks adds the four buttons for the two decks of a factory blueprint
 // A chapter can put its own .pick or .info in the panel. If not, the panel makes an empty one. The Upgrades chapter has one blueprint, thus it has no list.
+const color = (material) => cssColor(MAT[material].color.getHex());
 // The parts that a legend can show: the name and the color. The viewer notes each part that it draws, and shows only those (PART in 2-viewer.js).
 // Parts with the same color share one entry. The machines of a factory blueprint are not here. They have icons (KIND in 1-ui.js).
+// The belts have the colors of the Mk. tags in theme.css, which are lighter so that a text on them is easy to read.
 const PARTS = {
   mk1: ["Mk.1 belt", "#b9bbc4"],
   mk2: ["Mk.2 belt", "#6db0ff"],
@@ -11,32 +15,32 @@ const PARTS = {
   mk4: ["Mk.4 belt", "#ff8a80"],
   mk5: ["Mk.5 belt", "#ff8a80"],
   mk6: ["Mk.6 belt", "#ff8a80"],
-  pipe: ["Pipe", "#d9a066"],
-  splitter: ["Splitter", "#ffd45e"],
-  merger: ["Merger", "#ffd45e"],
-  smart: ["Smart Splitter", "#ffd45e"],
-  pole: ["Power pole", "#6fcf7f"],
-  outlet: ["Wall outlet", "#6fcf7f"],
-  coal: ["Coal generator", "#4f9e63"],
-  fuel: ["Fuel generator", "#4f9e63"],
-  burner: ["Biomass burner", "#4f9e63"],
-  ext: ["Water extractor", "#6f8fb8"],
-  miner: ["Miner", "#c9ccd8"],
-  water: ["Water", "#3f7fb5"],
-  station: ["Train station", "#7d84ad"],
-  item: ["Freight platform", "#7d84ad"],
-  fluid: ["Fluid platform", "#6f8fb8"],
-  tank: ["Fluid buffer", "#6f8fb8"],
-  engine: ["Engine", "#fa9549"],
-  car: ["Freight car", "#c9ccd8"],
-  cont: ["Industrial storage container", "#fa9549"],
-  depot: ["Dimensional Depot Uploader", "#b07cff"],
-  tube: ["Hypertube", "#dfeaf2"],
-  block: ["Block Signal", "#fa9549"],
-  path: ["Path Signal", "#ffe9c4"],
-  lamp: ["Street lamp", "#ffe9c4"],
-  flood: ["Flood light", "#ffe9c4"],
-  ground: ["Ground", "#57503f"],
+  pipe: ["Pipe", color("pipe")],
+  splitter: ["Splitter", color("splitter")],
+  merger: ["Merger", color("splitter")],
+  smart: ["Smart Splitter", color("splitter")],
+  pole: ["Power pole", color("power")],
+  outlet: ["Wall outlet", color("power")],
+  coal: ["Coal generator", color("generator")],
+  fuel: ["Fuel generator", color("generator")],
+  burner: ["Biomass burner", color("generator")],
+  ext: ["Water extractor", color("extractor")],
+  miner: ["Miner", color("steel")],
+  water: ["Water", color("water")],
+  station: ["Train station", color("platform")],
+  item: ["Freight platform", color("platform")],
+  fluid: ["Fluid platform", color("extractor")],
+  tank: ["Fluid buffer", color("extractor")],
+  engine: ["Engine", color("orange")],
+  car: ["Freight car", color("steel")],
+  cont: ["Industrial storage container", color("orange")],
+  depot: ["Dimensional Depot Uploader", color("alien")],
+  tube: ["Hypertube", color("tube")],
+  block: ["Block Signal", color("orange")],
+  path: ["Path Signal", color("light")],
+  lamp: ["Street lamp", color("light")],
+  flood: ["Flood light", color("light")],
+  ground: ["Ground", color("soil")],
   // The thin white box in a design.
   box: ["One blueprint", "none;border:1px solid #8f909b"],
 };

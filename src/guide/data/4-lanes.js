@@ -1,6 +1,7 @@
-import { BELT, BLUEPRINTS, CARRY, carried, isFluid, wide } from "./1-blueprints.js";
+import { BELTS, PIPES } from "satisfactory-blueprint-viewer/plan";
+import { BLUEPRINTS, CARRY, carried, wide } from "./1-blueprints.js";
 import { product } from "./35-alternates.js";
-import { RC, makes } from "./2-recipes.js";
+import { RC, isFluid, makes } from "./2-recipes.js";
 
 // Lanes of a blueprint: which item is on which lane, how much, and which way. The product goes on lane 6, unless it is a fluid.
 function lanesOf(it) {
@@ -33,10 +34,10 @@ function flow(it) {
   }
   return { i, out, net };
 }
-// The pipes of a blueprint: the lane of each one in b, and the places where pipes come together. A pipe has the lane of the pipes that it touches.
-const PIPES = {};
+// The pipes of a blueprint: the lane of each one. A pipe has the lane of the pipes that it touches.
+const LANES = {};
 function pipesOf(id) {
-  if (PIPES[id]) return PIPES[id];
+  if (LANES[id]) return LANES[id];
   const c = BLUEPRINTS[id],
     dist = ([x, z], a, b) => {
       // From a point to a straight piece of pipe.
@@ -55,34 +56,10 @@ function pipesOf(id) {
     more = false;
     for (const a of all) for (const b of all) if (a.lane && !b.lane && touch(a, b)) ((b.lane = a.lane), (more = true));
   }
-  // A branch starts or ends on the middle of a different pipe. The point on that pipe is the place of the junction.
-  const junctions = [];
-  for (const a of all.filter((q) => q.p.length > 1))
-    for (const e of [a.p[0], a.p.at(-1)])
-      for (const b of all)
-        if (a !== b && b.p.length > 1 && a.d === b.d)
-          b.p.slice(1).forEach((q, i) => {
-            const o = b.p[i],
-              at = [0, 1].map((k) => Math.min(Math.max(e[k], Math.min(o[k], q[k])), Math.max(o[k], q[k])));
-            if (dist(e, o, q) < 1.01 && !junctions.some((j) => j.d === a.d && Math.hypot(j.at[0] - at[0], j.at[1] - at[1]) < 1.5)) junctions.push({ d: a.d, at, lane: a.lane });
-          });
-  // Two pipes that only go on from one to the other in a straight line need no junction.
-  const arms = ({ d, at }) =>
-    new Set(
-      all
-        .filter((q) => q.p.length > 1 && q.d === d)
-        .flatMap((q) =>
-          q.p.slice(1).flatMap((b, i) => {
-            const a = q.p[i];
-            if (dist(at, a, b) > 1.01) return [];
-            return [a, b].filter((e) => Math.hypot(e[0] - at[0], e[1] - at[1]) > 0.5).map((e) => [Math.sign(Math.round(e[0] - at[0])), Math.sign(Math.round(e[1] - at[1]))].join());
-          }),
-        ),
-    ).size;
-  return (PIPES[id] = { b: lanes.map((q) => q?.lane), l: lifts.map((q) => q?.lane), junctions: junctions.filter((j) => arms(j) > 2) });
+  return (LANES[id] = { b: lanes.map((q) => q?.lane), l: lifts.map((q) => q?.lane) });
 }
 // The parts of a blueprint that an item uses. A recipe without a second output, for example, has no pipe for it, and no belt or splitter without items on it.
-// Each entry of b and l is [the part, its flow in items per minute], and junctions has the places where pipes come together.
+// Each entry of b and l is [the part, its flow in items per minute].
 function partsOf(it, lanes = laneMap(lanesOf(it))) {
   const c = BLUEPRINTS[it.c],
     K = CARRY[it.c],
@@ -97,13 +74,14 @@ function partsOf(it, lanes = laneMap(lanesOf(it))) {
     busy = (m) =>
       b.some(([[d, ...q]]) => d === m.d && q.at(-1) !== "pipe" && [q[0], q.at(-1)].some(([x, z]) => touches(m, x, z))) ||
       l.some(([[x, z, from = 0, to = 1, pipe]]) => !pipe && [from, to].includes(m.d) && touches(m, x, z));
-  return { b, l, m: c.m.filter((m) => !/^[sm]$/.test(m.k) || busy(m)), junctions: pipes.junctions.filter((q) => fluid(q.lane)) };
+  return { b, l, m: c.m.filter((m) => !/^[sm]$/.test(m.k) || busy(m)) };
 }
+// If anything is on the upper deck. A recipe with only fluids has nothing there, and then the blueprint has no upper floor.
+const hasUpper = ({ b, l, m }) => b.some(([[d]]) => d === 1) || l.some(([[, , from = 0, to = 1]]) => from === 1 || to === 1) || m.some((q) => q.d === 1);
 // A row of copies of one blueprint. The lanes run through all of them, thus the fastest belt and the fastest pipe set how long a row can be.
 // ROW is the longest row that the guide draws. Some items are so slow that a belt can take hundreds of copies.
-const PIPE = 600,
-  ROW = 50,
-  most = (q) => Math.floor((isFluid(q.item) ? PIPE : BELT.at(-1)) / q.v + 1e-9),
+const ROW = 50,
+  most = (q) => Math.floor((isFluid(q.item) ? PIPES : BELTS).at(-1) / q.v + 1e-9),
   // How many copies fit, and the lane that is full first.
   longest = (it) => {
     const lane = lanesOf(it).reduce((a, b) => (most(b) < most(a) ? b : a));
@@ -117,4 +95,4 @@ const rowOf = (it, n) =>
     return { x: (i + 1 - n) * wide(it.c), lanes: flows(n - i, i + 1), joins: flows(n - i - 1, i), near: [i > 0, i < n - 1] };
   });
 
-export { lanesOf, laneMap, flow, longest, partsOf, rowOf };
+export { hasUpper, lanesOf, laneMap, flow, longest, partsOf, rowOf };

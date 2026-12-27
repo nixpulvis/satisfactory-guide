@@ -1,10 +1,11 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-blueprint-viewer. This file turns the data of the guide into models.
-import { MAT, box, createViewer, frame, machine, machineTip, pipelineJunction, powerPole, smooth, splitter, turned } from "satisfactory-blueprint-viewer/model";
-import { BLUEPRINTS, CARRY, HIGH, mark, wide } from "../data/1-blueprints.js";
+import { MAT, box, createViewer, frame, machine, machineTip, powerPole, smooth, splitter, turned } from "satisfactory-blueprint-viewer/model";
+import { markFor } from "satisfactory-blueprint-viewer/plan";
+import { BLUEPRINTS, CARRY, HIGH, wide } from "../data/1-blueprints.js";
 import { clock, sized } from "../data/3-items.js";
 import { product } from "../data/35-alternates.js";
-import { laneMap, lanesOf, partsOf, rowOf } from "../data/4-lanes.js";
+import { hasUpper, laneMap, lanesOf, partsOf, rowOf } from "../data/4-lanes.js";
 import { besides, endsAt, madeIn, rowsOf, stamped } from "../data/5-designs.js";
 import { STOPS } from "../data/7-hypertubes.js";
 import { POWER } from "../data/8-power.js";
@@ -19,29 +20,23 @@ import { drawPart } from "./15-parts.js";
 
 const sizeOf = (id) => BLUEPRINTS[id].size || 32;
 // The style of a belt from its flow, in items per minute. A belt without a flow has no items on it.
-const belt = (flow = 0) => ({ mark: mark(Math.abs(flow)), moving: flow > 0 });
+const belt = (flow = 0) => ({ mark: markFor(Math.abs(flow)), moving: flow > 0 });
 // A path of the data, on the level d. The points of a belt are on its top, and those of a pipe are in its middle.
 const addBelt = (model, g, d, p, flow) => {
   const path = smooth(p).map(([x, z]) => [x, HIGH[d] + 1.1, z]);
   model.belt(g, path, belt(flow));
 };
 const inPipe = (d, [x, z]) => [x, HIGH[d] + 1, z];
-const addPipe = (model, g, d, p, arrows = false) => {
-  const path = p.map((q) => inPipe(d, q));
-  model.pipe(g, path, { arrows });
-};
+// The pipes of one group are drawn together (model.pipes), because there is a junction where two of them meet.
+const pipeAt = (d, p) => p.map((q) => inPipe(d, q));
 // A lift from the level a to the level b. One that ends on the upper deck gets longer when the decks move apart.
 const addLift = (model, g, x, z, a, b, flow) => {
   const [low, high] = [a, b].map((d) => HIGH[d]).sort((p, q) => p - q);
   if (high === HIGH[1]) model.deckLift(g, { at: [x, z], down: a === 1, bottom: low, ...belt(flow) });
   else model.lift(g, { at: [x, z], bottom: low + 0.6, top: high + 1.6, ...belt(flow) });
 };
-// A pipe from the level a to the level b, with a junction at each end.
-const addRise = (model, g, x, z, a, b) => {
-  const ends = [a, b].map((d) => inPipe(d, [x, z]));
-  model.pipe(g, ends);
-  ends.forEach((at) => pipelineJunction(g, { at }));
-};
+// A pipe that goes up or down, from the level a to the level b.
+const riseAt = (x, z, a, b) => [a, b].map((d) => inPipe(d, [x, z]));
 // The last entry of a path in the data can be the word pipe.
 const pathOf = (p) => (p.at(-1) === "pipe" ? [p.slice(0, -1), true] : [p, false]);
 // The plate at the end of a lane.
@@ -75,14 +70,15 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     up = turned(g),
     deck = (d) => (d === 1 ? up : lo),
     parts = partsOf(it, lanes),
+    pipes = [],
     run = ([d, ...q], v) => {
       const [p, pipe] = pathOf(q);
-      pipe ? addPipe(model, deck(d), d, p, true) : addBelt(model, deck(d), d, p, v);
+      pipe ? pipes.push(pipeAt(d, p)) : addBelt(model, deck(d), d, p, v);
     };
   model.lows.push(lo);
   model.ups.push(up);
   box(lo, { size: [W, 1, Q], at: [W / 2, 0.5, Q / 2], material: MAT.slab, edges: true });
-  box(up, { size: [W, 1, z1 - z0], at: [W / 2, 11.5, (z0 + z1) / 2], material: MAT.slabUpper, edges: true });
+  if (hasUpper(parts)) box(up, { size: [W, 1, z1 - z0], at: [W / 2, 11.5, (z0 + z1) / 2], material: MAT.slabUpper, edges: true });
   parts.m.forEach((m) => {
     const t = deck(m.d),
       y = HIGH[m.d];
@@ -97,12 +93,9 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
   });
   parts.b.forEach(([part, v]) => run(part, v));
   c.j.forEach(({ to, part }, i) => near[to > 0 ? 1 : 0] && joins[K.j[i]] && run(part, joins[K.j[i]]));
-  parts.junctions.forEach(({ d, at: [x, z] }) => {
-    model.note("pipe", deck(d));
-    pipelineJunction(deck(d), { at: inPipe(d, [x, z]) });
-  });
   // A lift to the upper deck is in neither of the two decks, because it is between them.
-  parts.l.forEach(([[x, z, a = 0, b = 1, pipe], v]) => (pipe ? addRise(model, lo, x, z, a, b) : addLift(model, a === 1 || b === 1 ? g : lo, x, z, a, b, v)));
+  parts.l.forEach(([[x, z, a = 0, b = 1, pipe], v]) => (pipe ? pipes.push(riseAt(x, z, a, b)) : addLift(model, a === 1 || b === 1 ? g : lo, x, z, a, b, v)));
+  model.pipes(lo, pipes, { arrows: true });
   if (!whole) lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), ...laneEnd(it, q)));
   const height = tall || Q;
   if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...c.m.map((m) => HIGH[m.d] + m.h)), Q / 2], size: Math.min(W, Q) });
@@ -112,24 +105,26 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
 // The kinds of parts that need the data of the guide. All others are in the library.
 const DRAW = {
   belt: (model, g, d, p, v) => addBelt(model, g, d, p, v),
-  pipe: (model, g, d, p) => addPipe(model, g, d, p),
   // A belt in a straight line between two heights, from the floor at a to the floor at b. Both points are x, y, z, and the belt goes along x.
-  beltup: (model, g, a, b, v, pipe) => {
-    const over = (k) => [a, b].map(([x, y, z]) => [x, y + k, z]);
-    pipe ? model.pipe(g, over(1)) : model.belt(g, over(1.1), belt(v));
-  },
+  beltup: (model, g, a, b, v) =>
+    model.belt(
+      g,
+      [a, b].map(([x, y, z]) => [x, y + 1.1, z]),
+      belt(v),
+    ),
   lift: (model, g, x, z, a, b, v) => addLift(model, g, x, z, a, b, v),
   // tall is the height of the thin box, for a blueprint inside a building. n is the number of machines, for a blueprint that comes in sizes.
   blueprint: (model, g, id, x, z, lanes, tall, n, near) => addBlueprint(model, g, x, z, sized(byId(id), n), { whole: true, lanes: lanes || undefined, tall, near }),
   // A conveyor lift between two heights that are not belt levels.
-  riser: (model, g, x, z, y0, y1) => model.lift(g, { at: [x, z], bottom: y0, top: y1, mark: mark(TOP), moving: true }),
+  riser: (model, g, x, z, y0, y1) => model.lift(g, { at: [x, z], bottom: y0, top: y1, mark: markFor(TOP), moving: true }),
   ride: (model, g, p, once) => model.rider(g, p, once),
 };
+// The kinds of pipes, with the points in the middle of the pipe. pipe is on one level. pipeup has points with a height, x, y, z, and y is the floor below the pipe.
+const PIPE = { pipe: pipeAt, pipeup: (p) => p.map(([x, y, z]) => [x, y + 1, z]) };
 // The name in the legend (PARTS in 0-panel.js) of each part that has one. The belts, the pipes and the factory blueprints do this when they are drawn.
 const PART = {
   path: "tube",
-  riser: "mk" + mark(TOP),
-  standpipe: "pipe",
+  riser: "mk" + markFor(TOP),
   hq: "burner",
   ...Object.fromEntries(["pole", "outlet", "lamp", "flood", "coal", "fuel", "ext", "cont", "depot", "tank", "miner"].map((k) => [k, k])),
   b: (...a) => a[6] === "water" && "water",
@@ -144,7 +139,12 @@ const pieceOf = (k) => [GENERAL, STOPS, POWER, RAIL, STORE, PHASE2].find((all) =
 // Draw a list of parts. ['use', piece, x, y, z, turns] draws a different piece at that place. The rides of that piece are left out.
 // The piece is a name from one of the data files, or a list of parts.
 function drawParts(model, g, list) {
+  model.pipes(
+    g,
+    list.filter(([k]) => PIPE[k]).map(([k, ...a]) => PIPE[k](...a)),
+  );
   list.forEach(([k, ...a]) => {
+    if (PIPE[k]) return;
     if (k !== "use") {
       model.note(a.includes("soil") ? "ground" : typeof PART[k] === "function" ? PART[k](...a) : PART[k], g);
       if (k === "blueprint") {
@@ -249,10 +249,11 @@ function drawDesign(model, id, l) {
       });
   });
   if (l.more) {
+    const pipes = [];
     // The last entry of each belt is its flow, or the word pipe.
     l.more.b.forEach(([d, ...q]) => {
       const [path, last] = [q.slice(0, -1), q.at(-1)];
-      last === "pipe" ? addPipe(model, low, d, path) : addBelt(model, deck(d), d, path, last);
+      last === "pipe" ? pipes.push(pipeAt(d, path)) : addBelt(model, deck(d), d, path, last);
     });
     l.more.s.forEach(([d, x, z, kind = "splitter"]) => {
       const g = deck(d);
@@ -260,7 +261,8 @@ function drawDesign(model, id, l) {
       splitter(g, { at: [x, HIGH[d], z] });
       if (kind === "smart") box(g, { size: [2, 0.4, 2], at: [x, HIGH[d] + 2.2, z], material: MAT.dark });
     });
-    l.more.l.forEach(([x, z, a, b, v]) => (v === "pipe" ? addRise(model, low, x, z, a, b) : addLift(model, low, x, z, a, b, v)));
+    l.more.l.forEach(([x, z, a, b, v]) => (v === "pipe" ? pipes.push(riseAt(x, z, a, b)) : addLift(model, low, x, z, a, b, v)));
+    model.pipes(low, pipes);
   }
   // An Overflow Splitter: its half foundation on the upper deck, and the box around the blueprint.
   (l.spills || []).forEach(([x, z]) => {

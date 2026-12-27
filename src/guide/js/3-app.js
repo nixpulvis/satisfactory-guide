@@ -2,7 +2,7 @@ import { viewer } from "./2-viewer.js";
 import { $, DESIGN_TAG, PACES, byId, card, designInfo, drawPhase, drawPick, dz, follow, goLink, info, metersUp, plural, press, saveBox } from "./1-ui.js";
 import { UP } from "../data/6-upgrades.js";
 import { ITEMS, sized, slots } from "../data/3-items.js";
-import { longest } from "../data/4-lanes.js";
+import { longest, hasUpper, partsOf } from "../data/4-lanes.js";
 import { state } from "../state.js";
 import { DESIGNS, stepsOf } from "../data/5-designs.js";
 import { CHAPTERS, PIECES, groupsOf } from "../data/98-chapters.js";
@@ -27,8 +27,11 @@ const upNow = () => {
 card(UP[0], "upgrades");
 const drawBlueprint = () => {
     info();
-    const it = sized(state.item, state.howMany);
-    show.blueprints({ key: state.item.id, view: state.view, item: it, copies: state.copies, name: it.n });
+    const it = sized(state.item, state.howMany),
+      // Without an upper deck, there are no decks to choose from.
+      upper = hasUpper(partsOf(it));
+    $("blueprints-decks").hidden = !upper;
+    show.blueprints({ key: state.item.id, view: upper ? state.view : "built", item: it, copies: state.copies, name: it.n });
   },
   drawDesign = () => {
     designInfo();
@@ -66,6 +69,11 @@ pressed("blueprints-pick", (d) => {
   drawBlueprint();
   reveal();
 });
+// The page draws a - and a + button again after each press. This gives the focus back to the one that was used, or to the other one at the end of its range.
+const focusStep = (box, up) => {
+  const l = box.querySelectorAll("button");
+  l[+(l[+up].disabled ? !up : up)].focus({ preventScroll: true });
+};
 // The number of machines, for a blueprint that comes in sizes.
 $("blueprints-set").onclick = (e) => {
   const b = e.target.closest("[data-n]");
@@ -81,8 +89,7 @@ $("blueprints-set").addEventListener("click", (e) => {
   const up = +b.dataset.c > state.copies;
   state.copies = +b.dataset.c;
   drawBlueprint();
-  const l = [...document.querySelectorAll("#copies button")];
-  (l[+up].disabled ? l[+!up] : l[+up]).focus({ preventScroll: true });
+  focusStep($("copies"), up);
 });
 $("blueprints-info").addEventListener("click", (e) => {
   const bar = e.target.closest(".bar");
@@ -132,8 +139,7 @@ $("designs-set").addEventListener("click", (e) => {
   const up = +b.dataset.e > state.extra;
   state.extra = +b.dataset.e;
   drawDesign();
-  const l = [...document.querySelectorAll("#extra button")];
-  (l[+up].disabled ? l[+!up] : l[+up]).focus({ preventScroll: true });
+  focusStep($("extra"), up);
 });
 // How to open a blueprint in the panel of a chapter. pieces() adds the other chapters.
 const go = {
@@ -325,8 +331,7 @@ pressed("phase-speed", (d) => {
   if (d.v < 1 || d.v > PACES) return;
   state.pace = +d.v;
   drawPhase();
-  const l = [...$("phase-speed").querySelectorAll("button")];
-  (l[+up].disabled ? l[+!up] : l[+up]).focus({ preventScroll: true });
+  focusStep($("phase-speed"), up);
 });
 pressed("phase-pick", (d) => {
   state.goal = +d.g;

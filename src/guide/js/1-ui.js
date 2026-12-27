@@ -1,24 +1,23 @@
+import { MACHINE_COLORS, cssColor } from "satisfactory-blueprint-viewer/model";
+import { BELTS, PIPES, markFor, powerAt } from "satisfactory-blueprint-viewer/plan";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
-import { ITEMS, PHASES, clock, clockPower, sized, slots } from "../data/3-items.js";
+import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
 import { flow, lanesOf, longest, partsOf } from "../data/4-lanes.js";
-import { BELT, BLUEPRINTS, CARRY, MW, SIZES, carried, isFluid, mark, wide } from "../data/1-blueprints.js";
+import { BLUEPRINTS, CARRY, MW, SIZES, carried, wide } from "../data/1-blueprints.js";
 import { DESIGNS, EXTRA, PLAN, demand, growth, joinCounts, joinsOf, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
 import { POWER, mwText, net } from "../data/8-power.js";
 import { blueprintName, saveAs } from "../data/93-folders.js";
-import { makes } from "../data/2-recipes.js";
+import { isFluid, makes } from "../data/2-recipes.js";
 import { late } from "../late.js";
 import { state } from "../state.js";
 
 // Each machine type has one color and one shape. The model, the labels and the key all use this list.
-const KIND = {
-  e: ["smelter", "#c04a30"],
-  f: ["foundry", "#8e4560"],
-  c: ["constructor", "#fa9549"],
-  a: ["assembler", "#2fb3a8"],
-  n: ["manufacturer", "#6c78e0"],
-  r: ["refinery", "#eeeef1"],
-  b: ["blender", "#a8c256"],
-};
+const KIND = Object.fromEntries(
+  Object.entries({ e: "smelter", f: "foundry", c: "constructor", a: "assembler", n: "manufacturer", r: "refinery", b: "blender" }).map(([k, name]) => [
+    k,
+    [name, cssColor(MACHINE_COLORS[name])],
+  ]),
+);
 const ICON = {
   e: '<path d="M2 9H18V17H2z"/><path d="M7 2H13V9H7z"/>',
   f: '<path d="M2 9H18V17H2z"/><path d="M4 3H8.5V9H4zM11.5 3H16V9H11.5z"/>',
@@ -54,7 +53,7 @@ const suppliers = (it) =>
 const atSpeed = (v) => (v < 0.995 ? `, ${Math.round(v * 100)}%` : "");
 // The power of a list of machines, [MW, speed]. Before the reader can change the speed, they all run at 100%.
 const powerText = (l) => {
-  const low = Math.round(l.reduce((a, [mw, v]) => a + clockPower(mw, v), 0)),
+  const low = Math.round(l.reduce((a, [mw, v]) => a + powerAt(mw, v), 0)),
     high = l.reduce((a, [mw]) => a + mw, 0);
   return low < high ? `${low} MW, or ${high} at 100%` : `${high} MW`;
 };
@@ -71,11 +70,11 @@ const goLink = ([chapter, key, version = ""], text) => `<a href="#${chapter}" da
 const goItem = (id, name, text = name) => goLink(["blueprints", id, (name.match(/ x(\d)$/) || [])[1]], text);
 const DESIGN_TAG = '<span class="tag dsg">Design</span>';
 const badge = (v) => {
-    const m = mark(v);
+    const m = markFor(v);
     return `<span class="mk mk${Math.min(m, 4)}">Mk.${m}</span>`;
   },
-  speedOf = (n, v) => (isFluid(n) ? (v > 600 ? "2 pipes" : v > 300 ? "Mk.2 pipe" : "Pipe") : "Mk." + mark(v)),
-  way = (n, v) => (isFluid(n) ? `<span class="mk mkp">${v > 300 ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
+  speedOf = (n, v) => (isFluid(n) ? ["2 pipes", "Pipe", "Mk.2 pipe"][markFor(v, true)] : "Mk." + markFor(v)),
+  way = (n, v) => (isFluid(n) ? `<span class="mk mkp">${v > PIPES[0] ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
   unit = (n) => (isFluid(n) ? " m³/min" : "/min");
 const rates = (l, b) => l.map(([n, v, t]) => `<strong>${num(v)}<small>${unit(n)}</small>${b ? way(n, v) : ""}</strong>${t || n}`).join("");
 const order = Object.keys(BLUEPRINTS),
@@ -144,7 +143,7 @@ $("inputs-table").innerHTML = PH.map((t, k) => {
         no = p.filter((x) => !x.k);
       return `<tr><td data-l="Item"><span>${i.n}, <span style="white-space:nowrap">${num(i.o)}${unit(i.n)}</span></span></td><td data-l="Inputs"><span>${lanesOf(i)
         .filter((q) => q.way === "In")
-        .map((x) => `${x.item} ${num(x.v)}${unit(x.item)}${!isFluid(x.item) && mark(x.v) > 1 ? " " + badge(x.v) : ""}`)
+        .map((x) => `${x.item} ${num(x.v)}${unit(x.item)}${!isFluid(x.item) && markFor(x.v) > 1 ? " " + badge(x.v) : ""}`)
         .join(", ")}</span></td><td data-l="Supply"><span>${k.map((x) => x.t).join(", ") || "Raw materials only"}</span></td></tr>`;
     })
     .join("")}</tbody></table></details>`;
@@ -225,7 +224,7 @@ function strip(l, now) {
     if (runs.at(-1)?.b === b) runs.at(-1).n++;
     else runs.push({ b, n: 1, v });
   });
-  return `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now])}${unit(l.item)}</span><div class="bar">${runs.map((u) => `<i class="mk mk${isFluid(l.item) ? "p" : Math.min(mark(u.v), 4)}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("")}<u style="left:${(100 * now) / N}%;width:${100 / N}%"></u></div></div>`;
+  return `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now])}${unit(l.item)}</span><div class="bar">${runs.map((u) => `<i class="mk mk${isFluid(l.item) ? "p" : Math.min(markFor(u.v), 4)}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("")}<u style="left:${(100 * now) / N}%;width:${100 / N}%"></u></div></div>`;
 }
 // The part of a card about a row of copies: the belt that each lane needs, and why the row ends.
 function rowBox(item) {
@@ -292,7 +291,7 @@ ${rows ? rowBox(item) : ""}<ul>${Object.entries(cnt)
     .join("")}
 <li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${others(item)}<li><span>Blueprint size${many && c.w < 32 ? " (width × depth)" : ""}</span><span>${many && c.w < 32 ? c.w + " × " : ""}${c.size || 32} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift needed inside</span><span>${badge(inside)}</span></li></ul>
 ${saveBox(saveAs(item))}
-${two ? "<p>It has two outputs, each on its own lane. Give both somewhere to go, because the machines stop when either one backs up.</p>\n" : ""}${spare ? "<p>This recipe doesn't use every lane of the build, so the model leaves those belts and pipes out.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELT.map((v, i) => `<div><span class="mk mk${Math.min(i + 1, 4)}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
+${two ? "<p>It has two outputs, each on its own lane. Give both somewhere to go, because the machines stop when either one backs up.</p>\n" : ""}${spare ? "<p>This recipe doesn't use every lane of the build, so the model leaves those belts and pipes out.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELTS.map((v, i) => `<div><span class="mk mk${Math.min(i + 1, 4)}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
 <p>${((q) => (q.length ? "Feed it with " + q.map((x) => x.t).join(", ") + "." + (suppliers(item).some((x) => !x.k && !/ Ore$|^(Limestone|Coal|Sulfur|Water|Crude Oil|Raw Quartz|Bauxite|Uranium|Nitrogen Gas|SAM)$/.test(x.n)) ? " Some of its other inputs have no blueprint here." : "") : ""))(suppliers(item).filter((x) => x.k))}</p>`;
 }
 function info() {

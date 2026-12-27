@@ -77,6 +77,14 @@ await Promise.all([
     check("guide: draws the longest row", (await page.locator("#copies b").innerText()) === "50" && (await colors(page, "#blueprints-view canvas")) > 20);
     await page.locator("#blueprints-pick [data-i][aria-pressed=false]").first().click();
     check("guide: another item starts with one blueprint", (await page.locator("#copies b").innerText()) === "1");
+    for (const [item, upper] of [
+      ["turbofuel", false],
+      ["computer", true],
+    ]) {
+      await page.locator("#find").fill(item);
+      await page.locator(`#blueprints-pick [data-i="${item}"]`).click();
+      check(`guide: ${item} ${upper ? "has" : "has no"} buttons for the decks`, (await page.locator("#blueprints-decks").isVisible()) === upper);
+    }
     await page.locator("#foundations .ask").click();
     const help = page.locator("#view-help");
     check("guide: the ? button opens the help", (await help.isVisible()) && (await help.innerText()).includes("Drag the model"));

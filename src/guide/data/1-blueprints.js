@@ -1,4 +1,5 @@
-import { RC, makes } from "./2-recipes.js";
+import { machinePower } from "satisfactory-blueprint-viewer/plan";
+import { RC, isFluid, makes } from "./2-recipes.js";
 
 // Units are meters. x runs along the belts, z runs front to back.
 // Level 0 is the lower deck (y=1). Level 1 is the upper deck (y=12). Level 2 is a belt level between them (y=6). Level 3 (y=3) is only for a pipe that goes over a different pipe. Level 4 (y=5) is only for the upper openings of a train platform.
@@ -6,7 +7,9 @@ import { RC, makes } from "./2-recipes.js";
 // The name of a blueprint is the machine that makes the product. If there is more than one version, put a word before it.
 // Machine kinds: e = smelter, f = foundry, c = constructor, a = assembler, n = manufacturer, r = refinery, b = blender, s = splitter, m = merger, p = power pole.
 // A lift is [x, z] from level 0 to level 1, or [x, z, from, to]. A belt with 'pipe' as its last entry is a pipe.
-const MW = { e: 4, f: 16, c: 4, a: 15, n: 55, r: 30, b: 75 },
+const MACHINE = { e: "SmelterMk1", f: "FoundryMk1", c: "ConstructorMk1", a: "AssemblerMk1", n: "ManufacturerMk1", r: "OilRefinery", b: "Blender" },
+  // The power of each machine at 100%.
+  MW = Object.fromEntries(Object.entries(MACHINE).map(([k, type]) => [k, machinePower(type)])),
   HIGH = [1, 12, 6, 3, 5, 18, 24];
 const con = (id, d, x, z) => ({ id, k: "c", d, x, z, w: 8, l: 10, h: 8.5 });
 const asm = (id, d, x, z) => ({ id, k: "a", d, x, z, w: 9, l: 16, h: 11 });
@@ -73,22 +76,6 @@ const asmCarry = (n) => ({
   b: [...["L1", "L2", "O"].flatMap((k) => upto(n + 1, 1, () => k)), ...upto(n, 1, (i) => ["in a" + (i + 1) + " 0", "in a" + (i + 1) + " 1", "out a" + (i + 1)]).flat()],
   l: upto(n, 1, (i) => "out a" + (i + 1)),
 });
-// Fluids go in pipes. All other items go on belts.
-const FLUID = new Set([
-    "Crude Oil",
-    "Heavy Oil Residue",
-    "Water",
-    "Fuel",
-    "Residual Fuel",
-    "Turbofuel",
-    "Rocket Fuel",
-    "Dissolved Silica",
-    "Alumina Solution",
-    "Sulfuric Acid",
-    "Nitric Acid",
-    "Nitrogen Gas",
-  ]),
-  isFluid = (n) => FLUID.has(n);
 const BLUEPRINTS = {
   smelt: {
     name: "Smelter",
@@ -293,7 +280,6 @@ const BLUEPRINTS = {
   oil: {
     name: "Refinery",
     lanes: { pipe: [1], out: 2 },
-    tees: [3.5, 14, 24.5],
     deck: [24, 32],
     note: "Three refineries on one crude oil pipe. The residue goes out through a pipe at the back.",
     m: [
@@ -305,7 +291,8 @@ const BLUEPRINTS = {
     b: [
       [0, [0, 1], [32, 1], "pipe"],
       [0, [0, 30], [32, 30], "pipe"],
-      ...[3.5, 14, 24.5].map((x) => [0, [x, 24], [x, 29], "pipe"]),
+      ...[3.5, 14, 24.5].map((x) => [0, [x, 24], [x, 30], "pipe"]),
+      ...[3.5, 14, 24.5].map((x) => [0, [x, 1], [x, 2], "pipe"]),
       ...[7.5, 18, 28.5].map((x) => [1, [x, 26], [x, 28]]),
       [1, [0, 30], [5.5, 30]],
       [1, [9.5, 30], [16, 30]],
@@ -396,9 +383,9 @@ const BLUEPRINTS = {
       [0, [0, 2], [32, 2], "pipe"],
       [0, [4, 2], [4, 16], [8, 16], "pipe"],
       [0, [0, 30], [32, 30], "pipe"],
-      [0, [6, 30], [6, 29], "pipe"],
+      [0, [6, 30], [6, 28], "pipe"],
       [3, [6, 28], [6, 24], "pipe"],
-      [0, [6, 23], [6, 20], [8, 20], "pipe"],
+      [0, [6, 24], [6, 20], [8, 20], "pipe"],
       [2, [26, 16], [30, 16], [30, 23]],
       [1, [30, 25], [30, 28]],
       [1, [0, 30], [28, 30]],
@@ -497,7 +484,7 @@ const CARRY = {
   frame: { b: ["L1", "L1", "in c1+c2+c3", "in c2", "in c1", "in c3", "out c3", "out c4", "out c4", "out c2", "out a1", "out a2", "O", "O"], l: ["out c1", "out c2", "out c4"] },
   parts: asmCarry(2),
   parts1: asmCarry(1),
-  oil: { b: ["pipe", "pipe", "pipe", "pipe", "pipe", "out r1", "out r2", "out r3", "O", "O", "O", "O"], l: ["out r1", "out r2", "out r3"] },
+  oil: { b: ["pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "out r1", "out r2", "out r3", "O", "O", "O", "O"], l: ["out r1", "out r2", "out r3"] },
   smelt: {
     b: ["L1", "L1", "L1", "L1", "L1", "in e1", "in e2", "in e3", "in e4", "out e1", "out e2", "out e3", "out e4", "out e1", "out e1+e2", "out e1+e2+e3", "O", "O"],
     l: ["out e1+e2+e3+e4"],
@@ -574,9 +561,6 @@ const CARRY = {
     l: ["out c1+c2+c3"],
   },
 };
-// Belt marks: items per minute for Mk.1 to Mk.6. mark() gives the lowest one that is fast enough.
-const BELT = [60, 120, 270, 480, 780, 1200],
-  mark = (v) => BELT.findIndex((c) => c >= v - 1e-6) + 1;
 function carried(spec, it, lanes) {
   if (/^(L\d|O)$/.test(spec)) return lanes[spec] || 0;
   const [way, slots, nth] = spec.split(" ");
@@ -615,11 +599,11 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
     if (/^L/.test(flow) && x1 === W && x0 > 0) return join(1, q, flow);
     if (flow === "O" && x0 === 0) return join(-1, q, flow);
     if (pipe && x0 === 0 && x1 === W) {
-      // The places where the pipe has a branch. The refineries of the first lane touch the pipe itself, thus c.tees has those places.
+      // The places where the pipe has a branch.
       const tees = c.b.flatMap((o) => (o !== q && o.at(-1) === "pipe" && o[0] === d ? o.filter(Array.isArray).filter((e) => e[1] === z) : [])).map((e) => e[0]),
         n = z <= 2 ? 1 : z === Q - 2 ? 2 : 7,
         input = ways.pipe.includes(n),
-        at = (input ? Math.max : Math.min)(...(tees.length ? tees : c.tees)),
+        at = (input ? Math.max : Math.min)(...tees),
         ends = [
           [d, [0, z], [at, z], "pipe"],
           [d, [at, z], [W, z], "pipe"],
@@ -635,4 +619,4 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
   K.b = k;
 }
 
-export { MW, HIGH, isFluid, BLUEPRINTS, SIZES, wide, CARRY, BELT, mark, carried };
+export { MACHINE, MW, HIGH, BLUEPRINTS, SIZES, wide, CARRY, carried };

@@ -3,6 +3,13 @@ import { tiles } from "./7-hypertubes.js";
 
 // The Lighting chapter: lights that stand alone. The lamps in a walkway or a yard are in those pieces. The pieces are a part of GENERAL.
 // A Street Light uses quickwire, and a flood light uses quickwire and encased industrial beams. The billboards of the Sign Tower need crystal oscillators, thus it comes later.
+// The mast of the Flood Light and the Sign Tower: a pillar of 16 m with a beam on it.
+const MAST = [...tiles(0, 0, 8, 8, 1), ["b", 2, 1, 2, 6, 2, 6, "conc"], ["b", 3, 1, 3, 5, 17, 5, "slate"], ["b", 0, 16.5, 3.5, 8, 17.5, 4.5, "or"]],
+  MAST_HEIGHTS = [
+    ["Pillar", 0, 16, 5, 4],
+    ["Lower beam", 15.5, 16.5, 7, 4, 16],
+  ],
+  MAST_PARTS = ["1 foundation of 1 m", "Small Pillar Support", "4 Small Metal Pillars, one on top of the other"];
 Object.assign(GENERAL, {
   lamppost: {
     n: "Lamp Post",
@@ -43,26 +50,10 @@ Object.assign(GENERAL, {
       ["Unlocks at", "Tier 4, and caterium research in the MAM"],
     ],
     how: "The lights stick out 5 m on both sides, so leave room next to the mast. At the edge of a site, build only the one that faces in.",
-    heights: [
-      ["Pillar", 0, 16, 5, 4],
-      ["Lower beam", 15.5, 16.5, 7, 4, 16],
-      ["Wall", 16, 20, 1, 4],
-      ["Upper beam", 19.5, 20.5, 7, 4, 20],
-    ],
-    parts: [
-      "1 foundation of 1 m",
-      "Small Pillar Support",
-      "4 Small Metal Pillars, one on top of the other",
-      "1 Concrete Wall, 4 m",
-      "2 Wall Mounted Flood Lights, straight down, one on each side of the wall",
-      "2 Painted Beams in orange",
-      "Power pole",
-    ],
+    heights: [...MAST_HEIGHTS, ["Wall", 16, 20, 1, 4], ["Upper beam", 19.5, 20.5, 7, 4, 20]],
+    parts: [...MAST_PARTS, "1 Concrete Wall, 4 m", "2 Wall Mounted Flood Lights, straight down, one on each side of the wall", "2 Painted Beams in orange", "Power pole"],
     p: [
-      ...tiles(0, 0, 8, 8, 1),
-      ["b", 2, 1, 2, 6, 2, 6, "conc"],
-      ["b", 3, 1, 3, 5, 17, 5, "slate"],
-      ["b", 0, 16.5, 3.5, 8, 17.5, 4.5, "or"],
+      ...MAST,
       ["b", 0, 17, 3.75, 8, 21, 4.25, "conc"],
       ["b", 0, 20.5, 3.5, 8, 21.5, 4.5, "or"],
       ["flood", 4, 20.2, 4.25],
@@ -91,16 +82,9 @@ Object.assign(GENERAL, {
       ["Unlocks at", "Tier 7, or earlier in the MAM"],
     ],
     how: "Put the name and the icon on the billboards, which glow without power. The flood light sticks out 5 m, so turn it toward the site. To light both sides, add a second one on the back.",
-    heights: [
-      ["Pillar", 0, 16, 5, 4],
-      ["Lower beam", 15.5, 16.5, 7, 4, 16],
-      ["Wall", 16, 22, 1, 4],
-      ["Upper beam", 21.5, 22.5, 7, 4, 22],
-    ],
+    heights: [...MAST_HEIGHTS, ["Wall", 16, 22, 1, 4], ["Upper beam", 21.5, 22.5, 7, 4, 22]],
     parts: [
-      "1 foundation of 1 m",
-      "Small Pillar Support",
-      "4 Small Metal Pillars, one on top of the other",
+      ...MAST_PARTS,
       "2 Small Billboards, one on each side",
       "1 Concrete Wall, 4 m, between the billboards",
       "2 Concrete Walls, 1 m, above it",
@@ -109,10 +93,7 @@ Object.assign(GENERAL, {
       "Power pole",
     ],
     p: [
-      ...tiles(0, 0, 8, 8, 1),
-      ["b", 2, 1, 2, 6, 2, 6, "conc"],
-      ["b", 3, 1, 3, 5, 17, 5, "slate"],
-      ["b", 0, 16.5, 3.5, 8, 17.5, 4.5, "or"],
+      ...MAST,
       ["b", 0, 17, 3.75, 8, 23, 4.25, "conc"],
       ["b", 0, 22.5, 3.5, 8, 23.5, 4.5, "or"],
       ["signz", 4, 19, 4.45, 8, 4, "SITE NAME"],

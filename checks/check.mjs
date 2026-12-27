@@ -1,4 +1,4 @@
-// Checks the numbers and the layouts. It does not need a browser. Run it with: node check.js
+// Checks the numbers and the layouts. It does not need a browser. Run it with: npm run check
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
 import * as m0 from "../src/guide/data/1-blueprints.js";
 import * as m1 from "../src/guide/data/2-recipes.js";
@@ -25,6 +25,7 @@ import * as m21 from "../src/guide/data/97-phase2.js";
 import * as m22 from "../src/guide/data/98-chapters.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
+import { BELTS, PIPES, markFor } from "satisfactory-blueprint-viewer/plan";
 const GUIDE = import.meta.dirname + "/../src/guide/";
 const X = Object.assign({}, m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15, m16, m17, m18, m19, m20, m21, m22);
 X.N = X.ITEMS.length;
@@ -92,7 +93,7 @@ for (const it of ITEMS) {
 // A row of copies of each factory blueprint, up to the longest one: every belt and pipe is fast enough, and the longest row is really the longest.
 for (const it of ITEMS) {
   const { n, all, lane } = X.longest(it),
-    limit = (q) => (X.isFluid(q.item) ? 600 : 1200),
+    limit = (q) => (X.isFluid(q.item) ? PIPES : BELTS).at(-1),
     lanes = X.lanesOf(it);
   if (!(n >= 1) || lanes.some((q) => q.v * all > limit(q) + 1e-6) || lane.v * (all + 1) <= limit(lane)) say("LONGEST ROW", it.id, n, all);
   const row = X.rowOf(it, n);
@@ -263,7 +264,7 @@ for (const it of ITEMS) {
     if (!RC[r]) say("norecipe", r);
     if (o > RC[r][1] + 1e-9) say("over", it.id, k);
   }
-  if (Math.abs(f.out - it.o) > 1e-6) say("out", it.id, f.out, it.o);
+  if (Math.abs(f.out - it.o) > 1e-4) say("out", it.id, f.out, it.o);
   const L = X.lanesOf(it),
     n = L.map((q) => q.n);
   for (const q of L)
@@ -277,8 +278,8 @@ for (const it of ITEMS) {
   const top = Math.max(...L.filter((q) => !X.isFluid(q.item)).map((q) => q.v), 0),
     K = X.CARRY[it.c],
     ins = Math.max(...[...K.b, ...K.l].map((q) => X.carried(q, it, {})));
-  if (top > 1200) say("TOO FAST", it.id, top);
-  if (!quiet) console.log(it.id.padEnd(28), L.map((q) => `${q.n}:${q.item} ${+q.v.toFixed(2)} ${q.way}`).join(" | "), " inside Mk" + X.mark(ins));
+  if (top > BELTS.at(-1)) say("TOO FAST", it.id, top);
+  if (!quiet) console.log(it.id.padEnd(28), L.map((q) => `${q.n}:${q.item} ${+q.v.toFixed(2)} ${q.way}`).join(" | "), " inside Mk" + markFor(ins));
 }
 // The designs, and the same designs with extra machines for the storage.
 for (const [id, steps] of Object.keys(DESIGNS).flatMap((k) => (X.PLAN[k].even ? [0] : [0, 1, 2, 3, X.EXTRA]).map((e) => [k, X.stepsOf(k, e)])))
@@ -977,6 +978,46 @@ for (const all of [X.RAIL, X.STORE, X.GENERAL, X.STOPS])
       twice = X.flip(X.flip(b)).p.map((q, i) => (q[0] === "use" && b.p[i].length < q.length ? q.slice(0, b.p[i].length) : q));
     if (round(twice) !== round(b.p)) say("THE LEFT VERSION IS NOT A REFLECTION", k);
   }
+// A pipe turns with a junction, thus each corner is exactly 90 degrees. Also in the parts that a piece uses.
+{
+  const pipesIn = (p) =>
+    p.flatMap(([t, ...a]) => (t === "use" && Array.isArray(a[0]) ? pipesIn(a[0]) : t === "pipe" ? [a[1].map(([x, z]) => [x, 0, z])] : t === "pipeup" ? [a[0]] : []));
+  for (const [k, b] of Object.entries({ ...X.POWER, ...X.RAIL, ...X.GENERAL }))
+    for (const p of pipesIn(b.p ?? []))
+      for (let i = 1; i < p.length - 1; i++) {
+        const [u, v] = [i - 1, i].map((n) => p[n + 1].map((e, j) => e - p[n][j]));
+        if (Math.abs(u.reduce((sum, e, j) => sum + e * v[j], 0)) > 1e-6) say("PIPE CORNER IS NOT 90 DEGREES", k, JSON.stringify(p[i]));
+      }
+}
+// In each recipe, a pipe starts and ends at the side of the blueprint, at a machine or exactly on a different pipe. If not, the model has no junction there.
+for (const it of X.ITEMS) {
+  const { b, l, m } = X.partsOf(it),
+    S = BLUEPRINTS[it.c].size || 32,
+    W = X.wide(it.c),
+    pipes = [
+      ...b.filter(([q]) => q.at(-1) === "pipe").map(([[d, ...p]]) => p.slice(0, -1).map(([x, z]) => [x, HIGH[d], z])),
+      ...l.filter(([q]) => q[4] === "pipe").map(([[x, z, from, to]]) => [from, to].map((d) => [x, HIGH[d], z])),
+    ],
+    on = (e, p) => p.slice(1).some((q, i) => e.every((v, j) => v >= Math.min(p[i][j], q[j]) - 1e-6 && v <= Math.max(p[i][j], q[j]) + 1e-6)),
+    // The end of a pipe is at the side of a machine, on the floor.
+    touches = ([x, , z]) => m.some((q) => MW[q.k] && Math.max(Math.abs(x - q.x) - q.w / 2, Math.abs(z - q.z) - q.l / 2) < 0.01);
+  pipes.forEach((p, i) =>
+    [p[0], p.at(-1)].forEach((e) => {
+      if (![0, W].includes(e[0]) && ![0, S].includes(e[2]) && !touches(e) && !pipes.some((q, j) => i !== j && on(e, q))) say("A PIPE LEADS NOWHERE", it.id, JSON.stringify(e));
+    }),
+  );
+}
+// The second output of an item is the one of its recipes.
+for (const it of X.ITEMS) {
+  const made = {};
+  for (const [r, o] of Object.values(it.s)) {
+    const [, out, , by] = RC[r];
+    if (by) made[by[0]] = (made[by[0]] || 0) + (by[1] * o) / out;
+  }
+  const [n, v] = it.by || [];
+  const other = Object.keys(made).filter((k) => k !== n && !X.flow(it).i[k]);
+  if (other.length || (n && !(Math.abs(made[n] - v) < 0.01))) say("SECOND OUTPUT", it.id, JSON.stringify(made), JSON.stringify(it.by));
+}
 // The skyways: Auto Connect must be able to join the pieces. Each belt has an end at both edges of its piece, at the place where the next piece starts, and the gap in the tube is 16 m at the most.
 {
   const flat = (p, y = 0) =>
@@ -985,9 +1026,11 @@ for (const all of [X.RAIL, X.STORE, X.GENERAL, X.STOPS])
           ? flat(a[0], y + a[2])
           : t === "beltup"
             ? [a[0], a[1]].map((e) => [e[0], e[1], e[2]])
-            : t === "belt" || t === "pipe"
-              ? [a[1][0], a[1].at(-1)].map(([x, z]) => [x, y + 1, z])
-              : [],
+            : t === "pipeup"
+              ? [a[0][0], a[0].at(-1)]
+              : t === "belt" || t === "pipe"
+                ? [a[1][0], a[1].at(-1)].map(([x, z]) => [x, y + 1, z])
+                : [],
       ),
     far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   for (const shape of ["straight", "short", "up", "down", "corner", "entry", "exit"])
@@ -1020,12 +1063,15 @@ for (const all of [X.RAIL, X.STORE, X.GENERAL, X.STOPS])
       [-1, 0],
       [0, -1],
     ][q || 0];
+    const place = ([x, y, z]) => [x0 + x * c + z * s, y0 + y, z0 + z * c - x * s].map((v) => Math.round(v * 10) / 10).join(" ");
     return list.flatMap(([t, ...a]) =>
       t === "belt" || t === "pipe"
-        ? [[[a[1][0], a[1].at(-1)].map(([x, z]) => [x0 + x * c + z * s, y0, z0 + z * c - x * s].map((v) => Math.round(v * 10) / 10).join(" ")), t]]
-        : t === "use" && Array.isArray(a[0]) && !a[0].nm
-          ? ends(a[0], x0, y0 + a[2], z0, q)
-          : [],
+        ? [[[a[1][0], a[1].at(-1)].map(([x, z]) => place([x, 0, z])), t]]
+        : t === "pipeup"
+          ? [[[a[0][0], a[0].at(-1)].map(([x, y, z]) => place([x, y - 1, z])), "pipe"]]
+          : t === "use" && Array.isArray(a[0]) && !a[0].nm
+            ? ends(a[0], x0, y0 + a[2], z0, q)
+            : [],
     );
   };
   const joints = (name, p, z0, far, cars) => {

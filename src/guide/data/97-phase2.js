@@ -1,5 +1,6 @@
+import { powerAt } from "satisfactory-blueprint-viewer/plan";
 import { BLUEPRINTS, HIGH, MW, SIZES, wide } from "./1-blueprints.js";
-import { clock, clockPower, sized } from "./3-items.js";
+import { clock, sized } from "./3-items.js";
 import { itemOf, product } from "./35-alternates.js";
 import { flow, laneMap, lanesOf } from "./4-lanes.js";
 import { JOINT, gather, joinCounts, rowsOf, spillAt, stamped, withStorage } from "./5-designs.js";
@@ -281,7 +282,7 @@ const PHASE2 = {};
             c = BLUEPRINTS[it.c],
             // The part of its full output that a smelter blueprint makes.
             share = a[3].O / it.o;
-          for (const [k, u] of Object.entries(it.s)) mw += clockPower(MW[c.m.find((m) => m.id === k).k], clock(u) * (/ Ingot$/.test(it.n) ? share : 1));
+          for (const [k, u] of Object.entries(it.s)) mw += powerAt(MW[c.m.find((m) => m.id === k).k], clock(u) * (/ Ingot$/.test(it.n) ? share : 1));
         }
     };
     add(list);
