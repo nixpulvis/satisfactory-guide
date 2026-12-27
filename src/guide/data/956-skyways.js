@@ -531,8 +531,8 @@ let SKY, skyChain, skyEnd;
       dist: 74,
       use: `Goes down 8 m. Down is the way the ${t === "Two" ? "two outer belts" : "belts"} run.`,
       facts: [["Down", "8 m over 32 m"], ...stack],
-      how: "Build it like the Slope Up, with the belts the other way. That's why you need both.",
-      parts: ["The same parts as the Slope Up"],
+      how: "Build it like the one that goes up, with the belts the other way. That's why you need both.",
+      parts: ["The same parts as the one that goes up"],
     }),
     corner: (t) => ({
       flip: 1,
@@ -582,7 +582,7 @@ let SKY, skyChain, skyEnd;
           ? "The belts of the upper deck come out 5 m up, level with the first Belt Rack, so the two groups never touch."
           : t === "Pipes"
             ? "Fluids flow both ways, so it's the entry too."
-            : 'The three belts are 2 m apart, which fits the aisle behind the bays of a <a href="#stations" data-go="stations station ">Station</a> or a <a href="#stations" data-go="stations port ">Port</a>.'),
+            : "The three belts are 2 m apart, so they all fit in an aisle of 8 m."),
       parts: [
         "1 foundation of 1 m",
         ...(t === "Pipes"

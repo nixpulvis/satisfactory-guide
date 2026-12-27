@@ -83,7 +83,7 @@ const STOPS = {
     cy: 7.5,
     cz: 4,
     size: "8 × 8 × 16 m",
-    use: "Holds up anything that's one foundation wide: walkways, hypertubes, belt bridges and skyways. Stack them for more height, or sink one into the ground.",
+    use: "Holds up anything that's one foundation wide. Stack them for more height, or sink one into the ground.",
     facts: [
       ["Top is at", "16 m"],
       ["Power", "None"],
@@ -336,7 +336,7 @@ const STOPS = {
     size: "32 × 16 × 20 m",
     use: "The end of a line. You land on a covered deck and walk down the stairs.",
     facts: [
-      ["Tube comes in", "10.3 m up, level with a tube above a track"],
+      ["Tube comes in", "10.3 m up"],
       ["Door", "1, for both directions"],
       ["Coming in", "At most 60 km/h"],
       ["Going out", "At least 150 km/h"],
@@ -503,7 +503,7 @@ const STOPS = {
     cx: 36,
     cy: 11,
     cz: 4,
-    use: "The end of a line at a mine or a far site, without a junction.",
+    use: "The end of a line at a far site, without a junction.",
     uses: [
       ["1 or more", "Leg"],
       [1, "Pylon"],

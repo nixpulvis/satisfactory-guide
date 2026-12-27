@@ -2,7 +2,7 @@ import { GENERAL } from "./92-general.js";
 import { tiles } from "./7-hypertubes.js";
 import { around } from "./94-buildings.js";
 
-// The Foundations chapter: supports for a floor above uneven ground. This file is after 94-buildings.js, because the design can show a Factory Hall. The pieces are a part of GENERAL.
+// The Foundations chapter: supports for a floor above uneven ground. This file is after 94-buildings.js, because the Raised Hall shows a Factory Hall. The pieces are a part of GENERAL.
 // All pieces are 9 m high: 8 m, and foundations of 1 m that touch the floor above. Below a Floor Pillar go the Pillar Middle and the Pillar Bottom of the raised track, which are 8 m each.
 // A building with walls is 32 m for each row or blueprint, and 16 m for the ring. Thus pillars of 16 m with gaps of 16 m fit it at any size, with a pillar at each corner.
 const UNDER = 9;
@@ -25,7 +25,7 @@ const UNDER = 9;
         [SHOP, "Metal Pillar Set and Structural Beam Pack"],
         ["Unlocks at", "Tier 4"],
       ],
-      how: 'Its four foundations go right under your floor. If the ground is less than 8 m below, this piece is enough, and it sinks in. If it\'s lower, add <a href="#foundations" data-go="foundations middle ">Pillar Middles</a> and a <a href="#foundations" data-go="foundations bottom ">Pillar Bottom</a>, the same ones that hold up a railway.',
+      how: 'Its four foundations go right under your floor. If the ground is less than 8 m below, this piece is enough, and it sinks in. If it\'s lower, add <a href="#foundations" data-go="foundations middle ">Pillar Middles</a> and a <a href="#foundations" data-go="foundations bottom ">Pillar Bottom</a>.',
       base: 0,
       heights: [["Pillar", 0, 4, 8, 8], top(8)],
       parts: ["4 foundations of 1 m", "1 Big Pillar Support, wide side up", "1 Big Metal Pillar", "4 angled metal beams", "4 Painted Beams in orange, around the top"],
@@ -96,7 +96,7 @@ const UNDER = 9;
         [SHOP, "Structural Beam Pack"],
         ["Unlocks at", "Tier 4"],
       ],
-      how: "The wall sinks into the ground as far as it has to. Its pillars line up with the ones of a Factory Wall above.",
+      how: "The wall sinks into the ground as far as it has to.",
       base: 0,
       heights: [["Pillars and wall", 0, 8, 8.5, 0.5], top(8)],
       parts: ["2 foundations of 1 m", "4 Concrete Walls, 4 m", "2 metal beams, 8 m, for the pillars", "Painted Beam in orange along the top"],
@@ -105,17 +105,18 @@ const UNDER = 9;
       t: [["Outside", 12, 1, 0]],
     },
   });
+  // The Raised Floor, or with hall the Raised Hall of the Buildings chapter. They are two designs, because the Foundations chapter comes before the walls.
   // A floor of N blocks by R blocks of 32 m, with the ring, on ground that slopes down along x. At its start, the ground is 3.2 m below the bottom of the floor. With this slope, a part of each foot shows.
   const START = 3.2,
     SLOPE = 0.35,
-    raised = (N, R, on) => {
+    raised = (N, R, walls) => {
       const W = 32 * N,
         D = 32 * R,
         q = around(W, D, -UNDER),
         steps = (n) => Array.from({ length: n }, (_, i) => i),
         ground = (x) => START + SLOPE * (x + 8),
         end = ground(W + 16),
-        hall = on === "Factory Hall" && GENERAL.fhall.make(N, R, 1, "On"),
+        hall = walls && GENERAL.fhall.make(N, R, 1, "On"),
         // The number of pieces of 8 m below each pillar of a column. The last one is the bottom, which sinks into the ground.
         below = (i) => Math.max(0, Math.ceil((ground(32 * i + 8) - UNDER) / 8)),
         cols = steps(N + 1),
@@ -124,7 +125,7 @@ const UNDER = 9;
         bottoms = cols.filter((i) => below(i)).length * (R + 1),
         floor = tiles(-8, -8, W + 8, D + 8, 1);
       return {
-        n: "Raised Floor",
+        n: hall ? "Raised Hall" : "Raised Floor",
         ex: 1,
         open: 0,
         routes: 0,
@@ -137,10 +138,9 @@ const UNDER = 9;
         opts: [
           ["Length", [1, 2, 3], N, 1],
           ["Rows", [1, 2], R, 1],
-          ["On top", ["Floor", "Factory Hall"], on],
         ],
-        make: (...a) => raised(...a),
-        use: "A level floor on a slope. It fits under a Factory Hall of any size.",
+        make: (n, r) => raised(n, r, walls),
+        use: hall ? "A Factory Hall on a slope. The supports are the ones of the Raised Floor." : "A level floor on a slope.",
         uses: [
           [cols.length * rows.length, "Floor Pillar"],
           ...(middles ? [[middles, "Pillar Middle"]] : []),
@@ -161,8 +161,9 @@ const UNDER = 9;
           "Put a Floor Pillar under each corner, and one every 32 m between them.",
           "Under each one, add Pillar Middles until you almost reach the ground, and then a Pillar Bottom.",
           "Close the gaps along the edge: a Floor Base where the ground is near, and a Floor Truss everywhere else.",
+          ...(hall ? ["Stamp your rows on the floor, and put the walls and the roof around them."] : []),
         ],
-        how: 'If a cliff, a road or a belt is in the way, leave that pillar out. The floor stays up without it. To get up from the ground, sink <a href="#walkways" data-go="walkways stairs ">Stairs</a> into it until they end level with the floor.',
+        how: "If a cliff, a road or a belt is in the way, leave that pillar out. The floor stays up without it.",
         p: [
           ["b", -24, -end - 2, -20, -8, -START, D + 20, "soil"],
           ["ramp", -8, -end, -20, W + 24, end - START, D + 40, true, "soil"],
@@ -182,5 +183,6 @@ const UNDER = 9;
         t: hall ? hall.t : [],
       };
     };
-  GENERAL.rfloor = raised(2, 1, "Floor");
+  GENERAL.rfloor = raised(2, 1, false);
+  GENERAL.rhall = raised(2, 1, true);
 }

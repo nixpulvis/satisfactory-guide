@@ -44,7 +44,7 @@ const CHAPTERS = {
     first: "fhall",
     groups: [
       ["Blueprints", ["fwall", "fcorner", "fgate", "froof"]],
-      ["Designs", ["fhall"]],
+      ["Designs", ["fhall", "rhall"]],
     ],
   },
   plants: {
@@ -79,8 +79,8 @@ const CHAPTERS = {
         ["Single blueprints", ["straight", "curve", "switch"]],
       ],
       Junctions: [
-        ["Blueprints", ["quarter", "qone", "qring", "crossing", "hub4", "hub3", "branchoff", "branchon"]],
-        ["Designs", ["roundabout", "round3", "turnaround", "crossroads", "entrance"]],
+        ["Blueprints", ["quarter", "qone", "qring", "crossing", "hub4", "hub3"]],
+        ["Designs", ["roundabout", "round3", "turnaround", "crossroads"]],
       ],
     },
   },
@@ -95,8 +95,8 @@ const CHAPTERS = {
     first: "start",
     groups: [
       ["Station blueprints", ["start", "extra", "hall", "load", "unload", "fluid"]],
-      ["Port blueprints", ["portstop", "walkway", "walkstairs"]],
-      ["Designs", ["station", "port"]],
+      ["Port blueprints", ["branchoff", "branchon", "portstop", "walkway", "walkstairs"]],
+      ["Designs", ["station", "entrance", "port"]],
     ],
   },
   mines: {

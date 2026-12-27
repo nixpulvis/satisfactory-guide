@@ -14,7 +14,7 @@ const FOLDERS = [
     "#6db0ff",
     {
       Foundations: {
-        leg: ["Big Metal Pillar", "Holds up a walkway, a hypertube, a bridge or a skyway, 16 m."],
+        leg: ["Big Metal Pillar", "Holds up anything one foundation wide, 16 m."],
         fpillar: ["Big Metal Pillar", "Holds up four foundations of a floor. Goes on Pillar Middles and a Pillar Bottom."],
         middle: ["Big Metal Pillar", "Makes a pillar 8 m taller."],
         bottom: ["Big Pillar Support", "The foot of a pillar."],
@@ -142,8 +142,6 @@ const FOLDERS = [
         crossing: ["Railway", "Two double tracks that cross."],
         hub4: ["Hypertube Junction", "Joins four tubes inside a roundabout."],
         hub3: ["Hypertube Junction", "Joins three tubes inside a roundabout."],
-        branchoff: ["Railroad Switch Control", "Where trains leave the main line for a port."],
-        branchon: ["Railroad Switch Control", "Where trains from a port join the main line."],
       },
       Elevation: {
         flat: ["Railway", "The top of a pillar, for level track."],
@@ -161,6 +159,8 @@ const FOLDERS = [
         fluid: ["Industrial Fluid Buffer", "Loads or unloads one fluid freight platform."],
       },
       Ports: {
+        branchoff: ["Railroad Switch Control", "Where trains leave the main line for a port."],
+        branchon: ["Railroad Switch Control", "Where trains from a port join the main line."],
         portstop: ["Hypertube Entrance", "The hypertube stop of a port."],
         walkway: ["Modern Railing", "Goes over the track of one line."],
         walkstairs: ["Stairs", "Goes from the walkway down to one station."],

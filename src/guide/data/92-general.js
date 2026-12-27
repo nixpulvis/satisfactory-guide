@@ -66,7 +66,7 @@ const GENERAL = {
     size: "8 × 8 × 12 m",
     use: "Joins up to four walkways, with a lamp and a sign so you know where each one goes.",
     facts: [["Power", "Only the lamp"]],
-    how: "For three ways, put a railing across the side you don't use.",
+    how: "For three ways, put a railing across the side you don't use. It's also the way out of a floor with a Yard Edge around it.",
     parts: ["1 glass frame foundation of 1 m", "3 Painted Beams in orange, 1 m high, at the corners", "Street lamp", "Sign"],
     p: [
       ["b", 0, 0, 0, 8, 1, 8, "glassf"],
@@ -128,7 +128,7 @@ const GENERAL = {
       ["Up", "16 m, one floor"],
       ["Catwalks", "Modern Catwalks, AWESOME Shop"],
     ],
-    how: "It goes back and forth, 4 m at a time, so the next Stairs start right where these end. At the very top, add two Straight Catwalks as a landing.",
+    how: "It goes back and forth, 4 m at a time, so the next Stairs start right where these end. At the very top, add two Straight Catwalks as a landing. To get up to a Raised Floor, sink the Stairs into the ground until they end level with it.",
     parts: ["8 Catwalk Ramps, 2 m up each", "8 Straight Catwalks, for the landings", "4 metal beams, 16 m high"],
     p: [
       ...[0, 7].flatMap((x) => [0, 15].map((z) => ["b", x, 0, z, x + 1, FLOOR, z + 1, "slate"])),
@@ -185,7 +185,7 @@ const GENERAL = {
     ],
     facts: [
       ["Floor to floor", FLOOR + " m"],
-      ["First floor", "17 m up, level with a Hypertube Stop on a leg"],
+      ["First floor", "17 m up, level with a floor on Legs"],
     ],
     how: "Stamp the same pieces again above the first floor. For another floor, add one more Stairs. On uneven ground, sink the legs and the stairs so the floors stay level.",
     p: [

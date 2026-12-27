@@ -2,7 +2,6 @@ import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, clockPower, sized, slots } from "../data/3-items.js";
 import { flow, lanesOf } from "../data/4-lanes.js";
 import { BELT, BLUEPRINTS, CARRY, MW, SIZES, carried, isFluid, mark } from "../data/1-blueprints.js";
-import { UP } from "../data/6-upgrades.js";
 import { DESIGNS, EXTRA, PLAN, demand, growth, joinCounts, joinsOf, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
 import { POWER, mwText, net } from "../data/8-power.js";
 import { blueprintName, saveAs } from "../data/93-folders.js";
@@ -102,20 +101,8 @@ function drawPick() {
         return `<div class="bp${wide ? " wide" : ""}${all ? " all" : ""}" data-c="${c}"><h3>${BLUEPRINTS[c].of || BLUEPRINTS[c].name}${[...new Set(BLUEPRINTS[c].m.filter((m) => m.id).map((m) => m.k))].map((k) => icon(k)).join("")}<small>${state.alternates && !q ? plural(k.length, "alternate") : general(c) ? "General, " + kin(c).length + " items" : "Single item"}${SIZES[c] ? `, x1 to x${SIZES[c].length}` : ""}</small></h3><div>${l.map((i, n) => ((all || wide) && (!n || l[n - 1].ph !== i.ph) ? `<span class="g"><span>Phase ${i.ph}</span><button data-i="${i.id}">${i.n}</button></span>` : `<button data-i="${i.id}">${i.n}</button>`)).join("")}${!all && rest ? `<button class="more" data-x="${c}" aria-expanded="${wide}">${wide ? `Phase ${state.phase} only` : `${rest} more in other phases`}</button>` : ""}</div></div>`;
       })
       .join(""),
-    head = (z, t) => `<div class="dzh">${dz(z)}<span>${z} m, from ${DZ[z][1]}${t ? ". " + t : ""}</span></div>`,
-    up = UP.filter((i) => (q ? i.n.toLowerCase().includes(q) : !state.alternates));
-  $("blueprints-pick").innerHTML =
-    (rows ? head(32) + rows : "") +
-    (up.length
-      ? head(40) +
-        up
-          .map(
-            (i) =>
-              `<div class="bp"><h3>${BLUEPRINTS[i.c].name}${[...new Set(BLUEPRINTS[i.c].m.filter((m) => m.id).map((m) => m.k))].map((k) => icon(k)).join("")}<small>Single item, in Upgrades</small></h3><div><a href="#upgrades">${i.n}, ${num(i.o)}/min</a></div></div>`,
-          )
-          .join("")
-      : "") +
-    (q || state.alternates ? "" : head(48, "Nothing here needs it yet."));
+    head = (z, t) => `<div class="dzh">${dz(z)}<span>${z} m, from ${DZ[z][1]}${t ? ". " + t : ""}</span></div>`;
+  $("blueprints-pick").innerHTML = (rows ? head(32) + rows : "") + (q || state.alternates ? "" : head(40, "Nothing here needs it.") + head(48, "Nothing here needs it."));
   $("no-match").hidden = !!$("blueprints-pick").innerHTML;
   mark1();
 }

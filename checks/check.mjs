@@ -401,7 +401,7 @@ if (
 {
   // A piece is found by its key, thus two data files must not use the same key.
   // The designs that have a whole hypertube.
-  const TUBED = new Set([...X.CHAPTERS.track.tabs.Junctions[1][1], ...X.groupsOf("elevation").flatMap((q) => q[1]), "longsky", "farmine"]);
+  const TUBED = new Set([...X.CHAPTERS.track.tabs.Junctions[1][1], ...X.groupsOf("elevation").flatMap((q) => q[1]), "entrance", "longsky", "farmine"]);
   const keys = [X.GENERAL, X.STORE, X.STOPS, X.POWER, X.RAIL, X.PHASE2].flatMap(Object.keys);
   keys.forEach((k, i) => keys.indexOf(k) !== i && say("SAME KEY TWICE", k));
   const R = { ...X.RAIL, ...X.STORE, ...X.GENERAL, ...X.PHASE2 };
@@ -1165,6 +1165,64 @@ for (const L of [2, 3, 4]) {
   for (const f of ["chapters", "data"].flatMap((d) => fs.readdirSync(GUIDE + d).map((n) => `${d}/${n}`)))
     for (const m of fs.readFileSync(GUIDE + f, "utf8").matchAll(/href="#([\w-]+)"[^>]*?data-go="(\w+) (\w+)/g))
       if (m[2] !== "phases" && m[2] !== "blueprints" && (home[m[3]] !== m[2] || m[1] !== m[2])) say("WRONG LINK", f, m[0]);
+}
+// No chapter uses something that comes later. Only the intro (summary) looks ahead. The first band of a part can name the chapters of that part.
+// This looks at the links, at the names of the pieces and at the subjects below, in the text of each chapter and on each card with each choice.
+{
+  const html = fs
+      .readdirSync(GUIDE + "chapters")
+      .filter((f) => /^\d/.test(f))
+      .sort()
+      .map((f) => fs.readFileSync(GUIDE + "chapters/" + f, "utf8"))
+      .join("\n")
+      .replace(/<style>[^]*?<\/style>|<nav[^]*?<\/nav>/g, ""),
+    chapters = html.split(/(?=<(?:section|header) class="band[^"]*" id=")/).filter((s) => /^<(section|header)/.test(s)),
+    idOf = (s) => s.match(/id="([\w-]+)"/)[1],
+    order = chapters.map(idOf),
+    // Each id in a chapter, with the place of that chapter.
+    at = Object.fromEntries(chapters.flatMap((s, i) => [...s.matchAll(/id="([\w-]+)"/g)].map((m) => [m[1], i]))),
+    head = fs.readFileSync(GUIDE + "chapters/00-head.html", "utf8"),
+    menu = [...head.matchAll(/<div class="scroll sub" data-p="#(\w+)"[^>]*>(.*?)<\/div>/g)].map((m) => [m[1], [...m[2].matchAll(/href="#([\w-]+)"/g)].map((q) => q[1])]),
+    // The last chapter that a chapter can name: itself, or for the first band of a part the last one of that part.
+    last = (c) => Math.max(at[c], ...(menu.find(([p, l]) => p === c && l[0] !== c)?.[1] || []).map((k) => at[k])),
+    // Subjects of the guide. A word of the game that needs no explanation, such as train or storage, is not here.
+    SUBJECTS = {
+      aisle: "rows",
+      rack: "logistics",
+      balancer: "balancers",
+      pylon: "hypertubes",
+      hypertube: "hypertubes",
+      skyway: "skyways",
+      railway: "track",
+      "phase \\d": "phases",
+    },
+    names = Object.keys(X.CHAPTERS).flatMap((c) => X.groupsOf(c).flatMap((q) => q[1].map((k) => [X.PIECES[k].n, c]))),
+    // The longest names first, so that Port Walkway does not count as Walkway.
+    known = names.sort((a, b) => b[0].length - a[0].length),
+    look = (c, where, text) => {
+      for (const [, a] of text.matchAll(/href="#([\w-]+)"/g)) if (at[a] > last(c)) say("A LINK TO A LATER CHAPTER", where, a);
+      let plain = text.replace(/<[^>]*>/g, "").replace(/\s+/g, " ");
+      for (const [n, from] of known) {
+        const r = new RegExp(`\\b${n}s?\\b`, "g");
+        // A name of one word, such as Switch, can be a normal word at the start of a sentence.
+        if (n.includes(" ") && at[from] > last(c) && r.test(plain)) say("A NAME FROM A LATER CHAPTER", where, n);
+        if (n.includes(" ")) plain = plain.replace(r, "");
+      }
+      for (const [w, from] of Object.entries(SUBJECTS)) if (at[from] > last(c) && new RegExp(`\\b${w}s?\\b`, "i").test(plain)) say("A SUBJECT FROM A LATER CHAPTER", where, w);
+    },
+    // All text of a piece. p is the model.
+    words = (o) => (typeof o === "string" ? [o] : o && typeof o === "object" ? Object.entries(o).flatMap(([k, v]) => (k === "p" ? [] : words(v))) : []);
+  if (order.join() !== ["summary", ...menu.flatMap(([p, l]) => [p, ...l.filter((k) => k !== p)])].join()) say("THE MENU IS NOT IN THE ORDER OF THE CHAPTERS", order);
+  // The filter with the phases of the game is in the Blueprints chapter.
+  for (const s of chapters) if (idOf(s) !== "summary") look(idOf(s), idOf(s), s.replace(/<div class="grp ctl" id="phase-filter">.*?<\/div>/, ""));
+  for (const c in X.CHAPTERS)
+    for (const k of X.groupsOf(c).flatMap((q) => q[1])) {
+      const b = X.PIECES[k],
+        all = [b, ...(b.opts || []).flatMap(([, l], i) => l.map((v) => b.make(...b.opts.map((q, j) => (i === j ? v : q[2])))))];
+      look(c === "phase2" ? "phases" : c, b.n, [...new Set([...all.flatMap(words), ...(b.ex ? [] : words(X.saveAs(b)))])].join(" ¦ "));
+    }
+  for (const i of [...Object.values(BLUEPRINTS), ...ITEMS]) look("blueprints", i.name || i.n, i.note || "");
+  for (const id in DESIGNS) for (const s of DESIGNS[id]) look("designs", id, s.note || "");
 }
 // The frames use real beams. A beam is 1 m thick, an angled one can be the 0.8 m side of a metal beam, and a rail is thin. Each height on a card is a part of the model, at whole meters.
 {

@@ -275,10 +275,7 @@ const pieces = (id) => {
 // The Folders chapter. Each name is a link to the blueprint. A factory blueprint that comes in sizes has one link.
 const inFolder = (list) =>
   Array.isArray(list)
-    ? [
-        ...[...ITEMS, ...ALTS].filter((i) => list.includes(i.c)).map((i) => blueprintLink(blueprintName(sized(i))).replace(/ x\d<\/a>$/, `</a> x1 to x${slots(i)}`)),
-        ...UP.filter((i) => list.includes(i.c)).map((i) => `<a href="#upgrades">${blueprintName(i)}</a>`),
-      ]
+    ? [...[...ITEMS, ...ALTS].filter((i) => list.includes(i.c)).map((i) => blueprintLink(blueprintName(sized(i))).replace(/ x\d<\/a>$/, `</a> x1 to x${slots(i)}`))]
     : Object.keys(list).flatMap((k) => (PIECES[k].flip ? ["Right", "Left"].map((q) => blueprintLink(`${PIECES[k].n} ${q}`)) : [blueprintLink(PIECES[k].n)]));
 $("folder-list").innerHTML = FOLDERS.map(
   ([part, color, code, subs]) =>

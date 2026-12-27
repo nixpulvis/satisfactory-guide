@@ -865,7 +865,7 @@ const RAILS = {
       ["Radius", "48 m or more"],
       ["Unlocks at", "Tier 6"],
     ],
-    how: "Use it to line up with a junction or a port, or to go around something in the way. Two in a row move the line 16 m.",
+    how: "Use it to line up with a junction, or to go around something in the way. Two in a row move the line 16 m.",
     parts: ["2 railways", floor(...sway(40, 8, 8)), "Hypertube support on a Painted Beam of 8 m"],
     p: [...pcs(...sway(40, 8, 8)), tube(sway(40, 8, 8, [0])[0]), ...post(20, 12, 1, (Math.asin(20 / 52) * 180) / Math.PI)],
     l: [],
@@ -907,7 +907,7 @@ const RAILS = {
       ["Hypertube", "2 ways along the track, 1 to the side"],
       ["Unlocks at", "Tier 6"],
     ],
-    how: "Draw a tube from the side opening down to the Hypertube Stop from the hypertube chapter. Leave at least 2 foundations between them, so it isn't too steep. Turn the piece around for a stop on the other side. For a port, drag the tube straight to the Port Hypertube Stop.",
+    how: "Draw a tube from the side opening down to a Hypertube Stop. Leave at least 2 foundations between them, so it isn't too steep. Turn the piece around for a stop on the other side.",
     parts: [
       "2 railways of 40 m",
       "1 hypertube junction",

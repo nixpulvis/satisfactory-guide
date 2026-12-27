@@ -168,7 +168,7 @@ const around = (W, D, y) => ({
         [SHOP, "Windowed Walls and Structural Beam Pack"],
         ["Unlocks at", "Tier 4"],
       ],
-      how: "The wall stands 1 m in from the edge, so the pillars and the beam stick out. Windows need silica, so use plain walls until you have quartz.",
+      how: "The wall stands 1 m in from the edge, so the pillars and the beam stick out. The pillars line up with the ones of a Floor Base below. Windows need silica, so use plain walls until you have quartz.",
       heights: [
         ["Concrete", 0, 4, 12, 1],
         ["Windows", 4, 12, 12, 1.2],
@@ -319,7 +319,7 @@ const around = (W, D, y) => ({
         [SHOP, "Road Barrier, Street Light and Structural Beam Pack"],
         ["Unlocks at", "Tier 4"],
       ],
-      how: 'The top is level with your floor. For a deeper drop, see <a href="#foundations">Foundations</a>. For a way out, use a Walkway Crossing instead.',
+      how: 'The top is level with your floor. For a deeper drop, see <a href="#foundations">Foundations</a>. For a way out, leave a gap of 8 m.',
       parts: [`2 foundations, 4 m high, ${PAINTED}`, "4 Road Barriers", "Painted Beam in orange, sunk into the outer edge", "Street lamp"],
       p: [
         ["b", 0, 0, 0, 8, 4, 8, "path"],
@@ -428,7 +428,7 @@ const around = (W, D, y) => ({
         cx: 36,
         cy: 6,
         cz: 24,
-        use: 'The six generators of the <a href="#plants" data-go="plants fuelplant ">Fuel Plant</a>, with a finished edge around them. It works the same around any open floor: a mine, a sink, or the ground next to a station.',
+        use: 'The six generators of the <a href="#plants" data-go="plants fuelplant ">Fuel Plant</a>, with a finished edge around them. It works the same around any open floor.',
         uses: [
           [6, "Fuel Generator"],
           [13, "Yard Edge"],
