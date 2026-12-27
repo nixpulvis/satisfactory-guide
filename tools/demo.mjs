@@ -127,7 +127,8 @@ for (let x = -20; x <= 20; x += 8)
     build("Foundation_8x1_01", [x, 0.5, z], paint("Concrete"));
     if (z > -8) build("Foundation_8x1_01", [x, HIGH - 0.5, z]);
   }
-for (const x of [-23, 23]) for (const z of [-7, 23]) for (let y = 3; y < 12; y += 4) build("Pillar_Small_Metal", [x, y, z]);
+// They stand in the lower floor and end below the upper one, a little inside the edges, so that no two faces are at the same place.
+for (const x of [-22.5, 22.5]) for (const z of [-6.5, 22.5]) for (let y = 2; y < 12; y += 4) build("Pillar_Small_Metal", [x, y, z]);
 
 // Lower floor: 60 ore a minute become 60 ingots, and those become 30 plates and 15 rods.
 const y = LOW + BELT;
@@ -158,6 +159,7 @@ belt([8, y, 13], [8, y, 21]);
 const up = HIGH + BELT;
 lift(-13, 21, y, up);
 lift(8, 21, y, up);
+for (const x of [-13, 8]) build("FoundationPassthrough_Lift", [x, HIGH - 0.5, 21], { mSnappedBuildingThickness: property("FloatProperty", 100) });
 belt([8, up, 21], [8, up, 19]);
 splitter(8, up, 17);
 belt([6, up, 17], [3.5, up, 17], [3.5, up, 12]);
@@ -167,7 +169,7 @@ belt([3.5, up, 2], [3.5, up, -1], [6, up, -1]);
 belt([12.5, up, 2], [12.5, up, -1], [10, up, -1]);
 merger(8, up, -1);
 belt([8, up, -3], [8, up, -5], [-8, up, -5], [-8, up, 0]);
-belt([-13, up, 21], [-17, up, 21], [-17, up, -5], [-12, up, -5], [-12, up, 0]);
+belt([-13, up, 21], [-13, up, 18], [-17, up, 18], [-17, up, -5], [-12, up, -5], [-12, up, 0]);
 const assembler = machine("AssemblerMk1", "IronPlateReinforced", [-10, HIGH, 8]);
 belt([-10, up, 16], [-10, up, 18], [-5, up, 18]);
 build("StorageContainerMk1", [0, HIGH, 18], {}, { turns: 1 });
