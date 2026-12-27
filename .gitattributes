@@ -1,0 +1,3 @@
+# Files of the game. Git must not change a byte of them.
+*.sbp binary
+*.sbpcfg binary

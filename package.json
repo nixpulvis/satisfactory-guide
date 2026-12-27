@@ -8,8 +8,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "check": "node checks/check.mjs",
+    "check": "node checks/check.mjs && node checks/variants.mjs",
     "test": "npm run check && npm run build && node tools/browser-test.mjs",
+    "blueprints": "node tools/blueprints.mjs",
     "update-library": "node tools/update-library.mjs",
     "format": "prettier --write src tools vite.config.js"
   },

@@ -36,9 +36,13 @@ const minus = (a, b) => a.map((v, i) => v - b[i]),
 export const connectors = (b) => connectorsOf(b.type).map((c) => ({ ...c, at: placed(b, c.at), way: turned(b.rotation, c.way) }));
 
 /** Each factory blueprint of the guide as an item, with one for each size. */
-export const factoryItems = () => [...ITEMS, ...ALTS].flatMap((it) => (SIZES[it.c] ? Array.from({ length: slots(it) }, (_, i) => sized(it, i + 1)) : [it]));
+const FACTORY_ITEMS = [...ITEMS, ...ALTS].flatMap((it) => (SIZES[it.c] ? Array.from({ length: slots(it) }, (_, i) => sized(it, i + 1)) : [it]));
+export const factoryItems = () => FACTORY_ITEMS;
 
-/** The blueprint of an item of the guide (an entry of ITEMS or ALTS, or one that sized made smaller). */
+/**
+ * The blueprint of an item of the guide (an entry of ITEMS or ALTS, or one that sized made smaller).
+ * Each machine also has its slot in the layout, and flows: how much goes through each of its connectors. For a pipe that is only 1.
+ */
 export function toBlueprint(it) {
   const layout = BLUEPRINTS[it.c],
     depth = layout.size ?? 32,
@@ -75,7 +79,7 @@ export function toBlueprint(it) {
       const joint = m.k === "s" || m.k === "m",
         b = joint
           ? add(m.k === "s" ? "ConveyorAttachmentSplitter" : "ConveyorAttachmentMerger", [m.x, HIGH[m.d] + BELT, m.z])
-          : add(MACHINE[m.k], [m.x, HIGH[m.d], m.z], { recipeClass: recipeClass(it.s[m.id][0]), recipe: it.s[m.id][0], clock: clock(it.s[m.id]) });
+          : add(MACHINE[m.k], [m.x, HIGH[m.d], m.z], { recipeClass: recipeClass(it.s[m.id][0]), recipe: it.s[m.id][0], clock: clock(it.s[m.id]), slot: m.id, flows: {} });
       return { b, joint, d: m.d, x: m.x, z: m.z, w: m.w / 2, l: m.l / 2, uses: [] };
     });
   const poles = parts.m.filter((m) => m.k === "p").map((m) => add("PowerPoleMk1", [m.x, HIGH[m.d], m.z]));
@@ -202,6 +206,8 @@ export function toBlueprint(it) {
     q.b = add(beltType(q.flow).replace("Belt", "Lift"), [q.x, y[0], q.z], { rotation, top: [0, y[1] - y[0], 0], ...(top && { topTurn: quarter(top) }), ends: [] });
     q.ends.forEach((e, i) => ((e.b = q.b), (e.name = "ConveyorAny" + i)));
   }
+  for (const { flow, ends: two } of [...belts, ...lifts]) for (const e of two) if (e.joint && e.box.b.flows) e.box.b.flows[e.joint.name] = flow;
+  for (const n of nodes) if (n.joint) n.box.b.flows[n.joint.name] = 1;
   for (const e of ends) {
     if (e.mate && !e.last) link(e.b, e.name, e.mate.b, e.mate.name);
     if (!e.joint) continue;

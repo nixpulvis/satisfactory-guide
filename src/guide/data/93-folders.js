@@ -3,6 +3,7 @@ import { isFluid } from "./2-recipes.js";
 import { late } from "../late.js";
 import { lanesOf } from "./4-lanes.js";
 import { product } from "./35-alternates.js";
+import VERSIONS from "./versions.json" with { type: "json" };
 
 // How to save each blueprint in the game: its folder, name, description, icon and color. The cards and the Folders chapter use this.
 // [category, icon color, color code, { subcategory: blueprints }]. The categories are the parts of the guide.
@@ -219,7 +220,7 @@ const saveAs = (b, side) => {
           : b.facts.filter((q) => q[0].startsWith("Lane ")).map(([lane, v]) => `${lane}, ${v.replace(/ ?<.*/, "")}`);
       return {
         name: made ? blueprintName(b) : b.n + (side ? " " + side : ""),
-        text: [...(made ? [] : [list[k][1]]), ...lanes, `Designer: Mk.${mk}`, `Version: ${b.ver ?? 1}`],
+        text: [...(made ? [] : [list[k][1]]), ...lanes, `Designer: Mk.${mk}`, `Version: ${(made && VERSIONS[blueprintName(b)]) || 1}`],
         folder: `${part} / ${sub}`,
         icon: made ? product(b) : list[k][0],
         color,

@@ -1,9 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { zipSync } from "fflate";
-import { writeBlueprint } from "satisfactory-blueprint-viewer/blueprint";
 import { defineConfig } from "vite";
-import { factoryItems, toBlueprint } from "./tools/to-blueprint.mjs";
 
 const GUIDE = path.join(import.meta.dirname, "src/guide");
 const chapters = () =>
@@ -63,23 +61,11 @@ function blueprints() {
   };
 }
 
-/** The download in the intro: all factory blueprints as files for the game. Each build makes it from the layouts, so the two are always the same. */
+/** The download in the intro: the files in blueprints/factory, side by side as in the folder of the game. */
 function download() {
   const NAME = "factory-blueprints.zip",
-    zip = () =>
-      // The game keeps the files of a session side by side in one folder.
-      zipSync(
-        Object.fromEntries(
-          factoryItems().flatMap((it) => {
-            const blueprint = toBlueprint(it),
-              { sbp, sbpcfg } = writeBlueprint(blueprint);
-            return [
-              [blueprint.name + ".sbp", sbp],
-              [blueprint.name + ".sbpcfg", sbpcfg],
-            ];
-          }),
-        ),
-      );
+    DIR = path.join(import.meta.dirname, "blueprints/factory"),
+    zip = () => zipSync(Object.fromEntries(fs.readdirSync(DIR).map((f) => [f, new Uint8Array(fs.readFileSync(path.join(DIR, f)))])));
   return {
     name: "download",
     configureServer(server) {
