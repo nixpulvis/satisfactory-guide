@@ -1,5 +1,6 @@
 // Checks the numbers and the layouts. It does not need a browser. Run it with: npm run check
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
+import { problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
 import * as m0 from "../src/guide/data/1-blueprints.js";
 import * as m1 from "../src/guide/data/2-recipes.js";
 import * as m2 from "../src/guide/data/3-items.js";
@@ -165,20 +166,20 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
   if (poles * 4 - (poles - 1) * 2 < busy + 2) say("TOO FEW POLES", id, poles, "poles for", busy, "machines");
   const q = X.CARRY[id];
   if (c.b.length !== q.b.length || c.l.length !== q.l.length) say("CARRY LENGTH", id, c.b.length, q.b.length, c.l.length, q.l.length);
-  // Fluids stay on the floor. A pipe can only go up to level 3, to get over a different pipe. Two pipes on one level must not cross.
+  // Fluids stay on the floor. A pipe can only go up to level 7, to get over a different pipe. Two pipes on one level must not cross.
   // In a blueprint with a pipe, no belt is on the floor: a belt comes from above, and each lift is right on its machine.
   {
     if (c.b.some((b) => b.at(-1) === "pipe")) {
       if (c.b.some((b) => b[0] === 0 && b.at(-1) !== "pipe") || c.m.some((m) => /^[sm]$/.test(m.k) && m.d === 0)) say("BELT ON THE FLOOR WITH A PIPE", id);
       const on = (x, z) => c.m.some((m) => MW[m.k] && m.d === 0 && Math.abs(Math.max(Math.abs(x - m.x) - m.w / 2, Math.abs(z - m.z) - m.l / 2) - 1) < 1e-6);
       c.l.forEach(([x, z, f = 0, t = 1, p]) => p !== "pipe" && (f === 0 || t === 0) && !on(x, z) && say("LIFT NOT ON A MACHINE", id, x, z));
-      const under = c.b.some((b) => b[0] === 3) && !c.b.some((b) => b[0] === 0 && b.at(-1) === "pipe" && b[1][1] === S - 6);
+      const under = c.b.some((b) => b[0] === 7) && !c.b.some((b) => b[0] === 0 && b.at(-1) === "pipe" && b[1][1] === S - 6);
       if (under) say("PIPE UP FOR NOTHING", id);
     }
     const G = [];
     c.b.forEach(([d, ...q], i) => {
       if (q.at(-1) !== "pipe") return;
-      if (d !== 0 && d !== 3) say("PIPE TOO HIGH", id, i);
+      if (d !== 0 && d !== 7) say("PIPE TOO HIGH", id, i);
       const p = q.slice(0, -1);
       for (let k = 1; k < p.length; k++) G.push([d, p[k - 1], p[k]]);
     });
@@ -1398,5 +1399,12 @@ for (const all of [X.GENERAL, X.STORE, X.STOPS, X.RAIL])
   const twice = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
   if (twice.length) say("SAME NAME TWICE", twice);
 }
+// Each factory blueprint is also a file for the game: each belt and pipe ends at a real connector of its machine, and each item of a recipe has one.
+for (const it of [...ITEMS, ...X.ALTS])
+  try {
+    problemsOf(toBlueprint(X.sized(it))).forEach((p) => say("NOT RIGHT IN THE GAME", it.id, p));
+  } catch (e) {
+    say("CAN'T BE BUILT IN THE GAME", it.id, it.c, e.message);
+  }
 console.log(COUNT + " items, " + X.ALTS.length + " alternates, " + Object.keys(BLUEPRINTS).length + " blueprints, problems " + bad);
 process.exit(bad ? 1 : 0);

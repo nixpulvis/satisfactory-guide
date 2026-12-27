@@ -52,6 +52,10 @@ To try a change of the library that is not on GitHub, clone it next to this fold
 
 Put the `.sbp` file, and the `.sbpcfg` file with the same name, in `public/blueprints`. Folders are the groups in the list: `Category/Subcategory/NAME.sbp`. Then build. The viewer lists them (but not `Demo`, which it shows when it opens), and `viewer.html?blueprint=Category/Subcategory/NAME` opens one directly.
 
+## Files for the game
+
+`node tools/blueprints.mjs out` writes all factory blueprints of the guide as `.sbp` and `.sbpcfg` files, and `node tools/blueprints.mjs out "Iron Plate"` only those with that name. `tools/to-blueprint.mjs` puts each belt and pipe at the real connector of its machine, and `npm run check` makes each blueprint and checks each connection. Nobody has opened these files in the game yet.
+
 ## The demo
 
 The viewer starts with `public/blueprints/Demo.sbp`. `node tools/demo.mjs` makes it. To show a different one, replace `Demo.sbp` and `Demo.sbpcfg` with files from the game.

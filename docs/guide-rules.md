@@ -290,8 +290,17 @@ The names of the sources are in brackets. The files are those of the public modd
 - A Mk.2 miner uses 15 MW, a water extractor 20 MW and an oil extractor 40 MW. (wiki)
 - Three water extractors supply eight coal generators.
 
+### Files for the game
+- The owner wants to test the blueprints in the game as files, and later to use the files themselves as the reference of the guide, without code for each blueprint.
+- `tools/to-blueprint.mjs` makes a file from a layout. The connectors are measured in blueprints from the game. If the connectors of a machine do not fit a layout, change the layout.
+- The Refinery: seen from its input side, the pipes are on the left and the belts on the right, thus on opposite sides of the back too. The guide had it as a mirror image before 2026-12-27.
+- A bend of a belt has a radius of at least 2 m, so two bends in a row need 4 m between them.
+- Two junctions need more than 2 m between them. The pipe that crosses a different one goes up 3 m.
+
 ## Not tested in the game
 
+- The files of the factory blueprints (`tools/blueprints.mjs`): if the game loads them, and if the belts, the pipes and the power work at once.
+- If a lift goes through the upper floor without a floor hole.
 - The height of the coal blueprint. It is exactly 32 m.
 - If a support snaps to a floor from below.
 - The Skyway Entry and the Skyway Exit: if three lifts fit side by side (six in the Double ones), and if Auto Connect joins them to the deck and to the aisle.

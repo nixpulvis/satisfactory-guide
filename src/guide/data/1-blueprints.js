@@ -2,7 +2,7 @@ import { machinePower } from "satisfactory-blueprint-viewer/plan";
 import { RC, isFluid, makes } from "./2-recipes.js";
 
 // Units are meters. x runs along the belts, z runs front to back.
-// Level 0 is the lower deck (y=1). Level 1 is the upper deck (y=12). Level 2 is a belt level between them (y=6). Level 3 (y=3) is only for a pipe that goes over a different pipe. Level 4 (y=5) is only for the upper openings of a train platform.
+// Level 0 is the lower deck (y=1). Level 1 is the upper deck (y=12). Level 2 is a belt level between them (y=6). Level 7 (y=4) is only for a pipe that goes over a different pipe: two junctions need 2 m, and the pipe between them 1 m. Level 4 (y=5) is only for the upper openings of a train platform.
 // Fluids always go on the floor, because each meter up costs head lift. The openings of the machines are the real ones, from the public modding project.
 // The name of a blueprint is the machine that makes the product. If there is more than one version, put a word before it.
 // Machine kinds: e = smelter, f = foundry, c = constructor, a = assembler, n = manufacturer, r = refinery, b = blender, s = splitter, m = merger, p = power pole.
@@ -10,7 +10,7 @@ import { RC, isFluid, makes } from "./2-recipes.js";
 const MACHINE = { e: "SmelterMk1", f: "FoundryMk1", c: "ConstructorMk1", a: "AssemblerMk1", n: "ManufacturerMk1", r: "OilRefinery", b: "Blender" },
   // The power of each machine at 100%.
   MW = Object.fromEntries(Object.entries(MACHINE).map(([k, type]) => [k, machinePower(type)])),
-  HIGH = [1, 12, 6, 3, 5, 18, 24];
+  HIGH = [1, 12, 6, 3, 5, 18, 24, 4];
 const con = (id, d, x, z) => ({ id, k: "c", d, x, z, w: 8, l: 10, h: 8.5 });
 const asm = (id, d, x, z) => ({ id, k: "a", d, x, z, w: 9, l: 16, h: 11 });
 const spl = (d, x, z) => ({ k: "s", d, x, z, w: 4, l: 4, h: 2 }),
@@ -56,17 +56,17 @@ const asmRow = (n) => ({
   w: 16 * n,
   deck: [24, 32],
   note: (n > 1 ? "Two assemblers" : "One assembler") + " with a lane for each part. The upper deck is only one foundation deep, because an assembler is too tall to fit under it.",
-  m: upto(n, 16, (x, i) => [asm("a" + (i + 1), 0, x + 7.5, 16), spl(0, x + 5.5, 2), spl(0, x + 13, 30), mer(1, x + 7.5, 30), pole(0, x + 1.5, 16)]).flat(),
+  m: upto(n, 16, (x, i) => [asm("a" + (i + 1), 0, x + 7.5, 16), spl(0, x + 5.5, 2), spl(0, x + 13.5, 30), mer(1, x + 7.5, 30), pole(0, x + 1.5, 16)]).flat(),
   b: [
     [0, [0, 2], [3.5, 2]],
     ...upto(n, 16, (x) => [0, [x + 7.5, 2], [x + 16 + (x + 16 < 16 * n ? 3.5 : 0), 2]]),
-    [0, [0, 30], [11, 30]],
-    ...upto(n, 16, (x) => [0, [x + 15, 30], [x + 16 + (x + 16 < 16 * n ? 11 : 0), 30]]),
+    [0, [0, 30], [11.5, 30]],
+    ...upto(n, 16, (x) => [0, [x + 15.5, 30], [x + 16 + (x + 16 < 16 * n ? 11.5 : 0), 30]]),
     [1, [0, 30], [5.5, 30]],
     ...upto(n, 16, (x) => [1, [x + 9.5, 30], [x + 16 + (x + 16 < 16 * n ? 5.5 : 0), 30]]),
     ...upto(n, 16, (x) => [
       [0, [x + 5.5, 4], [x + 5.5, 8]],
-      [0, [x + 13, 28], [x + 13, 5], [x + 9.5, 5], [x + 9.5, 8]],
+      [0, [x + 13.5, 28], [x + 13.5, 5], [x + 9.5, 5], [x + 9.5, 8]],
       [1, [x + 7.5, 26], [x + 7.5, 28]],
     ]).flat(),
   ],
@@ -261,8 +261,8 @@ const BLUEPRINTS = {
       [0, [14, 7], [6, 7], [6, 10]],
       [0, [18, 7], [26, 7], [26, 10]],
       [0, [26, 20], [26, 27], [24, 27]],
-      [0, [14, 27], [13, 27]],
-      [1, [12, 26], [12, 23], [10, 23], [10, 20]],
+      [0, [14, 27], [11, 27]],
+      [1, [10, 26], [10, 20]],
       [1, [16, 20], [16, 4], [21.5, 4], [21.5, 8]],
       [1, [8, 4], [8, 1.2], [25.5, 1.2], [25.5, 8]],
       [1, [23.5, 24], [23.5, 28]],
@@ -272,7 +272,7 @@ const BLUEPRINTS = {
     l: [
       [6, 21],
       [16, 21],
-      [12, 27],
+      [10, 27],
     ],
   },
   parts: asmRow(2),
@@ -284,22 +284,22 @@ const BLUEPRINTS = {
     note: "Three refineries on one crude oil pipe. The residue goes out through a pipe at the back.",
     m: [
       ...[5.5, 16, 26.5].map((x, i) => ({ id: "r" + (i + 1), k: "r", d: 0, x, z: 13, w: 10, l: 22, h: 30 })),
-      ...[7.5, 18, 28.5].map((x) => mer(1, x, 30)),
+      ...[3.5, 14, 24.5].map((x) => mer(1, x, 30)),
       pole(0, 5.5, 26.5),
       pole(0, 21, 26.5),
     ],
     b: [
       [0, [0, 1], [32, 1], "pipe"],
       [0, [0, 30], [32, 30], "pipe"],
-      ...[3.5, 14, 24.5].map((x) => [0, [x, 24], [x, 30], "pipe"]),
-      ...[3.5, 14, 24.5].map((x) => [0, [x, 1], [x, 2], "pipe"]),
-      ...[7.5, 18, 28.5].map((x) => [1, [x, 26], [x, 28]]),
-      [1, [0, 30], [5.5, 30]],
-      [1, [9.5, 30], [16, 30]],
-      [1, [20, 30], [26.5, 30]],
-      [1, [30.5, 30], [32, 30]],
+      ...[7.5, 18, 28.5].map((x) => [0, [x, 24], [x, 30], "pipe"]),
+      ...[7.5, 18, 28.5].map((x) => [0, [x, 1], [x, 2], "pipe"]),
+      ...[3.5, 14, 24.5].map((x) => [1, [x, 26], [x, 28]]),
+      [1, [0, 30], [1.5, 30]],
+      [1, [5.5, 30], [12, 30]],
+      [1, [16, 30], [22.5, 30]],
+      [1, [26.5, 30], [32, 30]],
     ],
-    l: [7.5, 18, 28.5].map((x) => [x, 25]),
+    l: [3.5, 14, 24.5].map((x) => [x, 25]),
   },
   mixed: {
     name: "Belt and Pipe Refinery",
@@ -309,7 +309,7 @@ const BLUEPRINTS = {
     m: [
       ...[9, 19].map((z, i) => ({ id: "r" + (i + 1), k: "r", d: 0, x: 17, z, w: 22, l: 10, h: 30 })),
       spl(2, 2, 2),
-      spl(2, 2, 7),
+      spl(2, 2, 11),
       mer(1, 24, 30),
       mer(1, 29, 30),
       pole(0, 31, 4.6),
@@ -317,26 +317,26 @@ const BLUEPRINTS = {
     ],
     b: [
       [2, [4, 2], [32, 2]],
-      [2, [2, 4], [2, 5]],
-      [2, [2, 9], [2, 17], [4, 17]],
+      [2, [2, 4], [2, 9]],
+      [2, [2, 13], [2, 21], [4, 21]],
       [0, [0, 2], [32, 2], "pipe"],
-      [0, [2, 2], [2, 21], [6, 21], "pipe"],
-      [0, [2, 11], [6, 11], "pipe"],
-      [1, [29, 8], [29, 28]],
-      [2, [29, 18], [29, 25], [25, 25]],
+      [0, [2, 2], [2, 17], [6, 17], "pipe"],
+      [0, [2, 7], [6, 7], "pipe"],
+      [1, [29, 12], [29, 28]],
+      [2, [29, 22], [29, 25], [25, 25]],
       [1, [24, 26], [24, 28]],
-      [0, [28, 11], [31, 11], [31, 30], "pipe"],
-      [0, [28, 21], [31, 21], "pipe"],
+      [0, [28, 7], [31, 7], [31, 30], "pipe"],
+      [0, [28, 17], [31, 17], "pipe"],
       [0, [0, 30], [32, 30], "pipe"],
       [1, [0, 30], [22, 30]],
       [1, [26, 30], [27, 30]],
       [1, [31, 30], [32, 30]],
     ],
     l: [
-      [5, 7, 2, 0],
-      [5, 17, 2, 0],
-      [29, 7],
-      [29, 17, 0, 2],
+      [5, 11, 2, 0],
+      [5, 21, 2, 0],
+      [29, 11],
+      [29, 21, 0, 2],
       [24, 25, 2, 1],
     ],
   },
@@ -372,7 +372,7 @@ const BLUEPRINTS = {
     name: "Blender",
     lanes: { belt: [3, 4], pipe: [1, 2], out: 7 },
     deck: [24, 32],
-    note: "One blender. The pipes run along the floor, and the belts come in above them, with a lift right on the machine. One pipe rises 2 m, only to cross the pipe that goes out.",
+    note: "One blender. The pipes run along the floor, and the belts come in above them, with a lift right on the machine. One pipe rises 3 m, only to cross the pipe that goes out.",
     m: [{ id: "b1", k: "b", d: 0, x: 16, z: 14, w: 16, l: 18, h: 15 }, spl(2, 7, 2), spl(2, 2, 30), mer(1, 30, 30), pole(0, 30, 6), pole(0, 12, 28)],
     b: [
       [2, [0, 2], [5, 2]],
@@ -383,8 +383,7 @@ const BLUEPRINTS = {
       [0, [0, 2], [32, 2], "pipe"],
       [0, [4, 2], [4, 16], [8, 16], "pipe"],
       [0, [0, 30], [32, 30], "pipe"],
-      [0, [6, 30], [6, 28], "pipe"],
-      [3, [6, 28], [6, 24], "pipe"],
+      [7, [6, 30], [6, 24], "pipe"],
       [0, [6, 24], [6, 20], [8, 20], "pipe"],
       [2, [26, 16], [30, 16], [30, 23]],
       [1, [30, 25], [30, 28]],
@@ -395,8 +394,8 @@ const BLUEPRINTS = {
     l: [
       [7, 8, 2, 0],
       [7, 12, 2, 0],
-      [6, 28, 0, 3, "pipe"],
-      [6, 24, 3, 0, "pipe"],
+      [6, 30, 0, 7, "pipe"],
+      [6, 24, 7, 0, "pipe"],
       [25, 16, 0, 2],
       [30, 24, 2, 1],
     ],
@@ -525,7 +524,7 @@ const CARRY = {
     l: ["in n1 2", "in n1 3", "out n1"],
   },
   blend: {
-    b: ["L3", "L3", "in b1 0", "L4", "in b1 1", "pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "out b1", "out b1", "O", "pipe", "pipe"],
+    b: ["L3", "L3", "in b1 0", "L4", "in b1 1", "pipe", "pipe", "pipe", "pipe", "pipe", "out b1", "out b1", "O", "pipe", "pipe"],
     l: ["in b1 0", "in b1 1", "pipe", "pipe", "out b1", "out b1"],
   },
   rotor2: {
@@ -586,7 +585,9 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
     Q = c.size || 32,
     ways = { belt: [1, 2, 3, 4], pipe: [1], out: 2, ...c.lanes },
     b = [],
-    k = [];
+    k = [],
+    // A pipe that goes up has an end on both of its levels.
+    rises = c.l.flatMap(([x, z, from, to, pipe]) => (pipe ? [from, to].map((d) => [d, [x, z], "pipe"]) : []));
   c.j = [];
   K.j = [];
   const join = (to, part, flow) => (c.j.push({ to, part }), K.j.push(flow));
@@ -600,7 +601,7 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
     if (flow === "O" && x0 === 0) return join(-1, q, flow);
     if (pipe && x0 === 0 && x1 === W) {
       // The places where the pipe has a branch.
-      const tees = c.b.flatMap((o) => (o !== q && o.at(-1) === "pipe" && o[0] === d ? o.filter(Array.isArray).filter((e) => e[1] === z) : [])).map((e) => e[0]),
+      const tees = [...c.b, ...rises].flatMap((o) => (o !== q && o.at(-1) === "pipe" && o[0] === d ? o.filter(Array.isArray).filter((e) => e[1] === z) : [])).map((e) => e[0]),
         n = z <= 2 ? 1 : z === Q - 2 ? 2 : 7,
         input = ways.pipe.includes(n),
         at = (input ? Math.max : Math.min)(...tees),
