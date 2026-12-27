@@ -171,8 +171,8 @@ merger(8, up, -1);
 belt([8, up, -3], [8, up, -5], [-8, up, -5], [-8, up, 0]);
 belt([-13, up, 21], [-13, up, 18], [-17, up, 18], [-17, up, -5], [-12, up, -5], [-12, up, 0]);
 const assembler = machine("AssemblerMk1", "IronPlateReinforced", [-10, HIGH, 8]);
-belt([-10, up, 16], [-10, up, 18], [-5, up, 18]);
-build("StorageContainerMk1", [0, HIGH, 18], {}, { turns: 1 });
+belt([-10, up, 16], [-10, up, 19], [-8, up, 19]);
+build("StorageContainerMk1", [-3, HIGH, 19], {}, { turns: 1 });
 
 // Power: a line of poles on each floor, and one cable up.
 const pole = (x, floor, z) => joins(build("PowerPoleMk2", [x, floor, z]), x, floor + 7.6, z);

@@ -126,7 +126,7 @@ function show(b: Blueprint) {
   const mark = x === z && z === up ? [32, 40, 48].indexOf(x) + 1 : 0;
   $("designer").replaceChildren(
     ...(mark ? [el("span", `Blueprint Mk.${mark}`, { class: `dz dz${mark}` })] : []),
-    el("span", `${x} × ${z} × ${up} m${mark ? `, ${b.designer[0]} × ${b.designer[1]} foundations` : " (width × depth × height)"}`),
+    el("span", mark ? `${b.designer[0]} × ${b.designer[1]} foundations, ${up} m high` : `${x} × ${z} × ${up} m (width × depth × height)`),
   );
   viewer.show({
     key: b.name,
