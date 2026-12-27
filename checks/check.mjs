@@ -110,7 +110,9 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
     slab = ["slab", 11, 12, 0, WD, z0, z1];
   B.forEach((a, i) => {
     if (a[3] < -1e-6 || a[4] > WD + 1e-6 || a[5] < -1e-6 || a[6] > S + 1e-6 || a[2] > S) say("OUT", id, a);
-    if (a[1] === 12 && a[5] < z0 - 1e-6 && a[0] !== "pipe") say("NOFLOOR", id, a);
+    // A straight belt can go through the air from the top of a lift to the deck.
+    const air = a[0].startsWith("belt") && c.l.some(([x, z]) => x === (a[3] + a[4]) / 2 && z + 1 === a[5]) && a[6] > z0;
+    if (a[1] === 12 && a[5] < z0 - 1e-6 && a[0] !== "pipe" && !air) say("NOFLOOR", id, a);
     for (const b of [...B.slice(i + 1), slab]) if (a[0] !== b[0] && !(b[0] === "slab" && a[0].startsWith("lift")) && hit(a, b)) say("HIT", id, a, b);
   });
   // A Mk.1 power pole has 4 connections. Each machine uses one, each link between two poles uses two, and the blueprint needs one in and one out.
@@ -119,8 +121,16 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
   if (poles * 4 - (poles - 1) * 2 < busy + 2) say("TOO FEW POLES", id, poles, "poles for", busy, "machines");
   const q = X.CARRY[id];
   if (c.b.length !== q.b.length || c.l.length !== q.l.length) say("CARRY LENGTH", id, c.b.length, q.b.length, c.l.length, q.l.length);
-  // Fluids stay on the floor. A pipe can only go up to level 3, to get over a belt or a different pipe. Two pipes on one level must not cross.
+  // Fluids stay on the floor. A pipe can only go up to level 3, to get over a different pipe. Two pipes on one level must not cross.
+  // In a blueprint with a pipe, no belt is on the floor: a belt comes from above, and each lift is right on its machine.
   {
+    if (c.b.some((b) => b.at(-1) === "pipe")) {
+      if (c.b.some((b) => b[0] === 0 && b.at(-1) !== "pipe") || c.m.some((m) => /^[sm]$/.test(m.k) && m.d === 0)) say("BELT ON THE FLOOR WITH A PIPE", id);
+      const on = (x, z) => c.m.some((m) => MW[m.k] && m.d === 0 && Math.abs(Math.max(Math.abs(x - m.x) - m.w / 2, Math.abs(z - m.z) - m.l / 2) - 1) < 1e-6);
+      c.l.forEach(([x, z, f = 0, t = 1, p]) => p !== "pipe" && (f === 0 || t === 0) && !on(x, z) && say("LIFT NOT ON A MACHINE", id, x, z));
+      const under = c.b.some((b) => b[0] === 3) && !c.b.some((b) => b[0] === 0 && b.at(-1) === "pipe" && b[1][1] === S - 6);
+      if (under) say("PIPE UP FOR NOTHING", id);
+    }
     const G = [];
     c.b.forEach(([d, ...q], i) => {
       if (q.at(-1) !== "pipe") return;

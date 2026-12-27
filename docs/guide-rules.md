@@ -73,7 +73,7 @@ Read this before you change the guide. These are the decisions that the owner of
 
 ### Layout
 - Label the lanes `Lane N: Item In` or `Lane N: Item Out`. A lane number always means the same place.
-- Fluids are always on the floor, because that needs the least head lift.
+- Fluids are always on the floor, because that needs the least head lift. The owner asked for this in each blueprint with a fluid (2026-12-27): no belt is on the floor there. The belts come in above the pipes, and each lift is right on the opening of its machine. `check.mjs` looks at this. The only pipe that rises is in the Blender: lane 2 has to cross the pipe of lane 7, because a row has three pipes that go all the way through. It goes up 2 m for that.
 - Use the real parts of the game, with their real sizes. Do not guess the shape of a part. Look it up.
 - Curves stay inside a blueprint. The connection between two blueprints is straight.
 
