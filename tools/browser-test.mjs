@@ -43,6 +43,23 @@ await Promise.all([
     await page.locator("#blueprints-view").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     check("guide: draws a model", (await colors(page, "#blueprints-view canvas")) > 20);
+    // Copies in a row, up to the fastest belt.
+    const more = page.locator('#copies [aria-label="In a row: more"]'),
+      picture = () => page.locator("#blueprints-view canvas").evaluate((c) => c.toDataURL()),
+      single = await picture();
+    await more.click();
+    await page.waitForTimeout(300);
+    check("guide: + adds a copy to the row", (await picture()) !== single && (await page.locator("#blueprints-info").innerText()).includes("2 in a row"));
+    for (let i = 0; i < 60 && (await more.isEnabled()); i++) await more.click();
+    check("guide: the row stops at the fastest belt", (await page.locator("#blueprints-info").innerText()).includes("The most is 20."));
+    // The slowest items have the longest rows, and the camera is then very far away.
+    await page.evaluate(() => (location.hash = "assembly-director-system"));
+    await page.waitForTimeout(300);
+    for (let i = 0; i < 60 && (await more.isEnabled()); i++) await more.click();
+    await page.waitForTimeout(300);
+    check("guide: draws the longest row", (await page.locator("#copies b").innerText()) === "50" && (await colors(page, "#blueprints-view canvas")) > 20);
+    await page.locator("#blueprints-pick [data-i][aria-pressed=false]").first().click();
+    check("guide: another item starts with one blueprint", (await page.locator("#copies b").innerText()) === "1");
     await page.locator("#foundations .ask").click();
     const help = page.locator("#view-help");
     check("guide: the ? button opens the help", (await help.isVisible()) && (await help.innerText()).includes("Drag the model"));

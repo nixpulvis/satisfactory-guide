@@ -1,7 +1,7 @@
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, clockPower, sized, slots } from "../data/3-items.js";
-import { flow, lanesOf } from "../data/4-lanes.js";
-import { BELT, BLUEPRINTS, CARRY, MW, SIZES, carried, isFluid, mark } from "../data/1-blueprints.js";
+import { flow, lanesOf, longest } from "../data/4-lanes.js";
+import { BELT, BLUEPRINTS, CARRY, MW, SIZES, carried, isFluid, mark, wide } from "../data/1-blueprints.js";
 import { DESIGNS, EXTRA, PLAN, demand, growth, joinCounts, joinsOf, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
 import { POWER, mwText, net } from "../data/8-power.js";
 import { blueprintName, saveAs } from "../data/93-folders.js";
@@ -74,13 +74,14 @@ const badge = (v) => {
     const m = mark(v);
     return `<span class="mk mk${Math.min(m, 4)}">Mk.${m}</span>`;
   },
+  speedOf = (n, v) => (isFluid(n) ? (v > 600 ? "2 pipes" : v > 300 ? "Mk.2 pipe" : "Pipe") : "Mk." + mark(v)),
   way = (n, v) => (isFluid(n) ? `<span class="mk mkp">${v > 300 ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
   unit = (n) => (isFluid(n) ? " m³/min" : "/min");
 const rates = (l, b) => l.map(([n, v, t]) => `<strong>${num(v)}${b ? way(n, v) : isFluid(n) ? "<small> m³</small>" : ""}</strong>${t || n}`).join("");
 const order = Object.keys(BLUEPRINTS),
   inPhase = (l, p) => l.filter((i) => i.ph === p).sort((a, b) => order.indexOf(a.c) - order.indexOf(b.c)),
   PH = ["Tiers 0 to 2", "Tiers 3 and 4", "Tiers 5 and 6", "Tiers 7 and 8", "Tier 9"];
-Object.assign(state, { item: byId("reinforced-plate"), view: "split", design: "smart-plating", step: 0, extra: 0, howMany: undefined });
+Object.assign(state, { item: byId("reinforced-plate"), view: "split", design: "smart-plating", step: 0, extra: 0, howMany: undefined, copies: 1 });
 // A general blueprint makes more than one item. The layout is the same and only the recipes change.
 const kin = (c) => ITEMS.filter((i) => i.c === c),
   general = (c) => kin(c).length > 1;
@@ -205,6 +206,42 @@ document.addEventListener("click", async (e) => {
   b.textContent = "Copied";
   setTimeout(() => (b.textContent = "Copy"), 1500);
 });
+// One strip for a lane: the belt that it needs at each step. l.flow has the flow at each step, and now is the step that shows.
+function strip(l, now) {
+  const runs = [],
+    N = l.flow.length;
+  // A short run only has room for the number of the mark, or for its color.
+  const name = ({ b, n }) =>
+    n / N >= 0.1
+      ? b
+      : n / N >= 0.04
+        ? b
+            .replace("Mk.", "")
+            .replace(/pipes?/i, "")
+            .trim()
+        : "";
+  l.flow.forEach((v) => {
+    const b = speedOf(l.item, v);
+    if (runs.at(-1)?.b === b) runs.at(-1).n++;
+    else runs.push({ b, n: 1, v });
+  });
+  return `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now])}${unit(l.item)}</span><div class="bar">${runs.map((u) => `<i class="mk mk${isFluid(l.item) ? "p" : Math.min(mark(u.v), 4)}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("")}<u style="left:${(100 * now) / N}%;width:${100 / N}%"></u></div></div>`;
+}
+// The part of a card about a row of copies: the belt that each lane needs, and why the row ends.
+function rowBox(item) {
+  const { n: N, all, lane: full } = longest(item),
+    n = state.copies,
+    [auto, hand] = joinCounts(Array.from({ length: n }, (_, i) => [i * wide(item.c), 0, item.id, SIZES[byId(item.id).c] && slots(item)])),
+    fastest = isFluid(full.item) ? "Mk.2 pipe" : "Mk.6 belt",
+    joins = [auto && `Auto Connect makes ${auto}`, hand && `you pull ${hand} by hand`].filter(Boolean).join(", and ");
+  if (N === 1) return `<h3>In a row</h3><p>Only one fits, because two are too much for a ${fastest} on lane ${full.n}. Give each copy its own.</p>`;
+  return `<h3>${n > 1 ? n + " in a row" : "In a row"}</h3>
+<p>${n > 1 ? `Of the belts and pipes between the copies, ${joins}.` : "Use + above the model to add copies."} The strips show what each lane needs as the row grows.</p>
+<div class="grow" style="--n:${N}">${lanesOf(item)
+    .map((l) => strip({ ...l, flow: Array.from({ length: N }, (_, i) => l.v * (i + 1)) }, n - 1))
+    .join("")}</div>
+<p>${all > N ? `The guide stops at ${N}, but the lanes have room for ${all}.` : `The most is ${N}. One more is too much for a ${fastest} on lane ${full.n}.`}</p>`;
+}
 function card(item, id) {
   const c = BLUEPRINTS[item.c],
     base = byId(item.id),
@@ -227,20 +264,26 @@ function card(item, id) {
   // id is the chapter that has the panel. The name and the number of machines go in the bar at the top of the panel.
   $(id + "-name").innerHTML =
     `<h2>${blueprintName(item)}</h2><span class="tag${base && general(base.c) ? "" : " solo"}">${base && general(base.c) ? "General blueprint" : "Single-item blueprint"}: ${c.name}</span>${dz(c.size)}`;
-  $(id + "-set").innerHTML = many
+  const sizes = many
     ? `<label>${kinds(2, c.m[0].k)
         .slice(2)
         .replace(/^./, (q) => q.toUpperCase())}</label><div class="seg">${Object.keys(base.s)
         .map((q, i) => `<button data-n="${i + 1}" aria-pressed="${i + 1 === n}">x${i + 1}</button>`)
         .join("")}</div>`
     : "";
+  // The Upgrades chapter has one blueprint and no rows.
+  const rows = id === "blueprints",
+    each = rows && state.copies > 1 ? " each" : "";
+  $(id + "-set").innerHTML = rows
+    ? `${sizes && `<div class="ctl">${sizes}</div>`}<div class="ctl step" id="copies" role="group" aria-label="In a row"><label>In a row</label><button data-c="${state.copies - 1}"${state.copies > 1 ? "" : " disabled"} aria-label="In a row: less">&minus;</button><b aria-live="polite">${state.copies}</b><button data-c="${state.copies + 1}"${state.copies < longest(item).n ? "" : " disabled"} aria-label="In a row: more">+</button></div>`
+    : sizes;
   $(id + "-info").innerHTML = `<small>${c.note}</small>
 
-<div class="io"><div>In, per minute${rates(side("In"), 1)}</div><div>Out, per minute${rates(
+<div class="io"><div>In, per minute${each}${rates(side("In"), 1)}</div><div>Out, per minute${each}${rates(
     side("Out").sort((a, b) => (b[0] === product(item)) - (a[0] === product(item))),
     1,
   )}</div></div>
-<ul>${Object.entries(cnt)
+${rows ? rowBox(item) : ""}<ul>${Object.entries(cnt)
     .map(([k, n]) => {
       const [r, o, t] = k.split("|");
       return `<li><span class="wrap2">${kinds(n, t)}: ${r}</span><span>${num(+o)}${unit(makes(r))} each${atSpeed(clock([r, +o]))}</span></li>`;
@@ -252,7 +295,9 @@ ${spare ? "<p>This recipe doesn't use every lane, so you can leave out the belts
 <p>${((q) => (q.length ? "Feed it with " + q.map((x) => x.t).join(", ") + "." + (suppliers(item).some((x) => !x.k && !/ Ore$|^(Limestone|Coal|Sulfur|Water|Crude Oil|Raw Quartz|Bauxite|Uranium|Nitrogen Gas|SAM)$/.test(x.n)) ? " Some of its other inputs have no blueprint here." : "") : ""))(suppliers(item).filter((x) => x.k))}</p>`;
 }
 function info() {
-  card(sized(state.item, state.howMany), "blueprints");
+  const it = sized(state.item, state.howMany);
+  state.copies = Math.min(state.copies, longest(it).n);
+  card(it, "blueprints");
   mark1();
   press("#blueprints-decks button", "v", state.view);
 }
@@ -309,7 +354,6 @@ function designInfo() {
   const N = DESIGNS[state.design].length,
     S = stepsOf(state.design, state.extra),
     ends = (n) => kinds(n, BLUEPRINTS[it.c].m[0].k),
-    name = (l, v) => (isFluid(l.item) ? (v > 600 ? "2 pipes" : v > 300 ? "Mk.2 pipe" : "Pipe") : "Mk." + mark(v)),
     rowsG = growth(state.design, state.extra).reverse(),
     next = {};
   $("designs-set").innerHTML =
@@ -330,14 +374,11 @@ function designInfo() {
           `<h4>${q.t.n} row</h4>` +
           q.lanes
             .map((l) => {
-              const runs = [];
               l.flow.forEach((v, i) => {
-                const b = name(l, v);
-                if (i && runs.at(-1).b === b) runs.at(-1).n++;
-                else runs.push({ b, n: 1, v });
-                if (i > state.step && b !== name(l, l.flow[state.step])) (next[i] = next[i] || []).push(`${l.item.toLowerCase()} for ${q.t.n.toLowerCase()} (${b})`);
+                const b = speedOf(l.item, v);
+                if (i > state.step && b !== speedOf(l.item, l.flow[state.step])) (next[i] = next[i] || []).push(`${l.item.toLowerCase()} for ${q.t.n.toLowerCase()} (${b})`);
               });
-              return `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[state.step])}${unit(l.item)}</span><div class="bar">${runs.map((u) => `<i class="mk mk${isFluid(l.item) ? "p" : Math.min(mark(u.v), 4)}" style="grid-column:span ${u.n}">${u.b}</i>`).join("")}<u style="left:${(100 * state.step) / N}%;width:${100 / N}%"></u></div></div>`;
+              return strip(l, state.step);
             })
             .join(""),
       )
@@ -385,4 +426,29 @@ drawPhase();
 // The words for a part that goes from lo to hi, in meters. A part that starts at the bottom has only its height. A beam that snaps by its middle has the height of its middle.
 const metersUp = (lo, hi, mid) => (mid ? `middle at ${mid} m` : lo ? `from ${lo} to ${hi} m` : `${hi} m high`);
 
-export { KIND, kinds, icon, $, byId, num, plural, atSpeed, press, lane, dz, goLink, DESIGN_TAG, drawPick, follow, saveBox, card, info, designInfo, PACES, drawPhase, metersUp };
+export {
+  KIND,
+  kinds,
+  icon,
+  $,
+  byId,
+  num,
+  plural,
+  speedOf,
+  unit,
+  atSpeed,
+  press,
+  lane,
+  dz,
+  goLink,
+  DESIGN_TAG,
+  drawPick,
+  follow,
+  saveBox,
+  card,
+  info,
+  designInfo,
+  PACES,
+  drawPhase,
+  metersUp,
+};

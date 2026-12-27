@@ -2,6 +2,7 @@ import { viewer } from "./2-viewer.js";
 import { $, DESIGN_TAG, PACES, byId, card, designInfo, drawPhase, drawPick, dz, follow, goLink, info, metersUp, plural, press, saveBox } from "./1-ui.js";
 import { UP } from "../data/6-upgrades.js";
 import { ITEMS, sized, slots } from "../data/3-items.js";
+import { longest } from "../data/4-lanes.js";
 import { state } from "../state.js";
 import { DESIGNS, stepsOf } from "../data/5-designs.js";
 import { CHAPTERS, PIECES, groupsOf } from "../data/98-chapters.js";
@@ -27,7 +28,7 @@ card(UP[0], "upgrades");
 const drawBlueprint = () => {
     info();
     const it = sized(state.item, state.howMany);
-    show.blueprints({ key: state.item.id, view: state.view, item: it, name: it.n });
+    show.blueprints({ key: state.item.id, view: state.view, item: it, copies: state.copies, name: it.n });
   },
   drawDesign = () => {
     designInfo();
@@ -38,6 +39,11 @@ const pressed = (id, fn) =>
     const b = e.target.closest("button");
     if (b) fn(b.dataset);
   });
+// The step, from 0, where the pointer is on a strip with n steps.
+const atBar = (e, bar, n) => {
+  const q = bar.getBoundingClientRect();
+  return Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - q.left) / q.width) * n)));
+};
 // Go to the model if it is not fully on the screen after a pick.
 const reveal = () => {
   const b = $("blueprints-view").getBoundingClientRect();
@@ -56,6 +62,7 @@ pressed("blueprints-pick", (d) => {
   }
   state.item = byId(d.i);
   state.howMany = undefined;
+  state.copies = 1;
   drawBlueprint();
   reveal();
 });
@@ -67,6 +74,22 @@ $("blueprints-set").onclick = (e) => {
   drawBlueprint();
   $("blueprints-set").querySelector(`[data-n="${state.howMany}"]`).focus({ preventScroll: true });
 };
+// The number of copies in a row. A press on a strip in the card goes to that number.
+$("blueprints-set").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-c]");
+  if (!b || b.disabled) return;
+  const up = +b.dataset.c > state.copies;
+  state.copies = +b.dataset.c;
+  drawBlueprint();
+  const l = [...document.querySelectorAll("#copies button")];
+  (l[+up].disabled ? l[+!up] : l[+up]).focus({ preventScroll: true });
+});
+$("blueprints-info").addEventListener("click", (e) => {
+  const bar = e.target.closest(".bar");
+  if (!bar) return;
+  state.copies = atBar(e, bar, longest(sized(state.item, state.howMany)).n) + 1;
+  drawBlueprint();
+});
 pressed("phase-filter", (d) => {
   if (d.r) state.alternates = d.r === "1";
   else if (d.p) state.phase = +d.p;
@@ -89,10 +112,8 @@ const grow = (box) => (e) => {
   const b = e.target.closest("[data-s]"),
     bar = e.target.closest(".bar");
   if (b && !b.disabled) state.step = +b.dataset.s;
-  else if (bar) {
-    const q = bar.getBoundingClientRect();
-    state.step = Math.max(0, Math.min(DESIGNS[state.design].length - 1, Math.floor(((e.clientX - q.left) / q.width) * DESIGNS[state.design].length)));
-  } else return;
+  else if (bar) state.step = atBar(e, bar, DESIGNS[state.design].length);
+  else return;
   const more = b && b.previousElementSibling,
     [less, plus] = [0, 1].map((i) => () => $("designs-set").querySelectorAll("[data-s]")[i]);
   drawDesign();
@@ -119,6 +140,7 @@ const go = {
   blueprints: (id, n) => {
     state.item = byId(id);
     state.howMany = n ? +n : undefined;
+    state.copies = 1;
     follow();
     drawBlueprint();
   },

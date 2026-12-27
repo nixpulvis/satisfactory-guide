@@ -4,7 +4,7 @@ import { MAT, beltMaterial, box, createViewer, frame, machine, machineTip, smoot
 import { BLUEPRINTS, CARRY, HIGH, carried, mark, wide } from "../data/1-blueprints.js";
 import { clock, sized } from "../data/3-items.js";
 import { product } from "../data/35-alternates.js";
-import { laneMap, lanesOf } from "../data/4-lanes.js";
+import { laneMap, lanesOf, rowOf } from "../data/4-lanes.js";
 import { besides, endsAt, madeIn, rowsOf, stamped } from "../data/5-designs.js";
 import { STOPS } from "../data/7-hypertubes.js";
 import { POWER } from "../data/8-power.js";
@@ -14,7 +14,7 @@ import { GENERAL } from "../data/92-general.js";
 import { blueprintName } from "../data/93-folders.js";
 import { PHASE2 } from "../data/97-phase2.js";
 import { legend } from "./0-panel.js";
-import { KIND, atSpeed, byId, designInfo, icon, info, kinds, lane, metersUp, num, plural } from "./1-ui.js";
+import { KIND, atSpeed, byId, designInfo, icon, info, kinds, lane, metersUp, num, plural, speedOf, unit } from "./1-ui.js";
 import { drawPart } from "./15-parts.js";
 
 const sizeOf = (id) => BLUEPRINTS[id].size || 32;
@@ -29,11 +29,26 @@ const drop = (model, g, x, z, a, b, flow, pipe) =>
 // The last entry of a path in the data can be the word pipe.
 const pathOf = (p) => (p.at(-1) === "pipe" ? [p.slice(0, -1), true] : [p, false]);
 // The plate at the end of a lane.
-const lanePlate = (model, text, p, deck) => model.label(text, p, { deck, lane: true, out: /Out$/.test(text) });
+const lanePlate = (model, text, p, deck, sub) => model.label(text, p, { sub, deck, lane: true, out: /Out$/.test(text) });
+
+// The place and the deck of the plate of a lane.
+const laneEnd = (it, n) => {
+  const Q = sizeOf(it.c);
+  const [x, y, z, deck] = {
+    1: [1, 3, 2, 0],
+    2: [1, 3, Q - 2, 0],
+    3: [1, 8.5, 2, 0],
+    4: [1, 8.5, Q - 2, 0],
+    5: [1, 14, 2, 1],
+    6: [wide(it.c) - 1, 14, Q - 2, 1],
+    7: [1, 3, Q - 6, 0],
+  }[n];
+  return [[x, y, z], deck];
+};
 
 // Draw a factory blueprint. whole is true inside a design: then it has one plate with its name, and not a plate for each machine.
-// near says if a copy of this blueprint touches it in its row: [before, after]. Only then is there a belt between the two.
-function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), tall = 0, near = [false, false] } = {}) {
+// near says if a copy of this blueprint touches it in its row: [before, after]. Only then is there a belt between the two, and joins has the flows of those belts.
+function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), joins = lanes, tall = 0, near = [false, false] } = {}) {
   const c = BLUEPRINTS[it.c],
     K = CARRY[it.c],
     [z0, z1] = c.deck,
@@ -68,27 +83,15 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     addBelt(model, deck(d), d, p, pipe, carried(K.b[i], it, lanes));
   });
   c.j.forEach(({ to, part: [d, ...q] }, i) => {
-    if (!near[to > 0 ? 1 : 0] || !lanes[K.j[i]]) return;
+    if (!near[to > 0 ? 1 : 0] || !joins[K.j[i]]) return;
     const [p, pipe] = pathOf(q);
-    addBelt(model, deck(d), d, p, pipe, lanes[K.j[i]]);
+    addBelt(model, deck(d), d, p, pipe, joins[K.j[i]]);
   });
   c.l.forEach(([x, z, a = 0, b = 1, pipe], i) => {
     const v = carried(K.l[i], it, lanes);
     a + b === 1 ? model.deckLift(g, { at: [x, z], down: a === 1, ...belt(v, pipe) }) : drop(model, lo, x, z, a, b, v, pipe);
   });
-  if (!whole) {
-    // [x, y, z, deck] of the plate of each lane.
-    const at = {
-      1: [1, 3, 2, 0],
-      2: [1, 3, Q - 2, 0],
-      3: [1, 8.5, 2, 0],
-      4: [1, 8.5, Q - 2, 0],
-      5: [1, 14, 2, 1],
-      6: [W - 1, 14, Q - 2, 1],
-      7: [1, 3, Q - 6, 0],
-    };
-    lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), at[q.n].slice(0, 3), at[q.n][3]));
-  }
+  if (!whole) lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), ...laneEnd(it, q.n)));
   const height = tall || Q;
   if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...c.m.map((m) => HIGH[m.d] + m.h)), Q / 2], size: Math.min(W, Q) });
   model.addFrame(frame(g, { size: [W, height, Q], at: [W / 2, height / 2, Q / 2] }));
@@ -279,6 +282,17 @@ function drawDesign(model, id, l) {
     addBelt(model, low, 0, under, false, v);
   });
 }
+// Draw a row of n copies of a factory blueprint. The plates at its two ends have the flow of each lane for the whole row.
+function drawRow(model, it, n) {
+  rowOf(it, n).forEach(({ x, ...row }) => addBlueprint(model, model.root, x, 0, it, { whole: true, ...row }));
+  lanesOf(it).forEach((q) => {
+    const [[x, y, z], deck] = laneEnd(it, q.n),
+      out = q.way === "Out";
+    // The product is at the end of the last copy. A fluid that goes out leaves there too.
+    const end = out ? wide(it.c) - 1 : x + (1 - n) * wide(it.c);
+    lanePlate(model, lane(q.n, q.item, q.way), [end, y, z], deck, `${num(q.v * n)}${unit(q.item)}, ${speedOf(q.item, q.v * n)}`);
+  });
+}
 // The start of the camera for a scene of the guide, and the height that it looks at.
 function sceneOf(s) {
   const v = s.view;
@@ -298,17 +312,22 @@ function sceneOf(s) {
     };
   }
   const c = BLUEPRINTS[s.item.c],
-    side = sizeOf(s.item.c);
+    side = sizeOf(s.item.c),
+    n = s.copies || 1,
+    long = n * wide(s.item.c),
+    near = ((v === "split" ? 104 : v === "built" ? 86 : 80) * side) / 32;
   return {
-    label: c.of ? ", " + c.name.toLowerCase() : " blueprint",
+    label: (c.of ? ", " + c.name.toLowerCase() : " blueprint") + (n > 1 ? `, ${n} in a row` : ""),
+    // A long row needs a camera that is farther away in a narrow view.
+    ...(long > 48 ? { wide: 1.5, spare: 1.2 } : {}),
     decks: v,
     hideLower: v === "built" && c.deck[0] === 0,
-    build: (model) => addBlueprint(model, model.root, 0, 0, s.item),
+    build: (model) => (n > 1 ? drawRow(model, s.item, n) : addBlueprint(model, model.root, 0, 0, s.item)),
     camera: () => ({
       az: -2.45,
       el: v === "low" || v === "up" ? 0.85 : 0.5,
-      dist: ((v === "split" ? 104 : v === "built" ? 86 : 80) * side) / 32,
-      cx: wide(s.item.c) / 2,
+      dist: Math.max(near, long * 1.1 + near * 0.5),
+      cx: wide(s.item.c) - long / 2,
       cz: side / 2,
     }),
     height: (gap) => (v === "low" ? 4 : v === "up" ? 16 : 11 + gap / 2),

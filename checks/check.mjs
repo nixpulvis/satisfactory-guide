@@ -46,6 +46,26 @@ for (const id in X.DESIGNS)
       l = X.joinsOf(stamps);
     if (l.length !== all || l.some((d) => !(d > 0 && d <= 56))) say("JOINS BETWEEN COPIES", id, i, all, l);
   });
+// A row of copies of each factory blueprint, up to the longest one: every belt and pipe is fast enough, and the longest row is really the longest.
+for (const it of ITEMS) {
+  const { n, all, lane } = X.longest(it),
+    limit = (q) => (X.isFluid(q.item) ? 600 : 1200),
+    lanes = X.lanesOf(it);
+  if (!(n >= 1) || lanes.some((q) => q.v * all > limit(q) + 1e-6) || lane.v * (all + 1) <= limit(lane)) say("LONGEST ROW", it.id, n, all);
+  const row = X.rowOf(it, n);
+  lanes.forEach((q) => {
+    const k = q.n === 6 ? "O" : "L" + q.n,
+      way = q.way === "In";
+    row.forEach((c, i) => {
+      // What a copy takes or adds is the difference between its lane and the belt that goes on.
+      if (Math.abs(c.lanes[k] - c.joins[k] - q.v) > 1e-6) say("ROW FLOW", it.id, k, i);
+      const next = row[i + 1];
+      if (next && (next.x - c.x !== X.wide(it.c) || Math.abs(way ? c.joins[k] - next.lanes[k] : c.lanes[k] - next.joins[k]) > 1e-6)) say("ROW JOIN", it.id, k, i);
+    });
+    if (Math.abs((way ? row[0] : row.at(-1)).lanes[k] - q.v * n) > 1e-6) say("ROW TOTAL", it.id, k);
+    if (!X.BLUEPRINTS[it.c].j.some((_, i) => X.CARRY[it.c].j[i] === k)) say("LANE DOES NOT GO ON", it.id, k);
+  });
+}
 const hit = (a, b) => {
   const o = (p, q) => Math.min(a[q], b[q]) - Math.max(a[p], b[p]) > 1e-6;
   return o(1, 2) && o(3, 4) && o(5, 6);
