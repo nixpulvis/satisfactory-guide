@@ -154,13 +154,13 @@ Read this before you change the guide. These are the decisions that the owner of
 
 ### The page
 - The guide is a reference. Each chapter has one or two sentences, then the panel, then short notes. The heading of a note is a few words that name its subject. The last note is "Test first".
-- Each fact has one place, and other places only have a link to it. Examples: the overflow is in Storage, the clock speed is in Blueprints, the sizes of the designers are in Planning, the tube above a railway is in Track, and the labels and the colors are in the intro.
+- Each fact has one place, and other places only have a link to it. Examples: the overflow is in Storage, the clock speed is in Blueprints, the sizes of the designers are in Planning, the tube above a railway is in Track, and the labels, the colors and the controls of a model are in the help of the 3D view.
 - On a card, the first text says what the thing is, and the last one only has what a person needs to know to build it.
 - Plain words. It must not sound like AI. Use the colors of the game.
 - Lines in a drawing have one width and one color: black, or white in dark mode.
 - Each design shows a thin white box around each blueprint in it. The viewer draws them, also for a new design. Do not draw a box around the design, because the game does not have one.
 - Name plates must be aligned. Each object that is not obvious needs a label or an entry in the legend.
-- The plates in a model have three colors. White is a blueprint, orange is what goes in or out, and dark is all the rest. The intro says this one time.
+- The plates in a model have three colors. White is a blueprint, orange is what goes in or out, and dark is all the rest. The help of the 3D view says this one time.
 - Each blueprint in a design has a plate with its exact name, the same as on the card. The viewer makes them from the model (`nameStamps` in `src/js/2-viewer.js`), thus do not write them in `l`.
 - Each name shows at least one time if there is room, and the rare ones go first. The other blueprints get their plate when they are large enough on the screen, thus zooming in shows more. A plate does not show if the place that it points to is outside the view. The owner asked for both.
 - A legend shows only the parts that are in the open model. The viewer makes it, thus do not write one by hand.
@@ -171,7 +171,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - Each 3D viewer has a button to show its labels. They are hidden at first, because the owner found them cluttered. The belts always move, and there is no button to stop them. They stay still if the device asks for less motion.
 - The lists of buttons must stay small. Use tabs if there are too many.
 - On a phone, a drag on a model must not scroll the page.
-- A drag turns a model. A drag with the right button, with the middle button, with Shift or with two fingers moves it, and it stays below the pointer. The wheel of the mouse and two fingers on a trackpad scroll the page, because the page is long. The button Reset view brings the model back. The intro says this one time.
+- A drag turns a model. A drag with the right button, with the middle button, with Shift or with two fingers moves it, and it stays below the pointer. The wheel of the mouse and two fingers on a trackpad scroll the page, because the page is long. The button Reset view brings the model back. The help of the 3D view says this one time. It opens with the ? button below each model (`src/js/0-panel.js`). The owner does not want it in the intro, because the intro is about the blueprints: how they are designed, and how to build and use them.
 - When a model changes its size or a choice on its card, the camera keeps its angle, so that the change is easy to see. A different model starts with its own angle.
 - One renderer draws all the models (`PAINT` in `src/js/2-viewer.js`). A browser keeps only 16 of them, and the page has more viewers.
 - Keep the build simple, so that edits are fast.

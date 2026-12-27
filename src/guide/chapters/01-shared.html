@@ -153,6 +153,18 @@ td:first-child{font-weight:600}
 @media(max-width:640px){.set .step label{min-width:54px}.nm h2{flex-basis:100%}.tools{justify-content:center;padding-inline:6px}.tools .ctl{justify-content:center;gap:6px}.tools button{padding:0 7px}}
 @media(pointer:coarse){.wd .pick button,.set button,.tools button{min-height:44px}}
 
+/* The help for the 3D views. */
+.tools .ask{min-width:38px;font-size:16px}
+#view-help{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;margin:auto;padding:20px 22px;border:1px solid var(--line);border-top:4px solid var(--or);border-radius:8px;background:light-dark(#fff,#202126);color:var(--ink)}
+#view-help::backdrop{background:#0008}
+#view-help .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#view-help h2{font-size:26px}
+#view-help button{background:none;color:var(--ink);border:1px solid var(--line)}
+#view-help dl{margin:14px 0 0}
+#view-help dl div{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+#view-help dt{font-weight:600}
+#view-help dd{margin:0}
+
 /* The part of a card with the details to save a blueprint. */
 .save{margin:16px 0;padding:12px 14px;border:1px solid var(--edge);border-radius:6px;background:var(--bar)}
 .wd .info .save h3{margin:0 0 6px}

@@ -43,6 +43,11 @@ await Promise.all([
     await page.locator("#blueprints-view").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     check("guide: draws a model", (await colors(page, "#blueprints-view canvas")) > 20);
+    await page.locator("#foundations .ask").click();
+    const help = page.locator("#view-help");
+    check("guide: the ? button opens the help", (await help.isVisible()) && (await help.innerText()).includes("Drag the model"));
+    await page.keyboard.press("Escape");
+    check("guide: Escape closes the help", !(await help.isVisible()));
   }),
   visit("viewer", "viewer.html", {}, async (page) => {
     await choose(page, "container-and-belts.sbp", "container-and-belts.sbpcfg");
