@@ -46,6 +46,49 @@ for (const id in X.DESIGNS)
       l = X.joinsOf(stamps);
     if (l.length !== all || l.some((d) => !(d > 0 && d <= 56))) say("JOINS BETWEEN COPIES", id, i, all, l);
   });
+// Each item only has the parts that it uses, and no belt or pipe of those leads nowhere. Each lane that it uses gets to a machine or comes from one.
+for (const it of ITEMS) {
+  const { b, l, m } = X.partsOf(it),
+    W = X.wide(it.c),
+    ls = X.lanesOf(it);
+  const boxed = (k, x, z) => Math.max(Math.abs(x - k.x) - k.w / 2, Math.abs(z - k.z) - k.l / 2) < 1.01;
+  b.forEach(([[d, ...q]], i) => {
+    const pipe = q.at(-1) === "pipe",
+      p = q.filter(Array.isArray);
+    for (const [x, z] of [p[0], p.at(-1)]) {
+      const free =
+        x !== 0 &&
+        x !== W &&
+        !m.some((k) => k.k !== "p" && k.d === d && boxed(k, x, z)) &&
+        !l.some(([[lx, lz, f = 0, t = 1, w]]) => (w === "pipe") === pipe && [f, t].includes(d) && Math.abs(lx - x) + Math.abs(lz - z) < 1.01) &&
+        !b.some(
+          ([[e, ...o]], j) =>
+            i !== j &&
+            e === d &&
+            (o.at(-1) === "pipe") === pipe &&
+            o
+              .filter(Array.isArray)
+              .some(
+                (r, n, a) =>
+                  n &&
+                  Math.min(r[0], a[n - 1][0]) - 1.01 < x &&
+                  x < Math.max(r[0], a[n - 1][0]) + 1.01 &&
+                  Math.min(r[1], a[n - 1][1]) - 1.01 < z &&
+                  z < Math.max(r[1], a[n - 1][1]) + 1.01,
+              ),
+        );
+      if (free) say("LEADS NOWHERE", it.id, it.c, d, x, z);
+    }
+  });
+  const S = X.BLUEPRINTS[it.c].size || 32,
+    at = { 1: [0, 1.5], 2: [0, S - 2], 3: [2, 2], 4: [2, S - 2], 6: [1, S - 2], 7: [0, S - 6] };
+  for (const [n, [d, z]] of Object.entries(at)) {
+    const has =
+      b.some(([[e, ...q]]) => e === d && q.filter(Array.isArray).some((p) => (p[0] === 0 || p[0] === W) && Math.abs(p[1] - z) < 0.6)) ||
+      m.some((k) => /^[sm]$/.test(k.k) && k.d === d && k.z === z && (k.x - 2 === 0 || k.x + 2 === W));
+    if (has !== ls.some((q) => q.n === +n)) say("LANE OF THE MODEL", it.id, n, has);
+  }
+}
 // A row of copies of each factory blueprint, up to the longest one: every belt and pipe is fast enough, and the longest row is really the longest.
 for (const it of ITEMS) {
   const { n, all, lane } = X.longest(it),

@@ -1,10 +1,10 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-blueprint-viewer. This file turns the data of the guide into models.
 import { MAT, beltMaterial, box, createViewer, frame, machine, machineTip, smooth, turned } from "satisfactory-blueprint-viewer/model";
-import { BLUEPRINTS, CARRY, HIGH, carried, mark, wide } from "../data/1-blueprints.js";
+import { BLUEPRINTS, CARRY, HIGH, mark, wide } from "../data/1-blueprints.js";
 import { clock, sized } from "../data/3-items.js";
 import { product } from "../data/35-alternates.js";
-import { laneMap, lanesOf, rowOf } from "../data/4-lanes.js";
+import { laneMap, lanesOf, partsOf, rowOf } from "../data/4-lanes.js";
 import { besides, endsAt, madeIn, rowsOf, stamped } from "../data/5-designs.js";
 import { STOPS } from "../data/7-hypertubes.js";
 import { POWER } from "../data/8-power.js";
@@ -22,7 +22,14 @@ const sizeOf = (id) => BLUEPRINTS[id].size || 32;
 const belt = (flow = 0, pipe = false) => ({ mark: mark(Math.abs(flow)), moving: flow > 0, pipe: !!pipe });
 // The points of a path on the ground, at the height of a belt that is on the deck d.
 const onDeck = (d, p) => smooth(p).map(([x, z]) => [x, HIGH[d] + 1.1, z]);
-const addBelt = (model, g, d, p, pipe, flow) => model.belt(g, onDeck(d, p), belt(flow, pipe));
+// A pipeline junction, 2 m on each side. d is the deck.
+const addJunction = (g, d, [x, z]) => box(g, { size: [2, 2, 2], at: [x, HIGH[d] + 1, z], material: MAT.pipe, edges: true });
+// A belt has round corners. A pipe is straight, and a junction makes each corner of 90 degrees.
+const addBelt = (model, g, d, p, pipe, flow) => {
+  if (!pipe) return model.belt(g, onDeck(d, p), belt(flow));
+  p.slice(1).forEach((b, i) => model.belt(g, onDeck(d, [p[i], b]), belt(0, true)));
+  p.slice(1, -1).forEach((q) => addJunction(g, d, q));
+};
 // A lift between two decks that do not move apart.
 const drop = (model, g, x, z, a, b, flow, pipe) =>
   model.lift(g, { at: [x, z], bottom: Math.min(HIGH[a], HIGH[b]) + 0.6, top: Math.max(HIGH[a], HIGH[b]) + 1.6, ...belt(flow, pipe) });
@@ -31,8 +38,8 @@ const pathOf = (p) => (p.at(-1) === "pipe" ? [p.slice(0, -1), true] : [p, false]
 // The plate at the end of a lane.
 const lanePlate = (model, text, p, deck, sub) => model.label(text, p, { sub, deck, lane: true, out: /Out$/.test(text) });
 
-// The place and the deck of the plate of a lane.
-const laneEnd = (it, n) => {
+// The place and the deck of the plate of a lane. What goes in is at the start, and what goes out is at the end, on the floor too.
+const laneEnd = (it, { n, way }) => {
   const Q = sizeOf(it.c);
   const [x, y, z, deck] = {
     1: [1, 3, 2, 0],
@@ -43,9 +50,27 @@ const laneEnd = (it, n) => {
     6: [wide(it.c) - 1, 14, Q - 2, 1],
     7: [1, 3, Q - 6, 0],
   }[n];
-  return [[x, y, z], deck];
+  return [[way === "Out" ? wide(it.c) - 1 : x, y, z], deck];
 };
 
+// A pipe has no items on it, thus small arrows on its top show the way of the fluid.
+function addArrows(g, path) {
+  path.slice(1).forEach(([x1, y, z1], i) => {
+    const [x0, , z0] = path[i],
+      long = Math.hypot(x1 - x0, z1 - z0),
+      n = Math.round(long / 6) || +(long >= 2);
+    for (let k = 0; k < n; k++) {
+      const u = (k + 0.5) / n,
+        h = turned(g, { at: [x0 + (x1 - x0) * u, y + 0.1, z0 + (z1 - z0) * u] });
+      h.rotation.y = Math.atan2(z0 - z1, x1 - x0);
+      [-1, 1].forEach((side) => {
+        const half = turned(h, { at: [-0.2, 0, side * 0.28] });
+        half.rotation.y = (side * Math.PI) / 4;
+        box(half, { size: [0.95, 0.12, 0.22], at: [0, 0, 0], material: MAT.dark });
+      });
+    }
+  });
+}
 // Draw a factory blueprint. whole is true inside a design: then it has one plate with its name, and not a plate for each machine.
 // near says if a copy of this blueprint touches it in its row: [before, after]. Only then is there a belt between the two, and joins has the flows of those belts.
 function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), joins = lanes, tall = 0, near = [false, false] } = {}) {
@@ -57,12 +82,22 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     g = turned(parent, { at: [ox, 0, oz] }),
     lo = turned(g),
     up = turned(g),
-    deck = (d) => (d === 1 ? up : lo);
+    deck = (d) => (d === 1 ? up : lo),
+    parts = partsOf(it, lanes),
+    run = ([d, ...q], v) => {
+      const [p, pipe] = pathOf(q);
+      addBelt(model, deck(d), d, p, pipe, v);
+      if (pipe)
+        addArrows(
+          deck(d),
+          p.map(([x, z]) => [x, HIGH[d] + 1.1, z]),
+        );
+    };
   model.lows.push(lo);
   model.ups.push(up);
   box(lo, { size: [W, 1, Q], at: [W / 2, 0.5, Q / 2], material: MAT.slab, edges: true });
   box(up, { size: [W, 1, z1 - z0], at: [W / 2, 11.5, (z0 + z1) / 2], material: MAT.slabUpper, edges: true });
-  c.m.forEach((m) => {
+  parts.m.forEach((m) => {
     const t = deck(m.d),
       y = HIGH[m.d];
     model.note({ p: "pole", s: "splitter", m: "merger" }[m.k] || m.k, t);
@@ -78,20 +113,18 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     const u = it.s[m.id];
     model.label(u[0], machineTip(real), { sub: num(u[1]) + "/min" + atSpeed(clock(u)), deck: m.d, color: KIND[m.k][1] });
   });
-  c.b.forEach(([d, ...q], i) => {
-    const [p, pipe] = pathOf(q);
-    addBelt(model, deck(d), d, p, pipe, carried(K.b[i], it, lanes));
+  parts.b.forEach(([part, v]) => run(part, v));
+  c.j.forEach(({ to, part }, i) => near[to > 0 ? 1 : 0] && joins[K.j[i]] && run(part, joins[K.j[i]]));
+  parts.junctions.forEach(({ d, at: [x, z] }) => {
+    model.note("pipe", deck(d));
+    addJunction(deck(d), d, [x, z]);
   });
-  c.j.forEach(({ to, part: [d, ...q] }, i) => {
-    if (!near[to > 0 ? 1 : 0] || !joins[K.j[i]]) return;
-    const [p, pipe] = pathOf(q);
-    addBelt(model, deck(d), d, p, pipe, joins[K.j[i]]);
-  });
-  c.l.forEach(([x, z, a = 0, b = 1, pipe], i) => {
-    const v = carried(K.l[i], it, lanes);
+  parts.l.forEach(([[x, z, a = 0, b = 1, pipe], v]) => {
+    // A pipe that goes up turns with a junction at the bottom and one at the top.
+    if (pipe) [a, b].forEach((d) => addJunction(lo, d, [x, z]));
     a + b === 1 ? model.deckLift(g, { at: [x, z], down: a === 1, ...belt(v, pipe) }) : drop(model, lo, x, z, a, b, v, pipe);
   });
-  if (!whole) lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), ...laneEnd(it, q.n)));
+  if (!whole) lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), ...laneEnd(it, q)));
   const height = tall || Q;
   if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...c.m.map((m) => HIGH[m.d] + m.h)), Q / 2], size: Math.min(W, Q) });
   model.addFrame(frame(g, { size: [W, height, Q], at: [W / 2, height / 2, Q / 2] }));
@@ -238,6 +271,16 @@ function drawDesign(model, id, l) {
   Object.entries(inputs).forEach(([z, [x, list]]) => list.forEach((q) => lanePlate(model, lane(q.n, q.item, "In"), [x, q.n > 2 ? 8 : 3, +z + (q.n % 2 ? 2 : 30)], 0)));
   const e = l.stamps.at(-1);
   lanePlate(model, lane(6, product(byId(id)), "Out"), [e[0] + wide(stamped(e).c), 15, e[1] + sizeOf(byId(e[2]).c) - 2], 1);
+  // A second output that no row of the design uses has to go somewhere too.
+  rows.forEach((r) => {
+    const last = l.stamps.filter((q) => q[1] === r.z && q[2] === r.t.id).at(-1);
+    lanesOf(stamped(last))
+      .filter((q) => q.way === "Out" && q.n !== 6 && !rows.some((o) => lanesOf(o.t).some((i) => i.way === "In" && i.item === q.item)))
+      .forEach((q) => {
+        const [[x, y, z], deck] = laneEnd(stamped(last), q);
+        lanePlate(model, lane(q.n, q.item, "Out"), [last[0] + x, y, last[1] + z], deck);
+      });
+  });
   if (l.more) {
     // The last entry of each belt is its flow, or the word pipe.
     l.more.b.forEach(([d, ...q]) => {
@@ -286,10 +329,9 @@ function drawDesign(model, id, l) {
 function drawRow(model, it, n) {
   rowOf(it, n).forEach(({ x, ...row }) => addBlueprint(model, model.root, x, 0, it, { whole: true, ...row }));
   lanesOf(it).forEach((q) => {
-    const [[x, y, z], deck] = laneEnd(it, q.n),
-      out = q.way === "Out";
-    // The product is at the end of the last copy. A fluid that goes out leaves there too.
-    const end = out ? wide(it.c) - 1 : x + (1 - n) * wide(it.c);
+    const [[x, y, z], deck] = laneEnd(it, q),
+      // The outputs leave from the last copy, and the inputs come in at the first one.
+      end = q.way === "Out" ? x : x + (1 - n) * wide(it.c);
     lanePlate(model, lane(q.n, q.item, q.way), [end, y, z], deck, `${num(q.v * n)}${unit(q.item)}, ${speedOf(q.item, q.v * n)}`);
   });
 }

@@ -586,8 +586,9 @@ function carried(spec, it, lanes) {
     const u = it.s[k];
     if (!u) continue;
     const [inp, max] = RC[u[0]],
-      e = Object.entries(inp);
-    if (way === "in") t += ((nth === undefined ? e.reduce((a, b) => a + b[1], 0) : e[+nth] && !isFluid(e[+nth][0]) ? e[+nth][1] : 0) * u[1]) / max;
+      // nth counts only the inputs on belts, in the same order as the lanes.
+      e = Object.entries(inp).filter(([item]) => !isFluid(item));
+    if (way === "in") t += ((nth === undefined ? e.reduce((a, b) => a + b[1], 0) : e[+nth]?.[1] || 0) * u[1]) / max;
     else t += !isFluid(makes(u[0])) ? u[1] : it.by && !isFluid(it.by[0]) ? it.by[1] / Object.keys(it.s).length : 0;
   }
   return t;

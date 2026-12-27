@@ -1,6 +1,6 @@
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, clockPower, sized, slots } from "../data/3-items.js";
-import { flow, lanesOf, longest } from "../data/4-lanes.js";
+import { flow, lanesOf, longest, partsOf } from "../data/4-lanes.js";
 import { BELT, BLUEPRINTS, CARRY, MW, SIZES, carried, isFluid, mark, wide } from "../data/1-blueprints.js";
 import { DESIGNS, EXTRA, PLAN, demand, growth, joinCounts, joinsOf, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
 import { POWER, mwText, net } from "../data/8-power.js";
@@ -258,8 +258,9 @@ function card(item, id) {
     mx = Math.max(...ls.filter((q) => !isFluid(q.item)).map((q) => q.v), 0),
     per = (b) => Math.floor(b / mx + 1e-9),
     K = CARRY[item.c],
-    // A belt lane of the build that this recipe does not use.
-    spare = K.b.some((q) => /^(L\d|O)$/.test(q) && !ls.some((l) => !isFluid(l.item) && q === (l.n === 6 ? "O" : "L" + l.n))),
+    // The build has belts or pipes that this recipe does not use.
+    spare = partsOf(item).b.length < c.b.length,
+    two = ls.filter((q) => q.way === "Out").length > 1,
     inside = Math.max(...[...K.b, ...K.l].map((q) => carried(q, item, {})));
   // id is the chapter that has the panel. The name and the number of machines go in the bar at the top of the panel.
   $(id + "-name").innerHTML =
@@ -291,7 +292,7 @@ ${rows ? rowBox(item) : ""}<ul>${Object.entries(cnt)
     .join("")}
 <li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${others(item)}<li><span>Blueprint size${many && c.w < 32 ? " (width × depth)" : ""}</span><span>${many && c.w < 32 ? c.w + " × " : ""}${c.size || 32} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift needed inside</span><span>${badge(inside)}</span></li></ul>
 ${saveBox(saveAs(item))}
-${spare ? "<p>This recipe doesn't use every lane, so you can leave out the belts that stay empty.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELT.map((v, i) => `<div><span class="mk mk${Math.min(i + 1, 4)}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
+${two ? "<p>It has two outputs, each on its own lane. Give both somewhere to go, because the machines stop when either one backs up.</p>\n" : ""}${spare ? "<p>This recipe doesn't use every lane of the build, so the model leaves those belts and pipes out.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELT.map((v, i) => `<div><span class="mk mk${Math.min(i + 1, 4)}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
 <p>${((q) => (q.length ? "Feed it with " + q.map((x) => x.t).join(", ") + "." + (suppliers(item).some((x) => !x.k && !/ Ore$|^(Limestone|Coal|Sulfur|Water|Crude Oil|Raw Quartz|Bauxite|Uranium|Nitrogen Gas|SAM)$/.test(x.n)) ? " Some of its other inputs have no blueprint here." : "") : ""))(suppliers(item).filter((x) => x.k))}</p>`;
 }
 function info() {
@@ -335,10 +336,16 @@ function designInfo() {
       back = t.by && raw.find(([k]) => k === t.by[0]);
     if (back) back[1] -= t.by[1] * speed[t.id];
   });
+  // A second output that no blueprint of the design takes in leaves the design too.
+  const extra = {};
+  s.stamps.forEach((u) => {
+    const t = stamped(u);
+    if (t.by && !s.stamps.some((o) => flow(stamped(o)).i[t.by[0]])) extra[t.by[0]] = (extra[t.by[0]] || 0) + t.by[1] * speed[t.id];
+  });
   $("designs-name").innerHTML = `<h2>${it.n}</h2>${DESIGN_TAG}`;
   $("designs-build").innerHTML =
     `<small>${plural(s.stamps.length, "blueprint")}, all for the Mk.${Math.max(...s.stamps.map((q) => DZ[BLUEPRINTS[byId(q[2]).c].size || 32][0]))} designer. ${s.note || ""}${s.stamps.some((q) => byId(q[2]).by?.[0] === "Heavy Oil Residue") ? " The heavy oil residue needs a pipe out." : ""}</small>
-<div class="io"><div>In${rates(raw)}</div><div>Out${rates([[product(it), s.rate]])}</div></div>${s.store ? `<h3>To the storage</h3><ul>${s.store.map(([k, v]) => `<li><span>${k}</span><span>${num(v)}${unit(k)}</span></li>`).join("")}<li><span>The storage belt</span><span>${badge(s.trunk.v)}</span></li></ul>` : ""}
+<div class="io"><div>In${rates(raw)}</div><div>Out${rates([[product(it), s.rate], ...Object.entries(extra)])}</div></div>${s.store ? `<h3>To the storage</h3><ul>${s.store.map(([k, v]) => `<li><span>${k}</span><span>${num(v)}${unit(k)}</span></li>`).join("")}<li><span>The storage belt</span><span>${badge(s.trunk.v)}</span></li></ul>` : ""}
 <h3>Blueprints to stamp</h3><ul class="stamp">${Object.values(by)
       .map((b) => `<li><b>${b.q}</b><span>${goItem(b.t.id, blueprintName(b.t))}${setting(b.t)}</span></li>`)
       .join("")}${s.spills ? `<li><b>${s.spills.length}</b><span>${late.blueprintLink("Overflow Splitter")}</span></li>` : ""}</ul>

@@ -546,7 +546,7 @@ const RAILS = {
     heights: canopyH,
     parts: [
       "Industrial fluid buffer",
-      "1 pipeline junction",
+      "3 pipeline junctions",
       "6 foundations of 1 m",
       "6 metal beams, for the posts and the sides",
       "2 Painted Beams in orange",
