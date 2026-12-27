@@ -1,0 +1,235 @@
+/* The colors and the text styles come from theme.css, which the guide uses too. */
+.lead {
+  margin-top: 10px;
+  font-size: 18px;
+  color: var(--soft);
+}
+.drop {
+  margin-top: 22px;
+  padding: 22px;
+  border: 2px dashed light-dark(#9a9ca6, #5d606c);
+  border-radius: 8px;
+}
+.drop p {
+  margin-top: 12px;
+}
+.drop details {
+  margin-top: 12px;
+}
+.drop summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 32px;
+}
+.drop code {
+  display: block;
+  margin-top: 8px;
+  font:
+    15px/1.5 Consolas,
+    Menlo,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.over .drop {
+  border-color: var(--or);
+  background: color-mix(in srgb, var(--or) 14%, transparent);
+}
+.choose {
+  display: inline-block;
+  cursor: pointer;
+}
+.choose input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.choose span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 6px;
+  background: var(--or);
+  color: var(--dk);
+  font-weight: 600;
+}
+.choose input:focus-visible + span {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+#served {
+  margin-top: 24px;
+}
+#served h2 {
+  font-size: 24px;
+}
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.names a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.names a[aria-current] {
+  background: var(--or);
+  border-color: var(--or);
+  color: var(--dk);
+}
+.error {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  max-width: none;
+  background: light-dark(#fbe3df, #4a221c);
+}
+[hidden] {
+  display: none !important;
+}
+.panel {
+  margin-top: 24px;
+  border: 1px solid light-dark(#b4b7c1, #4d505c);
+  border-top: 4px solid var(--or);
+  border-radius: 8px;
+  overflow: clip;
+  background: light-dark(#fff, #202126);
+}
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 12px 16px;
+  background: light-dark(#e9eaee, #2a2b31);
+}
+.title h2 {
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+.tag {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--ink);
+  color: var(--bg);
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+}
+.model {
+  display: flex;
+  flex-direction: column;
+}
+.info {
+  padding: 14px 18px;
+  border-inline-start: 1px solid light-dark(#b4b7c1, #4d505c);
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 10px;
+  background: var(--deep);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tools button {
+  min-height: 38px;
+  padding: 0 10px;
+  font-size: 14px;
+  color: #fff;
+  background: none;
+  border: 1px solid #4d505c;
+}
+.tools button[aria-pressed="true"] {
+  background: var(--or);
+  border-color: var(--or);
+  color: var(--dk);
+}
+.info h3 {
+  margin: 18px 0 6px;
+}
+.info > :first-child {
+  margin-top: 0;
+}
+.info ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.info li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.info li span:first-child {
+  overflow-wrap: anywhere;
+}
+.info li span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.info small {
+  color: var(--soft);
+  font-size: 14px;
+}
+.about {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.note {
+  color: var(--soft);
+  font-size: 15px;
+  margin-top: 12px;
+}
+@media (min-width: 901px) {
+  .stage {
+    height: clamp(540px, calc(100vh - 160px), 760px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .model .v {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  .info {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 900px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .model .v {
+    height: 400px;
+  }
+  .info {
+    border: 0;
+  }
+}
+@media (pointer: coarse) {
+  .tools button {
+    min-height: 44px;
+  }
+}

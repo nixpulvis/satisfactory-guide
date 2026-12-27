@@ -1,0 +1,80 @@
+// Makes the panels. A chapter only has <div class="wd"></div>, and this file puts all the parts of a panel in it.
+// The id of each part is the id of the chapter and one more word: stations-pick, -name, -set, -view and -info.
+// data-decks adds the four buttons for the two decks of a factory blueprint
+// A chapter can put its own .pick or .info in the panel. If not, the panel makes an empty one. The Upgrades chapter has one blueprint, thus it has no list.
+// The parts that a legend can show: the name and the color. The viewer notes each part that it draws, and shows only those (PART in 2-viewer.js).
+// Parts with the same color share one entry. The machines of a factory blueprint are not here. They have icons (KIND in 1-ui.js).
+const PARTS = {
+  mk1: ["Mk.1 belt", "#b9bbc4"],
+  mk2: ["Mk.2 belt", "#6db0ff"],
+  mk3: ["Mk.3 belt", "#d08cff"],
+  mk4: ["Mk.4 belt", "#ff8a80"],
+  mk5: ["Mk.5 belt", "#ff8a80"],
+  mk6: ["Mk.6 belt", "#ff8a80"],
+  pipe: ["Pipe", "#d9a066"],
+  splitter: ["Splitter", "#ffd45e"],
+  merger: ["Merger", "#ffd45e"],
+  smart: ["Smart Splitter", "#ffd45e"],
+  pole: ["Power pole", "#6fcf7f"],
+  outlet: ["Wall outlet", "#6fcf7f"],
+  coal: ["Coal generator", "#4f9e63"],
+  fuel: ["Fuel generator", "#4f9e63"],
+  burner: ["Biomass burner", "#4f9e63"],
+  ext: ["Water extractor", "#6f8fb8"],
+  miner: ["Miner", "#c9ccd8"],
+  water: ["Water", "#3f7fb5"],
+  station: ["Train station", "#7d84ad"],
+  item: ["Freight platform", "#7d84ad"],
+  fluid: ["Fluid platform", "#6f8fb8"],
+  tank: ["Fluid buffer", "#6f8fb8"],
+  engine: ["Engine", "#fa9549"],
+  car: ["Freight car", "#c9ccd8"],
+  cont: ["Industrial storage container", "#fa9549"],
+  depot: ["Dimensional Depot Uploader", "#b07cff"],
+  tube: ["Hypertube", "#dfeaf2"],
+  block: ["Block Signal", "#fa9549"],
+  path: ["Path Signal", "#ffe9c4"],
+  lamp: ["Street lamp", "#ffe9c4"],
+  flood: ["Flood light", "#ffe9c4"],
+  ground: ["Ground", "#57503f"],
+  // The thin white box in a design.
+  box: ["One blueprint", "none;border:1px solid #8f909b"],
+};
+// The legend for a set of parts.
+const legend = (parts) => {
+  const by = {};
+  for (const [k, [name, color]] of Object.entries(PARTS)) if (parts.has(k)) (by[color] ||= []).push(name);
+  return Object.entries(by)
+    .map(([color, l]) => {
+      // In the middle of an entry, a name starts with a small letter, but not a name from the game (Block Signal).
+      const [a, ...b] = l.map((n, i) => (i && /^[A-Z][a-z]+( [a-z]+)*$/.test(n) ? n[0].toLowerCase() + n.slice(1) : n)),
+        last = b.pop();
+      return `<span><i style="background:${color}"></i>${[a, ...b].join(", ")}${last ? " or " + last : ""}</span>`;
+    })
+    .join("");
+};
+document.querySelectorAll(".wd").forEach((wd) => {
+  const id = wd.closest("section").id,
+    { decks } = wd.dataset,
+    own = (part, html) => wd.querySelector(":scope > ." + part)?.outerHTML ?? html;
+  const deck = Object.entries({ split: "Decks apart", built: "As built", low: "Lower deck", up: "Upper deck" })
+    .map(([v, name]) => `<button data-v="${v}" aria-pressed="${v === "split"}">${name}</button>`)
+    .join("");
+  wd.innerHTML = `
+${own("pick", id === "upgrades" ? "" : `<div class="pick"><div id="${id}-pick"></div></div>`)}
+<div class="set"><div class="nm" id="${id}-name"></div><div class="ctl" id="${id}-set"></div></div>
+<div class="stage">
+<div>
+<div class="v" id="${id}-view"></div>
+<div class="tools">${decks === undefined ? "" : `<div class="ctl seg" id="${id}-decks">${deck}</div>`}<div class="ctl acts">
+<button data-a="top">Top view</button><button data-a="reset">Reset view</button>
+<div class="seg"><button data-a="out" aria-label="Zoom out">&minus;</button><button data-a="in" aria-label="Zoom in">+</button></div>
+<button data-a="labels">Show labels</button><button data-a="heights" hidden>Show heights</button></div></div>
+<div class="key mach"></div>
+<div class="key parts"></div>
+</div>
+${own("info", `<div class="info" id="${id}-info" aria-live="polite"></div>`)}
+</div>`;
+});
+
+export { legend };

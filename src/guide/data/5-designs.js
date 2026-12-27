@@ -1,0 +1,389 @@
+import { sized, slots } from "./3-items.js";
+import { itemOf, product } from "./35-alternates.js";
+import { BLUEPRINTS, CARRY, SIZES, wide } from "./1-blueprints.js";
+import { flow, laneMap, lanesOf } from "./4-lanes.js";
+import { RC, makes } from "./2-recipes.js";
+
+// The factory designs. A stamp is one blueprint in a design: [x, z, item id, n]. n is the number of machines, for a blueprint that comes in sizes.
+// Each link takes an upper output belt down to a lane.
+const stamped = ([, , id, n]) => sized(itemOf(id), n);
+// The copies that touch a stamp in its row: [the one before, the one after].
+const besides = (l, [x, z, id, n]) => {
+  const w = (q) => wide(stamped(q).c),
+    same = l.filter((q) => q[1] === z && q[2] === id);
+  return [same.some((q) => q[0] + w(q) === x), same.some((q) => q[0] === x + w([x, z, id, n]))];
+};
+// Auto Connect joins two free ends that are up to 16 m apart. The game does it when a person stamps a blueprint. (wiki)
+const REACH = 16;
+// The lengths of the belts and pipes that join the copies in the rows of a list of stamps: one for each lane that the item uses.
+// An input goes from the last machine of a copy to the edge of the next one. An output goes from the edge of a copy to the first merger of the next one.
+const joinsOf = (l) =>
+  l.flatMap((q) => {
+    const w = wide(stamped(q).c),
+      r = l.find((o) => o[1] === q[1] && o[2] === q[2] && o[0] === q[0] + w);
+    if (!r) return [];
+    const used = lanesOf(stamped(q)).map((e) => e.n),
+      part = (s, to) => {
+        const c = stamped(s).c;
+        return BLUEPRINTS[c].j.flatMap((e, i) => {
+          const k = CARRY[c].j[i],
+            p = e.part.filter(Array.isArray);
+          return e.to === to && used.includes(k === "O" ? 6 : +k[1]) ? [p.slice(1).reduce((a, b, n) => a + Math.hypot(b[0] - p[n][0], b[1] - p[n][1]), 0)] : [];
+        });
+      };
+    return [...part(q, 1), ...part(r, -1)];
+  });
+// The two counts: [what Auto Connect does, what a person has to do by hand].
+const joinCounts = (l) => [0, 1].map((far) => joinsOf(l).filter((d) => +(d > REACH) === far).length);
+const JOINT = "Belt or pipe between two copies, too long for Auto Connect";
+// A row of n machines that ends at x. The full blueprints are at the end, and the smaller one is at the start.
+const row = (x, z, id, n) => {
+  const c = itemOf(id).c,
+    max = SIZES[c].length,
+    o = [];
+  while (n > 0) {
+    const k = Math.min(n, max);
+    x -= wide(SIZES[c][k - 1]);
+    o.push([x, z, id, k]);
+    n -= k;
+  }
+  return o;
+};
+// The smallest row that ends at x and makes v of an item each minute. If it can make more, all its machines run slower (speed in rowsOf).
+const fill = (x, z, id, v) => {
+  const t = itemOf(id),
+    up = (k) => Math.ceil(k - 1e-9);
+  if (SIZES[t.c]) return row(x, z, id, up((v / t.o) * slots(t)));
+  return Array.from({ length: up(v / t.o) }, (_, i) => [x - 32 * (i + 1), z, id]);
+};
+const jog = (x, z) => ({ x, z, to: z + 4 }),
+  straight = (x, z) => ({ x, z, to: z });
+// Each design is a function of n, the number of machines at its end. 'need' gives the flow of each item for that number. The last stamp in the list is the one at the end.
+// Two rows, one behind the other, that feed the last row.
+const pair2 = (a, b, end) => (n, need) => ({
+  stamps: [...fill(64, 0, a, need[a]), ...fill(64, 32, b, need[b]), ...row(72 + 16 * n, 32, end, n).reverse()],
+  links: [jog(64, 30), straight(64, 62)],
+  floor: [[64, 28, 64]],
+});
+// If a design also fills the storage, at() gets store: the flow of each item that the next rows use. A design with its own belts in the aisle (more) then gives its rows as outs.
+const PLAN = {
+  "smart-plating": { goal: 1000, max: 8, rows: ["reinforced-plate", "rotor"], at: pair2("reinforced-plate", "rotor", "smart-plating") },
+  "versatile-framework": { goal: 1000, max: 8, rows: ["modular-frame", "steel-beam"], at: pair2("modular-frame", "steel-beam", "versatile-framework") },
+  // e is the end of the stator row. That row starts at x = 40, after the aisle.
+  "automated-wiring": {
+    goal: 100,
+    max: 8,
+    rows: ["steel-pipe", "wire", "stator", "cable"],
+    at: (n, need) => {
+      const s = row(0, 32, "stator", Math.ceil(need.stator / 5)),
+        e = 40 - s.at(-1)[0];
+      return {
+        stamps: [
+          ...fill(32, 0, "steel-pipe", need["steel-pipe"]),
+          ...fill(32, 32, "wire", need.wire),
+          ...s.map(([x, ...q]) => [x + e, ...q]),
+          ...fill(e, 64, "cable", need.cable),
+          ...row(e + 8 + 16 * n, 64, "automated-wiring", n).reverse(),
+        ],
+        links: [jog(32, 30), straight(32, 62), jog(e, 62), straight(e, 94)],
+        floor: [
+          [32, 28, 64],
+          [e, 60, 96],
+        ],
+      };
+    },
+  },
+  computer: {
+    goal: 200,
+    max: 4,
+    rows: ["copper-sheet", "plastic", "circuit-board", "cable"],
+    note: "Plastic splits in the aisle. Some of it crosses the cable row on lane 5 to reach the computers.",
+    at: (n, need, store) => {
+      const s = fill(0, 32, "circuit-board", need["circuit-board"]),
+        e = 40 - s.at(-1)[0],
+        p = 40 * n,
+        // The rest of the plastic, for the circuit boards.
+        c = store ? store.plastic - p : p;
+      return {
+        stamps: [
+          ...fill(32, 0, "copper-sheet", need["copper-sheet"]),
+          ...fill(32, 32, "plastic", need.plastic),
+          ...s.map(([x, ...q]) => [x + e, ...q]),
+          ...fill(e, 64, "cable", need.cable),
+          ...Array.from({ length: n }, (_, i) => [e + 8 + 32 * i, 64, "computer"]),
+        ],
+        links: [jog(32, 30), jog(e, 62), straight(e, 94)],
+        floor: [
+          [32, 28, 68],
+          [e, 60, 96],
+        ],
+        outs: [[32, 62]],
+        more: {
+          b: [
+            ...(store ? [] : [[1, [32, 62], [33, 62], 2 * p]]),
+            [0, [39, 62], [40, 62], c],
+            [1, [35, 64], [35, 66], [e, 66], p],
+            [1, [e, 66], [e + 5, 66], p],
+            [2, [e + 7, 66], [e + 8, 66], p],
+          ],
+          s: store ? [] : [[1, 35, 62]],
+          l: [
+            [38, 62, 1, 0, c],
+            [e + 6, 66, 1, 2, p],
+          ],
+        },
+      };
+    },
+  },
+  "ai-limiter": { max: 8, rows: ["copper-sheet", "quickwire"], at: pair2("copper-sheet", "quickwire", "ai-limiter") },
+  "crystal-oscillator": {
+    max: 8,
+    rows: ["reinforced-plate", "quartz-crystal", "cable"],
+    note: "The reinforced plates cross over the aisle and come down to lane 3.",
+    at: (n, need, store) => ({
+      outs: [
+        [32, -2],
+        [32, 30],
+        [32, 62],
+      ],
+      stamps: [
+        ...fill(32, -32, "reinforced-plate", need["reinforced-plate"]),
+        ...fill(32, 0, "quartz-crystal", need["quartz-crystal"]),
+        ...fill(32, 32, "cable", need.cable),
+        ...Array.from({ length: n }, (_, i) => [48 + 32 * i, 32, "crystal-oscillator"]),
+      ],
+      links: [],
+      floor: [
+        [32, -8, 64],
+        [40, -8, 64],
+      ],
+      more: store
+        ? {
+            b: [
+              [0, [39, 30], [41, 30], [41, 34], [48, 34], 18 * n],
+              [0, [39, 62], [48, 62], 14 * n],
+              [1, [37, -2], [42, -2], [42, 33], 2.5 * n],
+              [2, [43, 34], [48, 34], 2.5 * n],
+            ],
+            s: [],
+            l: [
+              [38, 30, 1, 0, 18 * n],
+              [38, 62, 1, 0, 14 * n],
+              [42, 34, 1, 2, 2.5 * n],
+            ],
+          }
+        : {
+            b: [
+              [1, [32, 30], [34, 30], 18 * n],
+              [0, [36, 30], [38, 30], [38, 34], [48, 34], 18 * n],
+              [1, [32, 62], [34, 62], 14 * n],
+              [0, [36, 62], [48, 62], 14 * n],
+              [1, [32, -2], [42, -2], [42, 33], 2.5 * n],
+              [2, [43, 34], [48, 34], 2.5 * n],
+            ],
+            s: [],
+            l: [
+              [35, 30, 1, 0, 18 * n],
+              [35, 62, 1, 0, 14 * n],
+              [42, 34, 1, 2, 2.5 * n],
+            ],
+          },
+    }),
+  },
+  // Three blueprints in a line, and by is the number of smelters in each step. One full alumina blueprint feeds one scrap blueprint, and that feeds three of smelters.
+  // The water that the scrap refineries give back goes around the front to the first blueprint.
+  "pure-aluminum-ingot": {
+    max: 3,
+    by: 4,
+    // The water goes around, thus these rows must stay in balance and have no extra machines.
+    even: 1,
+    rows: ["sloppy-alumina", "aluminum-scrap"],
+    note: "It uses two alternates, so it needs no silica. The scrap refineries give back water, and a pipe takes it to the alumina. Let the fresh water come in from above that junction, so the used water goes first. Then put a valve on the fresh water, and set it to the number below.",
+    at: (n) => ({
+      stamps: [[0, 0, "sloppy-alumina"], [40, 32, "aluminum-scrap"], ...Array.from({ length: n }, (_, i) => [80 + 32 * i, 64, "pure-aluminum-ingot"])],
+      links: [jog(72, 62)],
+      floor: [
+        [32, 28, 36],
+        [72, 60, 68],
+      ],
+      more: {
+        b: [
+          [0, [32, 30], [36, 30], [36, 34], [40, 34], "pipe"],
+          [0, [40, 62], [-6, 62], [-6, 2], [0, 2], "pipe"],
+          [2, [-6, 2], [-6, -4], "pipe"],
+        ],
+        s: [],
+        l: [[-6, 2, 0, 2, "pipe"]],
+      },
+    }),
+  },
+};
+// DESIGNS gives the steps of each design: one machine at the end, then two, and so on.
+const DESIGNS = Object.fromEntries(
+  Object.entries(PLAN).map(([id, { goal, max, rows, note, at, by = 1 }]) => [
+    id,
+    Array.from({ length: max }, (_, i) => {
+      const t = itemOf(id),
+        rate = (t.o / slots(t)) * by * (i + 1);
+      return { n: rate + "/min", ends: by * (i + 1), rate, goal, note, ...at(i + 1, needs(id, { rate, stamps: [...rows, id].map((q) => [0, 0, q]) })) };
+    }),
+  ]),
+);
+// An Overflow Splitter at the end of a row. x is the start of the aisle, and z is the middle of lane 6. v comes in, u goes on to the next row, and w goes to the storage.
+// The Smart Splitter is on the upper deck. The overflow goes down to a belt along the aisle, 5 m above the floor (level 2), and a merger joins the two.
+const spillAt = (x, z, v, w) => ({
+  b: [
+    [1, [x, z], [x + 1, z], v],
+    [1, [x + 3, z - 2], [x + 3, z - 4], [x + 5, z - 4], w],
+  ],
+  s: [
+    [1, x + 3, z, "smart"],
+    [2, x + 3, z - 4, "merger"],
+  ],
+  l: [[x + 6, z - 4, 1, 2, w]],
+});
+// The item of the row that ends at an aisle. x is the start of the aisle, and z is the middle of lane 6. Two rows can have the same z.
+const endsAt = (s, x, z) => s.stamps.find((u) => u[1] === z - 30 && u[0] + wide(stamped(u).c) === x)[2];
+// The storage belts of a design, on level 2. Each aisle has one belt that goes to the front, and one belt along the front joins them. dir is its direction: 1 is +x, and -1 is -x.
+// An entry of outs is one row that joins the belt of its aisle: x is the start of the aisle, w is the flow, a is the side of its merger where the belt comes in, and b is the side where it goes out.
+function gather(m, outs, front, dir) {
+  const xs = [...new Set(outs.map((o) => o.x))].sort((p, q) => dir * (p - q));
+  let sum = 0;
+  xs.forEach((x, k) => {
+    const l = outs.filter((o) => o.x === x).sort((p, q) => q.b - p.b),
+      // The merger of the next aisle, or a short end.
+      to = xs[k + 1] === undefined ? x + 3 + 6 * dir : xs[k + 1] + 3 - 2 * dir;
+    let w = 0;
+    l.forEach((o, j) => {
+      w += o.w;
+      if (l[j + 1]) m.b.push([2, [x + 3, o.b], [x + 3, l[j + 1].a], w]);
+      else if (k) m.b.push([2, [x + 3, o.b], [x + 3, front + 2], w]);
+      else m.b.push([2, [x + 3, o.b], [x + 3, front], [to, front], w]);
+    });
+    sum += w;
+    if (k) {
+      m.s.push([2, x + 3, front, "merger"]);
+      m.b.push([2, [x + 3 + 2 * dir, front], [to, front], sum]);
+    }
+  });
+  return { v: sum, at: [xs.at(-1) + 3 + 6 * dir, front] };
+}
+// The same design with extra machines in each row before the last one, and their overflow to the storage. All machines run at 100%.
+// extra is one number for all rows, or an object with a number for some of them.
+function withStorage(id, i, extra) {
+  const { rows, at } = PLAN[id],
+    base = DESIGNS[id][i],
+    ids = [...rows, id],
+    n = { [id]: base.rate },
+    store = {};
+  for (const k of [...ids].reverse()) {
+    const t = itemOf(k),
+      one = SIZES[t.c] ? t.o / slots(t) : t.o;
+    if (k !== id) {
+      store[k] = n[k];
+      n[k] = one * (Math.ceil(n[k] / one - 1e-9) + (extra[k] ?? (+extra || 0)));
+    }
+    if (new Set(Object.values(t.s).map((u) => u[0])).size > 1) continue;
+    for (const [q, v] of Object.entries(RC[t.n][0])) {
+      const p = ids.find((r) => product(itemOf(r)) === q);
+      if (p) n[p] = (n[p] || 0) + (v * n[k]) / RC[t.n][1];
+    }
+  }
+  const s = { ...base, ...at(i + 1, n, store), full: n, extra, used: store },
+    m = { b: [...(s.more?.b || [])], s: [...(s.more?.s || [])], l: [...(s.more?.l || [])] },
+    outs = [...s.links.map((l) => [l.x, l.z]), ...(s.outs || [])].map(([x, z]) => {
+      const id = endsAt(s, x, z);
+      return { x, z, id, v: n[id], w: n[id] - store[id] };
+    }),
+    // The trunk goes along the front, and each aisle joins it.
+    front = Math.min(...s.stamps.map((u) => u[1])) - 4;
+  for (const { x, z, v, w } of outs) for (const [k, l] of Object.entries(spillAt(x, z, v, w))) m[k].push(...l);
+  for (const { x, z, to } of s.links) {
+    const u = store[endsAt(s, x, z)];
+    m.l.push([x + 6, z, 1, 0, u]);
+    m.b.push(to === z ? [0, [x + 7, z], [x + 8, z], u] : [0, [x + 6, z + 1], [x + 6, to], [x + 8, to], u]);
+  }
+  const trunk = gather(
+    m,
+    outs.map((o) => ({ ...o, a: o.z - 2, b: o.z - 6 })),
+    front,
+    1,
+  );
+  return {
+    ...s,
+    more: m,
+    links: [],
+    spills: outs.map((o) => [o.x, o.z - 6]),
+    floor: s.floor.map(([x, a, b]) => [x, Math.min(a, ...outs.filter((o) => o.x === x).map((o) => o.z - 6)), b]),
+    // What goes to the storage, and where that belt ends.
+    store: outs.map((o) => [product(itemOf(o.id)), o.w]),
+    outs,
+    trunk,
+  };
+}
+// The steps of a design with this number of extra machines. 0 is the design without the storage.
+const EXTRA = 4,
+  stepsOf = (id, extra) => (extra && !PLAN[id].even ? (stepsOf[id + extra] ||= DESIGNS[id].map((_, i) => withStorage(id, i, extra))) : DESIGNS[id]);
+// How much of each item a design moves: the rate at the end, then what each blueprint before it needs to keep up.
+function needs(id, s) {
+  if (s.full) return s.full;
+  const n = { [id]: s.rate },
+    ids = [...new Set(s.stamps.map((c) => c[2]))].reverse();
+  for (const i of ids) {
+    const t = itemOf(i);
+    // A blueprint that makes one of its own ingredients does not take that from another one.
+    if (new Set(Object.values(t.s).map((u) => u[0])).size > 1) continue;
+    for (const [k, v] of Object.entries(RC[t.n][0])) {
+      const p = ids.map(itemOf).find((q) => product(q) === k);
+      if (p) n[p.id] = (n[p.id] || 0) + (v * n[i]) / RC[t.n][1];
+    }
+  }
+  return n;
+}
+// Each row in a design, with its stamps and the flow on each lane.
+function rowsOf(id, s) {
+  const n = needs(id, s),
+    rows = {};
+  for (const q of s.stamps) {
+    const [, z, i] = q,
+      t = itemOf(i),
+      sub = stamped(q);
+    (rows[z + i] = rows[z + i] || { t, z, sub: [] }).sub.push(sub);
+  }
+  return Object.values(rows).map((r) => {
+    const cap = r.sub.reduce((a, q) => a + flow(q).out, 0),
+      k = Math.min(1, n[r.t.id] / cap),
+      sum = {};
+    for (const q of r.sub)
+      for (const l of lanesOf(q)) {
+        const w = (sum[l.n] = sum[l.n] || { ...l, v: 0 });
+        w.v += l.v * k;
+      }
+    const list = Object.values(sum).sort((a, b) => a.n - b.n);
+    return { ...r, list, speed: k, lanes: laneMap(list) };
+  });
+}
+// What the design itself makes, with the recipe for each item. Anything else counts as an input to the design.
+const madeIn = (s) => new Map(s.stamps.flatMap((c) => Object.values(itemOf(c[2]).s).map((u) => [makes(u[0]), u[0]])));
+// Demand: what one item rate needs, all the way down to ingots.
+function demand(item, rate, made, all = {}) {
+  all[item] = (all[item] || 0) + rate;
+  const r = RC[made.get(item)];
+  if (r) for (const k in r[0]) demand(k, (r[0][k] * rate) / r[1], made, all);
+  return all;
+}
+
+// The lanes that a design shows as it grows: each lane that goes into a row, and each output that does not go into one row with the same flow. The flow is a list with one value for each step.
+function growth(id, extra = 0) {
+  const S = stepsOf(id, extra).map((s) => rowsOf(id, s)),
+    last = S.at(-1),
+    ins = last.flatMap((r) => r.list.filter((l) => l.way === "In"));
+  return S[0].map((r) => ({
+    t: r.t,
+    lanes: r.list
+      .map((l) => ({ ...l, flow: S.map((q) => q.find((u) => u.t.id === r.t.id && u.z === r.z).list.find((u) => u.n === l.n).v) }))
+      .filter((l) => l.way === "In" || !ins.some((u) => u.item === l.item && Math.abs(u.v - l.flow.at(-1)) < 0.01)),
+  }));
+}
+
+export { stamped, besides, joinsOf, joinCounts, JOINT, PLAN, DESIGNS, spillAt, endsAt, gather, withStorage, EXTRA, stepsOf, needs, rowsOf, madeIn, demand, growth };

@@ -1,0 +1,181 @@
+import { RC } from "./2-recipes.js";
+import { SIZES } from "./1-blueprints.js";
+
+// Items: s maps each machine slot to [recipe, output really needed per minute].
+const four = (r, o) => ({ c1: [r, o], c2: [r, o], c3: [r, o], c4: [r, o] }),
+  pair = (r, o) => ({ a1: [r, o], a2: [r, o] });
+const ITEMS = [
+  { id: "iron-plate", u: "Tier 0", n: "Iron Plate", ph: 1, c: "one", s: four("Iron Plate", 20), o: 80 },
+  { id: "iron-rod", u: "Tier 0", n: "Iron Rod", ph: 1, c: "one", s: four("Iron Rod", 15), o: 60 },
+  { id: "wire", u: "Tier 0", n: "Wire", ph: 1, c: "one", s: four("Wire", 30), o: 120 },
+  { id: "copper-sheet", u: "Tier 2", n: "Copper Sheet", ph: 1, c: "one", s: four("Copper Sheet", 10), o: 40 },
+  { id: "concrete", u: "Tier 0", n: "Concrete", ph: 1, c: "one", s: four("Concrete", 15), o: 60 },
+  { id: "screws", u: "Tier 0", n: "Screws", ph: 1, c: "two", s: { ...four("Iron Rod", 5), u1: ["Screws", 40], u2: ["Screws", 40] }, o: 80 },
+  { id: "cable", u: "Tier 0", n: "Cable", ph: 1, c: "two", s: { ...four("Wire", 30), u1: ["Cable", 30], u2: ["Cable", 30] }, o: 60 },
+  {
+    id: "reinforced-plate",
+    u: "Tier 0",
+    n: "Reinforced Plate",
+    ph: 1,
+    c: "screw",
+    s: { c1: ["Iron Plate", 15], c2: ["Iron Plate", 15], c3: ["Iron Rod", 15], u1: ["Screws", 30], u2: ["Screws", 30], a1: ["Reinforced Plate", 5] },
+    o: 5,
+  },
+  {
+    id: "rotor",
+    u: "Tier 2",
+    n: "Rotor",
+    ph: 1,
+    c: "screw",
+    s: { c1: ["Iron Rod", 6], c2: ["Iron Rod", 6], c3: ["Iron Rod", 15], u1: ["Screws", 30], u2: ["Screws", 30], a1: ["Rotor", 2.4] },
+    o: 2.4,
+  },
+  {
+    id: "modular-frame",
+    u: "Tier 2",
+    n: "Modular Frame",
+    ph: 1,
+    c: "frame",
+    s: { c1: ["Iron Plate", 18], c2: ["Iron Rod", 12], c3: ["Iron Rod", 9], c4: ["Screws", 36], a1: ["Reinforced Plate", 3], a2: ["Modular Frame", 2] },
+    o: 2,
+  },
+  { id: "smart-plating", u: "Tier 2", n: "Smart Plating", ph: 1, c: "parts", s: pair("Smart Plating", 2), o: 4 },
+  { id: "steel-beam", u: "Tier 3", n: "Steel Beam", ph: 2, c: "one", s: four("Steel Beam", 15), o: 60 },
+  { id: "steel-pipe", u: "Tier 3", n: "Steel Pipe", ph: 2, c: "one", s: four("Steel Pipe", 20), o: 80 },
+  { id: "encased-beam", u: "Tier 4", n: "Encased Beam", ph: 2, c: "parts", s: pair("Encased Beam", 6), o: 12 },
+  { id: "stator", u: "Tier 4", n: "Stator", ph: 2, c: "parts", s: pair("Stator", 5), o: 10 },
+  { id: "motor", u: "Tier 4", n: "Motor", ph: 2, c: "parts", s: pair("Motor", 5), o: 10 },
+  { id: "versatile-framework", u: "Tier 3", n: "Versatile Framework", ph: 2, c: "parts", s: pair("Versatile Framework", 5), o: 10 },
+  { id: "automated-wiring", u: "Tier 4", n: "Automated Wiring", ph: 2, c: "parts", s: pair("Automated Wiring", 2.5), o: 5 },
+  { id: "plastic", u: "Tier 5", n: "Plastic", ph: 3, c: "oil", s: { r1: ["Plastic", 20], r2: ["Plastic", 20], r3: ["Plastic", 20] }, o: 60, by: ["Heavy Oil Residue", 30] },
+  { id: "rubber", u: "Tier 5", n: "Rubber", ph: 3, c: "oil", s: { r1: ["Rubber", 20], r2: ["Rubber", 20], r3: ["Rubber", 20] }, o: 60, by: ["Heavy Oil Residue", 60] },
+  { id: "circuit-board", u: "Tier 5", n: "Circuit Board", ph: 3, c: "parts", s: pair("Circuit Board", 7.5), o: 15 },
+  ...[
+    ["computer", "Computer", 2.5, 3, "Tier 6"],
+    ["heavy-modular-frame", "Heavy Modular Frame", 2, 3, "Tier 6"],
+    ["adaptive-control-unit", "Adaptive Control Unit", 1, 3, "Tier 6"],
+    ["modular-engine", "Modular Engine", 1, 3, "Tier 6"],
+    ["crystal-oscillator", "Crystal Oscillator", 1, 4, "Tier 7, or earlier in the MAM"],
+    ["high-speed-connector", "High-Speed Connector", 3.75, 4, "Tier 7, or earlier in the MAM"],
+    ["radio-control-unit", "Radio Control Unit", 2.5, 4, "Tier 7"],
+    ["supercomputer", "Supercomputer", 1.875, 4, "Tier 7"],
+    ["turbo-motor", "Turbo Motor", 1.875, 4, "Tier 8"],
+    ["thermal-propulsion-rocket", "Thermal Propulsion Rocket", 1, 4, "Tier 8"],
+    ["uranium-fuel-rod", "Uranium Fuel Rod", 0.4, 4, "Tier 8"],
+    ["plutonium-fuel-rod", "Plutonium Fuel Rod", 0.25, 4, "Tier 8"],
+    ["sam-fluctuator", "SAM Fluctuator", 10, 5, "Tier 9, or earlier in the MAM"],
+    ["singularity-cell", "Singularity Cell", 10, 5, "Tier 9"],
+    ["ballistic-warp-drive", "Ballistic Warp Drive", 1, 5, "Tier 9"],
+  ].map(([id, n, o, ph, u]) => ({ id, n, ph, u, c: "maker", s: { n1: [n, o] }, o })),
+  ...[
+    ["ai-limiter", "AI Limiter", 4, "Tier 7, or earlier in the MAM"],
+    ["alclad-aluminum-sheet", "Alclad Aluminum Sheet", 4, "Tier 7"],
+    ["assembly-director-system", "Assembly Director System", 4, "Tier 7"],
+    ["heat-sink", "Heat Sink", 4, "Tier 8"],
+    ["electromagnetic-control-rod", "Electromagnetic Control Rod", 4, "Tier 8"],
+    ["magnetic-field-generator", "Magnetic Field Generator", 4, "Tier 8"],
+    ["pressure-conversion-cube", "Pressure Conversion Cube", 4, "Tier 8"],
+    ["encased-plutonium-cell", "Encased Plutonium Cell", 4, "Tier 8"],
+    ["black-powder", "Black Powder", 3, "MAM, sulfur"],
+    ["compacted-coal", "Compacted Coal", 3, "MAM, sulfur"],
+  ].map(([id, n, ph, u]) => ({ id, n, ph, u, c: "parts", s: pair(n, RC[n][1]), o: 2 * RC[n][1] })),
+  ...[
+    ["quickwire", "Quickwire", 3, "Tier 5, or earlier in the MAM"],
+    ["empty-canister", "Empty Canister", 3, "Tier 5"],
+    ["quartz-crystal", "Quartz Crystal", 4, "Tier 7, or earlier in the MAM"],
+    ["silica", "Silica", 4, "Tier 7, or earlier in the MAM"],
+    ["aluminum-casing", "Aluminum Casing", 4, "Tier 7"],
+    ["empty-fluid-tank", "Empty Fluid Tank", 4, "Tier 8"],
+    ["reanimated-sam", "Reanimated SAM", 5, "Tier 9, or earlier in the MAM"],
+    ["ficsite-trigon", "Ficsite Trigon", 5, "Tier 9"],
+  ].map(([id, n, ph, u]) => ({ id, n, ph, u, c: "one", s: four(n, RC[n][1]), o: 4 * RC[n][1] })),
+  { id: "copper-powder", u: "Tier 8", n: "Copper Powder", ph: 4, c: "one", s: { c1: ["Copper Powder", 50], c2: ["Copper Powder", 50] }, o: 100 },
+  ...[
+    ["iron-ingot", "Iron Ingot", 1, "Tier 0"],
+    ["copper-ingot", "Copper Ingot", 1, "Tier 0"],
+    ["caterium-ingot", "Caterium Ingot", 3, "Tier 5, or earlier in the MAM"],
+  ].map(([id, n, ph, u]) => ({ id, n, ph, u, c: "smelt", s: { e1: [n, RC[n][1]], e2: [n, RC[n][1]], e3: [n, RC[n][1]], e4: [n, RC[n][1]] }, o: 4 * RC[n][1] })),
+  { id: "steel-ingot", u: "Tier 3", n: "Steel Ingot", ph: 2, c: "found", s: { f1: ["Steel Ingot", 40], f2: ["Steel Ingot", 40], f3: ["Steel Ingot", 40] }, o: 120 },
+  { id: "aluminum-ingot", u: "Tier 7", n: "Aluminum Ingot", ph: 4, c: "found", s: { f1: ["Aluminum Ingot", 60], f2: ["Aluminum Ingot", 60], f3: ["Aluminum Ingot", 60] }, o: 180 },
+  ...[
+    ["fuel", "Fuel", ["Polymer Resin", 90]],
+    ["residual-fuel", "Residual Fuel"],
+    ["petroleum-coke", "Petroleum Coke"],
+  ].map(([id, n, by]) => ({ id, n, ph: 3, u: "Tier 5", c: "oil", s: { r1: [n, RC[n][1]], r2: [n, RC[n][1]], r3: [n, RC[n][1]] }, o: 3 * RC[n][1], by })),
+  ...[
+    ["residual-plastic", "Residual Plastic", 3, "Tier 5"],
+    ["residual-rubber", "Residual Rubber", 3, "Tier 5"],
+    ["turbofuel", "Turbofuel", 3, "MAM, sulfur"],
+    ["alumina-solution", "Alumina Solution", 4, "Tier 7", ["Silica", 100]],
+    ["aluminum-scrap", "Aluminum Scrap", 4, "Tier 7", ["Water", 240]],
+    ["sulfuric-acid", "Sulfuric Acid", 4, "Tier 7"],
+  ].map(([id, n, ph, u, by]) => ({ id, n, ph, u, c: "mixed", s: { r1: [n, RC[n][1]], r2: [n, RC[n][1]] }, o: 2 * RC[n][1], by })),
+  ...[
+    ["battery", "Battery", 4, "Tier 7", ["Water", 30]],
+    ["cooling-system", "Cooling System", 4, "Tier 8"],
+    ["fused-modular-frame", "Fused Modular Frame", 4, "Tier 8"],
+    ["encased-uranium-cell", "Encased Uranium Cell", 4, "Tier 8", ["Sulfuric Acid", 10]],
+    ["nitric-acid", "Nitric Acid", 4, "Tier 8"],
+    ["non-fissile-uranium", "Non-Fissile Uranium", 4, "Tier 8", ["Water", 15]],
+    ["biochemical-sculptor", "Biochemical Sculptor", 5, "Tier 9"],
+  ].map(([id, n, ph, u, by]) => ({ id, n, ph, u, c: "blend", s: { b1: [n, RC[n][1]] }, o: RC[n][1], by })),
+];
+// The same item from n machines, in the blueprint of that size.
+// The clock speed of a machine: 1 is 100%. A machine with less to do has a lower speed, thus no machine is idle. The power goes down faster than the speed (wiki).
+const clock = ([r, o]) => o / RC[r][1],
+  clockPower = (mw, speed) => mw * speed ** 1.321928;
+const slots = (it) => Object.keys(it.s).length,
+  sized = (it, n = slots(it)) => (SIZES[it.c] ? { ...it, c: SIZES[it.c][n - 1], s: Object.fromEntries(Object.entries(it.s).slice(0, n)), o: (it.o * n) / slots(it) } : it);
+// What the Space Elevator wants in each phase, at the normal cost. (wiki)
+const PHASES = [
+  {
+    n: "Distribution Platform",
+    un: "Finishing it unlocks Tiers 3 and 4.",
+    need: [["Smart Plating", 50]],
+    tip: "You only need 50, so the smallest smart plating design is plenty. Leave it running afterwards, because Phase 2 wants 1,000 more.",
+  },
+  {
+    n: "Construction Dock",
+    un: "Finishing it unlocks Tiers 5 and 6.",
+    need: [
+      ["Smart Plating", 1000],
+      ["Versatile Framework", 1000],
+      ["Automated Wiring", 100],
+    ],
+    tip: "Start with smart plating, because it takes the longest. Keep everything running afterwards: Phase 3 takes another 1,000 smart plating and 500 automated wiring.",
+  },
+  {
+    n: "Main Body",
+    un: "Finishing it unlocks Tiers 7 and 8.",
+    need: [
+      ["Versatile Framework", 2500],
+      ["Modular Engine", 500],
+      ["Adaptive Control Unit", 100],
+    ],
+    tip: "Keep everything from Phase 2 running: the engines take 1,000 smart plating, and the control units take 500 automated wiring.",
+  },
+  {
+    n: "Propulsion",
+    un: "Finishing it unlocks Tier 9.",
+    need: [
+      ["Assembly Director System", 500],
+      ["Magnetic Field Generator", 500],
+      ["Thermal Propulsion Rocket", 250],
+      ["Nuclear Pasta", 100],
+    ],
+    tip: "The guide has no blueprint for nuclear pasta yet, because it needs a particle accelerator.",
+  },
+  {
+    n: "Assembly",
+    un: "Finishing it launches the project.",
+    need: [
+      ["Nuclear Pasta", 1000],
+      ["Biochemical Sculptor", 1000],
+      ["AI Expansion Server", 256],
+      ["Ballistic Warp Drive", 200],
+    ],
+    tip: "The guide has no blueprint for AI expansion servers or nuclear pasta yet.",
+  },
+];
+
+export { ITEMS, clock, clockPower, slots, sized, PHASES };

@@ -1,0 +1,26 @@
+<style>
+/* The Folders, Updating and Sharing chapters. */
+.org ol{margin:12px 0 0;padding-inline-start:1.4em;max-width:66ch}
+.org li{margin-top:8px;padding-inline-start:4px}
+.org li::marker{font-weight:600}
+.org code{font:500 15px/1.5 ui-monospace,Consolas,Menlo,monospace;overflow-wrap:anywhere}
+.fold{margin-top:20px;border:1px solid var(--line);border-radius:8px;background:light-dark(#fff,#202126);overflow:clip}
+.fold h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;padding:10px 16px;font-size:21px;background:light-dark(#e9eaee,#2a2b31)}
+.fold h3 i{width:18px;height:18px;border-radius:3px;border:1px solid #77797f}
+.fold h3 small{font:400 15px Barlow,Arial,sans-serif;color:var(--soft)}
+.fold details{margin:0;border:0;padding:0 16px}
+.fold details+details{border-top:1px solid var(--line)}
+.fold summary{font:600 17px Barlow,Arial,sans-serif;display:flex;align-items:center;gap:10px;padding:0;min-height:44px}
+.fold summary::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin-inline:2px 4px}
+.fold [open]>summary::before{transform:rotate(45deg)}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary small{font-size:15px;font-weight:400;color:var(--soft)}
+.fold details>div{display:flex;flex-wrap:wrap;gap:6px 22px;padding:2px 0 14px 28px}
+.fold details a{color:inherit;text-underline-offset:3px}
+@media(pointer:coarse){.fold details a{display:inline-block;padding-block:8px}}
+</style>
+<section class="band comp org" id="folders"><div class="in">
+<h2>Folders</h2>
+<p>Make these categories and subcategories in the build menu. "Save it as" on each card has the rest: name, description, folder, icon and color.</p>
+<div class="fold" id="folder-list"></div>
+</div></section>

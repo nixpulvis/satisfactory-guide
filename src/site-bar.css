@@ -1,0 +1,22 @@
+/* The bar at the top of both pages. */
+.site-bar {
+  background: var(--dk);
+  display: flex;
+  gap: 4px;
+  padding: 0 max(calc(4vw - 8px), 8px);
+}
+.site-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.site-bar a:hover {
+  text-decoration: underline;
+}
+.site-bar a[aria-current] {
+  color: var(--or);
+}

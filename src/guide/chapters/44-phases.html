@@ -1,0 +1,44 @@
+<style>
+.ph{background:#5f668c;color:#fff}
+.bars{display:grid;gap:16px;margin-top:22px}
+.bars div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.bars i{grid-column:1/-1;height:16px;background:var(--or);border-radius:3px}
+/* The panel of the factory is in this band too, and it keeps its own colors. */
+.ph p:not(.wd *){color:#fff;margin-top:14px}
+.ph a:not(.wd *){color:inherit;font-weight:600}
+#phase2{margin-top:36px;padding-top:28px;border-top:1px solid #8d93b8}
+#phase2[hidden]{display:none}
+#phase2>p,#phase2 .plan p{margin-top:6px;max-width:75ch}
+#phase2 .wd{color:var(--ink)}
+.ph>.in>.seg{display:flex;width:max-content;max-width:100%;margin:18px 0 20px}
+.ph>.in>.seg button{background:#1f2024;color:#fff;border:1px solid #8d93b8}
+.ph>.in>.seg button[aria-pressed=true]{background:var(--or);color:var(--dk);border-color:var(--or)}
+.bars .no{opacity:.85}
+.bars small{grid-column:1/-1;font-size:15px}
+#phase-speed{align-items:center;gap:0;margin:-8px 0 20px}
+#phase-speed label{font-weight:600;margin-inline-end:10px}
+#phase-speed b{min-width:52px;text-align:center}
+#phase-speed button{background:#1f2024;color:#fff;border:1px solid #8d93b8;min-width:44px;min-height:40px;font-size:20px}
+#phase-speed button:disabled{opacity:.45;cursor:default}
+@media(max-width:480px){.ph>.in>.seg{width:100%}.ph>.in>.seg button{flex:1;padding:0 4px}.ph>.in>.seg span{display:none}}
+</style>
+<section class="band ph" id="phases"><div class="in">
+<h2>Phases</h2>
+<p>What the Space Elevator wants, with just enough machines for every part to be done at about the same time. Pick a name to see how to build that many.</p>
+<div class="ctl seg" id="phase-pick"><button data-g="1" aria-label="Phase 1"><span>Phase </span>1</button><button data-g="2" aria-label="Phase 2"><span>Phase </span>2</button><button data-g="3" aria-label="Phase 3"><span>Phase </span>3</button><button data-g="4" aria-label="Phase 4"><span>Phase </span>4</button><button data-g="5" aria-label="Phase 5"><span>Phase </span>5</button></div>
+<div class="ctl" id="phase-speed" role="group" aria-label="Speed"></div>
+<div aria-live="polite"><h3 id="phase-title"></h3>
+<p id="phase-text" style="margin-top:4px"></p>
+<div class="bars" id="phase-bars"></div>
+<p id="phase-tip"></p></div>
+<p>If you changed the cost multiplier when you started your save, your amounts are different.</p>
+<section class="comp tb" id="phase2" hidden>
+<h3>Factory for Phase 2</h3>
+<p>Makes all three parts from ore, in five buildings. It's small enough to build before you have trains, and tidy enough to keep.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Growing it</h3><p>If you need twice as much later, build a second copy of one building on its outer side.</p></div>
+<div><h3>Test first</h3><p>One building with its smelter and the rack between them, without walls. The ingots have to come down in the right lanes, and the storage belt has to fit through the gate.</p></div>
+</div>
+</section>
+</div></section>

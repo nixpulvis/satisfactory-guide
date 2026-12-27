@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Satisfactory blueprint viewer</title>
+<meta name="description" content="Open a Satisfactory blueprint file and look at it in 3D. The file stays on your computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./src/fonts.css">
+<link rel="stylesheet" href="./src/theme.css">
+<link rel="stylesheet" href="./src/site-bar.css">
+<link rel="stylesheet" href="./src/viewer/page.css">
+<link rel="icon" href="./icon.svg">
+</head>
+<body>
+<div class="site-bar"><a href="./index.html">Blueprint guide</a><a href="./viewer.html" aria-current="page">Blueprint viewer</a></div>
+<main class="band"><div class="in">
+<h1>Blueprint viewer</h1>
+<p class="lead">Open a blueprint from the game to see it in 3D. The file stays in your browser and is not sent anywhere.</p>
+<div class="drop" id="drop">
+<label class="choose"><input type="file" id="file" accept=".sbp,.sbpcfg" multiple><span>Choose files</span></label>
+<p>or drop them on this page. Take the <b>.sbp</b> file, and also the <b>.sbpcfg</b> file with the same name if you want the description.</p>
+<details><summary>Where are my blueprints?</summary><p>On Windows, paste this in the address bar of the File Explorer. There is one folder for each session.</p><code>%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints</code></details>
+</div>
+<div id="served" hidden><h2>Blueprints on this site</h2><div class="names" id="names"></div></div>
+<p class="error" id="error" role="alert" hidden></p>
+<section class="panel" id="panel" hidden>
+<div class="title"><h2 id="name"></h2><span class="tag" id="designer"></span></div>
+<div class="stage">
+<div class="model">
+<div id="view"></div>
+<div class="tools">
+<div class="row" id="layers" role="group" aria-label="Layers"></div>
+<div class="row" id="controls">
+<button data-a="top">Top view</button><button data-a="reset">Reset view</button>
+<button data-a="out" aria-label="Zoom out">&minus;</button><button data-a="in" aria-label="Zoom in">+</button>
+</div>
+</div>
+</div>
+<div class="info" id="info" aria-live="polite"></div>
+</div>
+</section>
+</div></main>
+<script type="module" src="./src/viewer/main.ts"></script>
+</body>
+</html>

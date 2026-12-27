@@ -1,0 +1,31 @@
+<style>
+.std .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,5vw,64px);align-items:center}
+.std svg{width:100%;height:auto;display:block}
+.std p{margin-top:10px}
+.std dl{margin:16px 0 0}
+.std dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 16px;padding:10px 0;border-top:1px solid var(--line)}
+.std dt{font-weight:600}
+.std dd{margin:0}
+@media(max-width:800px){.std .in{grid-template-columns:minmax(0,1fr)}.std svg{max-width:400px}}
+@media(max-width:480px){.std dl div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band std" id="lanes"><div class="in"><div>
+<h2>Lanes</h2>
+<p>Belts and pipes go in and out at seven numbered spots. A lane is in the same place in every blueprint, so they line up when you stamp them side by side. Most blueprints only use lanes 1, 2 and 6.</p>
+<p>A full blueprint is 32 m on each side, with a lower and an upper deck.</p>
+<dl>
+<div><dt>Lanes 1 and 2</dt><dd>In, at floor level. Fluids always use these. A refinery also sends its fluid out on lane 2.</dd></div>
+<div><dt>Lanes 3 and 4</dt><dd>In, 5 m above those. Manufacturers use all four, and blueprints with a fluid bring their belts in here.</dd></div>
+<div><dt>Lane 5</dt><dd>Bypass, for a belt that only goes past.</dd></div>
+<div><dt>Lane 6</dt><dd>The product out, unless it's a fluid.</dd></div>
+<div><dt>Lane 7</dt><dd>The fluid out of a blender, on the floor in front of lane 2.</dd></div>
+</dl></div>
+<svg viewBox="0 0 430 400" role="img" aria-label="Side view of a blueprint. Lanes 1 and 3 are at the front of the lower deck, one above the other. Lanes 2 and 4 are at the back in the same way. Lane 6, the output, is at the back of the upper deck. Lane 5, the bypass, is at the front of the upper deck. Lane 7 is on the floor, next to lane 2.">
+<rect x="35" y="25" width="360" height="330" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="35" y="343" width="360" height="12" fill="currentColor"/><rect x="35" y="208" width="360" height="12" fill="currentColor" opacity=".55"/>
+<g fill="#5f668c"><rect x="148" y="250" width="134" height="93" rx="3"/><rect x="148" y="98" width="134" height="110" rx="3"/></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="#fff" text-anchor="middle"><text x="215" y="302">Machines</text><text x="215" y="158">Machines</text></g>
+<g stroke="currentColor" stroke-width="2"><circle cx="66" cy="321" r="17" fill="var(--bg)"/><circle cx="364" cy="321" r="17" fill="var(--bg)"/><circle cx="318" cy="321" r="17" fill="var(--bg)"/><circle cx="66" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="185" r="17" fill="currentColor"/><circle cx="66" cy="185" r="17" fill="none" stroke-dasharray="4 4"/></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor"><text x="66" y="327">1</text><text x="364" y="327">2</text><text x="318" y="327">7</text><text x="66" y="266">3</text><text x="364" y="266">4</text><text x="66" y="191">5</text><text x="364" y="191" fill="var(--bg)">6</text></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor"><text x="364" y="158" text-anchor="middle">Out</text><text x="45" y="158">Bypass</text><text x="35" y="380">Front</text><text x="395" y="380" text-anchor="end">Back</text></g>
+</svg></div></section>

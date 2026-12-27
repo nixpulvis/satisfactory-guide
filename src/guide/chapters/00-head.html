@@ -1,0 +1,74 @@
+<style>
+/* The intro and the first band of each part share this style. */
+.sum{background:var(--or);color:var(--dk)}
+.sum .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:clamp(24px,4vw,56px);align-items:center}
+.sum p{margin-top:12px;font-size:18px}
+.sum a{color:inherit}
+.sum h2{font-size:clamp(32px,4.4vw,46px)}
+.sum ol{margin:18px 0 0;padding-inline-start:1.3em;max-width:56ch}
+.sum li{font-size:18px;margin-top:6px;padding-inline-start:4px}
+.sum li::marker{font-weight:600}
+.sum svg{width:100%;height:auto;display:block}
+.sum svg a:hover rect,.sum svg a:focus-visible rect{fill:#3b3f58}
+.sum dl{margin:16px 0 0;max-width:62ch}
+.sum dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:2px 16px;padding:10px 0;border-top:1px solid #a85c1e}
+.sum dt{font-weight:600;font-size:18px}
+.sum dd{margin:0;font-size:18px}
+.go{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:1100px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum .go a{display:block;background:var(--dk);color:#fff;border-radius:8px;padding:16px 18px;text-decoration:none}
+.go b{display:block;font:700 24px/1.1 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;color:var(--or)}
+.sum .go a:hover b,.sum .go a:focus-visible b{text-decoration:underline;text-underline-offset:4px}
+.go span{display:block;margin-top:6px}
+.go small{display:block;margin-top:8px;font-size:15px;color:#b6bad0}
+.sum .how{grid-column:1/-1;margin:0;max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px)}
+.sum .how :is(dt,dd){font-size:16px}
+@media(max-width:900px){.sum .how{grid-template-columns:minmax(0,1fr)}}
+/* The bar has two rows: the parts, and the chapters of the open part. */
+nav{position:sticky;top:0;background:var(--dk);color:#fff;z-index:5}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:1240px;margin:auto;padding:0 max(calc(4vw - 8px),8px)}
+nav a{flex:none;display:flex;align-items:center;color:#fff;text-decoration:none;font-weight:600;padding:0 8px;min-height:44px}
+nav a:hover{text-decoration:underline}
+nav .top{border-bottom:1px solid #43454f}
+nav .top a{font:700 19px "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif}
+nav .top a.on{color:var(--or);box-shadow:inset 0 -3px 0 var(--or)}
+nav .sub a{font-weight:400;min-height:40px}
+nav .sub a[aria-current]{color:var(--or);font-weight:600}
+html{scroll-padding-top:85px}
+@media(max-width:860px){.sum .in{grid-template-columns:minmax(0,1fr)}.go{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.sum dl div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band sum" id="summary"><div class="in"><div>
+<h1>Satisfactory blueprint guide</h1>
+<p>Reusable blueprints for a whole playthrough. They all snap to the same 8 m foundations, so any of them fit together.</p>
+<p>New to blueprints? Read <a href="#lanes">Lanes</a> and <a href="#rows">Rows</a>, then copy a <a href="#designs">design</a>.</p></div>
+<svg viewBox="0 0 540 320" role="img" aria-label="How the three parts fit together. Trains and a hypertube run from a mine to a port. Belts carry the items from the port to the factory. A power plant feeds the mine, the port and the factory.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b1c20"/></marker></defs>
+<g fill="none" stroke="#1b1c20" stroke-width="4"><path d="M56 188V54H200M285 98V188M340 54H470V188" stroke-dasharray="3 7"/><path d="M106 246H230" stroke-width="16" stroke-dasharray="4 8"/><path d="M106 241H230M106 251H230"/><path d="M106 212H230" stroke="#fff"/><path d="M340 232H396" marker-end="url(#ah)"/></g>
+<g fill="#5f668c"><rect x="6" y="188" width="100" height="88" rx="4"/><a href="#stations"><rect x="230" y="188" width="110" height="88" rx="4"/></a><a href="#power"><rect x="200" y="10" width="140" height="88" rx="4"/></a><a href="#factory"><rect x="402" y="188" width="42" height="42" rx="4"/><rect x="448" y="188" width="42" height="42" rx="4"/><rect x="494" y="188" width="42" height="42" rx="4"/><rect x="402" y="234" width="42" height="42" rx="4"/><rect x="448" y="234" width="42" height="42" rx="4"/><rect x="494" y="234" width="42" height="42" rx="4"/></a></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600" fill="#fff" text-anchor="middle" pointer-events="none"><text x="56" y="238">Mine</text><text x="285" y="238">Port</text><text x="270" y="60">Power plant</text></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600" fill="#1b1c20" text-anchor="middle"><text x="168" y="202">Hypertube</text><text x="168" y="276">Trains</text><text x="368" y="220">Belts</text><text x="469" y="300">Factory</text><text x="128" y="44">Power</text></g>
+</svg>
+<div class="go">
+<a href="#general"><b>General</b><span>Legs, pillars, walkways and stairs.</span><small>From Tier 4</small></a>
+<a href="#factory"><b>Factory</b><span>Eleven blueprints that make 76 items, plus 98 alternate recipes, belt racks and buildings.</span><small>From Tier 4, with the blueprint designer</small></a>
+<a href="#power"><b>Power</b><span>Coal, fuel and turbofuel plants.</span><small>Coal from Tier 3, fuel from Tier 5</small></a>
+<a href="#transport"><b>Transport</b><span>Hypertubes, skyways for a far mine, and trains.</span><small>Hypertubes from Tier 4, trains from Tier 6</small></a>
+<a href="#sites"><b>Sites</b><span>Mines, storage, a home for the HUB, and a whole factory.</span><small>From Tier 4</small></a>
+</div>
+<dl class="how">
+<div><dt>Blueprint</dt><dd>One thing you save and stamp. Its panel is orange, and its card has the name and description to save it with.</dd></div>
+<div><dt>Design</dt><dd>Several blueprints put together, plus anything you build by hand. Its panel is blue, and a thin white box goes around each blueprint.</dd></div>
+<div><dt>Labels</dt><dd>Press Show labels under a model. White is a blueprint, orange is what goes in or out, and dark is everything else. Zoom in to see more.</dd></div>
+<div><dt>Controls</dt><dd>Drag to turn a model. Right-click and drag, Shift and drag, or two fingers on a touchscreen move it.</dd></div>
+<div><dt>Not tested yet</dt><dd>Sizes come from the game's files and the wiki, but nothing here has been built in the game. Test one of each first. "Test first" says what to check.</dd></div>
+</dl>
+</div></header>
+<nav aria-label="Chapters"><div class="scroll top"><a href="#folders">Organizing</a><a href="#general">General</a><a href="#factory">Factory</a><a href="#power">Power</a><a href="#transport">Transport</a><a href="#sites">Sites</a><a href="#upgrades">Later</a></div>
+<div class="scroll sub" data-p="#folders"><a href="#folders">Folders</a><a href="#updating">Updating</a><a href="#sharing">Sharing</a></div>
+<div class="scroll sub" data-p="#general" hidden><a href="#foundations">Foundations</a><a href="#walkways">Walkways</a></div>
+<div class="scroll sub" data-p="#factory" hidden><a href="#lanes">Lanes</a><a href="#rows">Rows</a><a href="#belts">Belts</a><a href="#blueprints">Blueprints</a><a href="#logistics">Logistics</a><a href="#balancers">Balancers</a><a href="#designs">Designs</a><a href="#buildings">Buildings</a><a href="#planning">Planning</a><a href="#inputs">Inputs</a></div>
+<div class="scroll sub" data-p="#power" hidden><a href="#plants">Plants</a><a href="#power-planning">Planning</a><a href="#wiring">Wiring</a></div>
+<div class="scroll sub" data-p="#transport" hidden><a href="#hypertubes">Hypertubes</a><a href="#skyways">Skyways</a><a href="#track">Track</a><a href="#elevation">Elevation</a><a href="#stations">Stations</a></div>
+<div class="scroll sub" data-p="#sites" hidden><a href="#mines">Mines</a><a href="#storage">Storage</a><a href="#hub">Hub</a><a href="#phases">Phases</a></div>
+<div class="scroll sub" data-p="#upgrades" hidden><a href="#upgrades">Upgrades</a><a href="#missing">Missing</a></div></nav>

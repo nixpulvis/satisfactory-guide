@@ -1,0 +1,7 @@
+dist/
+package-lock.json
+site/src/guide/chapters/
+site/src/theme.css
+docs/guide-rules.md
+*.html
+packages/blueprint/src/data/

@@ -1,0 +1,326 @@
+# Rules for the guide
+
+Read this before you change the guide. These are the decisions that the owner of the guide made, the facts about the game that the designs use, and the things that nobody has tested.
+
+## What the owner wants
+
+### Blueprints
+- Use the smallest blueprint that makes sense. The sizes are Mk.1 (32 m, Tier 4), Mk.2 (40 m, Tier 6) and Mk.3 (48 m, Tier 9).
+- Tell the owner before you use a larger one. A larger one is acceptable if it unlocks at the same tier as the item. Do not make the owner rebuild items from an earlier tier.
+- Make modules that go together in different ways. Do not make a blueprint for one simple part, such as a stair.
+- Use only two words. A **blueprint** is one thing that you save and stamp. A **design** is more than one blueprint put together, with the parts that you build by hand. Keep the two apart in each list. Orange is for a blueprint and blue is for a design. All accents of a panel use that color: the bar, the selected buttons, the tabs, the tag and the large numbers (`--kind`, `--big`). All blueprint badges are orange. Do not show this with colors in the 3D view.
+- Each design lists its blueprints, and each name there is a link that opens the blueprint in the chapter where it is introduced (`HOME` in `src/js/3-app.js`).
+- Show each part of a design as a blueprint, also if it is plain. The owner wants to decorate the blueprints later, here or in the game.
+- Each tab is one word (Blueprints, Designs, Phases), and the heading of a chapter starts with the word on its tab. Keep all names short and simple. Do not give a small subject its own chapter. Put it in the chapter where the reader uses it.
+- The guide has five parts between Organizing and Later. General has the pieces that all others use. Factory is all that happens inside one site, with the belts. Power has the plants. Transport is all that goes from one site to another. Sites has the places that a person builds from the pieces of the other parts: Mines, Storage, Hub and Phases. The owner asked for this, because General had logistics and transport in it. Each part starts with an orange band that says what it is for.
+- A blueprint comes before each design that uses it, and it is in a place where a person looks for it. The Leg and the pillars are in Foundations, because walkways, hypertubes, bridges, lines and track use them. `CHAPTERS` in `src/data/98-chapters.js` has the place of each piece, and `check.js` looks at the order.
+- Call a blueprint a blueprint. Do not use the word "cube", because the game does not have it. The code uses the same two words as the page: `BLUEPRINTS` and `DESIGNS`, and a stamp is one blueprint in a design. A row is counted in blueprints, not in machines.
+- The Phases chapter has all five phases of the Space Elevator (`PHASES` in `src/data/3-items.js`). The owner wants the parts of a phase to take about the same time. The part that takes the longest with one full blueprint sets the time, and the other parts get the smallest number of machines that is not slower (`balanced` in `src/js/1-ui.js`). Speed makes that time shorter. One machine is the minimum, thus the automated wiring of Phase 2 is still early.
+- Phase 2 has a whole factory (`src/data/97-phase2.js`). It is inside the Phases chapter, in the same band with the same color, because the owner did not want it to look like a different section. It only shows if that phase is open. The owner wants it well organized, in more than one building, and not massive, because it is from before the trains. But the owner will keep it for a long time.
+- Improvements to an old design go in the Upgrades chapter.
+- In the list, a row has the name of the machine that makes the product. If there are different versions, a word is in front (Screw and Cable Constructor).
+- A number that the reader can change has a - and a + button. A choice between words is a row of buttons.
+- The Constructor has four sizes (x1 to x4) and the Assembler has two (x1 and x2), so that a small line has no idle machines. They are one design at different lengths, and one entry in the list with a choice on the card. All other blueprints have one size. The owner does not want more sizes without a good reason.
+- Each factory design goes from one machine at its end to eight (four for the computer). `PLAN` in `src/data/5-designs.js` makes each step from the flow, thus do not write the steps by hand. The strips below the model show the belt that each lane needs at each step.
+- A factory design uses the size that fits.
+- No machine is idle. If a blueprint has more machines than it needs, they all have a recipe and share the work at a lower clock speed. The card and the model show that speed (`clock` in `src/data/3-items.js`). Underclocking needs research in the MAM, thus the page also says that 100% works.
+- Show clearly which blueprints are Mk.2 or Mk.3, and which belts are faster than Mk.1.
+- Station bays and ports show the fastest belt (Mk.6, `TOP`). The owner upgrades the belts in the game. Factory blueprints and designs show the slowest belt that is fast enough, because the recipe sets the flow.
+
+- A blueprint has no belt that leads nowhere. The owner does not want to clean up after a stamp. An input stops at the last machine, and an output starts at the first one. Auto Connect makes the belts between two copies, up to 16 m. The longer ones are by hand: the output of the Smelter, of the Constructor x3 and x4 and of the Frame blueprint, and all lanes of the Manufacturer, the Blender and the refineries with two products. `joinCounts` in `src/data/5-designs.js` counts both, and the card of a design shows them. Before, in the Phase 2 factory, 46 ends led nowhere and 4 joined two copies. The layouts in `src/data/1-blueprints.js` still have those parts, and the end of that file moves them to `j`. A design draws them only where two copies touch.
+- The same is true for a design: do not show a belt with items on it if nothing brings or takes them. A rack stops at the last lane that it feeds.
+
+### Skyways
+- The owner asked for one blueprint with a hypertube, power and a belt, and later for many belts at once: three miners, each with a belt of its own that can be a full Mk.6, each to its own freight platform. The owner had a line with 8 belts and 8 pipes in a different save.
+- A deck has three belts or three pipes, 2 m apart, because that is the most that fits between the posts, and a line of a port has three cars. The types are Skyway (with the tube and the pole), Two-Way Skyway, Belt Deck and Pipe Deck. One route needs only one tube, thus the other decks do not have one.
+- Skyway, Two-Way Skyway, Belt Deck and Pipe Deck are separate blueprints, each with its own card, its own row in the list and its own folder in the game. The owner found one card with a button for the type confusing. A Skyway is complete, and not a deck with a tube to add on top, because one stamp is faster than two.
+- Decks go on top of each other (4 m apart, four decks are one floor) or next to each other. The owner wants both to be easy. In the guide, a stack is two decks high, because only then the lifts of both fit in one Entry or Exit. More decks go beside it.
+- The shapes are the straight piece, the short piece, the slopes, the corner, the Entry and the Exit. Double Skyway Entry and Double Skyway Exit are for a Skyway on top of a Belt Deck. The short piece is there because the outer deck has a longer way around a corner.
+- The Entry and the Exit have the lifts in them, and they take the place of the first and the last Leg. Their belts are at 2, 4 and 6 m on the ground too, thus they fit an aisle of 8 m.
+- Workflow of the owner: keep the skyway level, with one Leg at each second joint, and put more Legs below them at the end, where the ground is lower. A deck at the side of a different one has no Legs, because they only take time. Long Skyway shows this over a valley.
+- The tube and the pole are as high above the deck as on a Pylon. Thus a Skyway on a Leg can go on over Pylons, or into a Junction.
+- The tube ends at its supports, 4 m before the edge, so that two supports are never in one place. Only the wire is by hand.
+- A design shows only the belts that it uses. The blueprint has all three, and the card says to leave out what is not used.
+- A Leg is below each second joint, 64 m apart, and below each corner. A slope is 8 m, thus two slopes are one Leg.
+- The chapter was called Lines before. The owner asked for a different name, because hypertubes, trains and ports have lines too.
+- Do not split a belt between the cars of a train. The owner wants one belt for each car. For uneven belts there are the Balancers, and they are a choice, not the standard.
+- In an aisle, the bay that is nearest to the exit takes the belt that is nearest to the bays, and so on. Thus no belt crosses a different one. The smelters at a station use the same order.
+- The Mines chapter only has what goes around a miner, and the design Far Mine, which shows the start of a skyway for one to three miners.
+- In a port, each line has a skyway of its own if skyways are on (the owner asked for this). It goes over the tracks. Fluids have a Pipe Deck, without a tube.
+- A station and a port can use a skyway for cars that load, that unload, or both (the owner asked for this, and said that a skyway can reverse some belts). If all belts run away from the station, the Skyway pieces are turned around, with a Skyway Entry at the station.
+- The Two-Way Skyway has two belts one way and the middle one back. It is the middle belt, because then one set of pieces is enough: turned around it has one belt out and two back, and Left is the reflection of Right. It is a set of its own, because no way to reverse a built belt was found.
+- Only the skyway of a station has belts in the two directions. The Belt Deck beside it has only one, thus it needs no Two-Way version. `carOrder` in `src/data/9-trains.js` puts the cars in the correct order. Fluids get a Pipe Deck. A station with only fluids has no skyway, because the design would have no tube.
+- At a station and at each line of a port with skyways, the Hypertube Stop is along the front of the entrance, in line with the skyway. The walkway goes over the tracks, so that nobody crosses a track on the ground.
+- `src/data/956-skyways.js` has the pieces, and `src/data/957-supply.js` has the parts behind a station and beside a port.
+
+### Balancers
+- The owner asked for a full section with more types (3-2, 2-3, 4-4 and so on), each with the smallest footprint. There are all types from 2 to 4 belts in and 2 to 4 belts out. One belt in or out needs only a splitter or a merger.
+- Each In is split in equal parts, and each Out merges one part of each In. A 4-4 has two rounds of 2-2 balancers. A 3-4 splits each In in two halves first, and then it is two 3-2 balancers. No type has a loop, because a loop takes room on a belt.
+- Splitters and mergers stack 2 m apart. A lift is 4 m to 48 m high, it takes 2 x 2 m, and it touches a splitter or a merger without a belt between them. From 1.1, a splitter or a merger can also go on the end of a lift. (wiki)
+- A search program in C++ found the layouts. It moved the parts at random, and slowly permitted fewer mistakes (simulated annealing). It is not in the source, because the table in `src/data/952-balancers.js` is all that the page needs. `check.js` proves each layout: no part touches a different one, all links are correct, and the flow is equal.
+- The search found nothing smaller: no layout one foundation wide for more than two belts, no 2-2 on one foundation, and no 3-4, 4-3 or 4-4 on four foundations.
+- The height is 15 m, thus a balancer fits below the next floor of a building.
+- The lanes at both ends are those of a Belt Deck, thus a balancer can go straight after a Skyway Exit. A Station with 2, 3 or 4 cars has a button that adds one.
+
+### Alternate recipes
+- The guide has all the alternates that a blueprint in the guide can make. An alternate is an entry of its own, because it frequently uses a different machine. Its name is the name of the recipe and the machine: Pure Iron Ingot Refinery.
+- The list shows the standard recipes or the alternates. The card of a standard item has links to its alternates, and an alternate has a link back.
+- The standard designs, the Inputs table and the Phases do not use alternates. The aluminum design and the Diluted Fuel Plant do.
+- All rates are from the data of SatisfactoryTools (1.0), and most of them were compared with the wiki in December 2026, with no difference. Not compared: Caterium Wire, Caterium Circuit Board, Coated Iron Plate, Coated Iron Canister, Charcoal, Electrode Circuit Board, Electromagnetic Connection Rod, Fine Black Powder, Fused Quickwire, Fused Quartz Crystal, Heavy Flexible Frame, Heat-Fused Frame, Infused Uranium Cell, Insulated Crystal Oscillator, Plutonium Fuel Unit, Polyester Fabric, Quartz Purification and Automated Miner.
+
+### Layout
+- Label the lanes `Lane N: Item In` or `Lane N: Item Out`. A lane number always means the same place.
+- Fluids are always on the floor, because that needs the least head lift.
+- Use the real parts of the game, with their real sizes. Do not guess the shape of a part. Look it up.
+- Curves stay inside a blueprint. The connection between two blueprints is straight.
+
+### General
+- The part has two chapters: Foundations and Walkways.
+- One piece does one job in the whole guide. The Walkway replaced the Bridge of the hypertubes, and the Stairs replaced the Storage Stairs.
+- One floor is 16 m, everywhere (`FLOOR` in `src/data/91-storage.js`). The Stairs, the Leg and a floor of the Storage Hub all have this height. The owner refused a ramp to a floor at a different height. The Walkway Ramp is only for uneven ground, thus do not use it between two floors of a design.
+- All floors are 1 m above the bottom of a piece. Thus a walkway joins a Hypertube Stop, a Storage Entrance and the pieces of the Hub Home.
+- The Sink is one blueprint for all parts of the guide: after a factory row, at an Unload Bay and at the end of the storage. It goes in a belt line, and only the overflow goes into the sink. It is in the Logistics chapter, next to the Overflow Splitter, because the storage comes later.
+- The pieces that go over the trains of a port are the Port Walkway and the Port Stairs. They are 9 m up on pillars of their own.
+- The Hub Home has two floors. The HUB is in the middle, with the Hub Entrance in front, the Hub Workshop at the end of the shuttle and the Storage Hub at the back. The way up is the Stairs of the Storage Hub. The owner removed the Stairs next to the generators of the HUB, thus do not add other stairs. The Hub Deck goes around three sides at 16 m and joins the second floor of the storage. The owner wants the shuttle to look good, thus keep the sky open above it. `check.js` looks at this.
+- The Buildings chapter gives the guide its style. The owner does not want a style that is too much, but also not a boring one. Thus each piece also has a job, and all of them use the same parts: concrete, dark metal, glass and one orange beam. The other chapters use the same mix.
+- The Foundations chapter has all supports, and the edge of an open floor. The ones for a floor above uneven ground are in `src/data/945-foundations.js`. The owner asked for supports that look good. The game does not need them. The Floor Pillar stands on the Pillar Middle and the Pillar Bottom of the raised track, thus there is only one kind of pillar.
+- Pillars of 16 m and gaps of 16 m fit each hall, because a hall is 32 m for each block and 16 m for the ring. All supports go below the floor, thus the factory blueprints do not change.
+- A hall is a ring of foundations around the rows, thus the factory blueprints do not change. A wall is one floor high (15 m of room). A gate is 8 m wide, because the lanes are always above the first and the last foundation of a row. `check.js` looks at all the sizes of the hall.
+- Do not put a person in a piece that a design repeats many times.
+- A mine is on the grid of the owner, and only the miner is not. The Mine Floor, the Mine Frame and the Mine Gate have room for a miner that is up to 4 m off in each direction, because the floor can move in steps of 8 m. The belt is straight on both sides of the Mine Gate, and the bend is inside. `check.js` looks at each miner at the corners of the orange square.
+- The Mine does not mention the purity of a node or the rate of a miner. The owner asked for this. It shows the fastest belt, the same as a station.
+- A floor in a model shows only what the game can paint. A color covers a whole foundation. A pattern is one for each foundation, in its middle. The Factory Zone patterns are striped, and they cover a whole foundation, half of it, a quarter, or a line along the edge. Patterns do not show on glass foundations. (wiki, and a picture of the owner) Thus a path is made of whole light foundations, and never a strip. `check.js` looks at this.
+- HUB in capital letters is the building of the game. Hub is a part of the name of a blueprint.
+- The large parts of the HUB in the model are at the places of the solid boxes in the game file. The shuttle is a simple shape. The machines in the Hub Workshop are blocks with their real sizes.
+- The owner wants to see the heights of the beams, and if a foundation is 1 m or 2 m. Thus a frame uses real beams: 1 m thick, with the line through the middle at a whole meter, at the end of a post. The card has a list Heights, the viewer has a button Show heights, and each list of parts gives the thickness of the foundations.
+- Do not draw a thin beam. For an angled beam, 0.8 m is the smallest width, because that is the narrow side of a Metal Beam. A rail and a bench are different parts.
+
+### Storage
+- The Storage chapter is in the Sites part. The hub is a design that grows from 2 to 48 items on 1 to 4 floors, with a hall between two rows of bays. The owner refused a hub that only grows longer.
+- A floor is 16 m high. Each floor has the same length, and only the last one can be shorter.
+- A shared belt goes around one floor, up one lift, and around the next floor in the other direction. Thus floors 1 and 3 have the right version of the bay, and floors 2 and 4 have the left one.
+- Each bay has a Dimensional Depot Uploader on the deck above its container, with a lift from the upper opening. The owner wants it to be always there, thus do not make it a choice.
+- The Smart Splitter is in the bay. The owner did not want a separate blueprint for it. All items come on one shared belt.
+- One Smart Splitter is enough for each item: the item toward the bay, and Overflow straight on. Overflow also takes each item that has no rule. (wiki)
+
+### Overflow
+- The owner wants rows that are larger than necessary, with the overflow in the aisle going to the storage hub. The Overflow Splitter is one blueprint for all rows, because lane 6 is always at the same place. It is in the Logistics chapter, next to the Sink.
+- The next row comes first: Any straight on, and Overflow to the side. The overflow goes down to a belt along the aisle, 5 m above the floor (level 2), so that a person can walk below it. All aisles join one belt along the front.
+- The overflow is a mix of items on one belt. The storage hub sorts it, thus it needs one bay for each item and a Sink at the end.
+- `Extra for storage` on a factory design adds that number of machines to each row before the last one (`withStorage` in `src/data/5-designs.js`). A blueprint without sizes comes as a whole. All machines then run at 100%, and the rows before them make enough for that. 0 is the design without the storage.
+- The aluminum design has no extra machines (`even`), because its water goes around and must stay in balance.
+- Factory to Storage (`src/data/96-feed.js`) shows the whole way: the rows, the storage belt, the Belt Bridge and the hub.
+
+### Logistics
+- The unit is one belt, not a lane. Before, a rack had one belt and a place for the storage belt, and a version for each lane. The owner refused that, because it was not flexible: not each connection has storage. Do not make a piece for one use of a belt.
+- A rack (`src/data/955-racks.js`) carries one belt for anything. Racks stack, 6 m apart, because the lanes have the same steps: rack 1 is at the height of lanes 3 and 4, and rack 2 is at the height of lane 6. A lift is 4 m at the least, thus each rack can feed each lane.
+- A stack is 8 m wide. The belt and the splitters are the 4 m in the middle, and a lift fits in the 2 m on each side. The posts are in the middle of each foundation, thus a lift at z = 2 or z = 6 never touches one.
+- The Rack Splitter and the Rack Merger have two parts, one behind the other. Thus the piece is the same if a person turns it by half, and it needs no versions for the direction or the lane. Only the Rack Corner has a Right and a Left version.
+- The lift from a rack to a lane is by hand, because its length depends on the two. If a lane 3 or 4 is above a lane 1 or 2, the lift for the low lane goes on the other side, and its belt goes below the racks.
+- In the Full Row, the items for lanes 1 and 3 are on the lower racks, because those lanes are at the far end. Thus the upper racks are only at the near end. If there is a lane 3, it is on rack 1, which has the same height. Then Auto Connect joins the two, and that lane needs no lift.
+- The lift from a rack to a lane is not in a blueprint. Such a piece needs a version for each side, for each of the two places of a lane and for each height.
+- To send a belt both ways, or to join two belts that meet, a splitter or a merger goes on a Short Belt Rack without a belt, turned sideways.
+- The Belt Bridge carries one belt, in line with a rack, and bridges stack like racks. On Legs, it is at the height of a second floor.
+- `check.js` follows the belts of the Rack Line, of the Full Row with 1 to 4 lanes, and of the Phase 2 factory from end to end.
+
+### Phase 2 factory
+- One hall for the smelters and one for each part, plus one for the basic parts (iron plates, rods and screws), because those never leave the other blueprints. All parts go to one Storage Hub.
+- All rows run at 100%, and the overflow is what is left. Only the steel beams and the steel pipes have one machine more, because a person builds with them. Thus the factory is small: 22 factory blueprints and 80 machines.
+- Each iron smelter blueprint is for one hall. The steel is in balance without a tool: one half of the second foundry blueprint goes to the pipes, and the rest joins the first one. No belt is faster than Mk.3.
+- The left halls are the right halls, turned by half. A stack of two racks is between the Smelting Hall and the other halls. The storage belt is on rack 1, the ingots are on rack 2, and the ground is free. The ore belts turn off one after the other, thus they do not cross. The coal is 5 m up.
+- A hall with blueprints that have machines on the upper deck needs two floors. The Smelting Hall needs one.
+- `check.js` follows each belt from end to end. Only the five ore belts can have an open end.
+
+### Organizing
+- The part has three short chapters: Folders, Updating and Sharing. The owner does not want general information about the game there, such as which characters a name can have.
+- Each blueprint has the part "Save it as" on its card: the name, the description, the folder, the icon and the color. `saveAs` in `src/data/93-folders.js` makes it, thus all of them have the same form.
+- Names are in Title Case, in the guide and in the game, and they are the same in both. This is for blueprints, designs and items. In a sentence, an item stays in small letters.
+- The name of a factory blueprint is the item, the machine and the size: Iron Plate Constructor x4. Each item is a blueprint of its own, because the recipes, the clock speeds and the belts are saved in it. A version for the Mk.2 designer has Mk.2 at the end.
+- A blueprint with two sides has Right or Left at the end of its name.
+- The description has these lines: what it does (not for an item), the lanes, the designer and the version. The owner does not want the folder in it.
+- The color of the icon is the category, because the color is in the file and the category is not.
+
+### Hypertubes
+- A stop is in the middle of the entrance or the deck that it joins. If the entrance is two foundations wide, the stop moves 4 m to the side. Only the card of the Hypertube Stop says how, and the other cards have a link to it. The Port Hypertube Stop has its own arm of 8 m, thus it stays on the grid.
+- One tube in both directions, and one door for each stop. The Hypertube Stop is for a stop along a line, and the End Stop is for the end of a line. The owner plays alone and uses the Hypertube Stations mod and the Hypertube Regulator mod.
+
+### Trains
+- Double Track everywhere. Single track is only for a port or a station.
+- Junctions are made of pieces that each fit a Mk.2 blueprint, with the signals in them. They must be symmetric.
+- Do not show a track that nothing uses.
+- Call the signals Block Signal and Path Signal. The game adds the Railroad Switch Control by itself, so do not list it.
+- Raised track has a top, a middle and a bottom, with angled beams. The idea is from the Route 66 blueprint set.
+
+### The page
+- The guide is a reference. Each chapter has one or two sentences, then the panel, then short notes. The heading of a note is a few words that name its subject. The last note is "Test first".
+- Each fact has one place, and other places only have a link to it. Examples: the overflow is in Storage, the clock speed is in Upgrades, the sizes of the designers are in Planning, the tube above a railway is in Track, and the labels and the colors are in the intro.
+- On a card, the first text says what the thing is, and the last one only has what a person needs to know to build it.
+- Plain words. It must not sound like AI. Use the colors of the game.
+- Lines in a drawing have one width and one color: black, or white in dark mode.
+- Each design shows a thin white box around each blueprint in it. The viewer draws them, also for a new design. Do not draw a box around the design, because the game does not have one.
+- Name plates must be aligned. Each object that is not obvious needs a label or an entry in the legend.
+- The plates in a model have three colors. White is a blueprint, orange is what goes in or out, and dark is all the rest. The intro says this one time.
+- Each blueprint in a design has a plate with its exact name, the same as on the card. The viewer makes them from the model (`nameStamps` in `src/js/2-viewer.js`), thus do not write them in `l`.
+- Each name shows at least one time if there is room, and the rare ones go first. The other blueprints get their plate when they are large enough on the screen, thus zooming in shows more. A plate does not show if the place that it points to is outside the view. The owner asked for both.
+- A legend shows only the parts that are in the open model. The viewer makes it, thus do not write one by hand.
+- Say one time, in the intro, that nothing was built in the game yet. Each chapter only says what to test first.
+- Each chapter that is about blueprints has its own panel with them. Do not put the blueprints in one chapter and the notes in a different one.
+- If a blueprint only works together with other parts, show it only as a design, and say on that card how to build it. Do not make a second entry for the blueprint (see the Spacer).
+- Each model is one panel (`.wd`, made by `src/js/0-panel.js`): the list to pick from, a bar with the name and all the settings that change the model, the model with its view buttons, and the details at the side. Put a new setting in the bar, not in the details. On a wide screen the panel must fit in the window.
+- Each 3D viewer has a button to show its labels. They are hidden at first, because the owner found them cluttered. The belts always move, and there is no button to stop them. They stay still if the device asks for less motion.
+- The lists of buttons must stay small. Use tabs if there are too many.
+- On a phone, a drag on a model must not scroll the page.
+- A drag turns a model. A drag with the right button, with the middle button, with Shift or with two fingers moves it, and it stays below the pointer. The wheel of the mouse and two fingers on a trackpad scroll the page, because the page is long. The button Reset view brings the model back. The intro says this one time.
+- When a model changes its size or a choice on its card, the camera keeps its angle, so that the change is easy to see. A different model starts with its own angle.
+- One renderer draws all the models (`PAINT` in `src/js/2-viewer.js`). A browser keeps only 16 of them, and the page has more viewers.
+- Keep the build simple, so that edits are fast.
+
+## Facts about the game
+
+The names of the sources are in brackets. The files are those of the public modding project.
+
+### Auto Connect
+- It is a build mode for a blueprint (R), from version 1.1. It joins belts, pipes and tracks to free ends up to 16 m away, and shows them first. It prefers the end that is in line, not the nearest one. (wiki) The game director said that it also joins hypertubes. (questions.satisfactorygame.com)
+- It looks for connections that have nothing on them, on each building of the blueprint, not only on belts. If two ends are at the same place, it joins them directly. If not, it builds a belt, a pipe or a track, and only if the game permits that piece. It does not build lifts. One end joins only one other end. (files: `FGBlueprintOpenConnectionManager.h`)
+- It does not join power lines. (questions.satisfactorygame.com, and there is nothing for them in the files)
+- A belt can be 56 m long and as steep as 35 degrees. (wiki) Thus Auto Connect cannot join lanes at different heights across an aisle of 8 m.
+
+### The home for the HUB
+- The HUB is 14 m wide, 26 m long and 28 m high. It cannot be in a blueprint. To dismantle it keeps the milestones, and the items in its storage box go to the inventory. (wiki)
+- The door is on a long side. The burners are at one end and the shuttle is at the other end. The outline is not in the middle of the origin: it is 8 m to the side of the door and 6 m to the other side. (files)
+- The roof of the living quarters is 5.5 m up. A platform of 8.4 x 4.8 m is above the burners, 8.4 m up, with a ladder. The two arms for the shuttle go up to 15.5 m. (files)
+- The shuttle can fly through a building. (wiki)
+- The Equipment Workshop is 10 m wide, 6 m deep and 5.5 m high. The MAM is 9 m wide, 6 m deep and 5 m high. The AWESOME Shop is 6 m wide, 4 m deep and 5 m high. (files) The wiki has the width and the length of these the other way around, and one of its numbers for the MAM is different. They are not in the list of buildings that the designer refuses. (wiki)
+- A miner is 6 m wide. From the middle of its node it goes 5 m back and 9 m forward. Its belt starts 8 m forward and 1 m up. The three miners have the same length and width. The plug is on the top, 18 m up. (files)
+- A miner, an oil extractor and a water extractor cannot be in a blueprint. (wiki) You can build a miner on a node that is fully below foundations, if they are not too high above it. (wiki) An old post says 3 m at most.
+- A miner is always on the middle of its node, but it turns to match a foundation over the node. (players)
+- A miner at 100% on a normal node makes 60, 120 or 240 a minute, for Mk.1, Mk.2 and Mk.3. An impure node gives half, and a pure node gives double. It uses 5, 15 or 45 MW. (wiki)
+- A Large Fan is 4 x 4 x 2 m. (files)
+- A big pillar is 4 x 4 x 4 m, and a Big Pillar Support is 8 x 8 x 4 m. (wiki) A small metal pillar is 2 x 2 x 4 m. A beam is 1 m wide and up to 40 m long. A FICSIT Roof of 4 m is 8 x 8 m and goes up 4 m. A Flood Light Tower is 32 m high, thus it does not fit in the Mk.1 designer on a foundation. (files) The wiki has 34 m.
+- From the game files: a Painted Beam is 1.0 x 1.0 m and a Metal Beam is 0.8 x 1.0 m. A flat FICSIT Roof is 0.5 m thick. A foundation is 1, 2 or 4 m thick, and all floors here are 1 m, but the Yard Edge and the Yard Corner are 4 m.
+- A Street Light is 10.9 m high. Its arm goes 6.4 m to one side, 10 m above the floor, and 1.7 m to the other side. Thus it does not fit below a roof that is lower than 11 m. (files)
+- The head of a Wall Mounted Flood Light is 7.8 x 3.5 m, and it goes 5.1 m away from its wall. (files) It attaches to walls and foundations. (wiki)
+- A Street Light uses 1 MW, and each flood light uses 6 MW. (wiki) A sign has no power connection. The MAM, the Equipment Workshop, the AWESOME Shop, the HUB and the Dimensional Depot Uploader do not have one either. (files) Thus put a power pole in a piece only if something in it needs power, and say on the card what it is for. The Hub Entrance has no pole and no lamps, because the lamps of the Hub Floor are next to it. The owner puts the power in the floor.
+- A Small Billboard is 8 x 4 m and needs a crystal oscillator. Walls with windows need silica. (wiki)
+- A Personnel Elevator is 8 x 8 m and goes up to 196 m. It unlocks with Tier 4 and quartz research. (wiki)
+
+### The blueprints that the owner built
+- The Hub Entrance, Hub Floor, Hub Workshop and Hub Deck in the guide are the same as the files of December 26, 2026. The build in the game is right, not the model. Version 0 in a description means that the owner did not finish it: the card then has a list "Still to build" (`todo`), and `ver` gives the number.
+- The files are on the computer of the owner, in `AppData/Local/FactoryGame/Saved/SaveGames/blueprints/Carioa`. Ask for the folder with read access only.
+- The npm package `@etothepii/satisfactory-file-parser` reads them: `Parser.ParseBlueprintFiles(name, sbp, sbpcfg)`. Each object has a position in centimeters and a rotation. The x, y and z of the game are the x, z and y of the models, without a reflection. The bottom of the designer is 0.
+- The line of a beam goes through its middle, and it snaps to the end of a post. Thus a beam on a post of 10 m goes from 9.5 to 10.5 m, and a beam on a floor is half sunk. All frames of the guide use this. A beam at the top of a wall or a bay is half in the floor above it, as in the Hub Deck of the owner. Three pieces are different, because their beams are sunk into a floor: the Straight Track, the Yard Edge and the Mine Floor.
+- A Beam Connector is 1.1 m wide. A Half Foundation has the name QuarterPipeMiddle in the files, and the Full Frame Window has the name Wall_Window_Thin_8x4_01.
+- The Concrete Structure swatch is white, and the FICSIT Foundation swatch is dark grey. The second color of both is orange, and a pattern uses the second color. (files, wiki)
+- The cable of a Street Light is at the short end of its arm, 1.7 m from the post and 9.5 m up.
+- The gap in the Hub Deck is on the storage side. With the door side from the game files, the door of the HUB then looks at the storage. The owner can change the side.
+
+### Blueprint files
+- A category has subcategories, and a blueprint is always in a subcategory. The save game has the categories. It keeps the names of the blueprints in each subcategory, thus a blueprint with a new name has no category. (files, wiki)
+- `.sbp` has the build. `.sbpcfg` has the description, the icon and the color. They are in a folder with the name of the session. (files, wiki)
+- A copied file shows after the save is loaded again, in the Undefined category. (wiki)
+- A blueprint can only be edited in the designer of the size that made it. (wiki)
+- A name cannot have an apostrophe or `< > : " / \ | ? *`, and cannot start or end with a space or a period. The order is by letter, thus 10 is before 2. (wiki)
+- To remove a blueprint removes its files. An older save does not bring them back. (wiki)
+- E changes to a different blueprint in the same subcategory. (wiki)
+- Some players said in 2024 that the designer sets the directory back to Undefined after a save. Thus the guide says to look at it each time. (Steam)
+
+### Storage
+- An industrial storage container is 5 m wide, 11 m long and 8 m high. It has two inputs at one end and two outputs at the other end, 1 m and 5 m up. It unlocks at Tier 4. (files, wiki)
+- A Dimensional Depot Uploader is 5 m wide, 9 m long and 4.5 m high, with one input at one end. It is good for one item. It sends 15 items a minute at first and 240 with all upgrades. (files, wiki)
+- A Straight Catwalk is 4 m by 4 m. A Catwalk Ramp is the same and goes up 2 m, and Catwalk Stairs go up 4 m. They come from the AWESOME Shop, Modern Catwalks. (files, wiki)
+- A conveyor lift is 4 m to 48 m high. (wiki)
+- An AWESOME Sink is 16 m wide, 14 m deep and 24 m high. It has one input, 1 m up, 5 m from its middle and 6 m from a corner. (files, and the wiki for the height) It takes as much as the belt brings, and uses 30 MW. (wiki)
+- Smart Splitters unlock with caterium research in the MAM. (wiki)
+
+### Trains
+- A station or a platform is 16 m along the track, 34 m across and 20 m high. Thus it needs five foundations across, and a bay starts on the sixth. (files)
+- The openings of a freight platform are on one side, 16 m from the track. The inputs are at -3 m and the outputs are at +3 m, at heights of 1 m and 5 m. An industrial storage container has the same heights. (files)
+- A train station uses 50 MW, and each platform uses 50 MW more while a train is there. The belts of a platform stop for about 27 seconds. (wiki)
+- A track is 12 m to 100 m long. The smallest radius is 17 m. The box of a track is 6 m wide. (wiki)
+- A maximum of three tracks can start at one point. A switch cannot touch a station or a platform. (wiki)
+- An engine is 6 m high. A track can be on a ramp of 1 m or 2 m, but not on a ramp of 4 m. (wiki)
+- The slope at the end of a track is the slope of the floor below it. (wiki)
+
+### Signals
+- A signal goes on a joint between two tracks. A signal without a partner makes the track one-way. (wiki)
+- Path Signal on each way into a junction, Block Signal on each way out. All the signals into one block must be of one type. (wiki)
+- A station cannot be in a block with a Path Signal. (wiki)
+- Tracks that touch or cross are one block, also if they are not joined. (wiki)
+- Leave one piece of track between a signal and a switch.
+
+### Ports
+- A train station and platforms fit a Mk.2 blueprint, but not a Mk.1 (wiki). The Station and First Platform holds the train station and one platform. Each other car is one Freight Platform. The owner wants each part of a station in a blueprint, thus do not leave platforms to build by hand.
+- A piece for items and the same piece for fluid share one button, with a choice on the card (`itemOrFluid`).
+- There is one Station design, which grows from 1 to 5 cars. The numbers of cars to load, to unload and for fluid each have a - and a + button. It has a Hypertube Stop at its Station Entrance.
+- Each bay has its own belt or pipe, straight out of the back. The belt of a Load Bay or an Unload Bay leaves in the middle of a foundation, so that a skyway, a rack or a bridge is in line with it. The 1 m to the container is inside the bay. Do not let bays share a belt: the owner wants a different item in each car, and a full belt for each platform. In a port, the belts go along the aisle behind the bays.
+- The Port is a plan: the reader picks the number of lines (1 to 4) and the cargo, and the model and the lists change. `check.js` tests each choice.
+- All lines have the same size: an engine and 3 cars, 72 m from one line to the next. The open ends are 136 m apart, the same as on the Port Entrance.
+- A port has one central hypertube stop (Port Hypertube Stop), not one for each line. Only a skyway adds a stop to its line. The tube comes from the Tube Exit in the middle of the Port Entrance, between the way in and the way out. A walkway 9 m up goes over the track of each line, and stairs go down to each Station Entrance. Nobody crosses a track on the ground.
+
+### The hypertube on a railway
+- Each double track piece carries a hypertube, also the raised tops and the junctions. The owner wants the same rules as for the other hypertubes: one tube in both directions, and no tube longer than 100 m.
+- Each line ends at an End Stop. Do not let a tube end in the air. At a turnaround, the tube goes over the ring and the End Stop is outside it, so that nobody crosses the tracks.
+- The tube is 9.3 m above the track, in the middle. An engine is 6 m high. One post stands between the two tracks.
+- A hypertube junction has three openings, 120 degrees apart. Thus four ways need two junctions.
+- A tube reaches 100 m from support to support.
+
+### Raised track
+- Pillars must be far apart, and always at the same distance. But the owner must be able to connect two pillars with one drag, for each track and for the tube. Thus a gap is as long as one piece can cross. Do not join pieces in mid-air: the owner refused that.
+- One track or tube reaches 100 m. The gap is 12 foundations (96 m), and the distance is 14 foundations (112 m) from center to center. On a slope the tube is then almost 99 m.
+- The owner refused gaps of 2, 3 and 10 foundations as too small.
+- The row and the two squares of the Spacer are all foundations of 2 m, so that either square is level with the row. Three foundations of 4 m between the squares give the step: 12 m, and 2 m for the high square.
+- A row of 12 foundations measures the gap. A zoop makes 10. The Infinite Zoop mod makes more.
+- One Spacer sets the height. It has one entry, a design, which shows it at the end of the row of 12 foundations, with the two tops. The owner asked for this, because the Spacer has no use at a different distance. The card has a choice for the next top (higher, level or lower), and says how to build it.
+- Only two parts change the height: Slope Up and Slope Down. The bend is inside the part. The track between two parts is straight.
+- The slope is 1 to 8. One step is 14 m up or down. Do not use ramps of 2 m: the tube is then too long and too low for an engine.
+- A raised curve of 90 degrees is one track between two tops, 7 foundations forward and 6 to the side.
+
+### Power
+- Show the net power of a plant: what the generators make, minus what the plant uses to run itself (`OWN` in `src/data/8-power.js`). Show the two other numbers next to it.
+- A Mk.2 miner uses 15 MW, a water extractor 20 MW and an oil extractor 40 MW. (wiki)
+- Three water extractors supply eight coal generators.
+
+## Not tested in the game
+
+- The height of the coal blueprint. It is exactly 32 m.
+- If a support snaps to a floor from below.
+- The Skyway Entry and the Skyway Exit: if three lifts fit side by side (six in the Double ones), and if Auto Connect joins them to the deck and to the aisle.
+- The bend of 1 m in the Load Bay and the Unload Bay.
+- If a rack stands on the posts of the rack below it.
+- Auto Connect: if the free side of a splitter or a merger counts as an end, which mark of belt it uses, and if it joins the tubes and the tracks of two blueprints. Also how frequently it joins a wrong side.
+- The Leg: if a second one snaps below the first one.
+- The Skyway pieces: if three belts fit side by side 2 m apart, if two pieces snap level, if a deck stands on the top beams of the one below it, if a slope of ramps snaps to a deck, and if the items go below the beams for the tube.
+- The Balancers: if a lift snaps straight onto a splitter and a merger, if a belt of 1 m between two parts is possible, if a splitter stays in the air at the end of a lift, and if the belts come out equal.
+- If a blueprint that is saved again with the same name stays in its folder. The files of the game say that it does.
+- A blueprint folder that is a git repository.
+- The junction that uses the old water before the fresh water, in the aluminum design. Players say that it works, together with a valve.
+- If the game has each icon that a card names, and if the description keeps its lines.
+- Switches and signals that are saved in a blueprint.
+- Two tracks that are 8 m apart, as two different blocks. All the double track uses this.
+- The bays, next to the platforms.
+- A train station and a platform in a blueprint. Also if a Freight Platform joins the platform of a different blueprint. The card says what to do if it does not.
+- The lift from the upper opening of a container to an Uploader. The height of the opening of the Uploader is not known.
+- The Stairs: if the landings join the entrance and the next Stairs.
+- The Sink: if Overflow works when the belt after it is full, and the place of the input.
+- The Factory Wall, Corner, Gate and Roof: if the walls can stand 1 m behind the edge, and if the roof snaps to the pieces below it.
+- The Mine Floor: if the miner goes on through it, if it turns with the floor, and how high the floor can be. Also if the default belt mode makes a good bend in the Mine Gate, and if an oil extractor goes through foundations too.
+- The Phase 2 Factory: if the ingot belts and the storage belt fit through the same gate, and if three gates side by side are wide enough for the ore.
+- The Overflow Splitter: if the lift between the Smart Splitter and the merger fits, and if the storage belt snaps to the merger of the next one.
+- The frames with beams of 1 m: if the beams snap to the posts at the heights on the cards.
+- The Quarter Factory Zone on the Hub Entrance: which quarter it covers. The model does not show it.
+- The Yard Edge: if a blueprint with 4 m foundations snaps level with a floor of 1 m foundations.
+- The Sign Tower: if the walls stand on the pillar, and if the billboards and the flood light attach to the walls.
+- The HUB on the Hub Floor: if it fits on the dark part, and which way its door is. (The MAM, the Equipment Workshop and the AWESOME Shop can be in a blueprint: the owner has one with them.)
+- The posts between the two tracks, and the tubes above the trains.
+- The walkway of a port above the trains. The floor is 9 m up, and the bottom of the floor is 7 m above the track.
+- The spacers for raised track, and the bend of the track between two tops.
+- The direction of a Regulator when its blueprint is rotated.
+
+When the owner tests one of these, change this list and the text in the guide.
+
+## Ideas for later
+
+- Power connections in the models: which pole, wall outlet or wire goes where, and how one blueprint connects to the next. The owner wants this, but not now. The owner puts the power for the Hub Entrance inside the floor.
+- Alternate recipes with a packager, such as Diluted Packaged Fuel. The owner wants to look at packagers later. The recipes with a converter or a particle accelerator need new blueprints too.
+- Raised junctions, and a larger place for trains to wait.
+- Rocket fuel, nuclear power, trucks.

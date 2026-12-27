@@ -1,0 +1,401 @@
+import { ALTS, itemOf, product } from "../data/35-alternates.js";
+import { ITEMS, PHASES, clock, clockPower, sized, slots } from "../data/3-items.js";
+import { flow, lanesOf } from "../data/4-lanes.js";
+import { BELT, BLUEPRINTS, CARRY, MW, SIZES, carried, isFluid, mark } from "../data/1-blueprints.js";
+import { UP } from "../data/6-upgrades.js";
+import { DESIGNS, EXTRA, PLAN, demand, growth, joinCounts, joinsOf, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
+import { POWER, mwText, net } from "../data/8-power.js";
+import { blueprintName, saveAs } from "../data/93-folders.js";
+import { makes } from "../data/2-recipes.js";
+import { late } from "../late.js";
+import { state } from "../state.js";
+
+// Each machine type has one color and one shape. The model, the labels and the key all use this list.
+const KIND = {
+  e: ["smelter", "#c04a30"],
+  f: ["foundry", "#8e4560"],
+  c: ["constructor", "#fa9549"],
+  a: ["assembler", "#2fb3a8"],
+  n: ["manufacturer", "#6c78e0"],
+  r: ["refinery", "#eeeef1"],
+  b: ["blender", "#a8c256"],
+};
+const ICON = {
+  e: '<path d="M2 9H18V17H2z"/><path d="M7 2H13V9H7z"/>',
+  f: '<path d="M2 9H18V17H2z"/><path d="M4 3H8.5V9H4zM11.5 3H16V9H11.5z"/>',
+  c: '<path d="M2 9H18V17H2z"/><path d="M5 4H15V9H5z"/>',
+  a: '<path d="M2 11H18V17H2z"/><path d="M3 3H7V11H3zM13 3H17V11H13zM7 5H13V8H7z"/>',
+  n: '<path d="M2 12H18V17H2z"/><path d="M2 4H6V12H2zM14 4H18V12H14zM7 7H13V12H7z"/>',
+  r: '<path d="M2 12H18V17H2z"/><path d="M4 1H8.5V12H4zM11 6H16V12H11z"/>',
+  b: '<path d="M2 13H18V17H2z"/><path d="M4 5C4 2.5 16 2.5 16 5V13H4z"/>',
+};
+const kinds = (n, k) => n + " " + (n === 1 ? KIND[k][0] : KIND[k][0].replace(/y$/, "ie") + "s");
+const icon = (k, c) =>
+  `<svg viewBox="0 0 20 18" width="22" height="20" aria-hidden="true" fill="${c || KIND[k][1]}" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">${ICON[k]}</svg>`;
+const $ = (i) => document.getElementById(i),
+  byId = itemOf,
+  byName = (n) => ITEMS.find((i) => i.n === n);
+const num = (v) => String(Math.round(v * 100) / 100),
+  plural = (n, s) => n + " " + s + (n === 1 ? "" : "s"),
+  time = (m) => {
+    const h = Math.floor(m / 60),
+      r = Math.round(m % 60);
+    return (h ? h + " h " : "") + (r ? r + " min" : "");
+  };
+const suppliers = (it) =>
+  Object.entries(flow(it).i).map(([n, v]) => {
+    // Some inputs of an alternate recipe only come from another alternate.
+    const s = byName(n) || (it.alt && ALTS.find((i) => i.of === n));
+    // A blueprint that comes in sizes counts in machines. A different one counts in blueprints.
+    const one = s && SIZES[s.c] ? KIND[BLUEPRINTS[s.c].m[0].k][0] : "blueprint",
+      k = s ? Math.ceil(v / (one === "blueprint" ? s.o : s.o / slots(s)) - 1e-9) : 0;
+    return { n, v, k, t: plural(k, n.toLowerCase() + " " + one) };
+  });
+// The speed of a machine that is slower than 100%, as text.
+const atSpeed = (v) => (v < 0.995 ? `, ${Math.round(v * 100)}%` : "");
+// The power of a list of machines, [MW, speed]. Before the reader can change the speed, they all run at 100%.
+const powerText = (l) => {
+  const low = Math.round(l.reduce((a, [mw, v]) => a + clockPower(mw, v), 0)),
+    high = l.reduce((a, [mw]) => a + mw, 0);
+  return low < high ? `${low} MW, or ${high} at 100%` : `${high} MW`;
+};
+const power = (c, k) => MW[BLUEPRINTS[c].m.find((m) => m.id === k).k],
+  press = (sel, key, val) => document.querySelectorAll(sel).forEach((b) => b.setAttribute("aria-pressed", b.dataset[key] === String(val)));
+// Lanes are numbered by place. Odd lanes are at the front and even lanes are at the back. The numbers go up with height. Lane 6 is always the product. Lane 7 is for the fluid that a blender sends out.
+const lane = (n, item, way) => `Lane ${n}: ${item} ${way}`;
+// The blueprint designers: size, name and unlock tier. A blueprint with no size is 32 m.
+const DZ = { 32: [1, "Tier 4"], 40: [2, "Tier 6"], 48: [3, "Tier 9"] },
+  dz = (z) => `<span class="dz dz${DZ[z || 32][0]}">Blueprint Mk.${DZ[z || 32][0]}</span>`;
+// A link to the place where a blueprint is introduced: the chapter, the key of the blueprint there, and its version (a size, left or Fluid). The click is in 3-app.js.
+const goLink = ([chapter, key, version = ""], text) => `<a href="#${chapter}" data-go="${chapter} ${key} ${version}">${text}</a>`;
+// The version of a factory blueprint is its number of machines, which is at the end of its name.
+const goItem = (id, name, text = name) => goLink(["blueprints", id, (name.match(/ x(\d)$/) || [])[1]], text);
+const DESIGN_TAG = '<span class="tag dsg">Design</span>';
+const badge = (v) => {
+    const m = mark(v);
+    return `<span class="mk mk${Math.min(m, 4)}">Mk.${m}</span>`;
+  },
+  way = (n, v) => (isFluid(n) ? `<span class="mk mkp">${v > 300 ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
+  unit = (n) => (isFluid(n) ? " m³/min" : "/min");
+const rates = (l, b) => l.map(([n, v, t]) => `<strong>${num(v)}${b ? way(n, v) : isFluid(n) ? "<small> m³</small>" : ""}</strong>${t || n}`).join("");
+const order = Object.keys(BLUEPRINTS),
+  inPhase = (l, p) => l.filter((i) => i.ph === p).sort((a, b) => order.indexOf(a.c) - order.indexOf(b.c)),
+  PH = ["Tiers 0 to 2", "Tiers 3 and 4", "Tiers 5 and 6", "Tiers 7 and 8", "Tier 9"];
+Object.assign(state, { item: byId("reinforced-plate"), view: "split", design: "smart-plating", step: 0, extra: 0, howMany: undefined });
+// A general blueprint makes more than one item. The layout is the same and only the recipes change.
+const kin = (c) => ITEMS.filter((i) => i.c === c),
+  general = (c) => kin(c).length > 1;
+// The list shows the standard recipes or the alternate ones. A search looks in both.
+Object.assign(state, { alternates: false, phase: 1, open: "" });
+// One row for each blueprint. A search looks in all phases.
+function drawPick() {
+  const q = $("find").value.trim().toLowerCase(),
+    all = q || !state.phase;
+  const rows = order
+      .map((c) => {
+        const k = (q ? [...ITEMS, ...ALTS] : state.alternates ? ALTS : ITEMS).filter((i) => i.c === c).sort((a, b) => a.ph - b.ph),
+          hit = k.filter((i) => (q ? i.n.toLowerCase().includes(q) : !state.phase || i.ph === state.phase));
+        if (!hit.length) return "";
+        const wide = !all && state.open === c,
+          l = wide ? k : hit,
+          rest = k.length - hit.length;
+        return `<div class="bp${wide ? " wide" : ""}${all ? " all" : ""}" data-c="${c}"><h3>${BLUEPRINTS[c].of || BLUEPRINTS[c].name}${[...new Set(BLUEPRINTS[c].m.filter((m) => m.id).map((m) => m.k))].map((k) => icon(k)).join("")}<small>${state.alternates && !q ? plural(k.length, "alternate") : general(c) ? "General, " + kin(c).length + " items" : "Single item"}${SIZES[c] ? `, x1 to x${SIZES[c].length}` : ""}</small></h3><div>${l.map((i, n) => ((all || wide) && (!n || l[n - 1].ph !== i.ph) ? `<span class="g"><span>Phase ${i.ph}</span><button data-i="${i.id}">${i.n}</button></span>` : `<button data-i="${i.id}">${i.n}</button>`)).join("")}${!all && rest ? `<button class="more" data-x="${c}" aria-expanded="${wide}">${wide ? `Phase ${state.phase} only` : `${rest} more in other phases`}</button>` : ""}</div></div>`;
+      })
+      .join(""),
+    head = (z, t) => `<div class="dzh">${dz(z)}<span>${z} m, from ${DZ[z][1]}${t ? ". " + t : ""}</span></div>`,
+    up = UP.filter((i) => (q ? i.n.toLowerCase().includes(q) : !state.alternates));
+  $("blueprints-pick").innerHTML =
+    (rows ? head(32) + rows : "") +
+    (up.length
+      ? head(40) +
+        up
+          .map(
+            (i) =>
+              `<div class="bp"><h3>${BLUEPRINTS[i.c].name}${[...new Set(BLUEPRINTS[i.c].m.filter((m) => m.id).map((m) => m.k))].map((k) => icon(k)).join("")}<small>Single item, in Upgrades</small></h3><div><a href="#upgrades">${i.n}, ${num(i.o)}/min</a></div></div>`,
+          )
+          .join("")
+      : "") +
+    (q || state.alternates ? "" : head(48, "Nothing here needs it yet."));
+  $("no-match").hidden = !!$("blueprints-pick").innerHTML;
+  mark1();
+}
+function mark1() {
+  press("#blueprints-pick [data-i]", "i", state.item.id);
+  press("#phase-filter [data-p]", "p", state.phase);
+  press("#phase-filter [data-r]", "r", +state.alternates);
+  document.querySelectorAll("#blueprints-pick .bp").forEach((b) => b.classList.toggle("on", b.dataset.c === state.item.c));
+  // The list can scroll. Show the row of the open item.
+  const l = $("blueprints-pick"),
+    r = l.querySelector(".bp.on");
+  if (r)
+    l.scrollTop += Math.min(0, r.getBoundingClientRect().top - l.getBoundingClientRect().top) + Math.max(0, r.getBoundingClientRect().bottom - l.getBoundingClientRect().bottom);
+}
+// Show the row that holds the open item.
+function follow() {
+  if (state.alternates !== !!state.item.alt) {
+    state.alternates = !!state.item.alt;
+    state.open = "";
+  }
+  if (state.phase && state.item.ph !== state.phase && state.open !== state.item.c) {
+    state.phase = state.item.ph;
+    state.open = "";
+  }
+  if (!state.item.n.toLowerCase().includes($("find").value.trim().toLowerCase())) $("find").value = "";
+  drawPick();
+}
+$("find").oninput = drawPick;
+$("designs-pick").innerHTML = Object.keys(DESIGNS)
+  .map((k) => `<button data-l="${k}">${byId(k).n}</button>`)
+  .join("");
+$("inputs-table").innerHTML = PH.map((t, k) => {
+  const l = inPhase(ITEMS, k + 1);
+  return `<details${k < 2 ? " open" : ""}><summary>Phase ${k + 1}, ${t.toLowerCase()}: ${plural(l.length, "item")}</summary><table class="stack"><thead><tr><th>Item</th><th>Inputs</th><th>What supplies it</th></tr></thead><tbody>${l
+    .map((i) => {
+      const p = suppliers(i),
+        k = p.filter((x) => x.k),
+        no = p.filter((x) => !x.k);
+      return `<tr><td data-l="Item"><span>${i.n}, <span style="white-space:nowrap">${num(i.o)}${unit(i.n)}</span></span></td><td data-l="Inputs"><span>${lanesOf(i)
+        .filter((q) => q.way === "In")
+        .map((x) => `${x.item} ${num(x.v)}${isFluid(x.item) ? " m³" : mark(x.v) > 1 ? " " + badge(x.v) : ""}`)
+        .join(", ")}</span></td><td data-l="Supply"><span>${k.map((x) => x.t).join(", ") || "Raw materials only"}</span></td></tr>`;
+    })
+    .join("")}</tbody></table></details>`;
+}).join("");
+const phase2 = ["smart-plating", "versatile-framework", "automated-wiring"].reduce(
+  (t, k) => t + DESIGNS[k][0].stamps.reduce((a, u) => a + Object.keys(stamped(u).s).reduce((q, j) => q + power(stamped(u).c, j), 0), 0),
+  0,
+);
+$("power-needed").textContent = phase2;
+{
+  const left = net("coalplant").left,
+    n = Math.ceil(phase2 / left);
+  $("power-net").textContent = left;
+  $("plants-needed").textContent = n === 1 ? "one is enough" : "build " + n;
+}
+// The power that each plant leaves for the factory, as bars at the start of the power part.
+{
+  const l = [
+    ["coalplant", "Tier 3"],
+    ["fuelplant", "Tier 5"],
+    ["turboplant", "Tier 5, and research in the MAM"],
+    ["dilutedplant", "Tier 7, and 2 hard drives"],
+  ].map(([k, when]) => [k, when, net(k)]);
+  $("power-bars").innerHTML =
+    "<h3>Net power</h3>" +
+    l
+      .map(
+        ([k, when, w]) =>
+          `<a href="#plants" data-t="${k}"><span>${POWER[k].n}</span><span>${mwText(w.left)}</span><i style="width:${(100 * w.left) / Math.max(...l.map((q) => q[2].left))}%"></i><small>${when}. Makes ${mwText(w.made)}, and uses ${mwText(w.used)} to run itself.</small></a>`,
+      )
+      .join("");
+}
+// The other recipes for the same item, as links: the alternates on the card of a standard recipe, and the standard one on the card of an alternate.
+const others = (it) => {
+  const l = it.alt ? ITEMS.filter((i) => i.n === it.of) : ALTS.filter((i) => i.of === it.n),
+    row = (t, x) => `<li><span>${t}</span><span class="wrap">${x}</span></li>`;
+  if (l.length) return row(it.alt ? "Alternate for" : l.length > 1 ? "Alternates" : "Alternate", l.map((i) => goItem(i.id, blueprintName(sized(i)), i.n)).join("<br>"));
+  return it.alt ? row("Makes", it.of) : "";
+};
+// The part of a card with all that you fill in when you save the blueprint.
+const saveBox = (s) => `<div class="save"><h3>Save it as</h3><dl>
+<div class="copy"><dt>Name</dt><dd><b>${s.name}</b></dd><button data-copy>Copy</button></div>
+<div class="copy"><dt>Description</dt><dd>${s.text.join("\n")}</dd><button data-copy>Copy</button></div>
+<div><dt>Folder</dt><dd>${s.folder}</dd></div>
+<div><dt>Icon</dt><dd>${s.icon}</dd></div>
+<div><dt>Color</dt><dd><i style="background:${s.code}"></i>${s.color}</dd></div></dl></div>`;
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const text = b.previousElementSibling;
+  try {
+    await navigator.clipboard.writeText(text.textContent);
+  } catch {
+    // Some browsers do not let a page write to the clipboard. Then select the text and use the older command.
+    getSelection().selectAllChildren(text);
+    if (!document.execCommand("copy")) return;
+    getSelection().removeAllRanges();
+  }
+  b.textContent = "Copied";
+  setTimeout(() => (b.textContent = "Copy"), 1500);
+});
+function card(item, id) {
+  const c = BLUEPRINTS[item.c],
+    base = byId(item.id),
+    many = base && SIZES[base.c],
+    n = slots(item),
+    ls = lanesOf(item),
+    side = (w) => ls.filter((q) => q.way === w).map((q) => [q.item, q.v, lane(q.n, q.item, w)]),
+    cnt = {};
+  Object.entries(item.s).forEach(([id, [r, o]]) => {
+    const k = r + "|" + o + "|" + c.m.find((m) => m.id === id).k;
+    cnt[k] = (cnt[k] || 0) + 1;
+  });
+  const mw = powerText(Object.entries(item.s).map(([k, u]) => [power(item.c, k), clock(u)])),
+    mx = Math.max(...ls.filter((q) => !isFluid(q.item)).map((q) => q.v), 0),
+    per = (b) => Math.floor(b / mx + 1e-9),
+    K = CARRY[item.c],
+    // A belt lane of the build that this recipe does not use.
+    spare = K.b.some((q) => /^(L\d|O)$/.test(q) && !ls.some((l) => !isFluid(l.item) && q === (l.n === 6 ? "O" : "L" + l.n))),
+    inside = Math.max(...[...K.b, ...K.l].map((q) => carried(q, item, {})));
+  // id is the chapter that has the panel. The name and the number of machines go in the bar at the top of the panel.
+  $(id + "-name").innerHTML =
+    `<h2>${blueprintName(item)}</h2><span class="tag${base && general(base.c) ? "" : " solo"}">${base && general(base.c) ? "General blueprint" : "Single-item blueprint"}: ${c.name}</span>${dz(c.size)}`;
+  $(id + "-set").innerHTML = many
+    ? `<label>${kinds(2, c.m[0].k)
+        .slice(2)
+        .replace(/^./, (q) => q.toUpperCase())}</label><div class="seg">${Object.keys(base.s)
+        .map((q, i) => `<button data-n="${i + 1}" aria-pressed="${i + 1 === n}">x${i + 1}</button>`)
+        .join("")}</div>`
+    : "";
+  $(id + "-info").innerHTML = `<small>${c.note}</small>
+
+<div class="io"><div>In, per minute${rates(side("In"), 1)}</div><div>Out, per minute${rates(
+    side("Out").sort((a, b) => (b[0] === product(item)) - (a[0] === product(item))),
+    1,
+  )}</div></div>
+<ul>${Object.entries(cnt)
+    .map(([k, n]) => {
+      const [r, o, t] = k.split("|");
+      return `<li><span class="wrap2">${kinds(n, t)}: ${r}</span><span>${num(+o)}${unit(makes(r))} each${atSpeed(clock([r, +o]))}</span></li>`;
+    })
+    .join("")}
+<li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${others(item)}<li><span>Blueprint size</span><span>${many && c.w < 32 ? c.w + " × " : ""}${c.size || 32} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift needed inside</span><span>${badge(inside)}</span></li></ul>
+${saveBox(saveAs(item))}
+${spare ? "<p>This recipe doesn't use every lane, so you can leave out the belts that stay empty.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELT.map((v, i) => `<div><span class="mk mk${Math.min(i + 1, 4)}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
+<p>${((q) => (q.length ? "Feed it with " + q.map((x) => x.t).join(", ") + "." + (suppliers(item).some((x) => !x.k && !/ Ore$|^(Limestone|Coal|Sulfur|Water|Crude Oil|Raw Quartz|Bauxite|Uranium|Nitrogen Gas|SAM)$/.test(x.n)) ? " Some of its other inputs have no blueprint here." : "") : ""))(suppliers(item).filter((x) => x.k))}</p>`;
+}
+function info() {
+  card(sized(state.item, state.howMany), "blueprints");
+  mark1();
+  press("#blueprints-decks button", "v", state.view);
+}
+function designInfo() {
+  const s = stepsOf(state.design, state.extra)[state.step],
+    it = byId(state.design),
+    by = {};
+  const mw = [],
+    speed = Object.fromEntries(rowsOf(state.design, s).map((r) => [r.t.id, r.speed]));
+  s.stamps.forEach((u) => {
+    const t = stamped(u),
+      k = (by[t.id + t.c] = by[t.id + t.c] || { t, q: 0 });
+    k.q++;
+    Object.entries(t.s).forEach(([j, q]) => mw.push([power(t.c, j), clock(q) * speed[t.id]]));
+  });
+  // If all machines in a blueprint have the same speed, show it here. If not, the card of the blueprint has the speeds.
+  const setting = (t) => {
+    const l = Object.values(t.s).map(clock);
+    const at = l.every((v) => v > 0.995) ? atSpeed(speed[t.id]).replace(", ", "At ") : "At the speeds on its card";
+    return at && `<em>${at}</em>`;
+  };
+  const made = madeIn(s),
+    // With extra machines, the rows take more than the end product needs. Thus add what comes in on their lanes.
+    raw = s.store
+      ? Object.entries(
+          rowsOf(state.design, s)
+            .flatMap((r) => r.list)
+            .filter((l) => l.way === "In" && !made.has(l.item))
+            .reduce((o, l) => ({ ...o, [l.item]: (o[l.item] || 0) + l.v }), {}),
+        )
+      : Object.entries(demand(product(it), s.rate, made)).filter(([k]) => !made.has(k));
+  // A second product that the design uses again, such as the water from the aluminum scrap, is not an input.
+  s.stamps.forEach((u) => {
+    const t = stamped(u),
+      back = t.by && raw.find(([k]) => k === t.by[0]);
+    if (back) back[1] -= t.by[1] * speed[t.id];
+  });
+  $("designs-name").innerHTML = `<h2>${it.n}</h2>${DESIGN_TAG}`;
+  $("designs-build").innerHTML =
+    `<small>${plural(s.stamps.length, "blueprint")}, all for the Mk.${Math.max(...s.stamps.map((q) => DZ[BLUEPRINTS[byId(q[2]).c].size || 32][0]))} designer. ${s.note || ""}${s.stamps.some((q) => byId(q[2]).by?.[0] === "Heavy Oil Residue") ? " The heavy oil residue needs a pipe out." : ""}</small>
+<div class="io"><div>In, per minute${rates(raw)}</div><div>Out, per minute${rates([[product(it), s.rate]])}</div></div>${s.store ? `<h3>To the storage, per minute</h3><ul>${s.store.map(([k, v]) => `<li><span>${k}</span><span>${num(v)}</span></li>`).join("")}<li><span>The storage belt</span><span>${badge(s.trunk.v)}</span></li></ul>` : ""}
+<h3>Blueprints to stamp</h3><ul class="stamp">${Object.values(by)
+      .map((b) => `<li><b>${b.q}</b><span>${goItem(b.t.id, blueprintName(b.t))}${setting(b.t)}</span></li>`)
+      .join("")}${s.spills ? `<li><b>${s.spills.length}</b><span>${late.blueprintLink("Overflow Splitter")}</span></li>` : ""}</ul>
+<ul>${
+      joinsOf(s.stamps).length
+        ? `<li><span>Belts between copies</span><span class="wrap">${joinCounts(s.stamps)
+            .map((n, i) => n && n + [" by Auto Connect", " by hand"][i])
+            .filter(Boolean)
+            .join(", ")}</span></li>`
+        : ""
+    }<li><span>Power</span><span class="wrap">${powerText(mw)}</span></li>${s.goal ? `<li><span>Time to make ${s.goal.toLocaleString("en-US")}</span><span>${time(s.goal / s.rate)}</span></li>` : ""}</ul>`;
+  // The control above the model, and below it one strip for each lane. A strip shows the belt that the lane needs at each step.
+  const N = DESIGNS[state.design].length,
+    S = stepsOf(state.design, state.extra),
+    ends = (n) => kinds(n, BLUEPRINTS[it.c].m[0].k),
+    name = (l, v) => (isFluid(l.item) ? (v > 600 ? "2 pipes" : v > 300 ? "Mk.2 pipe" : "Pipe") : "Mk." + mark(v)),
+    rowsG = growth(state.design, state.extra).reverse(),
+    next = {};
+  $("designs-set").innerHTML =
+    `<div class="ctl step"><button data-s="${state.step - 1}"${state.step ? "" : " disabled"} aria-label="One machine less">&minus;</button><b>${ends(s.ends)}, ${s.n}</b><button data-s="${state.step + 1}"${state.step < N - 1 ? "" : " disabled"} aria-label="One machine more">+</button></div>` +
+    (PLAN[state.design].even
+      ? ""
+      : `<div class="ctl step" id="extra" role="group" aria-label="Extra for storage"><label>Extra for storage</label><button data-e="${state.extra - 1}"${state.extra ? "" : " disabled"} aria-label="Extra for storage: less">&minus;</button><b aria-live="polite">${state.extra ? "+" + state.extra : 0}</b><button data-e="${state.extra + 1}"${state.extra < EXTRA ? "" : " disabled"} aria-label="Extra for storage: more">+</button></div>`);
+  $("feed").style.setProperty("--n", N);
+  $("feed").innerHTML =
+    `<div class="fr"><span>${ends(2)
+      .slice(2)
+      .replace(/^./, (c) =>
+        c.toUpperCase(),
+      )} at the end</span><span></span><div class="bar no">${DESIGNS[state.design].map((x, i) => `<button data-s="${i}" aria-pressed="${i === state.step}" aria-label="${ends(x.ends)}">${x.ends}</button>`).join("")}</div></div>` +
+    rowsG
+      .map(
+        (q) =>
+          `<h4>${q.t.n} row</h4>` +
+          q.lanes
+            .map((l) => {
+              const runs = [];
+              l.flow.forEach((v, i) => {
+                const b = name(l, v);
+                if (i && runs.at(-1).b === b) runs.at(-1).n++;
+                else runs.push({ b, n: 1, v });
+                if (i > state.step && b !== name(l, l.flow[state.step])) (next[i] = next[i] || []).push(`${l.item.toLowerCase()} for ${q.t.n.toLowerCase()} (${b})`);
+              });
+              return `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[state.step])}${unit(l.item)}</span><div class="bar">${runs.map((u) => `<i class="mk mk${isFluid(l.item) ? "p" : Math.min(mark(u.v), 4)}" style="grid-column:span ${u.n}">${u.b}</i>`).join("")}<u style="left:${(100 * state.step) / N}%;width:${100 / N}%"></u></div></div>`;
+            })
+            .join(""),
+      )
+      .join("");
+  const at = Object.keys(next)[0];
+  $("grow").textContent = at ? `Next upgrade, at ${ends(S[at].ends)}: ${next[at].join(", ")}.` : "No lane needs a faster belt after this.";
+  press("#designs-pick button", "l", state.design);
+}
+// What the elevator wants in one phase. The part that takes the longest with one full blueprint sets the time, and the other parts get the smallest number of machines that is not slower.
+// pace makes that time shorter: at 2, the time is half. n is the number of machines for a blueprint that comes in sizes. For the other ones, it is the number of blueprints.
+Object.assign(state, { goal: 1, pace: 1 });
+const PACES = 4;
+function balanced(P, pace) {
+  const l = P.need.map(([n, q]) => ({ n, q, i: byName(n) })),
+    long = Math.max(...l.filter((x) => x.i).map((x) => x.q / x.i.o)) / pace;
+  return l.map((x) => {
+    if (!x.i) return { ...x, t: 0 };
+    const one = SIZES[x.i.c] ? x.i.o / slots(x.i) : x.i.o,
+      k = Math.ceil(x.q / long / one - 1e-9);
+    return { ...x, k, rate: k * one, t: x.q / (k * one) };
+  });
+}
+function drawPhase() {
+  const P = PHASES[state.goal - 1],
+    l = balanced(P, state.pace),
+    mx = Math.max(...l.map((x) => x.t));
+  press("#phase-pick button", "g", state.goal);
+  $("phase-speed").innerHTML =
+    `<label>Speed</label><button data-v="${state.pace - 1}"${state.pace > 1 ? "" : " disabled"} aria-label="Speed: less">&minus;</button><b aria-live="polite">${state.pace}x</b><button data-v="${state.pace + 1}"${state.pace < PACES ? "" : " disabled"} aria-label="Speed: more">+</button>`;
+  $("phase-title").textContent = `Phase ${state.goal}: ${P.n}`;
+  $("phase-text").textContent = `You work on it during ${PH[state.goal - 1].toLowerCase()}. ${P.un}`;
+  $("phase-bars").innerHTML = l
+    .map(({ n, q, i, t, k, rate }) =>
+      i
+        ? `<div><span>${q.toLocaleString("en-US")} <a href="#${DESIGNS[i.id] ? "designs" : "blueprints"}" data-${DESIGNS[i.id] ? "l" : "i"}="${i.id}" data-k="${k}">${n.toLowerCase()}</a> at ${num(rate)}/min</span><b>${time(t)}</b><i style="width:${(t / mx) * 100}%"></i><small>${SIZES[i.c] ? kinds(k, BLUEPRINTS[i.c].m[0].k) : kinds(k, BLUEPRINTS[i.c].m.find((m) => MW[m.k]).k)}</small></div>`
+        : `<div class="no"><span>${q.toLocaleString("en-US")} ${n.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}</span><b>No blueprint yet</b></div>`,
+    )
+    .join("");
+  $("phase-tip").innerHTML = P.tip;
+  // The factory for Phase 2 is only there if that phase is open.
+  $("phase2").hidden = state.goal !== 2;
+}
+drawPhase();
+// One 3D viewer. show(scene) draws a new scene. Each viewer draws only while it is on the screen.
+// The words for a part that goes from lo to hi, in meters. A part that starts at the bottom has only its height. A beam that snaps by its middle has the height of its middle.
+const metersUp = (lo, hi, mid) => (mid ? `middle at ${mid} m` : lo ? `from ${lo} to ${hi} m` : `${hi} m high`);
+
+export { KIND, kinds, icon, $, byId, num, plural, atSpeed, press, lane, dz, goLink, DESIGN_TAG, drawPick, follow, saveBox, card, info, designInfo, PACES, drawPhase, metersUp };

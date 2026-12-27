@@ -1,0 +1,41 @@
+<style>
+.stamp{counter-reset:none}
+.stamp li{align-items:baseline;justify-content:flex-start}
+.stamp b{font:700 24px/1.1 "Barlow Semi Condensed",Arial,sans-serif;color:var(--big);flex:0 0 38px}
+.stamp span:last-child{white-space:normal!important}
+.con li{border:0;padding:3px 0}
+.stamp em{font-style:normal;color:var(--soft);display:block;font-size:15px}
+#designs-set .step:first-child b{min-width:190px;padding-inline:12px}
+.wd #designs-set{gap:8px 22px}
+.wd #designs-set button{min-width:46px;font-size:20px;border-radius:6px}
+#designs-set button:disabled{opacity:.4;cursor:default}
+#designs-tabs{margin:-14px -18px 14px;padding:0 6px}
+#designs-build>:first-child{margin-top:0}
+#grow{font-weight:600;margin:0 0 10px}
+#feed h4{font:600 15px/1.3 Barlow,Arial,sans-serif;margin:12px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;font-size:14px;margin-top:5px}
+.fr>span{color:var(--soft)}
+.fr>span:last-child{color:inherit;white-space:nowrap;font-weight:600}
+.bar{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;position:relative;cursor:pointer}
+.bar .mk{font-style:normal;font-size:13px;padding:1px;text-align:center;overflow:hidden;text-overflow:clip;border-radius:3px}
+.bar u{position:absolute;inset-block:-2px;border:2px solid var(--ink);border-radius:4px;pointer-events:none}
+.bar.no button{padding:0;min-height:30px;background:none;border:1px solid var(--line);color:var(--ink)}
+.bar.no button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+@media(pointer:coarse){.bar.no button{min-height:44px}}
+</style>
+<section class="band comp alt" id="designs"><div class="in">
+<h2>Designs</h2>
+<p>Rows joined across aisles, to make one item. Use + to add machines at the end, and every row behind them grows to keep up.</p>
+<div class="wd">
+<div class="info"><div class="tabs" id="designs-tabs"><button data-b="build" aria-pressed="true">Blueprints</button><button data-b="belts" aria-pressed="false">Belts</button></div>
+<div id="designs-build" aria-live="polite"></div>
+<div id="designs-belts" hidden>
+<p id="grow" aria-live="polite"></p>
+<div id="feed"></div>
+</div></div>
+</div>
+<div class="plan">
+<div><h3>Growing</h3><p>A row grows toward its inputs, so leave free floor on that side. The Belts tab shows which belt each lane needs as the design grows. If you don't have that belt yet, build a second copy of the design.</p></div>
+<div><h3>Extra for storage</h3><p>Adds machines to every row before the last one, so there's something left over for your <a href="#storage">storage</a>. A smelter, or an assembler with its own screws, is added as a whole blueprint.</p></div>
+</div>
+</div></section>

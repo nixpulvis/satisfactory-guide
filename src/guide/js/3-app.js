@@ -1,0 +1,369 @@
+import { viewer } from "./2-viewer.js";
+import { $, DESIGN_TAG, PACES, byId, card, designInfo, drawPhase, drawPick, dz, follow, goLink, info, metersUp, plural, press, saveBox } from "./1-ui.js";
+import { UP } from "../data/6-upgrades.js";
+import { ITEMS, sized, slots } from "../data/3-items.js";
+import { state } from "../state.js";
+import { DESIGNS, stepsOf } from "../data/5-designs.js";
+import { CHAPTERS, PIECES, groupsOf } from "../data/98-chapters.js";
+import { ALTS } from "../data/35-alternates.js";
+import { SIZES } from "../data/1-blueprints.js";
+import { FOLDERS, blueprintName, saveAs } from "../data/93-folders.js";
+import { flip } from "../data/9-trains.js";
+import { late } from "../late.js";
+
+// One 3D viewer for each panel. The name is the id of the chapter.
+const show = Object.fromEntries(
+  [...document.querySelectorAll(".wd")].map((wd) => {
+    const id = wd.closest("section").id;
+    return [id, viewer($(id + "-view"), wd.querySelector(".acts"))];
+  }),
+);
+let upView = "split";
+const upNow = () => {
+  press("#upgrades-decks button", "v", upView);
+  show.upgrades({ key: "up", view: upView, item: UP[0], name: UP[0].n });
+};
+card(UP[0], "upgrades");
+const drawBlueprint = () => {
+    info();
+    const it = sized(state.item, state.howMany);
+    show.blueprints({ key: state.item.id, view: state.view, item: it, name: it.n });
+  },
+  drawDesign = () => {
+    designInfo();
+    show.designs({ key: state.design, view: "design", id: state.design, design: stepsOf(state.design, state.extra)[state.step], name: byId(state.design).n });
+  };
+const pressed = (id, fn) =>
+  ($(id).onclick = (e) => {
+    const b = e.target.closest("button");
+    if (b) fn(b.dataset);
+  });
+// Go to the model if it is not fully on the screen after a pick.
+const reveal = () => {
+  const b = $("blueprints-view").getBoundingClientRect();
+  if (b.top < 85 || b.bottom > innerHeight)
+    $("blueprints-view").scrollIntoView({
+      block: innerHeight > 620 ? "center" : "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+};
+pressed("blueprints-pick", (d) => {
+  if (d.x) {
+    state.open = state.open === d.x ? "" : d.x;
+    drawPick();
+    document.querySelector(`#blueprints-pick [data-x=${d.x}]`).focus();
+    return;
+  }
+  state.item = byId(d.i);
+  state.howMany = undefined;
+  drawBlueprint();
+  reveal();
+});
+// The number of machines, for a blueprint that comes in sizes.
+$("blueprints-set").onclick = (e) => {
+  const b = e.target.closest("[data-n]");
+  if (!b) return;
+  state.howMany = +b.dataset.n;
+  drawBlueprint();
+  $("blueprints-set").querySelector(`[data-n="${state.howMany}"]`).focus({ preventScroll: true });
+};
+pressed("phase-filter", (d) => {
+  if (d.r) state.alternates = d.r === "1";
+  else if (d.p) state.phase = +d.p;
+  else return;
+  state.open = "";
+  $("find").value = "";
+  drawPick();
+});
+pressed("blueprints-decks", (d) => {
+  state.view = d.v;
+  drawBlueprint();
+});
+pressed("designs-pick", (d) => {
+  state.design = d.l;
+  state.step = 0;
+  drawDesign();
+});
+// Set the number of machines at the end of a design. Keep the focus on the button that was used.
+const grow = (box) => (e) => {
+  const b = e.target.closest("[data-s]"),
+    bar = e.target.closest(".bar");
+  if (b && !b.disabled) state.step = +b.dataset.s;
+  else if (bar) {
+    const q = bar.getBoundingClientRect();
+    state.step = Math.max(0, Math.min(DESIGNS[state.design].length - 1, Math.floor(((e.clientX - q.left) / q.width) * DESIGNS[state.design].length)));
+  } else return;
+  const more = b && b.previousElementSibling,
+    [less, plus] = [0, 1].map((i) => () => $("designs-set").querySelectorAll("[data-s]")[i]);
+  drawDesign();
+  if (b) (box === "feed" ? $("feed").querySelector(`[data-s="${state.step}"]`) : more ? plus() : less()).focus({ preventScroll: true });
+};
+pressed("designs-tabs", (d) => {
+  press("#designs-tabs button", "b", d.b);
+  $("designs-build").hidden = d.b !== "build";
+  $("designs-belts").hidden = d.b !== "belts";
+});
+["designs-set", "feed"].forEach((k) => ($(k).onclick = grow(k)));
+// Extra machines in each row, for the storage.
+$("designs-set").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-e]");
+  if (!b || b.disabled) return;
+  const up = +b.dataset.e > state.extra;
+  state.extra = +b.dataset.e;
+  drawDesign();
+  const l = [...document.querySelectorAll("#extra button")];
+  (l[+up].disabled ? l[+!up] : l[+up]).focus({ preventScroll: true });
+});
+// How to open a blueprint in the panel of a chapter. pieces() adds the other chapters.
+const go = {
+  blueprints: (id, n) => {
+    state.item = byId(id);
+    state.howMany = n ? +n : undefined;
+    follow();
+    drawBlueprint();
+  },
+};
+// The designer that a blueprint needs, from its size.
+const designerOf = (b) => (Math.max(...b.size.match(/\d+/g)) > 32 ? 40 : 32);
+// Where each blueprint is introduced, by its name: the chapter, its key and its version.
+const HOME = {};
+Object.keys(CHAPTERS).forEach((chapter) =>
+  groupsOf(chapter)
+    .flatMap((q) => q[1])
+    .forEach((k) => {
+      const b = PIECES[k];
+      if (b.ex) return;
+      HOME[b.n] = [chapter, k];
+      if (b.flip) ["Right", "Left"].forEach((side) => (HOME[`${b.n} ${side}`] = [chapter, k, side]));
+      // The same piece for fluid shares the button.
+      if (PIECES[k + "f"]) HOME[PIECES[k + "f"].n] = [chapter, k, "Fluid"];
+    }),
+);
+[...ITEMS, ...ALTS].forEach((it) =>
+  (SIZES[it.c] ? SIZES[it.c].slice(0, slots(it)).map((_, i) => i + 1) : [undefined]).forEach((n) => (HOME[blueprintName(sized(it, n))] = ["blueprints", it.id, n])),
+);
+// The name of a blueprint as a link.
+const blueprintLink = (name) => (HOME[name] ? goLink(HOME[name], name) : name);
+late.blueprintLink = blueprintLink;
+// A click on such a link opens the blueprint. The browser itself goes to the chapter.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-go]");
+  if (!a) return;
+  const [chapter, key, version] = a.dataset.go.split(" ");
+  go[chapter](key, version);
+  // The browser clears the focus when it goes to the chapter, thus set it after that.
+  setTimeout(() => document.querySelector(`#${chapter}-pick [aria-pressed=true]:not([data-tab])`)?.focus({ preventScroll: true }), 50);
+});
+// The pieces of a chapter: a list to pick from, a model and a card. A piece is one blueprint. id is the chapter that has the panel, and its lists are in 98-chapters.js.
+// An example (ex) shows pieces that are put together, with parts to build by hand.
+const rowsOut = (l) => `<ul>${l.map(([a, c]) => `<li><span>${a}</span><span class="wrap">${c}</span></li>`).join("")}</ul>`;
+const pieces = (id) => {
+  const [list, name, set, info] = ["pick", "name", "set", "info"].map((k) => `${id}-${k}`);
+  const zone = designerOf,
+    mk2 = (name) => (Object.values(PIECES).some((b) => !b.ex && b.n === name.replace(/ (Left|Right)$/, "") && zone(b) === 40) ? " (Mk.2)" : "");
+  // Each tab has a list of groups. A chapter without tabs is the same as one tab.
+  const { first, tabs = { [id]: CHAPTERS[id].groups } } = CHAPTERS[id],
+    pages = Object.entries(tabs);
+  let now,
+    left = 0,
+    plan = 0;
+  const draw = () => {
+    const one = plan || PIECES[now],
+      b = left && one.flip ? flip(one) : one,
+      count = (l) => rowsOut(l.map(([n, name]) => [name + mk2(name), n])),
+      // A blueprint that only shows in this design (own) is lower on this card.
+      // A blueprint that is not in the model has a note about its place.
+      stamps = (l) =>
+        rowsOut(l.map(([n, name, note]) => [(b.own && name === b.n ? `<a href="#${id}-own">${name}</a>` : blueprintLink(name)) + mk2(name) + (note ? `, ${note}` : ""), n]));
+    show[id]({ key: now, view: "stop", b, name: b.n });
+    // The name and the choices go in the bar at the top of the panel.
+    const seg = (label, l) => `<div class="ctl"><label>${label}</label><div class="seg">${l.join("")}</div></div>`;
+    // A number has a - and a + button. l has the numbers that are possible now, and a button goes to the next one in it.
+    const stepper = (label, i, l, v) =>
+      `<div class="ctl step" role="group" aria-label="${label}"><label>${label}</label>${[-1, 1]
+        .map((d) => {
+          const to = l[l.indexOf(v) + d];
+          return `<button data-o="${i}" data-d="${d}" data-v="${to}"${to === undefined ? " disabled" : ""} aria-label="${label}: ${d < 0 ? "less" : "more"}">${d < 0 ? "&minus;" : "+"}</button>`;
+        })
+        .join(`<b aria-live="polite">${v}</b>`)}</div>`;
+    // A blueprint with two sides has the side in its name.
+    const side = b.flip && ["Right", "Left"][left];
+    $(name).innerHTML = `<h2>${b.n}${side ? " " + side : ""}</h2>${b.ex ? DESIGN_TAG : dz(zone(b))}`;
+    $(set).innerHTML =
+      (b.flip
+        ? seg(
+            "Side",
+            ["Right", "Left"].map((x, i) => `<button data-h="${i}" aria-pressed="${!!left === !!i}">${x}</button>`),
+          )
+        : "") +
+      (b.opts || [])
+        .map(([t, l, v, plus], i) =>
+          plus
+            ? stepper(t, i, l, v)
+            : seg(
+                t,
+                l.map((x) => `<button data-o="${i}" data-v="${x}" aria-pressed="${x === v}">${x}</button>`),
+              ),
+        )
+        .join("");
+    $(info).innerHTML =
+      `<p>${b.use}</p>` +
+      (b.flip ? "<p>You can't flip a blueprint in the game, so save one of each side.</p>" : "") +
+      (b.ex ? (b.facts ? rowsOut(b.facts) : "") + "<h3>Blueprints to stamp</h3>" + stamps(b.uses) : rowsOut([["Size", b.size], ...b.facts])) +
+      (b.heights
+        ? `<h3>Heights</h3><p>${b.base === 0 ? "Measured from the bottom of this blueprint" : "Measured from the top of the floor. The foundations are 1 m thick"}, and every beam is 1 m thick.${b.heights.some((q) => q[5]) ? " A beam snaps by its middle, so half of it is above that line and half is below." : ""}</p>` +
+          rowsOut(b.heights.map(([t, lo, hi, , , mid]) => [t, metersUp(lo, hi, mid)]))
+        : "") +
+      (b.tables || []).map(([title, text, l]) => `<h3>${title}</h3>${text ? `<p>${text}</p>` : ""}${rowsOut(l)}`).join("") +
+      (b.ex ? "" : saveBox(saveAs(b, side))) +
+      (b.hand ? "<h3>Build by hand</h3>" + count(b.hand) : "") +
+      `<h3>${b.ex ? "Putting it together" : "How it works"}</h3>${b.steps ? `<ol>${b.steps.map((q) => `<li>${q}</li>`).join("")}</ol>` : ""}<p>${b.how}</p>` +
+      (b.ex && !b.own
+        ? ""
+        : `<h3 id="${id}-own">${b.own ? `What to build the ${b.n.toLowerCase()} from` : "What to build it from"}</h3><ul class="pl">${b.parts.map((x) => `<li>${x}</li>`).join("")}</ul>`) +
+      (b.todo ? `<h3>Still to build</h3><ul class="pl">${b.todo.map((x) => `<li>${x}</li>`).join("")}</ul>` : "");
+  };
+  const open = (k) => {
+    now = k;
+    left = plan = 0;
+    {
+      const t = pages.findIndex(([, l]) => l.some((q) => q[1].includes(k)));
+      press(`#${list} button`, "tab", t);
+      document.querySelectorAll(`#${list} [data-g]`).forEach((e) => (e.hidden = +e.dataset.g !== t));
+    }
+    press(`#${list} [data-t]`, "t", k);
+    draw();
+  };
+  $(list).className = "pieces";
+  $(list).innerHTML =
+    (pages.length > 1 ? `<div class="tabs">${pages.map(([name], i) => `<button data-tab="${i}">${name}</button>`).join("")}</div>` : "") +
+    pages
+      .flatMap(([, l], i) =>
+        l.map(([title, keys]) => `<div class="tg" data-g="${i}"><span>${title}</span>${keys.map((k) => `<button data-t="${k}">${PIECES[k].n}</button>`).join("")}</div>`),
+      )
+      .join("");
+  pressed(list, (d) => open(d.tab ? pages[d.tab][1][0][1][0] : d.t));
+  $(set).onclick = (e) => {
+    // A plan is made again with the new choice.
+    const o = e.target.closest("[data-o]");
+    if (o) {
+      const q = (plan || PIECES[now]).opts.map(([, l, v], i) => (i === +o.dataset.o ? l.find((x) => String(x) === o.dataset.v) : v));
+      plan = PIECES[now].make(...q);
+      draw();
+      // Keep the focus on the same button. At the last number, that button is off, thus use the other one.
+      const same = [...$(set).querySelectorAll(`[data-o="${o.dataset.o}"]`)];
+      (same.find((x) => !x.disabled && (o.dataset.d ? x.dataset.d === o.dataset.d : x.dataset.v === o.dataset.v)) || same.find((x) => !x.disabled) || o).focus({
+        preventScroll: true,
+      });
+      return;
+    }
+    const h = e.target.closest("[data-h]");
+    if (!h) return;
+    left = +h.dataset.h;
+    draw();
+    $(set).querySelector(`[data-h="${left}"]`).focus({ preventScroll: true });
+  };
+  go[id] = (k, version) => {
+    open(k);
+    for (const q of (version || "").split("-"))
+      if (q === "Left") left = 1;
+      else if (q && q !== "Right") plan = PIECES[k].make(q);
+    if (left || plan) draw();
+  };
+  open(first);
+};
+// The Folders chapter. Each name is a link to the blueprint. A factory blueprint that comes in sizes has one link.
+const inFolder = (list) =>
+  Array.isArray(list)
+    ? [
+        ...[...ITEMS, ...ALTS].filter((i) => list.includes(i.c)).map((i) => blueprintLink(blueprintName(sized(i))).replace(/ x\d<\/a>$/, `</a> x1 to x${slots(i)}`)),
+        ...UP.filter((i) => list.includes(i.c)).map((i) => `<a href="#upgrades">${blueprintName(i)}</a>`),
+      ]
+    : Object.keys(list).flatMap((k) => (PIECES[k].flip ? ["Right", "Left"].map((q) => blueprintLink(`${PIECES[k].n} ${q}`)) : [blueprintLink(PIECES[k].n)]));
+$("folder-list").innerHTML = FOLDERS.map(
+  ([part, color, code, subs]) =>
+    `<h3><i style="background:${code}"></i>${part}<small>${color} icons</small></h3>${Object.entries(subs)
+      .map(([name, q]) => [name, inFolder(q)])
+      .map(([name, l]) => `<details><summary>${name}<small>${plural(l.length, "blueprint")}</small></summary><div>${l.map((x) => `<span>${x}</span>`).join("")}</div></details>`)
+      .join("")}`,
+).join("");
+Object.keys(CHAPTERS).forEach(pieces);
+// A link to the factory of a phase shows that phase first.
+go.phases = (n) => {
+  state.goal = +n;
+  drawPhase();
+};
+pressed("upgrades-decks", (d) => {
+  upView = d.v;
+  upNow();
+});
+upNow();
+pressed("phase-speed", (d) => {
+  const up = +d.v > state.pace;
+  if (d.v < 1 || d.v > PACES) return;
+  state.pace = +d.v;
+  drawPhase();
+  const l = [...$("phase-speed").querySelectorAll("button")];
+  (l[+up].disabled ? l[+!up] : l[+up]).focus({ preventScroll: true });
+});
+pressed("phase-pick", (d) => {
+  state.goal = +d.g;
+  drawPhase();
+});
+$("phase-bars").onclick = (e) => {
+  const a = e.target.closest("a");
+  if (!a) return;
+  // Open it with the number of machines that the bar shows, or the largest size.
+  if (a.dataset.l) {
+    state.design = a.dataset.l;
+    state.step = Math.min(+a.dataset.k, DESIGNS[state.design].length) - 1;
+    drawDesign();
+  } else {
+    const it = byId(a.dataset.i);
+    go.blueprints(it.id, SIZES[it.c] ? Math.min(+a.dataset.k, slots(it)) : undefined);
+  }
+};
+$("power-bars").onclick = (e) => {
+  const a = e.target.closest("a");
+  if (a) document.querySelector(`#plants-pick [data-t="${a.dataset.t}"]`).click();
+};
+// Mark the open chapter in the bar, and keep that link in view. The lower row shows the chapters of the open part.
+{
+  const tops = [...document.querySelectorAll("nav .top a")],
+    subs = [...document.querySelectorAll("nav .sub")],
+    ls = tops.flatMap((t, i) => [t, ...subs[i].children]);
+  let cur;
+  const spy = () => {
+    let a = null;
+    ls.forEach((l) => {
+      if ($(l.hash.slice(1)).getBoundingClientRect().top < innerHeight * 0.35) a = l;
+    });
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) a = ls.at(-1);
+    if (a === cur) return;
+    cur = a;
+    const part = Math.max(
+      0,
+      tops.indexOf(a),
+      subs.findIndex((s) => s.contains(a)),
+    );
+    ls.forEach((l) => (l === a ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current")));
+    tops.forEach((t, i) => t.classList.toggle("on", !!a && i === part));
+    subs.forEach((s, i) => (s.hidden = i !== part));
+    const bar = subs[part];
+    bar.scrollLeft = bar.contains(a) ? bar.scrollLeft + a.getBoundingClientRect().left - bar.getBoundingClientRect().left - 40 : 0;
+  };
+  addEventListener("scroll", spy, { passive: true });
+  spy();
+}
+drawPick();
+const fromHash = () => {
+  const i = byId(location.hash.slice(1));
+  if (i) {
+    state.item = i;
+    go.blueprints(i.id);
+  }
+};
+addEventListener("hashchange", fromHash);
+drawBlueprint();
+drawDesign();
+fromHash();

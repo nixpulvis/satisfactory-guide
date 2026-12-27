@@ -1,0 +1,79 @@
+# Satisfactory blueprint guide
+
+A static website with two pages:
+
+- **The guide** (`index.html`): the blueprint guide, with a 3D model of each blueprint.
+- **The viewer** (`viewer.html`): opens a blueprint file from the game and shows it in 3D. The file stays in the browser.
+
+There is no server part. `npm run build` makes a folder of files that any web host can serve. Each page works alone, and a small bar at the top links the two.
+
+The 3D models and the reader of blueprint files come from a library of their own: [satisfactory-blueprint-viewer](https://github.com/nixpulvis/satisfactory-blueprint-viewer).
+
+## Start
+
+You need Node.js 22 or later.
+
+```sh
+npm install
+npm run dev        # a local site that updates while you edit
+npm run build      # makes dist
+npm run preview    # serves dist, to look at the final result
+```
+
+## Host it
+
+Any static host works. On a host that builds from git, such as Cloudflare Pages or Netlify, use:
+
+- Build command: `npm run build`
+- Output folder: `dist`
+
+Or copy the content of `dist` to a web server. All addresses are relative, so a subfolder works too. The pages must come from a web server: a browser does not load them if you open the files directly.
+
+## Where things are
+
+| Folder | What it has |
+| --- | --- |
+| `index.html`, `src/guide` | The guide: its chapters (HTML), its data, and the code of its page |
+| `viewer.html`, `src/viewer` | The viewer |
+| `public/blueprints` | Blueprints that the site serves |
+| `vendor` | The version of the library that the site uses |
+| `checks`, `tools` | Tests, and the update of the library |
+
+## Get a new version of the library
+
+Clone satisfactory-blueprint-viewer next to this folder. Then:
+
+```sh
+npm run library -- ../satisfactory-blueprint-viewer
+npm test
+```
+
+This puts the package in `vendor`, and it goes into git. Thus a web host can build the site without access to the private repository of the library.
+
+## Serve your own blueprints
+
+Put the `.sbp` file, and the `.sbpcfg` file with the same name, in `public/blueprints`. Then build. The viewer lists them, and `viewer.html?blueprint=NAME` opens one directly.
+
+## Add a building to the viewer
+
+That is in the library: see its README.
+
+## Change the guide
+
+Edit `src/guide`: the text is in `chapters`, and the recipes, blueprints and designs are in `data`. Read `docs/guide-rules.md` first. It has the decisions behind the designs.
+
+## Tests
+
+```sh
+npm test               # checks the data of the guide, builds, and opens both pages in Chromium
+```
+
+The tests need Chromium once: `npx playwright install chromium`.
+
+`checks/test.py` is a longer test of the guide: each chapter, panel and button, on a desktop and a phone. It needs Python and `pip install playwright pillow`. On a slow computer it can stop at the chapter bar, because it clicks a link while the bar changes.
+
+## Third-party work
+
+`public/licenses.txt` has the license texts, and the built site includes it: three.js, satisfactory-file-parser and pako (MIT), and the Barlow fonts (SIL Open Font License 1.1).
+
+Satisfactory is a game of Coffee Stain Studios. This project is not connected to them.
