@@ -33,6 +33,18 @@ const visit = async (what, address, options, f) => {
 };
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const shows = (page, name) => page.waitForFunction((n) => document.querySelector("#name").textContent === n, name);
+/** Move the mouse over the model until it points at something with this name, and give the place. */
+const pointAt = async (page, name) => {
+  const { x, y, width, height } = await page.locator("#view canvas").boundingBox();
+  for (let b = 0.3; b < 0.8; b += 0.03)
+    for (let a = 0.2; a < 0.8; a += 0.03) {
+      const at = [x + a * width, y + b * height];
+      await page.mouse.move(...at);
+      await page.waitForTimeout(20);
+      if ((await page.locator("#tip").evaluate((e) => (e.hidden ? "" : e.innerText))).startsWith(name)) return at;
+    }
+  throw new Error(`The mouse did not find ${name}`);
+};
 const choose = async (page, ...names) => {
   await page.setInputFiles("#file", names.map(fixture));
   await shows(page, names[0].replace(/\.sbp$/, ""));
@@ -112,6 +124,46 @@ await Promise.all([
     await page.setInputFiles("#file", { name: "bad.sbp", mimeType: "", buffer: Buffer.from("not a blueprint") });
     await page.waitForFunction(() => !document.querySelector("#error").hidden);
     check("viewer: explains a bad file", (await page.locator("#error").innerText()).includes("not a blueprint file"));
+  }),
+  visit("details", "viewer.html", {}, async (page) => {
+    await shows(page, "Demo");
+    await page.locator("#view").scrollIntoViewIfNeeded();
+    const part = page.locator("#part"),
+      tip = page.locator("#tip"),
+      at = await pointAt(page, "Smelter");
+    check("details: the name has the recipe with it", (await tip.innerText()).includes("Iron Ingot"));
+    check("details: pointing opens nothing", !(await part.isVisible()));
+    await page.mouse.down();
+    await page.mouse.move(at[0] + 40, at[1], { steps: 4 });
+    await page.mouse.up();
+    check("details: a drag is not a click", !(await part.isVisible()));
+    await page.click("[data-a=reset]");
+    await page.mouse.click(...at);
+    const text = await part.innerText();
+    check(
+      "details: a click tells what a machine makes",
+      ["Smelter", "Melts", "Iron Ore", "30 a minute", "4 MW"].every((t) => text.includes(t)),
+    );
+    await page.keyboard.press("Escape");
+    check("details: Escape closes them", !(await part.isVisible()));
+    await page.mouse.click(...at);
+    await page.locator("#layers button", { hasText: "Machines" }).click();
+    check("details: they close when the layer is hidden", !(await part.isVisible()));
+    await choose(page, "mod-circuitry.sbp");
+    await page.locator("#view").scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await page.locator("#view canvas").boundingBox();
+    await page.mouse.click(x + width / 2, y + height / 2);
+    check("details: tells which mod a building is from", (await part.innerText()).includes("FicsitWiremod") && (await part.locator(".swatch").count()) === 1);
+  }),
+  visit("details on a phone", "viewer.html", { width: 390, height: 844, hasTouch: true, isMobile: true }, async (page) => {
+    await shows(page, "Demo");
+    await page.locator("#view canvas").scrollIntoViewIfNeeded();
+    const q = await page.locator("#view canvas").boundingBox();
+    await page.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2);
+    await page.waitForTimeout(200);
+    check("details on a phone: a tap opens them in view", await page.locator("#part h2").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight));
+    check("details on a phone: no name stays on the model", !(await page.locator("#tip").isVisible()));
+    check("details on a phone: the page fits", await fits(page));
   }),
   visit("many blueprints", "viewer.html", {}, async (page) => {
     // The list as text: # for a session, ## for a category, ### for a subcategory, * for the one that shows.

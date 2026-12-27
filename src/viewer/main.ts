@@ -5,36 +5,115 @@ import {
   LAYERS,
   countBuildings,
   countRecipes,
+  describeBuilding,
   drawBlueprint,
+  kindOf,
   readBlueprint,
   type Blueprint,
+  type Building,
   type Drawn,
   type Layer,
+  type Rate,
 } from "satisfactory-blueprint-viewer/blueprint";
-import { createViewer } from "satisfactory-blueprint-viewer/model";
+import { createViewer, modColor, type PointerAt } from "satisfactory-blueprint-viewer/model";
 import blueprints from "virtual:blueprints";
 import { add, lonely, sessions, type Item, type Session } from "./collection";
 import { fromDrop, fromInput, type Added } from "./files";
 
 const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
 /** An element with a text or other elements in it. The texts of a file never become markup. */
-function el(tag: string, content: string | Node[], attributes: Record<string, string> = {}) {
+function el(tag: string, content: string | (string | Node)[], attributes: Record<string, string> = {}) {
   const e = document.createElement(tag);
   typeof content === "string" ? (e.textContent = content) : e.append(...content);
   for (const [k, v] of Object.entries(attributes)) e.setAttribute(k, v);
   return e;
 }
-const rows = (list: [string, string][]) =>
+const rows = (list: [string | Node, string][]) =>
   el(
     "ul",
-    list.map(([a, b]) => el("li", [el("span", a), el("span", b)])),
+    list.map(([a, b]) => el("li", [el("span", [a]), el("span", b)])),
   );
 const number = (n: number) => n.toLocaleString("en-US");
 
-const viewer = createViewer($("view"), { controls: $("controls"), wheel: "always" });
-let drawn: Drawn | undefined;
+// The viewer empties its box if the browser has no 3D graphics.
+const tip = $("tip");
+const viewer = createViewer($("view"), { controls: $("controls"), wheel: "always", onHover: hover, onClick: click });
+let drawn: Drawn | undefined, shown: Blueprint | undefined, pointed: Building | undefined, chosen: Building | undefined;
+
+/** A small square in the color that a building of a mod has in the model. */
+const swatch = (color: string) => {
+  const e = el("i", "", { class: "swatch" });
+  e.style.background = color;
+  return e;
+};
+
+/** The name of what the mouse is on, beside the mouse. */
+function hover(at: PointerAt | undefined) {
+  const b = at && drawn?.pick(at.ray);
+  if (b !== pointed) {
+    pointed = b;
+    drawn?.mark("hover", b === chosen ? undefined : b);
+    viewer.refresh();
+    if (b) {
+      const about = describeBuilding(b, shown!),
+        more = about.recipe?.name ?? (about.mod ? `From the mod ${about.mod}` : about.color ? "Not known to this viewer" : "");
+      tip.replaceChildren(el("b", [...(about.color ? [swatch(about.color)] : []), about.name]), ...(more ? [el("span", more)] : []));
+    }
+  }
+  tip.hidden = !b;
+  if (!at || !b) return;
+  // It stays in the picture, and never lies below the mouse.
+  const { clientWidth: w } = $("view"),
+    left = at.x + 16 + tip.offsetWidth > w ? at.x - 12 - tip.offsetWidth : at.x + 16;
+  tip.style.transform = `translate(${Math.max(4, left)}px, ${at.y > tip.offsetHeight + 16 ? at.y - tip.offsetHeight - 8 : at.y + 20}px)`;
+}
+
+function click(at: PointerAt) {
+  const b = drawn?.pick(at.ray);
+  choose(b === chosen ? undefined : b);
+}
+
+/** Show the details of a building above the list, or close them. */
+function choose(b: Building | undefined) {
+  chosen = b;
+  drawn?.mark("chosen", b);
+  drawn?.mark("hover");
+  viewer.refresh();
+  $("part").hidden = !b;
+  if (!b) return $("part").replaceChildren();
+  const about = describeBuilding(b, shown!),
+    rates = (list: Rate[]) =>
+      rows(list.map((r): [string, string] => [r.item, `${r.perMinute.toLocaleString("en-US", { maximumFractionDigits: 2 })}${r.fluid ? " m³" : ""} a minute`])),
+    close = el("button", "Close", { class: "close" }),
+    link = (text: string, href: string) => el("p", [el("a", text, { href, target: "_blank", rel: "noopener" })]),
+    parts: Node[] = [el("div", [el("h2", [...(about.color ? [swatch(about.color)] : []), about.name]), close], { class: "part-top" })];
+  close.onclick = () => choose(undefined);
+  if (about.purpose) parts.push(el("p", about.purpose));
+  if (about.mod) parts.push(el("p", `This is from the mod ${about.mod}. The viewer shows what the file says about it.`));
+  else if (about.color) parts.push(el("p", "This viewer does not know this building. It can be from a newer version of the game."));
+  if (about.recipe) {
+    parts.push(el("h3", `Recipe: ${about.recipe.name}`));
+    if (about.recipe.in.length) parts.push(el("h4", "Takes"), rates(about.recipe.in));
+    if (about.recipe.out.length) parts.push(el("h4", "Makes"), rates(about.recipe.out));
+  }
+  parts.push(el("h3", "Details"), rows([...about.facts, ["In this blueprint", number(about.count)]]));
+  if (about.guess) parts.push(el("p", about.color ? "Its size and shape in the model are a guess." : "Its shape or its direction in the model is a guess.", { class: "note" }));
+  if (about.mod) parts.push(link("Look for this mod on ficsit.app", "https://ficsit.app/mod/" + encodeURIComponent(about.mod)));
+  else if (!about.color) parts.push(link("Look it up in the wiki", "https://satisfactory.wiki.gg/index.php?search=" + encodeURIComponent(about.name)));
+  $("part").replaceChildren(...parts);
+  $("part").parentElement!.scrollTop = 0;
+  // On a narrow screen the details are below the model.
+  if (matchMedia("(max-width: 900px)").matches) $("part").scrollIntoView({ block: "nearest" });
+}
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && chosen) choose(undefined);
+});
 
 function show(b: Blueprint) {
+  choose(undefined);
+  pointed = undefined;
+  tip.hidden = true;
+  shown = b;
   $("panel").hidden = false;
   $("name").textContent = b.name;
   const [x, z, up] = b.designer.map((n) => n * 8);
@@ -70,6 +149,7 @@ function layers() {
       button.onclick = () => {
         group.visible = !group.visible;
         button.setAttribute("aria-pressed", String(group.visible));
+        if (chosen && !group.visible && kindOf(chosen.type).layer === k) choose(undefined);
         viewer.refresh();
       };
       return [button];
@@ -77,8 +157,13 @@ function layers() {
   );
 }
 
+const colorOf = ({ mod }: { mod?: string }) => (mod ? "#" + modColor(mod).toString(16).padStart(6, "0") : "#b07cff");
 function info(b: Blueprint) {
-  const parts: Node[] = [],
+  const parts: Node[] = [
+      el("p", matchMedia("(hover: hover)").matches ? "Point at something in the model to see its name, and click it for details." : "Tap something in the model for details.", {
+        class: "note",
+      }),
+    ],
     recipes = countRecipes(b),
     kinds = countBuildings(b),
     guesses = kinds.filter((k) => k.guess);
@@ -88,11 +173,16 @@ function info(b: Blueprint) {
       el("h3", "Recipes"),
       rows(recipes.map((r): [string, string] => [r.recipe, `${r.count} × ${r.machine}${r.clock && Math.abs(r.clock - 1) > 0.001 ? `, ${Math.round(r.clock * 100)}%` : ""}`])),
     );
-  parts.push(el("h3", `Buildings, ${number(b.buildings.length)}`), rows(kinds.map((k): [string, string] => [k.name, number(k.count)])));
+  parts.push(
+    el("h3", `Buildings, ${number(b.buildings.length)}`),
+    rows(kinds.map((k): [string | Node, string] => [k.mod || k.unknown ? el("span", [swatch(colorOf(k)), k.name]) : k.name, number(k.count)])),
+  );
   if (b.cost.length) parts.push(el("h3", "Items to build it"), rows(b.cost.map(([n, c]): [string, string] => [n, number(c)])));
+  const mods = [...new Set(kinds.flatMap((k) => k.mod ?? []))];
+  if (mods.length) parts.push(el("p", `The colored squares are from ${mods.length > 1 ? "mods" : "a mod"}: ${mods.join(", ")}.`, { class: "note" }));
   if (guesses.length) parts.push(el("p", `The shape or the direction of these is a guess: ${guesses.map((k) => k.name).join(", ")}.`, { class: "note" }));
   $("info").replaceChildren(...parts);
-  $("info").scrollTop = 0;
+  $("info").parentElement!.scrollTop = 0;
 }
 
 function fail(message: string) {
