@@ -22,7 +22,9 @@ npm run preview    # serves dist, to look at the final result
 
 ## Host it
 
-The site is at https://nixpulvis.com/satisfactory-guide/. Each push to `master` runs the tests, and then puts the new version there (see `.github/workflows/publish.yml`).
+The site is at https://nixpulvis.com/satisfactory-guide/. Each push to `master` runs the tests, and then puts the new version there (see `.github/workflows/deploy.yml`).
+
+Each pull request from a branch of this repository has a live preview at `/pr-preview/pr-<number>/` there. A comment on the pull request has the link. It goes away when the pull request closes.
 
 Any other static host works too: run `npm run build` and copy the content of `dist`. All addresses are relative, so a subfolder works. The pages must come from a web server: a browser does not load them if you open the files directly.
 
