@@ -196,29 +196,6 @@
   font-size: 15px;
   color: var(--soft);
 }
-/* The tag of the guide, but calm: a light fill in place of the dashes. */
-.designer .dz {
-  gap: 6px;
-  padding: 3px 9px 3px 7px;
-  border-radius: 5px;
-  background: color-mix(in srgb, currentColor 13%, transparent);
-}
-.designer .dz::before {
-  box-sizing: border-box;
-  border-radius: 2px;
-}
-.designer .dz1::before {
-  width: 8px;
-  height: 8px;
-}
-.designer .dz2::before {
-  width: 11px;
-  height: 11px;
-}
-.designer .dz3::before {
-  width: 14px;
-  height: 14px;
-}
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 372px;
