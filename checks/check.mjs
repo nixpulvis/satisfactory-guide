@@ -1007,6 +1007,15 @@ for (const it of X.ITEMS) {
     }),
   );
 }
+// Each lane has an item of the game, by the name that the recipes use, and the product is on one of them.
+{
+  const known = new Set(Object.values(RC).flatMap(([inputs, , made, by]) => [...Object.keys(inputs), made, ...(by ? [by[0]] : [])]));
+  for (const it of X.ITEMS) {
+    const lanes = X.lanesOf(it);
+    for (const q of lanes) if (!known.has(q.item)) say("NOT AN ITEM", it.id, q.item);
+    if (!lanes.some((q) => q.way === "Out" && q.item === X.makes(Object.values(it.s).at(-1)[0]))) say("THE PRODUCT HAS NO LANE", it.id);
+  }
+}
 // The second output of an item is the one of its recipes.
 for (const it of X.ITEMS) {
   const made = {};

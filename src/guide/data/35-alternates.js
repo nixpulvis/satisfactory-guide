@@ -1,4 +1,4 @@
-import { RC } from "./2-recipes.js";
+import { RC, makes } from "./2-recipes.js";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { ITEMS } from "./3-items.js";
 
@@ -121,8 +121,8 @@ const ALT = {
     ["Turbo Blend Fuel", [7]],
   ],
 };
-// The item that a recipe makes, and the item that a blueprint makes. An alternate recipe has a name of its own.
-const product = (it) => it.of || it.n;
+// The item that a blueprint makes. Its name can be different, such as Residual Plastic, which makes plastic.
+const product = (it) => makes(Object.values(it.s).at(-1)[0]);
 const ALTS = Object.entries(ALT).flatMap(([c, list]) =>
   list.map(([n, [tier, ...mam]]) => {
     const [, out, of, by] = RC[n],
