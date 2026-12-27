@@ -164,6 +164,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - Each blueprint in a design has a plate with its exact name, the same as on the card. The viewer makes them from the model (`nameStamps` in `src/js/2-viewer.js`), thus do not write them in `l`.
 - Each name shows at least one time if there is room, and the rare ones go first. The other blueprints get their plate when they are large enough on the screen, thus zooming in shows more. A plate does not show if the place that it points to is outside the view. The owner asked for both.
 - A legend shows only the parts that are in the open model. The viewer makes it, thus do not write one by hand.
+- The intro says what the guide is, explains the words that it uses, and has numbered steps for how to use it. The owner does not want tiers there.
 - Say one time, in the intro, that nothing was built in the game yet. Each chapter only says what to test first.
 - Each chapter that is about blueprints has its own panel with them. Do not put the blueprints in one chapter and the notes in a different one.
 - If a blueprint only works together with other parts, show it only as a design, and say on that card how to build it. Do not make a second entry for the blueprint (see the Spacer).
