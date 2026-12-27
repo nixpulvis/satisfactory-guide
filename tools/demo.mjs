@@ -121,12 +121,13 @@ const joins = (o, x, y, z) => [o, [x, y, z]];
 const LOW = 1,
   HIGH = 13,
   BELT = 1; // The top of a belt is 1 m above its floor.
-for (let x = -16; x <= 16; x += 8)
+// They fill the whole designer, which is 6 × 6 foundations (Mk.3).
+for (let x = -20; x <= 20; x += 8)
   for (let z = -20; z <= 20; z += 8) {
     build("Foundation_8x1_01", [x, 0.5, z], paint("Concrete"));
     if (z > -8) build("Foundation_8x1_01", [x, HIGH - 0.5, z]);
   }
-for (const x of [-19, 19]) for (const z of [-7, 23]) for (let y = 3; y < 12; y += 4) build("Pillar_Small_Metal", [x, y, z]);
+for (const x of [-23, 23]) for (const z of [-7, 23]) for (let y = 3; y < 12; y += 4) build("Pillar_Small_Metal", [x, y, z]);
 
 // Lower floor: 60 ore a minute become 60 ingots, and those become 30 plates and 15 rods.
 const y = LOW + BELT;
@@ -176,8 +177,8 @@ const pole = (x, floor, z) => joins(build("PowerPoleMk2", [x, floor, z]), x, flo
 const top = (o, x, floor, z, h) => joins(o, x, floor + h, z);
 const A = pole(-4, LOW, -14),
   B = pole(2, LOW, 8),
-  C = pole(17, LOW, 0),
-  D = pole(17, HIGH, 0),
+  C = pole(21, LOW, 0),
+  D = pole(21, HIGH, 0),
   E = pole(-3, HIGH, 8);
 smelters.forEach((m, i) => wire(A, top(m, [-10, 2][i], LOW, -14, 5.5)));
 low.forEach((m, i) => wire(B, top(m, [-13, -4, 8][i], LOW, 8, 5.5)));
@@ -189,22 +190,22 @@ screws.forEach((m, i) => wire(E, top(m, [3.5, 12.5][i], HIGH, 7, 5.5)));
 wire(E, top(assembler, -10, HIGH, 8, 7.15));
 
 // A hypertube along the side, up to the upper floor.
-build("PipeHyperStart", [18, 2.5, -20]);
+build("PipeHyperStart", [22, 2.5, -20]);
 line(
   "PipeHyper",
   [
-    [18, 2.5, -20],
-    [18, 2.5, -14],
-    [18, 15, -14],
-    [18, 15, -4],
+    [22, 2.5, -20],
+    [22, 2.5, -14],
+    [22, 15, -14],
+    [22, 15, -4],
   ],
   3,
 );
 
 // Railings at the open side of the upper floor, windows at the back, and lamps in front.
-for (let x = -18; x <= 14; x += 4) build("Railing_01", [x, HIGH, -8], {}, { turns: 1 });
-for (let x = -16; x <= 16; x += 8) for (const h of [LOW, LOW + 4, HIGH, HIGH + 4]) build("Wall_Window_8x4_01", [x, h, 24], {}, { turns: 1 });
-for (const x of [-18, 12]) build("StreetLight", [x, LOW, -23]);
+for (let x = -22; x <= 22; x += 4) build("Railing_01", [x, HIGH, -8], {}, { turns: 1 });
+for (let x = -20; x <= 20; x += 8) for (const h of [LOW, LOW + 4, HIGH, HIGH + 4]) build("Wall_Window_8x4_01", [x, h, 24], {}, { turns: 1 });
+for (const x of [-22, 16]) build("StreetLight", [x, LOW, -23]);
 
 const FORMAT = { chunkHeaderVersion: 572662306, packageFileTag: 2653586369, maxUncompressedChunkContentSize: 131072, compressionAlgorithm: 3 };
 const chunks = [];

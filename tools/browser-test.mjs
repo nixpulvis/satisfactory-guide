@@ -35,13 +35,17 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
 const shows = (page, name) => page.waitForFunction((n) => document.querySelector("#name").textContent === n, name);
 /** Move the mouse over the model until it points at something with this name, and give the place. */
 const pointAt = async (page, name) => {
-  const { x, y, width, height } = await page.locator("#view canvas").boundingBox();
+  const { x, y, width, height } = await page.locator("#view canvas").boundingBox(),
+    named = () => page.locator("#tip").evaluate((e, name) => !e.hidden && e.innerText.startsWith(name), name);
   for (let b = 0.3; b < 0.8; b += 0.03)
     for (let a = 0.2; a < 0.8; a += 0.03) {
       const at = [x + a * width, y + b * height];
       await page.mouse.move(...at);
       await page.waitForTimeout(20);
-      if ((await page.locator("#tip").evaluate((e) => (e.hidden ? "" : e.innerText))).startsWith(name)) return at;
+      if (!(await named())) continue;
+      // The name comes with the next picture, thus it can still be the one of the place before.
+      await page.waitForTimeout(100);
+      if (await named()) return at;
     }
   throw new Error(`The mouse did not find ${name}`);
 };
@@ -100,7 +104,10 @@ await Promise.all([
     await page.waitForTimeout(300);
     check("viewer: starts with the demo", (await colors(page, "#view canvas")) > 20 && (await page.locator("#info").innerText()).includes("Reinforced Iron Plate"));
     check("viewer: the demo has something on each layer", (await page.locator("#layers button").count()) === 7);
-    check("viewer: tells the mark of the designer", (await page.locator("#designer").innerText()) === "Designer Mk.3, 48 × 48 × 48 m");
+    check(
+      "viewer: tells the mark of the designer",
+      (await page.locator("#designer .dz3").innerText()) === "Blueprint Mk.3" && (await page.locator("#designer").innerText()).includes("6 × 6 foundations"),
+    );
     check("viewer: the demo is not in a list", !(await page.locator("#served").isVisible()) && !(await page.locator("#list").isVisible()));
     await choose(page, "container-and-belts.sbp", "container-and-belts.sbpcfg");
     check("viewer: draws the blueprint", (await colors(page, "#view canvas")) > 20);
@@ -130,15 +137,17 @@ await Promise.all([
     await shows(page, "Demo");
     await page.locator("#view").scrollIntoViewIfNeeded();
     const part = page.locator("#part"),
-      tip = page.locator("#tip"),
-      at = await pointAt(page, "Smelter");
+      tip = page.locator("#tip");
+    let at = await pointAt(page, "Smelter");
     check("details: the name has the recipe with it", (await tip.innerText()).includes("Iron Ingot"));
     check("details: pointing opens nothing", !(await part.isVisible()));
     await page.mouse.down();
     await page.mouse.move(at[0] + 40, at[1], { steps: 4 });
     await page.mouse.up();
     check("details: a drag is not a click", !(await part.isVisible()));
+    // A press on a button can scroll the page, thus the machine is then at a different place.
     await page.click("[data-a=reset]");
+    at = await pointAt(page, "Smelter");
     await page.mouse.click(...at);
     const text = await part.innerText();
     check(

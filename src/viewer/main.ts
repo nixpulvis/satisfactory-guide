@@ -47,6 +47,12 @@ const swatch = (color: string) => {
   return e;
 };
 
+/** A name. The mark of a belt or a lift has the color that it has in the guide. */
+function title(name: string): (string | Node)[] {
+  const [, what, mark] = /^(Conveyor (?:Belt|Lift) )Mk\.(\d)$/.exec(name) ?? [];
+  return mark ? [what, el("span", `Mk.${mark}`, { class: `mk mk${Math.min(+mark, 4)}` })] : [name];
+}
+
 /** The name of what the mouse is on, beside the mouse. */
 function hover(at: PointerAt | undefined) {
   const b = at && drawn?.pick(at.ray);
@@ -57,7 +63,7 @@ function hover(at: PointerAt | undefined) {
     if (b) {
       const about = describeBuilding(b, shown!),
         more = about.recipe?.name ?? (about.mod ? `From the mod ${about.mod}` : about.color ? "Not known to this viewer" : "");
-      tip.replaceChildren(el("b", [...(about.color ? [swatch(about.color)] : []), about.name]), ...(more ? [el("span", more)] : []));
+      tip.replaceChildren(el("b", [...(about.color ? [swatch(about.color)] : []), ...title(about.name)]), ...(more ? [el("span", more)] : []));
     }
   }
   tip.hidden = !b;
@@ -85,7 +91,7 @@ function choose(b: Building | undefined) {
     rates = (list: Rate[]) => rows(list.map((r): [string, string] => [r.item, `${r.perMinute.toLocaleString("en-US", { maximumFractionDigits: 2 })}${r.fluid ? " m³" : ""}/min`])),
     close = el("button", "Close", { class: "close" }),
     link = (text: string, href: string) => el("p", [el("a", text, { href, target: "_blank", rel: "noopener" })]),
-    parts: Node[] = [el("div", [el("h2", [...(about.color ? [swatch(about.color)] : []), about.name]), close], { class: "part-top" })];
+    parts: Node[] = [el("div", [el("h2", [...(about.color ? [swatch(about.color)] : []), ...title(about.name)]), close], { class: "part-top" })];
   close.onclick = () => choose(undefined);
   if (about.description) parts.push(el("p", about.description, { class: "text" }));
   if (about.mod) parts.push(el("p", `This is from the mod ${about.mod}. The viewer shows what the file says about it.`));
@@ -118,8 +124,10 @@ function show(b: Blueprint) {
   const [x, z, up] = b.designer.map((n) => n * 8);
   // The three designers of the game are cubes. A mod can have one of a different size.
   const mark = x === z && z === up ? [32, 40, 48].indexOf(x) + 1 : 0;
-  // A cube needs no explanation.
-  $("designer").textContent = `Designer${mark ? ` Mk.${mark},` : ""} ${x} × ${z} × ${up} m${x === z && z === up ? "" : " (width × depth × height)"}`;
+  $("designer").replaceChildren(
+    ...(mark ? [el("span", `Blueprint Mk.${mark}`, { class: `dz dz${mark}` })] : []),
+    el("span", `${x} × ${z} × ${up} m${mark ? `, ${b.designer[0]} × ${b.designer[1]} foundations` : " (width × depth × height)"}`),
+  );
   viewer.show({
     key: b.name,
     label: `3D model of the blueprint ${b.name}, ${b.buildings.length} buildings`,
@@ -161,11 +169,7 @@ function layers() {
 
 const colorOf = ({ mod }: { mod?: string }) => (mod ? "#" + modColor(mod).toString(16).padStart(6, "0") : "#b07cff");
 function info(b: Blueprint) {
-  const parts: Node[] = [
-      el("p", matchMedia("(hover: hover)").matches ? "Point at something in the model to see its name, and click it for details." : "Tap something in the model for details.", {
-        class: "note",
-      }),
-    ],
+  const parts: Node[] = [],
     recipes = countRecipes(b),
     kinds = countBuildings(b),
     guesses = kinds.filter((k) => k.guess);
@@ -177,7 +181,7 @@ function info(b: Blueprint) {
     );
   parts.push(
     el("h3", `Buildings, ${number(b.buildings.length)}`),
-    rows(kinds.map((k): [string | Node, string] => [k.mod || k.unknown ? el("span", [swatch(colorOf(k)), k.name]) : k.name, number(k.count)])),
+    rows(kinds.map((k): [string | Node, string] => [k.mod || k.unknown ? el("span", [swatch(colorOf(k)), k.name]) : el("span", title(k.name)), number(k.count)])),
   );
   if (b.cost.length) parts.push(el("h3", "Items to build it"), rows(b.cost.map(([n, c]): [string, string] => [n, number(c)])));
   const mods = [...new Set(kinds.flatMap((k) => k.mod ?? []))];

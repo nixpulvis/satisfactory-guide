@@ -78,6 +78,68 @@ button {
   outline: 3px solid var(--or);
   outline-offset: 2px;
 }
+/* A blueprint badge. The dashes are drawn as backgrounds, because some browsers leave them out on the short sides of a dashed border. */
+.dz {
+  --dash: currentColor 30%, transparent 0 70%, currentColor 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font:
+    600 14px/1.3 Barlow,
+    Arial,
+    sans-serif;
+  padding: 5px 10px 5px 9px;
+  white-space: nowrap;
+  vertical-align: middle;
+  background:
+    linear-gradient(90deg, var(--dash)) top/9px 2px round no-repeat,
+    linear-gradient(90deg, var(--dash)) bottom/9px 2px round no-repeat,
+    linear-gradient(var(--dash)) left/2px 9px no-repeat round,
+    linear-gradient(var(--dash)) right/2px 9px no-repeat round;
+}
+/* All blueprint badges are orange. The square is larger for a larger designer. */
+.dz {
+  color: light-dark(#a94a00, #fa9549);
+}
+.dz::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: 2px solid currentColor;
+}
+.dz2::before {
+  width: 12px;
+  height: 12px;
+}
+.dz3::before {
+  width: 16px;
+  height: 16px;
+}
+.mk {
+  display: inline-block;
+  font:
+    600 14px/1.3 Barlow,
+    Arial,
+    sans-serif;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: #1b1c20;
+  background: #b9bbc4;
+}
+.mk2 {
+  background: #6db0ff;
+}
+.mk3 {
+  background: #d08cff;
+}
+.mk4 {
+  background: #ff8a80;
+}
+.mkp {
+  background: #d9a066;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
