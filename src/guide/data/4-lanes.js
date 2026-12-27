@@ -1,5 +1,5 @@
-import { BELTS, PIPES } from "satisfactory-blueprint-viewer/plan";
-import { BLUEPRINTS, CARRY, carried, wide } from "./1-blueprints.js";
+import { BELTS, PIPES, Stack } from "satisfactory-blueprint-viewer/plan";
+import { BLUEPRINTS, CARRY, HIGH, carried, wide } from "./1-blueprints.js";
 import { product } from "./35-alternates.js";
 import { RC, isFluid, makes } from "./2-recipes.js";
 
@@ -81,11 +81,11 @@ const hasUpper = ({ b, l, m }) => b.some(([[d]]) => d === 1) || l.some(([[, , fr
 // A row of copies of one blueprint. The lanes run through all of them, thus the fastest belt and the fastest pipe set how long a row can be.
 // ROW is the longest row that the guide draws. Some items are so slow that a belt can take hundreds of copies.
 const ROW = 50,
-  most = (q) => Math.floor((isFluid(q.item) ? PIPES : BELTS).at(-1) / q.v + 1e-9),
+  fits = (q) => Math.floor((isFluid(q.item) ? PIPES : BELTS).at(-1) / q.v + 1e-9),
   // How many copies fit, and the lane that is full first.
   longest = (it) => {
-    const lane = lanesOf(it).reduce((a, b) => (most(b) < most(a) ? b : a));
-    return { n: Math.min(most(lane), ROW), all: most(lane), lane };
+    const lane = lanesOf(it).reduce((a, b) => (fits(b) < fits(a) ? b : a));
+    return { n: Math.min(fits(lane), ROW), all: fits(lane), lane };
   };
 // The copies of a row of n: the place of each one, the flows on its lanes, and the flows on the belts that join it to the copy before and after (joins).
 // The first copy takes in the inputs of all copies, and the last one sends out all that they make. The last one is at 0, because a row grows toward its inputs.
@@ -94,5 +94,34 @@ const rowOf = (it, n) =>
     const flows = (inputs, outputs) => laneMap(lanesOf(it).map((q) => ({ ...q, v: q.v * (q.way === "In" ? inputs : outputs) })));
     return { x: (i + 1 - n) * wide(it.c), lanes: flows(n - i, i + 1), joins: flows(n - i - 1, i), near: [i > 0, i < n - 1] };
   });
+// Rows next to each other and floors on top of each other. The library has the places of the copies, and the lines that take the items to all rows.
+// MOST is the largest number of copies that the guide draws. A floor is 16 m, as in the rest of the guide.
+const MOST = 100,
+  FLOOR = 16,
+  tallOf = (it) => Math.max(...BLUEPRINTS[it.c].m.map((m) => HIGH[m.d] + m.h));
+// The place where a lane goes in or out of a blueprint, and its deck.
+const LANE_AT = { 1: [0, 2], 2: [0, -2], 3: [2, 2], 4: [2, -2], 5: [1, 2], 6: [1, -2], 7: [0, -6] };
+const openingOf = (it, { n, item, way }) => {
+  const { b, size = 32 } = BLUEPRINTS[it.c],
+    [d, side] = LANE_AT[n],
+    pipe = isFluid(item),
+    x = way === "Out" ? wide(it.c) : 0,
+    z = side < 0 ? size + side : side,
+    // Some pipes are 1 m beside their lane.
+    ends = b.filter((q) => q[0] === d && (q.at(-1) === "pipe") === pipe).flatMap((q) => q.filter((p) => p[0] === x && Math.abs(p[1] - z) < 2));
+  return { id: "L" + n, out: way === "Out", pipe, upper: d === 1, at: [x, HIGH[d] + (pipe ? 1 : 1.1), ends[0]?.[1] ?? z] };
+};
+// The copies of a blueprint: n in a row, in rows and on floors. If one belt or pipe cannot carry a lane for all of them, each row has its own.
+const stackOf = (it, { n, rows = 1, floors = 1 }) => {
+  const lanes = lanesOf(it),
+    [W, Q, all] = [wide(it.c), BLUEPRINTS[it.c].size || 32, n * rows * floors];
+  return new Stack(
+    { min: [0, 0, 0], max: [W, tallOf(it), Q], ports: lanes.map((q) => openingOf(it, q)) },
+    {
+      ...{ copies: all, rows, floors, at: [W / 2 + (1 - n) * W, 0, Q / 2], floorHeight: Math.ceil(tallOf(it) / FLOOR) * FLOOR },
+      apart: lanes.filter((q) => fits(q) < all).map((q) => "L" + q.n),
+    },
+  );
+};
 
-export { hasUpper, lanesOf, laneMap, flow, longest, partsOf, rowOf };
+export { MOST, hasUpper, lanesOf, laneMap, flow, longest, openingOf, partsOf, rowOf, stackOf };

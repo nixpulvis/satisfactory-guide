@@ -2,7 +2,7 @@ import { MACHINE_COLORS, cssColor } from "satisfactory-blueprint-viewer/model";
 import { BELTS, PIPES, markFor, powerAt } from "satisfactory-blueprint-viewer/plan";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
-import { flow, lanesOf, longest, partsOf } from "../data/4-lanes.js";
+import { MOST, flow, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
 import { BLUEPRINTS, CARRY, MW, SIZES, carried, wide } from "../data/1-blueprints.js";
 import { DESIGNS, EXTRA, PLAN, demand, growth, joinCounts, joinsOf, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
 import { POWER, mwText, net } from "../data/8-power.js";
@@ -80,7 +80,7 @@ const rates = (l, b) => l.map(([n, v, t]) => `<strong>${num(v)}<small>${unit(n)}
 const order = Object.keys(BLUEPRINTS),
   inPhase = (l, p) => l.filter((i) => i.ph === p).sort((a, b) => order.indexOf(a.c) - order.indexOf(b.c)),
   PH = ["Tiers 0 to 2", "Tiers 3 and 4", "Tiers 5 and 6", "Tiers 7 and 8", "Tier 9"];
-Object.assign(state, { item: byId("reinforced-plate"), view: "split", design: "smart-plating", step: 0, extra: 0, howMany: undefined, copies: 1 });
+Object.assign(state, { item: byId("reinforced-plate"), view: "split", design: "smart-plating", step: 0, extra: 0, howMany: undefined, copies: 1, rows: 1, floors: 1 });
 // A general blueprint makes more than one item. The layout is the same and only the recipes change.
 const kin = (c) => ITEMS.filter((i) => i.c === c),
   general = (c) => kin(c).length > 1;
@@ -233,14 +233,35 @@ function rowBox(item) {
     [auto, hand] = joinCounts(Array.from({ length: n }, (_, i) => [i * wide(item.c), 0, item.id, SIZES[byId(item.id).c] && slots(item)])),
     fastest = isFluid(full.item) ? "Mk.2 pipe" : "Mk.6 belt",
     joins = [auto && `Auto Connect makes ${auto}`, hand && `you pull ${hand} by hand`].filter(Boolean).join(", and ");
-  if (N === 1) return `<h3>In a row</h3><p>Only one fits, because two are too much for a ${fastest} on lane ${full.n}. Give each copy its own.</p>`;
+  if (N === 1) return `<h3>In a row</h3><p>Only one fits, because two are too much for a ${fastest} on lane ${full.n}. Give each copy its own.</p>${stackText(item)}`;
   return `<h3>${n > 1 ? n + " in a row" : "In a row"}</h3>
 <p>${n > 1 ? `Of the belts and pipes between the copies, ${joins}.` : "Use + above the model to add copies."} The strips show what each lane needs as the row grows.</p>
 <div class="grow" style="--n:${N}">${lanesOf(item)
     .map((l) => strip({ ...l, flow: Array.from({ length: N }, (_, i) => l.v * (i + 1)) }, n - 1))
     .join("")}</div>
-<p>${all > N ? `The guide stops at ${N}, but the lanes have room for ${all}.` : `The most is ${N}. One more is too much for a ${fastest} on lane ${full.n}.`}</p>`;
+<p>${all > N ? `The guide stops at ${N}, but the lanes have room for ${all}.` : `The most is ${N}. One more is too much for a ${fastest} on lane ${full.n}.`}</p>${stackText(item)}`;
 }
+// Words in a sentence: a, b and c.
+const list = (l) => (l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l.at(-1) : l.join());
+// What more than one row or floor makes, and which lanes one belt can carry for all of them.
+function stackText(item) {
+  const { copies: n, rows, floors } = state,
+    all = n * rows * floors;
+  if (rows * floors === 1) return "";
+  const stack = stackOf(item, { n, rows, floors }),
+    shared = new Set(stack.feeds.map((f) => f.port.id)),
+    names = (on) => list(lanesOf(item).filter((q) => shared.has("L" + q.n) === on).map((q) => lane(q.n, q.item, q.way))), // prettier-ignore
+    made = product(item),
+    each = rows > 1 ? "row" : "floor";
+  return `<h3>${[rows > 1 && rows + " rows", floors > 1 && floors + " floors"].filter(Boolean).join(", ")}</h3>
+<p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}.${shared.size ? ` In front, one line joins every ${each} for ${names(true)}. You build it by hand.` : ""}${shared.size < stack.piece.ports.length ? ` Every ${each} has its own ${names(false)}, because all together are too much for one line.` : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>`;
+}
+// A number with a - and a + button, for the state with the same name.
+const stepper = (name, label, most) => {
+  const n = state[name],
+    button = (to, off, text, sign) => `<button data-c="${to}"${off ? " disabled" : ""} aria-label="${label}: ${text}">${sign}</button>`;
+  return `<div class="ctl step" id="${name === "copies" ? name : "stack-" + name}" data-state="${name}" role="group" aria-label="${label}"><label>${label}</label>${button(n - 1, n < 2, "less", "&minus;")}<b aria-live="polite">${n}</b>${button(n + 1, n >= most, "more", "+")}</div>`;
+};
 function card(item, id) {
   const c = BLUEPRINTS[item.c],
     base = byId(item.id),
@@ -275,7 +296,7 @@ function card(item, id) {
   const rows = id === "blueprints",
     each = rows && state.copies > 1 ? " each" : "";
   $(id + "-set").innerHTML = rows
-    ? `${sizes && `<div class="ctl">${sizes}</div>`}<div class="ctl step" id="copies" role="group" aria-label="In a row"><label>In a row</label><button data-c="${state.copies - 1}"${state.copies > 1 ? "" : " disabled"} aria-label="In a row: less">&minus;</button><b aria-live="polite">${state.copies}</b><button data-c="${state.copies + 1}"${state.copies < longest(item).n ? "" : " disabled"} aria-label="In a row: more">+</button></div>`
+    ? `${sizes && `<div class="ctl">${sizes}</div>`}<div class="ctl steps">${stepper("copies", "In a row", Math.min(longest(item).n, Math.floor(MOST / (state.rows * state.floors))))}${stepper("rows", "Rows", Math.floor(MOST / (state.copies * state.floors)))}${stepper("floors", "Floors", Math.floor(MOST / (state.copies * state.rows)))}</div>`
     : sizes;
   $(id + "-info").innerHTML = `<small>${c.note}</small>
 
@@ -294,12 +315,15 @@ ${saveBox(saveAs(item))}
 ${two ? "<p>It has two outputs, each on its own lane. Give both somewhere to go, because the machines stop when either one backs up.</p>\n" : ""}${spare ? "<p>This recipe doesn't use every lane of the build, so the model leaves those belts and pipes out.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELTS.map((v, i) => `<div><span class="mk mk${Math.min(i + 1, 4)}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
 <p>${((q) => (q.length ? "Feed it with " + q.map((x) => x.t).join(", ") + "." + (suppliers(item).some((x) => !x.k && !/ Ore$|^(Limestone|Coal|Sulfur|Water|Crude Oil|Raw Quartz|Bauxite|Uranium|Nitrogen Gas|SAM)$/.test(x.n)) ? " Some of its other inputs have no blueprint here." : "") : ""))(suppliers(item).filter((x) => x.k))}</p>`;
 }
+const viewOf = () => (state.floors > 1 && state.view === "split" ? "built" : state.view);
 function info() {
   const it = sized(state.item, state.howMany);
   state.copies = Math.min(state.copies, longest(it).n);
+  // The two decks of a blueprint cannot move apart if there is a floor above them.
+  document.querySelector('#blueprints-decks [data-v="split"]').disabled = state.floors > 1;
   card(it, "blueprints");
   mark1();
-  press("#blueprints-decks button", "v", state.view);
+  press("#blueprints-decks button", "v", viewOf());
 }
 function designInfo() {
   const s = stepsOf(state.design, state.extra)[state.step],
@@ -433,6 +457,7 @@ drawPhase();
 const metersUp = (lo, hi, mid) => (mid ? `middle at ${mid} m` : lo ? `from ${lo} to ${hi} m` : `${hi} m high`);
 
 export {
+  viewOf,
   KIND,
   kinds,
   icon,

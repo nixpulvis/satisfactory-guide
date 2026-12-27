@@ -81,6 +81,18 @@ await Promise.all([
     check("guide: + adds a copy to the row", (await picture()) !== single && (await page.locator("#blueprints-info").innerText()).includes("2 in a row"));
     for (let i = 0; i < 60 && (await more.isEnabled()); i++) await more.click();
     check("guide: the row stops at the fastest belt", (await page.locator("#blueprints-info").innerText()).includes("The most is 20."));
+    // Rows and floors. The two decks cannot move apart below another floor.
+    const text = () => page.locator("#blueprints-info").innerText(),
+      add = (what) => page.locator(`#stack-${what} button`).last(),
+      row = await picture();
+    await add("rows").click();
+    await page.waitForTimeout(300);
+    check("guide: + adds a row, with its own belts if one is too slow", (await picture()) !== row && (await text()).includes("Every row has its own Lane 1"));
+    check("guide: the decks move apart with one floor", await page.locator('#blueprints-decks [data-v="split"]').isEnabled());
+    await add("floors").click();
+    check("guide: + adds a floor", (await text()).includes("80 blueprints make 400/min"));
+    check("guide: the decks stay together with two floors", await page.locator('#blueprints-decks [data-v="split"]').isDisabled());
+    check("guide: no more copies than the model can draw", (await add("rows").isDisabled()) && (await add("floors").isDisabled()));
     // The slowest items have the longest rows, and the camera is then very far away.
     await page.evaluate(() => (location.hash = "assembly-director-system"));
     await page.waitForTimeout(300);
@@ -88,7 +100,7 @@ await Promise.all([
     await page.waitForTimeout(300);
     check("guide: draws the longest row", (await page.locator("#copies b").innerText()) === "50" && (await colors(page, "#blueprints-view canvas")) > 20);
     await page.locator("#blueprints-pick [data-i][aria-pressed=false]").first().click();
-    check("guide: another item starts with one blueprint", (await page.locator("#copies b").innerText()) === "1");
+    check("guide: another item starts with one blueprint", (await page.locator("#blueprints-set .step b").allInnerTexts()).join() === "1,1,1");
     for (const [item, upper] of [
       ["turbofuel", false],
       ["computer", true],
