@@ -76,7 +76,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - Curves stay inside a blueprint. The connection between two blueprints is straight.
 
 ### General
-- The part has two chapters: Foundations and Walkways.
+- The part has three chapters: Foundations, Walkways and Lighting. Lighting has the lights that stand alone (`src/data/93-lighting.js`). The owner asked for it, and removed the Power Yard, because it was only the Fuel Plant with the Yard Edge around it. In Walkways, the stairs and the ramp have a row of their own, because the owner did not find them.
 - One piece does one job in the whole guide. The Walkway replaced the Bridge of the hypertubes, and the Stairs replaced the Storage Stairs.
 - One floor is 16 m, everywhere (`FLOOR` in `src/data/91-storage.js`). The Stairs, the Leg and a floor of the Storage Hub all have this height. The owner refused a ramp to a floor at a different height. The Walkway Ramp is only for uneven ground, thus do not use it between two floors of a design.
 - All floors are 1 m above the bottom of a piece. Thus a walkway joins a Hypertube Stop, a Storage Entrance and the pieces of the Hub Home.
@@ -201,7 +201,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - From the game files: a Painted Beam is 1.0 x 1.0 m and a Metal Beam is 0.8 x 1.0 m. A flat FICSIT Roof is 0.5 m thick. A foundation is 1, 2 or 4 m thick, and all floors here are 1 m, but the Yard Edge and the Yard Corner are 4 m.
 - A Street Light is 10.9 m high. Its arm goes 6.4 m to one side, 10 m above the floor, and 1.7 m to the other side. Thus it does not fit below a roof that is lower than 11 m. (files)
 - The head of a Wall Mounted Flood Light is 7.8 x 3.5 m, and it goes 5.1 m away from its wall. (files) It attaches to walls and foundations. (wiki)
-- A Street Light uses 1 MW, and each flood light uses 6 MW. (wiki) A sign has no power connection. The MAM, the Equipment Workshop, the AWESOME Shop, the HUB and the Dimensional Depot Uploader do not have one either. (files) Thus put a power pole in a piece only if something in it needs power, and say on the card what it is for. The Hub Entrance has no pole and no lamps, because the lamps of the Hub Floor are next to it. The owner puts the power in the floor.
+- A Street Light uses 1 MW, a Ceiling Light 2 MW, and each flood light 6 MW. Each light has two power connections. In night mode, a light uses no power during the day. Only a Lights Control Panel can set a flood light on a wall or a Ceiling Light. (wiki) A sign has no power connection. The MAM, the Equipment Workshop, the AWESOME Shop, the HUB and the Dimensional Depot Uploader do not have one either. (files) Thus put a power pole in a piece only if something in it needs power, and say on the card what it is for. The Hub Entrance has no pole and no lamps, because the lamps of the Hub Floor are next to it. The owner puts the power in the floor.
 - A Small Billboard is 8 x 4 m and needs a crystal oscillator. Walls with windows need silica. (wiki)
 - A Personnel Elevator is 8 x 8 m and goes up to 196 m. It unlocks with Tier 4 and quartz research. (wiki)
 
@@ -310,7 +310,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - The frames with beams of 1 m: if the beams snap to the posts at the heights on the cards.
 - The Quarter Factory Zone on the Hub Entrance: which quarter it covers. The model does not show it.
 - The Yard Edge: if a blueprint with 4 m foundations snaps level with a floor of 1 m foundations.
-- The Sign Tower: if the walls stand on the pillar, and if the billboards and the flood light attach to the walls.
+- The Sign Tower and the Flood Light: if the walls stand on the pillar, and if the billboards and the flood light attach to the walls.
 - The HUB on the Hub Floor: if it fits on the dark part, and which way its door is. (The MAM, the Equipment Workshop and the AWESOME Shop can be in a blueprint: the owner has one with them.)
 - The posts between the two tracks, and the tubes above the trains.
 - The walkway of a port above the trains. The floor is 9 m up, and the bottom of the floor is 7 m above the track.

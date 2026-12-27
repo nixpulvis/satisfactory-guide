@@ -13,6 +13,7 @@ import "./data/9-trains.js";
 import "./data/91-storage.js";
 import "./data/92-general.js";
 import "./data/93-folders.js";
+import "./data/93-lighting.js";
 import "./data/94-buildings.js";
 import "./data/945-foundations.js";
 import "./data/95-mines.js";

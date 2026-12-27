@@ -5,6 +5,7 @@ import { RAIL } from "./9-trains.js";
 import { STORE } from "./91-storage.js";
 import { PHASE2 } from "./97-phase2.js";
 import { BALANCERS } from "./952-balancers.js";
+import "./93-lighting.js";
 import { late } from "../late.js";
 
 // Where each piece is in the guide. The order here is the order of the lists. It does not depend on the data file that has the piece.
@@ -17,16 +18,21 @@ const CHAPTERS = {
     first: "leg",
     groups: [
       ["Support blueprints", ["leg", "fpillar", "middle", "bottom", "ftruss", "fbase"]],
-      ["Edge blueprints", ["yedge", "ycorner", "tower"]],
+      ["Edge blueprints", ["yedge", "ycorner"]],
       ["Designs", ["rfloor"]],
     ],
   },
   walkways: {
     first: "walk",
     groups: [
-      ["Blueprints", ["walk", "wturn", "wcross", "wramp", "stairs"]],
+      ["Path blueprints", ["walk", "wturn", "wcross"]],
+      ["Stairs and ramps", ["stairs", "wramp"]],
       ["Designs", ["raised"]],
     ],
+  },
+  lighting: {
+    first: "lamppost",
+    groups: [["Blueprints", ["lamppost", "floodmast", "tower"]]],
   },
   logistics: {
     first: "fullrow",
@@ -51,7 +57,7 @@ const CHAPTERS = {
     first: "coal",
     groups: [
       ["Blueprints", ["coal", "gas"]],
-      ["Designs", ["coalplant", "fuelplant", "turboplant", "dilutedplant", "pyard"]],
+      ["Designs", ["coalplant", "fuelplant", "turboplant", "dilutedplant"]],
     ],
   },
   hypertubes: {

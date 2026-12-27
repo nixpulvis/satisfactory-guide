@@ -22,7 +22,6 @@ const FOLDERS = [
         fbase: ["Concrete Wall", "The edge of a floor down to the ground, 16 m."],
         yedge: ["Road Barrier", "The edge of an open floor, 16 m, with a lamp."],
         ycorner: ["Road Barrier", "The corner of an open floor."],
-        tower: ["Small Billboard", "Names a site and lights it up."],
       },
       Walkways: {
         walk: ["Straight Walkway", "A straight walkway, 16 m, with a lamp."],
@@ -30,6 +29,11 @@ const FOLDERS = [
         wcross: ["Walkway Crossing", "Joins up to four walkways."],
         wramp: ["Walkway Ramp", "Follows uneven ground, 4 m up."],
         stairs: ["Catwalk Stairs", "Goes up one floor, 16 m."],
+      },
+      Lighting: {
+        lamppost: ["Street Light", "One street lamp on a foundation."],
+        floodmast: ["Wall Mounted Flood Light", "Two flood lights on a mast, 19 m up."],
+        tower: ["Small Billboard", "Names a site and lights it up."],
       },
     },
   ],
