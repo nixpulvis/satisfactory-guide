@@ -1,6 +1,6 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-blueprint-viewer. This file turns the data of the guide into models.
-import { MAT, PARTS as DRAW_PART, beltMaterial, box, createViewer, frame, machine, machineTip, machineMaterial, smooth, turned } from "satisfactory-blueprint-viewer/model";
+import { MAT, beltMaterial, box, createViewer, frame, machine, machineTip, smooth, turned } from "satisfactory-blueprint-viewer/model";
 import { BLUEPRINTS, CARRY, HIGH, carried, mark, wide } from "../data/1-blueprints.js";
 import { clock, sized } from "../data/3-items.js";
 import { product } from "../data/35-alternates.js";
@@ -15,6 +15,7 @@ import { blueprintName } from "../data/93-folders.js";
 import { PHASE2 } from "../data/97-phase2.js";
 import { legend } from "./0-panel.js";
 import { KIND, atSpeed, byId, designInfo, icon, info, kinds, lane, metersUp, num, plural } from "./1-ui.js";
+import { drawPart } from "./15-parts.js";
 
 const sizeOf = (id) => BLUEPRINTS[id].size || 32;
 // The style of a belt from its flow, in items per minute. A belt without a flow has no items on it.
@@ -23,7 +24,8 @@ const belt = (flow = 0, pipe = false) => ({ mark: mark(Math.abs(flow)), moving: 
 const onDeck = (d, p) => smooth(p).map(([x, z]) => [x, HIGH[d] + 1.1, z]);
 const addBelt = (model, g, d, p, pipe, flow) => model.belt(g, onDeck(d, p), belt(flow, pipe));
 // A lift between two decks that do not move apart.
-const drop = (model, g, x, z, a, b, flow, pipe) => model.lift(g, x, z, Math.min(HIGH[a], HIGH[b]) + 0.6, Math.max(HIGH[a], HIGH[b]) + 1.6, belt(flow, pipe));
+const drop = (model, g, x, z, a, b, flow, pipe) =>
+  model.lift(g, { at: [x, z], bottom: Math.min(HIGH[a], HIGH[b]) + 0.6, top: Math.max(HIGH[a], HIGH[b]) + 1.6, ...belt(flow, pipe) });
 // The last entry of a path in the data can be the word pipe.
 const pathOf = (p) => (p.at(-1) === "pipe" ? [p.slice(0, -1), true] : [p, false]);
 // The plate at the end of a lane.
@@ -37,28 +39,29 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     [z0, z1] = c.deck,
     Q = sizeOf(it.c),
     W = wide(it.c),
-    g = turned(parent, ox, 0, oz),
-    lo = turned(g, 0, 0, 0),
-    up = turned(g, 0, 0, 0),
+    g = turned(parent, { at: [ox, 0, oz] }),
+    lo = turned(g),
+    up = turned(g),
     deck = (d) => (d === 1 ? up : lo);
   model.lows.push(lo);
   model.ups.push(up);
-  box(lo, W, 1, Q, W / 2, 0.5, Q / 2, MAT.slab, 1);
-  box(up, W, 1, z1 - z0, W / 2, 11.5, (z0 + z1) / 2, MAT.slabUpper, 1);
+  box(lo, { size: [W, 1, Q], at: [W / 2, 0.5, Q / 2], material: MAT.slab, edges: true });
+  box(up, { size: [W, 1, z1 - z0], at: [W / 2, 11.5, (z0 + z1) / 2], material: MAT.slabUpper, edges: true });
   c.m.forEach((m) => {
     const t = deck(m.d),
       y = HIGH[m.d];
     model.note({ p: "pole", s: "splitter", m: "merger" }[m.k] || m.k, t);
     if (m.k === "p") {
-      box(t, 0.5, m.h, 0.5, m.x, y + m.h / 2, m.z, MAT.power);
-      box(t, 1.4, 0.4, 1.4, m.x, y + m.h, m.z, MAT.power);
+      box(t, { size: [0.5, m.h, 0.5], at: [m.x, y + m.h / 2, m.z], material: MAT.power });
+      box(t, { size: [1.4, 0.4, 1.4], at: [m.x, y + m.h, m.z], material: MAT.power });
       return;
     }
-    if (m.k === "s" || m.k === "m") return box(t, m.w, m.h, m.l, m.x, y + m.h / 2, m.z, MAT.splitter, 1);
-    machine(t, m, y, machineMaterial[m.k]);
+    if (m.k === "s" || m.k === "m") return box(t, { size: [m.w, m.h, m.l], at: [m.x, y + m.h / 2, m.z], material: MAT.splitter, edges: true });
+    const real = { kind: KIND[m.k][0], at: [m.x, y, m.z], width: m.w, length: m.l, height: m.h };
+    machine(t, real);
     if (whole) return;
     const u = it.s[m.id];
-    model.label(u[0], machineTip(m, y), { sub: num(u[1]) + "/min" + atSpeed(clock(u)), deck: m.d, color: KIND[m.k][1] });
+    model.label(u[0], machineTip(real), { sub: num(u[1]) + "/min" + atSpeed(clock(u)), deck: m.d, color: KIND[m.k][1] });
   });
   c.b.forEach(([d, ...q], i) => {
     const [p, pipe] = pathOf(q);
@@ -71,7 +74,7 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
   });
   c.l.forEach(([x, z, a = 0, b = 1, pipe], i) => {
     const v = carried(K.l[i], it, lanes);
-    a + b === 1 ? model.deckLift(g, x, z, a === 1, belt(v, pipe)) : drop(model, lo, x, z, a, b, v, pipe);
+    a + b === 1 ? model.deckLift(g, { at: [x, z], down: a === 1, ...belt(v, pipe) }) : drop(model, lo, x, z, a, b, v, pipe);
   });
   if (!whole) {
     // [x, y, z, deck] of the plate of each lane.
@@ -87,8 +90,8 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), at[q.n].slice(0, 3), at[q.n][3]));
   }
   const height = tall || Q;
-  if (whole) model.nameStamp(blueprintName(it), g, [W / 2, Math.max(...c.m.map((m) => HIGH[m.d] + m.h)), Q / 2], Math.min(W, Q));
-  model.addFrame(frame(g, W, height, Q, W / 2, height / 2, Q / 2));
+  if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...c.m.map((m) => HIGH[m.d] + m.h)), Q / 2], size: Math.min(W, Q) });
+  model.addFrame(frame(g, { size: [W, height, Q], at: [W / 2, height / 2, Q / 2] }));
 }
 
 // The kinds of parts that need the data of the guide. All others are in the library.
@@ -97,7 +100,7 @@ const DRAW = {
   pipe: (model, g, d, p) => addBelt(model, g, d, p, true),
   // A belt in a straight line between two heights, from the floor at a to the floor at b. Both points are x, y, z, and the belt goes along x.
   beltup: (model, g, a, b, v, pipe) => {
-    const h = turned(g, ...a);
+    const h = turned(g, { at: a });
     h.rotation.z = Math.atan2(b[1] - a[1], b[0] - a[0]);
     model.belt(
       h,
@@ -114,8 +117,8 @@ const DRAW = {
   // A conveyor lift between two heights that are not belt levels.
   riser: (model, g, x, z, y0, y1) => {
     const m = beltMaterial(mark(TOP));
-    [-0.85, 0.85].forEach((k) => box(g, 0.25, y1 - y0, 1.8, x + k, (y0 + y1) / 2, z, m));
-    [0.3, 0.7].forEach((k) => box(g, 0.9, 0.7, 0.9, x, y0 + (y1 - y0) * k, z, MAT.item));
+    [-0.85, 0.85].forEach((k) => box(g, { size: [0.25, y1 - y0, 1.8], at: [x + k, (y0 + y1) / 2, z], material: m }));
+    [0.3, 0.7].forEach((k) => box(g, { size: [0.9, 0.7, 0.9], at: [x, y0 + (y1 - y0) * k, z], material: MAT.item }));
   },
   ride: (model, g, p, once) => model.rider(g, p, once),
 };
@@ -145,12 +148,12 @@ function drawParts(model, g, list) {
         const at = ([, id, x, z, , , n]) => [x, z, id, n];
         a[6] = besides(list.filter((q) => q[0] === k).map(at), at([k, ...a]));
       }
-      return DRAW[k] ? DRAW[k](model, g, ...a) : DRAW_PART[k](g, ...a);
+      return DRAW[k] ? DRAW[k](model, g, ...a) : drawPart(g, k, ...a);
     }
     const [piece, x, y, z, turns, bare] = a;
     drawParts(
       model,
-      turned(g, x, y, z, turns),
+      turned(g, { at: [x, y, z], turns }),
       (Array.isArray(piece) ? piece : pieceOf(piece).p).filter((q) => q[0] !== "ride" && !(bare && /path|wire/.test(q[0]))),
     );
   });
@@ -182,7 +185,7 @@ const bounds = (p, o = [0, 0, 0], B = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]) => {
 function boxes(model, g, list) {
   list.forEach(([k, piece, x, y, z, turns]) => {
     if (k !== "use") return;
-    const h = turned(g, x, y, z, turns),
+    const h = turned(g, { at: [x, y, z], turns }),
       l = Array.isArray(piece);
     if (l && !piece.nm) return boxes(model, h, piece);
     const s = POWER[piece] ? POWER[piece].size.match(/\d+/g).map(Number) : 0,
@@ -191,13 +194,13 @@ function boxes(model, g, list) {
       // A piece that is only a floor gets a box of 2 m, which is easy to see.
       w = [0, 1, 2].map((i) => Math.max(B[i + 3] - B[i], i === 1 ? 2 : 0)),
       b = l ? 0 : pieceOf(piece);
-    model.addFrame(frame(h, ...w, ...w.map((n, i) => B[i] + n / 2)));
-    model.nameStamp(l ? piece.nm : b.n + (b.flip ? " Right" : ""), h, [B[0] + w[0] / 2, B[4], B[2] + w[2] / 2], Math.max(w[0], w[2]));
+    model.addFrame(frame(h, { size: w, at: w.map((n, i) => B[i] + n / 2) }));
+    model.nameStamp(h, { name: l ? piece.nm : b.n + (b.flip ? " Right" : ""), at: [B[0] + w[0] / 2, B[4], B[2] + w[2] / 2], size: Math.max(w[0], w[2]) });
   });
 }
 // Draw a piece of one of the chapters: a blueprint, or a design with a box around each of its blueprints.
 function drawPiece(model, b) {
-  const g = turned(model.root, 0, 0, 0);
+  const g = turned(model.root);
   drawParts(model, g, b.p);
   if (b.ex) boxes(model, g, b.p);
   b.l.forEach(([t, u, ...p]) => model.label(t, p, { sub: u }));
@@ -218,8 +221,8 @@ function drawDesign(model, id, l) {
     made = madeIn(l),
     laneAt = (z, id) => rows.find((q) => q.z === z && q.t.id === id).lanes,
     outAt = (x, z) => rows.find((q) => q.t.id === endsAt(l, x, z)).lanes.O,
-    low = turned(model.root, 0, 0, 0),
-    high = turned(model.root, 0, 0, 0),
+    low = turned(model.root),
+    high = turned(model.root),
     deck = (d) => (d === 1 ? high : low),
     inputs = {};
   l.stamps.forEach((q) => {
@@ -241,19 +244,19 @@ function drawDesign(model, id, l) {
     l.more.s.forEach(([d, x, z, kind = "splitter"]) => {
       const g = deck(d);
       model.note(kind, g);
-      box(g, 4, 2, 4, x, HIGH[d] + 1, z, MAT.splitter, 1);
-      if (kind === "smart") box(g, 2, 0.4, 2, x, HIGH[d] + 2.2, z, MAT.dark);
+      box(g, { size: [4, 2, 4], at: [x, HIGH[d] + 1, z], material: MAT.splitter, edges: true });
+      if (kind === "smart") box(g, { size: [2, 0.4, 2], at: [x, HIGH[d] + 2.2, z], material: MAT.dark });
     });
     l.more.l.forEach(([x, z, a, b, v]) => drop(model, low, x, z, a, b, v === "pipe" ? 0 : v, v === "pipe"));
   }
   // An Overflow Splitter: its half foundation on the upper deck, and the box around the blueprint.
   (l.spills || []).forEach(([x, z]) => {
-    box(high, 8, 1, 4, x + 4, 11.5, z + 6, MAT.slabUpper, 1);
-    model.addFrame(frame(low, 8, 14, 8, x + 4, 7, z + 4));
-    model.nameStamp("Overflow Splitter", low, [x + 4, 14.4, z + 4], 8);
+    box(high, { size: [8, 1, 4], at: [x + 4, 11.5, z + 6], material: MAT.slabUpper, edges: true });
+    model.addFrame(frame(low, { size: [8, 14, 8], at: [x + 4, 7, z + 4] }));
+    model.nameStamp(low, { name: "Overflow Splitter", at: [x + 4, 14.4, z + 4], size: 8 });
   });
   if (l.trunk) lanePlate(model, "To the storage", [l.trunk.at[0], 7.6, l.trunk.at[1]], 0);
-  l.floor.forEach(([x, a, b]) => box(low, 8, 1, b - a, x + 4, 0.5, (a + b) / 2, MAT.slab, 1));
+  l.floor.forEach(([x, a, b]) => box(low, { size: [8, 1, b - a], at: [x + 4, 0.5, (a + b) / 2], material: MAT.slab, edges: true }));
   // From the end of one row on the upper deck, down to the start of the next one.
   l.links.forEach(({ x, z, to }) => {
     const v = outAt(x, z),
@@ -272,7 +275,7 @@ function drawDesign(model, id, l) {
         [x + 8, to],
       ];
     addBelt(model, high, 1, over, false, v);
-    model.deckLift(low, x + 3, z, true, belt(v));
+    model.deckLift(low, { at: [x + 3, z], down: true, ...belt(v) });
     addBelt(model, low, 0, under, false, v);
   });
 }
