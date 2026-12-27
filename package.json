@@ -19,6 +19,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@etothepii/satisfactory-file-parser": "4.1.2",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
     "playwright": "1.63.0",

@@ -49,7 +49,11 @@ This puts the package in `vendor`, and it goes into git. Thus the site builds wi
 
 ## Serve your own blueprints
 
-Put the `.sbp` file, and the `.sbpcfg` file with the same name, in `public/blueprints`. Folders are the groups in the list: `Category/Subcategory/NAME.sbp`. Then build. The viewer lists them, and `viewer.html?blueprint=Category/Subcategory/NAME` opens one directly.
+Put the `.sbp` file, and the `.sbpcfg` file with the same name, in `public/blueprints`. Folders are the groups in the list: `Category/Subcategory/NAME.sbp`. Then build. The viewer lists them (but not `Demo`, which it shows when it opens), and `viewer.html?blueprint=Category/Subcategory/NAME` opens one directly.
+
+## The demo
+
+The viewer starts with `public/blueprints/Demo.sbp`. `node tools/demo.mjs` makes it. To show a different one, replace `Demo.sbp` and `Demo.sbpcfg` with files from the game.
 
 ## Add a building to the viewer
 

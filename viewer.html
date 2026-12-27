@@ -13,14 +13,13 @@
 <body>
 <main class="band"><div class="in">
 <h1>Blueprint viewer</h1>
-<p class="lead">Open your blueprints from the game to see them in 3D. The files stay in your browser and are not sent anywhere.</p>
+<p class="lead">See your Satisfactory blueprints in 3D. Your files stay on your device.</p>
 <div class="drop" id="drop">
-<div class="buttons">
-<label class="choose"><input type="file" id="folder" webkitdirectory multiple><span>Choose a folder</span></label>
-<label class="choose plain"><input type="file" id="file" accept=".sbp,.sbpcfg,.sav" multiple><span>Choose files</span></label>
+<div class="pick">
+<label class="choose"><input type="file" id="file" accept=".sbp,.sbpcfg,.sav" multiple><span>Open blueprints</span></label>
+<p>or drop them here, or <label class="choose link"><input type="file" id="folder" webkitdirectory multiple><span>open a whole folder</span></label>.</p>
 </div>
-<p>or drop them on this page. Choose the <b>SaveGames</b> folder to get all your blueprints in the same groups as in the game. Your browser may ask if you want to upload it, but nothing leaves your device.</p>
-<details><summary>Where is this folder?</summary><p>On Windows, paste this in the address bar of the File Explorer, or in the window that opens when you choose a folder.</p><code>%LOCALAPPDATA%\FactoryGame\Saved\SaveGames</code><p>It has the save files (<b>.sav</b>), and a folder with the name <b>blueprints</b>. Each blueprint has a <b>.sbp</b> file and a <b>.sbpcfg</b> file, which has the description. The groups are only in the save file.</p></details>
+<details><summary>Where are my blueprints?</summary><p>On Windows, paste this in the window that opens:</p><code>%LOCALAPPDATA%\FactoryGame\Saved\SaveGames</code><p>Open this whole folder to see all your blueprints in the same groups as in the game. The browser may call it an upload, but nothing leaves your device.</p><p>For single blueprints, look in its <b>blueprints</b> folder for the files that end in <b>.sbp</b>.</p></details>
 </div>
 <div id="served" hidden><h2>Blueprints on this site</h2><div class="lists" id="site-names"></div></div>
 <p class="error" id="error" role="alert" hidden></p>

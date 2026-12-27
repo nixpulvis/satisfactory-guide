@@ -44,7 +44,7 @@
   width: 1px;
   height: 1px;
 }
-.choose span {
+.choose:not(.link) span {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -58,15 +58,25 @@
   outline: 3px solid var(--or);
   outline-offset: 2px;
 }
-.buttons {
+.pick {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 10px 14px;
 }
-.choose.plain span {
-  background: none;
-  color: inherit;
-  box-shadow: inset 0 0 0 1px light-dark(#8d909b, #6d707c);
+.pick p {
+  margin: 0;
+}
+/* A phone has no folder of the game, and nothing to drop. */
+@media (pointer: coarse) and (max-width: 500px) {
+  .pick p {
+    display: none;
+  }
+}
+.choose.link span {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 #served,
 #list {

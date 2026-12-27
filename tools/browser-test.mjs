@@ -32,9 +32,10 @@ const visit = async (what, address, options, f) => {
   await s.close();
 };
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+const shows = (page, name) => page.waitForFunction((n) => document.querySelector("#name").textContent === n, name);
 const choose = async (page, ...names) => {
   await page.setInputFiles("#file", names.map(fixture));
-  await page.waitForFunction(() => !document.querySelector("#panel").hidden || !document.querySelector("#error").hidden);
+  await shows(page, names[0].replace(/\.sbp$/, ""));
   await page.waitForTimeout(300);
 };
 
@@ -83,6 +84,11 @@ await Promise.all([
     check("guide: the wheel zooms after a press on the model", (await far()) < d && (await down()) === z);
   }),
   visit("viewer", "viewer.html", {}, async (page) => {
+    await shows(page, "Demo");
+    await page.waitForTimeout(300);
+    check("viewer: starts with the demo", (await colors(page, "#view canvas")) > 20 && (await page.locator("#info").innerText()).includes("Reinforced Iron Plate"));
+    check("viewer: the demo has something on each layer", (await page.locator("#layers button").count()) === 7);
+    check("viewer: the demo is not in a list", !(await page.locator("#served").isVisible()) && !(await page.locator("#list").isVisible()));
     await choose(page, "container-and-belts.sbp", "container-and-belts.sbpcfg");
     check("viewer: draws the blueprint", (await colors(page, "#view canvas")) > 20);
     const text = await page.locator("#info").innerText();
@@ -121,7 +127,7 @@ await Promise.all([
       const is = await list();
       check(`many blueprints: ${what}${is === wanted ? "" : `, not ${is}`}`, is === wanted);
     };
-    const title = (name) => page.waitForFunction((n) => document.querySelector("#name").textContent === n, name);
+    const title = (name) => shows(page, name);
     const GROUPS = "## Buildings, ### Floors, * Floors, ## Factory, ### Storage, Storage, Storage Copy, ## Undefined, Logic";
     await page.setInputFiles("#folder", fixture("SaveGames"));
     await title("Floors");

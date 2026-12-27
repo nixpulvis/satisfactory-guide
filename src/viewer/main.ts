@@ -205,6 +205,7 @@ function search() {
 $("search").oninput = search;
 
 async function open(added: Added[]) {
+  latest++; // The demo must not come over it.
   const problems = await add(added),
     { list, problems: more } = await sessions(),
     all = list.flatMap((s) => s.groups.flatMap((c) => c.subcategories.flatMap((s) => s.blueprints))),
@@ -244,10 +245,14 @@ addEventListener("drop", (e) => {
   fromDrop(e.dataTransfer!).then(open);
 });
 
+// The page starts with this blueprint, so that a person sees at once what the viewer does. tools/demo.mjs makes it.
+const DEMO = "Demo";
+
 // The blueprints that the site has itself (public/blueprints). Their folders are the groups: Category/Subcategory/NAME.sbp.
 const links = new Map<string, HTMLElement>();
 async function fromSite(path: string) {
-  const b = blueprints.find((b) => b.name === path);
+  const b = blueprints.find((b) => b.name === path),
+    turn = ++latest;
   if (!b) return fail(`This site has no blueprint with the name ${path}.`);
   const get = async (end: string) => {
     const r = await fetch(`./blueprints/${path.split("/").map(encodeURIComponent).join("/")}.${end}`);
@@ -256,14 +261,18 @@ async function fromSite(path: string) {
   };
   try {
     const [main, config] = await Promise.all([get("sbp"), b.config ? get("sbpcfg") : undefined]);
-    if (load(path.split("/").at(-1)!, main, config)) mark(links.get(path)!);
+    // The person can open a file of their own before this one is here.
+    if (turn !== latest || !load(path.split("/").at(-1)!, main, config)) return;
+    const link = links.get(path);
+    if (link) mark(link);
   } catch {
-    fail(`${path} did not load.`);
+    if (turn === latest) fail(`${path} did not load.`);
   }
 }
-if (blueprints.length) {
+const listed = blueprints.filter((b) => b.name !== DEMO);
+if (listed.length) {
   const list: Parameters<typeof groups<{ name: string; path: string }>>[0] = [];
-  for (const { name: path } of blueprints) {
+  for (const { name: path } of listed) {
     const parts = path.split("/"),
       name = parts.pop()!,
       [category = "Other", ...rest] = parts,
@@ -285,4 +294,4 @@ if (blueprints.length) {
   );
 }
 const wanted = new URLSearchParams(location.search).get("blueprint");
-if (wanted) fromSite(wanted);
+if (wanted || blueprints.some((b) => b.name === DEMO)) fromSite(wanted || DEMO);
