@@ -66,7 +66,7 @@ const STORE = {
     facts: [
       ["The shared belt", TOPT],
       ["Holds", "48 stacks"],
-      ["To the depot", "15 a minute, up to 240"],
+      ["To the depot", "15/min, up to 240/min"],
       ["Floor to floor", "16 m"],
       ["Unlocks at", "Tier 4, and two kinds of research in the MAM"],
     ],
@@ -346,7 +346,7 @@ const hub = (N, F) => {
       ["Ground you need", `${A + 24} × 64 m`],
       ["Height", `${FLOOR * F + 5} m`],
       ["The shared belt", TOPT],
-      ["To the depot", "Each item, 15 a minute, up to 240"],
+      ["To the depot", "Each item, 15/min, up to 240/min"],
     ],
     steps: [
       "Stamp the Storage Bays side by side, in two rows that face each other. Put the Storage Entrance at one end of the hall, and a Hypertube Stop in front of it, in the middle.",

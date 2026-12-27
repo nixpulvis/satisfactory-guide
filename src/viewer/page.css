@@ -228,6 +228,9 @@
 .part p {
   margin-top: 8px;
 }
+.part .text {
+  white-space: pre-line;
+}
 .part h4 {
   margin: 10px 0 4px;
   font-size: 15px;

@@ -307,8 +307,8 @@ const PHASE2 = {};
       ...text(b),
       ...((q) => ({ ...q, uses: hide(q.uses, show) }))(lists([...b.p, ...sh.all])),
       facts: [
-        ...Object.entries(b.ins.reduce((o, q) => ({ ...o, [q.item]: (o[q.item] || 0) + q.v }), {})).map(([n, v]) => [`${n} In`, `${num2(v)} a minute`]),
-        ...b.store.map(([n, v]) => [`${n} to storage`, `${num2(v)} a minute`]),
+        ...Object.entries(b.ins.reduce((o, q) => ({ ...o, [q.item]: (o[q.item] || 0) + q.v }), {})).map(([n, v]) => [`${n} In`, `${num2(v)}/min`]),
+        ...b.store.map(([n, v]) => [`${n} to storage`, `${num2(v)}/min`]),
         ["Power", `${power(b.p)} MW`],
         ["Ground you need", `${b.W + 16} × ${b.D + 16} m`],
         ["Unlocks at", "Tier 4, and caterium research in the MAM"],
@@ -322,13 +322,13 @@ const PHASE2 = {};
   const TEXT = {
     plating: (b) => ({
       n: "Smart Plating Hall",
-      use: `Makes ${num2(b.made)} smart plating a minute, 1,000 in a little over four hours.`,
+      use: `Makes ${num2(b.made)} smart plating/min, 1,000 in a little over four hours.`,
       steps: ["Stamp the last row first, then the aisle with its Overflow Splitters, then the two rows before it.", "Bring in the iron ingots at the gates where the rows start."],
       how: `${IRONNOTE} There's room for a second Reinforced Plate Assembler before the first one.`,
     }),
     framework: (b) => ({
       n: "Versatile Framework Hall",
-      use: `Makes ${num2(b.made)} versatile frameworks a minute, 1,000 in a bit over three hours.`,
+      use: `Makes ${num2(b.made)} versatile frameworks/min, 1,000 in a bit over three hours.`,
       steps: [
         "Stamp the last row first, then the aisle with its Overflow Splitters, then the two rows before it.",
         "Bring in the iron ingots and the steel ingots at the gates where the rows start.",
@@ -337,7 +337,7 @@ const PHASE2 = {};
     }),
     wiring: (b) => ({
       n: "Automated Wiring Hall",
-      use: `Makes ${num2(b.made)} automated wiring a minute with one assembler, 100 in 40 minutes.`,
+      use: `Makes ${num2(b.made)} automated wiring/min with one assembler, 100 in 40 minutes.`,
       steps: [
         "Stamp the cable and the automated wiring first, then work back to the stator, the wire and the steel pipes.",
         "Bring in the steel ingots and the copper ingots at the gates where the rows start.",
@@ -370,12 +370,12 @@ const PHASE2 = {};
       use: "All the smelting, with the ore down the middle and the ingots out at both sides. Each building has its own iron, so nothing has to be balanced.",
       ...((q) => ({ ...q, uses: hide(q.uses, show) }))(lists([...p, ...sh.all])),
       facts: [
-        ["Iron Ore In", `${num2(LEFT + IRON.framework + STEEL)} a minute, on 3 belts`],
-        ["Coal In", `${num2(STEEL)} a minute`],
-        ["Copper Ore In", `${num2(COPPER)} a minute`],
-        ["Iron ingots", `${num2(IRON.plating)}, ${num2(IRON.framework)} and ${num2(IRON.basic)} a minute`],
-        ["Steel ingots", `${num2(STEEL)} a minute`],
-        ["Copper ingots", `${num2(COPPER)} a minute`],
+        ["Iron Ore In", `${num2(LEFT + IRON.framework + STEEL)}/min, on 3 belts`],
+        ["Coal In", `${num2(STEEL)}/min`],
+        ["Copper Ore In", `${num2(COPPER)}/min`],
+        ["Iron ingots", `${num2(IRON.plating)}, ${num2(IRON.framework)} and ${num2(IRON.basic)}/min`],
+        ["Steel ingots", `${num2(STEEL)}/min`],
+        ["Copper ingots", `${num2(COPPER)}/min`],
         ["Power", `${power(p)} MW`],
         ["Ground you need", `${2 * HALF + 16} × 144 m`],
         ["Unlocks at", "Tier 4"],
@@ -551,12 +551,12 @@ const PHASE2 = {};
       use: "All three parts from ore. Everything is made a little faster than it's used, and the rest goes to the Storage Hub in front.",
       ...((q) => ({ ...q, uses: hide(q.uses, show) }))(lists([...core, ...walls("all")])),
       facts: [
-        ["Smart plating", `${num2(BUILT.plating.made)} a minute, 1,000 in 4 h 10 min`],
-        ["Versatile frameworks", `${num2(BUILT.framework.made)} a minute, 1,000 in 3 h 20 min`],
-        ["Automated wiring", `${num2(BUILT.wiring.made)} a minute, 100 in 40 min`],
-        ["Iron ore", `${num2(LEFT + IRON.framework + STEEL)} a minute`],
-        ["Coal", `${num2(STEEL)} a minute`],
-        ["Copper ore", `${num2(COPPER)} a minute`],
+        ["Smart plating", `${num2(BUILT.plating.made)}/min, 1,000 in 4 h 10 min`],
+        ["Versatile frameworks", `${num2(BUILT.framework.made)}/min, 1,000 in 3 h 20 min`],
+        ["Automated wiring", `${num2(BUILT.wiring.made)}/min, 100 in 40 min`],
+        ["Iron ore", `${num2(LEFT + IRON.framework + STEEL)}/min`],
+        ["Coal", `${num2(STEEL)}/min`],
+        ["Copper ore", `${num2(COPPER)}/min`],
         ["Power", `${mw} MW, without the miners`],
         ["Fastest belt in the factory", "Mk.3"],
         ["Ground you need", "360 × 272 m"],

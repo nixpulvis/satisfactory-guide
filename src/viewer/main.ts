@@ -82,13 +82,12 @@ function choose(b: Building | undefined) {
   $("part").hidden = !b;
   if (!b) return $("part").replaceChildren();
   const about = describeBuilding(b, shown!),
-    rates = (list: Rate[]) =>
-      rows(list.map((r): [string, string] => [r.item, `${r.perMinute.toLocaleString("en-US", { maximumFractionDigits: 2 })}${r.fluid ? " m³" : ""} a minute`])),
+    rates = (list: Rate[]) => rows(list.map((r): [string, string] => [r.item, `${r.perMinute.toLocaleString("en-US", { maximumFractionDigits: 2 })}${r.fluid ? " m³" : ""}/min`])),
     close = el("button", "Close", { class: "close" }),
     link = (text: string, href: string) => el("p", [el("a", text, { href, target: "_blank", rel: "noopener" })]),
     parts: Node[] = [el("div", [el("h2", [...(about.color ? [swatch(about.color)] : []), about.name]), close], { class: "part-top" })];
   close.onclick = () => choose(undefined);
-  if (about.purpose) parts.push(el("p", about.purpose));
+  if (about.description) parts.push(el("p", about.description, { class: "text" }));
   if (about.mod) parts.push(el("p", `This is from the mod ${about.mod}. The viewer shows what the file says about it.`));
   else if (about.color) parts.push(el("p", "This viewer does not know this building. It can be from a newer version of the game."));
   if (about.recipe) {
@@ -117,7 +116,10 @@ function show(b: Blueprint) {
   $("panel").hidden = false;
   $("name").textContent = b.name;
   const [x, z, up] = b.designer.map((n) => n * 8);
-  $("designer").textContent = `Designer ${x} × ${z} × ${up} m`;
+  // The three designers of the game are cubes. A mod can have one of a different size.
+  const mark = x === z && z === up ? [32, 40, 48].indexOf(x) + 1 : 0;
+  // A cube needs no explanation.
+  $("designer").textContent = `Designer${mark ? ` Mk.${mark},` : ""} ${x} × ${z} × ${up} m${x === z && z === up ? "" : " (width × depth × height)"}`;
   viewer.show({
     key: b.name,
     label: `3D model of the blueprint ${b.name}, ${b.buildings.length} buildings`,

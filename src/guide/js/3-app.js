@@ -178,7 +178,10 @@ document.addEventListener("click", (e) => {
 });
 // The pieces of a chapter: a list to pick from, a model and a card. A piece is one blueprint. id is the chapter that has the panel, and its lists are in 98-chapters.js.
 // An example (ex) shows pieces that are put together, with parts to build by hand.
-const rowsOut = (l) => `<ul>${l.map(([a, c]) => `<li><span>${a}</span><span class="wrap">${c}</span></li>`).join("")}</ul>`;
+// Say what the numbers of a size are: "8 × 32 × 16 m" has three, and a size on the ground has two.
+const AXES = { 2: " (width × depth)", 3: " (width × depth × height)" },
+  axes = (v) => (/^\d[\d.,]*( × \d[\d.,]*)+ m$/.test(v) && AXES[v.split(" × ").length]) || "";
+const rowsOut = (l) => `<ul>${l.map(([a, c]) => `<li><span>${a}${axes(c)}</span><span class="wrap">${c}</span></li>`).join("")}</ul>`;
 const pieces = (id) => {
   const [list, name, set, info] = ["pick", "name", "set", "info"].map((k) => `${id}-${k}`);
   const zone = designerOf,

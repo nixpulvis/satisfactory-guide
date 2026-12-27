@@ -97,7 +97,7 @@ const canopyH = [
 const bayFloor = (x) => [0, 8].flatMap((a) => tiles(a, 0, a + 8, 24, 1, a === x ? "path" : "conc"));
 // The bays show the fastest belt. In the game you start with a slower one and upgrade it.
 const TOP = BELT.at(-1),
-  TOPT = `<span class="mk mk4">Mk.${BELT.length}</span> ${TOP.toLocaleString("en-US")} a minute`;
+  TOPT = `<span class="mk mk4">Mk.${BELT.length}</span> ${TOP.toLocaleString("en-US")}/min`;
 // Each bay has its own belt or pipe, straight out of the back. Thus each car can have a different item, and each platform can have a full belt.
 // OUT is the place of that belt or pipe along the bay. A belt leaves in the middle of a foundation, thus it is in line with a skyway, a rack and a bridge. The container is 1 m to the side, because it is in line with the openings of the platform.
 const OUT = { Load: 4, Unload: 12, Fluid: 8 };

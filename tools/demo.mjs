@@ -3,7 +3,7 @@
 //   node tools/demo.mjs
 //
 // It is in the file format of the game, but nobody built it there. It is a small iron factory with correct rates:
-// 60 ore a minute become 5 Reinforced Iron Plates. All places are in meters, y is up, and the items go along z.
+// 60 ore/min become 5 Reinforced Iron Plates/min. All places are in meters, y is up, and the items go along z.
 import fs from "node:fs";
 import path from "node:path";
 import { Parser, SaveEntity } from "@etothepii/satisfactory-file-parser";
@@ -216,7 +216,7 @@ const { configFileBinary } = Parser.WriteBlueprintFiles(
     config: {
       configVersion: 4,
       description:
-        "A small iron factory: 60 iron ore a minute become 5 Reinforced Iron Plates.\n\nThis is an example made for this page. Turn it, zoom in, and use the buttons below it to hide a layer.",
+        "A small iron factory: 60 iron ore/min become 5 Reinforced Iron Plates/min.\n\nThis is an example made for this page. Turn it, zoom in, and use the buttons below it to hide a layer.",
       color: { r: 0.95, g: 0.3, b: 0.07, a: 1 },
       iconID: 14,
       referencedIconLibrary: "/Game/FactoryGame/-Shared/Blueprint/IconLibrary",

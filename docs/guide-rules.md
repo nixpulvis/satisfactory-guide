@@ -9,6 +9,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - Tell the owner before you use a larger one. A larger one is acceptable if it unlocks at the same tier as the item. Do not make the owner rebuild items from an earlier tier.
 - Make modules that go together in different ways. Do not make a blueprint for one simple part, such as a stair.
 - Use only two words. A **blueprint** is one thing that you save and stamp. A **design** is more than one blueprint put together, with the parts that you build by hand. Keep the two apart in each list. Orange is for a blueprint and blue is for a design. All accents of a panel use that color: the bar, the selected buttons, the tabs, the tag and the large numbers (`--kind`, `--big`). All blueprint badges are orange. Do not show this with colors in the 3D view.
+- Write a rate as 30/min or 30 m³/min on the number itself, not as "30 a minute" (the owner). Say what the numbers of a size are, such as "Size (width × depth × height)". `rowsOut` adds this.
 - Each design lists its blueprints, and each name there is a link that opens the blueprint in the chapter where it is introduced (`HOME` in `src/js/3-app.js`).
 - Show each part of a design as a blueprint, also if it is plain. The owner wants to decorate the blueprints later, here or in the game.
 - Each tab is one word (Blueprints, Designs, Phases), and the heading of a chapter starts with the word on its tab. Keep all names short and simple. Do not give a small subject its own chapter. Put it in the chapter where the reader uses it.
@@ -197,7 +198,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - A miner is 6 m wide. From the middle of its node it goes 5 m back and 9 m forward. Its belt starts 8 m forward and 1 m up. The three miners have the same length and width. The plug is on the top, 18 m up. (files)
 - A miner, an oil extractor and a water extractor cannot be in a blueprint. (wiki) You can build a miner on a node that is fully below foundations, if they are not too high above it. (wiki) An old post says 3 m at most.
 - A miner is always on the middle of its node, but it turns to match a foundation over the node. (players)
-- A miner at 100% on a normal node makes 60, 120 or 240 a minute, for Mk.1, Mk.2 and Mk.3. An impure node gives half, and a pure node gives double. It uses 5, 15 or 45 MW. (wiki)
+- A miner at 100% on a normal node makes 60, 120 or 240/min, for Mk.1, Mk.2 and Mk.3. An impure node gives half, and a pure node gives double. It uses 5, 15 or 45 MW. (wiki)
 - A Large Fan is 4 x 4 x 2 m. (files)
 - A big pillar is 4 x 4 x 4 m, and a Big Pillar Support is 8 x 8 x 4 m. (wiki) A small metal pillar is 2 x 2 x 4 m. A beam is 1 m wide and up to 40 m long. A FICSIT Roof of 4 m is 8 x 8 m and goes up 4 m. A Flood Light Tower is 32 m high, thus it does not fit in the Mk.1 designer on a foundation. (files) The wiki has 34 m.
 - From the game files: a Painted Beam is 1.0 x 1.0 m and a Metal Beam is 0.8 x 1.0 m. A flat FICSIT Roof is 0.5 m thick. A foundation is 1, 2 or 4 m thick, and all floors here are 1 m, but the Yard Edge and the Yard Corner are 4 m.
@@ -229,7 +230,7 @@ The names of the sources are in brackets. The files are those of the public modd
 
 ### Storage
 - An industrial storage container is 5 m wide, 11 m long and 8 m high. It has two inputs at one end and two outputs at the other end, 1 m and 5 m up. It unlocks at Tier 4. (files, wiki)
-- A Dimensional Depot Uploader is 5 m wide, 9 m long and 4.5 m high, with one input at one end. It is good for one item. It sends 15 items a minute at first and 240 with all upgrades. (files, wiki)
+- A Dimensional Depot Uploader is 5 m wide, 9 m long and 4.5 m high, with one input at one end. It is good for one item. It sends 15 items/min at first and 240/min with all upgrades. (files, wiki)
 - A Straight Catwalk is 4 m by 4 m. A Catwalk Ramp is the same and goes up 2 m, and Catwalk Stairs go up 4 m. They come from the AWESOME Shop, Modern Catwalks. (files, wiki)
 - A conveyor lift is 4 m to 48 m high. (wiki)
 - An AWESOME Sink is 16 m wide, 14 m deep and 24 m high. It has one input, 1 m up, 5 m from its middle and 6 m from a corner. (files, and the wiki for the height) It takes as much as the belt brings, and uses 30 MW. (wiki)

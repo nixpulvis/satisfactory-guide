@@ -166,7 +166,7 @@ const POWER = {
       ["Blueprints per pipe", "15"],
       ["Unlocks at", "Tier 5"],
     ],
-    how: "Turn a second row around so the two pipes run next to each other. The same blueprint burns turbofuel, 7.5 m³ of it a minute.",
+    how: "Turn a second row around so the two pipes run next to each other. The same blueprint burns turbofuel, at 7.5 m³/min.",
     parts: ["1 fuel-powered generator", "9 foundations of 1 m", "1 pipeline junction", "1 power pole"],
     p: fuelP,
     l: [
@@ -274,7 +274,7 @@ const POWER = {
       ["Fuel", "120 m³/min " + pip],
       ["Polymer resin left over", "90/min " + mkb(2)],
     ],
-    how: "Get rid of the polymer resin, or the refineries stop and the power goes with them. One Residual Plastic Refinery takes up to 120 a minute, and a sink works too.",
+    how: "Get rid of the polymer resin, or the refineries stop and the power goes with them. One Residual Plastic Refinery takes up to 120/min, and a sink works too.",
     p: [
       ["blueprint", "fuel", -40, -6],
       ...[0, 24, 48].flatMap((x) => [

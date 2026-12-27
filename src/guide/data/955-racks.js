@@ -262,8 +262,8 @@ const bridge = (v) =>
         [ground.length, "Foundation, 1 m, under the racks"],
       ],
       facts: [
-        ["Iron Ore In", `${SM[0]} and ${SM[1]} a minute`],
-        ...ROWS.map((id, i) => [itemOf(id).n, `${OUT[i]} a minute`]),
+        ["Iron Ore In", `${SM[0]} and ${SM[1]}/min`],
+        ...ROWS.map((id, i) => [itemOf(id).n, `${OUT[i]}/min`]),
         ["Fastest belt you need", "Mk.3, where everything meets"],
         ["Unlocks at", "Tier 4"],
       ],

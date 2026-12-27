@@ -39,8 +39,8 @@ import { TOP } from "./9-trains.js";
     cz: 24,
     use: "A factory that keeps your storage full by itself.",
     facts: [
-      ["The factory makes", `${made} smart plating a minute`],
-      ...s.store.map(([n, w]) => [`Extra ${n.toLowerCase()}`, `${+w.toFixed(1)} a minute`]),
+      ["The factory makes", `${made} smart plating/min`],
+      ...s.store.map(([n, w]) => [`Extra ${n.toLowerCase()}`, `${+w.toFixed(1)}/min`]),
       ["Unlocks at", "Tier 4, and caterium research in the MAM"],
     ],
     uses: [

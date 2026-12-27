@@ -77,7 +77,7 @@ const badge = (v) => {
   speedOf = (n, v) => (isFluid(n) ? (v > 600 ? "2 pipes" : v > 300 ? "Mk.2 pipe" : "Pipe") : "Mk." + mark(v)),
   way = (n, v) => (isFluid(n) ? `<span class="mk mkp">${v > 300 ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
   unit = (n) => (isFluid(n) ? " m³/min" : "/min");
-const rates = (l, b) => l.map(([n, v, t]) => `<strong>${num(v)}${b ? way(n, v) : isFluid(n) ? "<small> m³</small>" : ""}</strong>${t || n}`).join("");
+const rates = (l, b) => l.map(([n, v, t]) => `<strong>${num(v)}<small>${unit(n)}</small>${b ? way(n, v) : ""}</strong>${t || n}`).join("");
 const order = Object.keys(BLUEPRINTS),
   inPhase = (l, p) => l.filter((i) => i.ph === p).sort((a, b) => order.indexOf(a.c) - order.indexOf(b.c)),
   PH = ["Tiers 0 to 2", "Tiers 3 and 4", "Tiers 5 and 6", "Tiers 7 and 8", "Tier 9"];
@@ -144,7 +144,7 @@ $("inputs-table").innerHTML = PH.map((t, k) => {
         no = p.filter((x) => !x.k);
       return `<tr><td data-l="Item"><span>${i.n}, <span style="white-space:nowrap">${num(i.o)}${unit(i.n)}</span></span></td><td data-l="Inputs"><span>${lanesOf(i)
         .filter((q) => q.way === "In")
-        .map((x) => `${x.item} ${num(x.v)}${isFluid(x.item) ? " m³" : mark(x.v) > 1 ? " " + badge(x.v) : ""}`)
+        .map((x) => `${x.item} ${num(x.v)}${unit(x.item)}${!isFluid(x.item) && mark(x.v) > 1 ? " " + badge(x.v) : ""}`)
         .join(", ")}</span></td><td data-l="Supply"><span>${k.map((x) => x.t).join(", ") || "Raw materials only"}</span></td></tr>`;
     })
     .join("")}</tbody></table></details>`;
@@ -279,7 +279,7 @@ function card(item, id) {
     : sizes;
   $(id + "-info").innerHTML = `<small>${c.note}</small>
 
-<div class="io"><div>In, per minute${each}${rates(side("In"), 1)}</div><div>Out, per minute${each}${rates(
+<div class="io"><div>In${each}${rates(side("In"), 1)}</div><div>Out${each}${rates(
     side("Out").sort((a, b) => (b[0] === product(item)) - (a[0] === product(item))),
     1,
   )}</div></div>
@@ -289,7 +289,7 @@ ${rows ? rowBox(item) : ""}<ul>${Object.entries(cnt)
       return `<li><span class="wrap2">${kinds(n, t)}: ${r}</span><span>${num(+o)}${unit(makes(r))} each${atSpeed(clock([r, +o]))}</span></li>`;
     })
     .join("")}
-<li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${others(item)}<li><span>Blueprint size</span><span>${many && c.w < 32 ? c.w + " × " : ""}${c.size || 32} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift needed inside</span><span>${badge(inside)}</span></li></ul>
+<li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${others(item)}<li><span>Blueprint size${many && c.w < 32 ? " (width × depth)" : ""}</span><span>${many && c.w < 32 ? c.w + " × " : ""}${c.size || 32} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift needed inside</span><span>${badge(inside)}</span></li></ul>
 ${saveBox(saveAs(item))}
 ${spare ? "<p>This recipe doesn't use every lane, so you can leave out the belts that stay empty.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELT.map((v, i) => `<div><span class="mk mk${Math.min(i + 1, 4)}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
 <p>${((q) => (q.length ? "Feed it with " + q.map((x) => x.t).join(", ") + "." + (suppliers(item).some((x) => !x.k && !/ Ore$|^(Limestone|Coal|Sulfur|Water|Crude Oil|Raw Quartz|Bauxite|Uranium|Nitrogen Gas|SAM)$/.test(x.n)) ? " Some of its other inputs have no blueprint here." : "") : ""))(suppliers(item).filter((x) => x.k))}</p>`;
@@ -338,7 +338,7 @@ function designInfo() {
   $("designs-name").innerHTML = `<h2>${it.n}</h2>${DESIGN_TAG}`;
   $("designs-build").innerHTML =
     `<small>${plural(s.stamps.length, "blueprint")}, all for the Mk.${Math.max(...s.stamps.map((q) => DZ[BLUEPRINTS[byId(q[2]).c].size || 32][0]))} designer. ${s.note || ""}${s.stamps.some((q) => byId(q[2]).by?.[0] === "Heavy Oil Residue") ? " The heavy oil residue needs a pipe out." : ""}</small>
-<div class="io"><div>In, per minute${rates(raw)}</div><div>Out, per minute${rates([[product(it), s.rate]])}</div></div>${s.store ? `<h3>To the storage, per minute</h3><ul>${s.store.map(([k, v]) => `<li><span>${k}</span><span>${num(v)}</span></li>`).join("")}<li><span>The storage belt</span><span>${badge(s.trunk.v)}</span></li></ul>` : ""}
+<div class="io"><div>In${rates(raw)}</div><div>Out${rates([[product(it), s.rate]])}</div></div>${s.store ? `<h3>To the storage</h3><ul>${s.store.map(([k, v]) => `<li><span>${k}</span><span>${num(v)}${unit(k)}</span></li>`).join("")}<li><span>The storage belt</span><span>${badge(s.trunk.v)}</span></li></ul>` : ""}
 <h3>Blueprints to stamp</h3><ul class="stamp">${Object.values(by)
       .map((b) => `<li><b>${b.q}</b><span>${goItem(b.t.id, blueprintName(b.t))}${setting(b.t)}</span></li>`)
       .join("")}${s.spills ? `<li><b>${s.spills.length}</b><span>${late.blueprintLink("Overflow Splitter")}</span></li>` : ""}</ul>

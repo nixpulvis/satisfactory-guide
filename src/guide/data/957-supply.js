@@ -162,7 +162,7 @@ const SUPPLY = (() => {
           [tube.length, "Hypertube, from the skyway down to the Hypertube Stop"],
           [C.poles.length + !!mast, "Power line, from the skyway to the Station Entrance"],
         ],
-        facts: smelt ? [["Smelted here", `${V()} iron ore a minute for each car`]] : [],
+        facts: smelt ? [["Smelted here", `${V()} iron ore/min for each car`]] : [],
         steps: [
           "Build the station first, with a bay for each car.",
           smelt

@@ -100,6 +100,7 @@ await Promise.all([
     await page.waitForTimeout(300);
     check("viewer: starts with the demo", (await colors(page, "#view canvas")) > 20 && (await page.locator("#info").innerText()).includes("Reinforced Iron Plate"));
     check("viewer: the demo has something on each layer", (await page.locator("#layers button").count()) === 7);
+    check("viewer: tells the mark of the designer", (await page.locator("#designer").innerText()) === "Designer Mk.3, 48 × 48 × 48 m");
     check("viewer: the demo is not in a list", !(await page.locator("#served").isVisible()) && !(await page.locator("#list").isVisible()));
     await choose(page, "container-and-belts.sbp", "container-and-belts.sbpcfg");
     check("viewer: draws the blueprint", (await colors(page, "#view canvas")) > 20);
@@ -142,7 +143,7 @@ await Promise.all([
     const text = await part.innerText();
     check(
       "details: a click tells what a machine makes",
-      ["Smelter", "Melts", "Iron Ore", "30 a minute", "4 MW"].every((t) => text.includes(t)),
+      ["Smelter", "Smelts ore into ingots", "8.5 m", "(width × depth × height)", "Iron Ore", "30/min", "4 MW"].every((t) => text.includes(t)),
     );
     await page.keyboard.press("Escape");
     check("details: Escape closes them", !(await part.isVisible()));
