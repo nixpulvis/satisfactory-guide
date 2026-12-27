@@ -43,24 +43,6 @@ function guide() {
   };
 }
 
-/** The blueprints that the site serves: all .sbp files in public/blueprints. The viewer page gets their names from "virtual:blueprints". */
-function blueprints() {
-  const DIR = path.join(import.meta.dirname, "public/blueprints"),
-    ID = "\0virtual:blueprints",
-    list = () =>
-      fs
-        .readdirSync(DIR, { recursive: true })
-        .map((f) => f.split(path.sep).join("/"))
-        .filter((f) => f.endsWith(".sbp"))
-        .sort()
-        .map((f) => ({ name: f.slice(0, -4), config: fs.existsSync(path.join(DIR, f + "cfg")) }));
-  return {
-    name: "blueprints",
-    resolveId: (id) => (id === "virtual:blueprints" ? ID : undefined),
-    load: (id) => (id === ID ? `export default ${JSON.stringify(list())}` : undefined),
-  };
-}
-
 /** The download in the intro: the files in blueprints/factory, side by side as in the folder of the game. */
 function download() {
   const NAME = "factory-blueprints.zip",
@@ -80,11 +62,10 @@ function download() {
 export default defineConfig({
   // Relative addresses, so that the site works in any folder of any static host.
   base: "./",
-  plugins: [guide(), blueprints(), download()],
+  plugins: [guide(), download()],
   build: {
     target: "es2023",
     // The page uses new CSS such as light-dark(). Keep it as it is written.
     cssTarget: "esnext",
-    rollupOptions: { input: { index: path.join(import.meta.dirname, "index.html"), viewer: path.join(import.meta.dirname, "viewer.html") } },
   },
 });

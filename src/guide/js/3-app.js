@@ -1,8 +1,8 @@
 import { viewer } from "./2-viewer.js";
-import { $, DESIGN_TAG, PACES, byId, card, designInfo, drawPhase, drawPick, dz, follow, goLink, info, metersUp, plural, press, saveBox } from "./1-ui.js";
+import { $, DESIGN_TAG, PACES, byId, card, designInfo, drawPhase, drawPick, dz, follow, goLink, info, metersUp, plural, press, saveBox, viewOf } from "./1-ui.js";
 import { UP } from "../data/6-upgrades.js";
 import { ITEMS, sized, slots } from "../data/3-items.js";
-import { longest, hasUpper, partsOf } from "../data/4-lanes.js";
+import { MOST, longest, hasUpper, partsOf } from "../data/4-lanes.js";
 import { state } from "../state.js";
 import { DESIGNS, stepsOf } from "../data/5-designs.js";
 import { CHAPTERS, PIECES, groupsOf } from "../data/98-chapters.js";
@@ -25,13 +25,15 @@ const upNow = () => {
   show.upgrades({ key: "up", view: upView, item: UP[0], name: UP[0].n });
 };
 card(UP[0], "upgrades");
+// Each item starts with one blueprint.
+const ONE = { copies: 1, rows: 1, floors: 1 };
 const drawBlueprint = () => {
     info();
     const it = sized(state.item, state.howMany),
       // Without an upper deck, there are no decks to choose from.
       upper = hasUpper(partsOf(it));
     $("blueprints-decks").hidden = !upper;
-    show.blueprints({ key: state.item.id, view: upper ? state.view : "built", item: it, copies: state.copies, name: it.n });
+    show.blueprints({ key: state.item.id, view: upper ? viewOf() : "built", item: it, copies: state.copies, rows: state.rows, floors: state.floors, name: it.n });
   },
   drawDesign = () => {
     designInfo();
@@ -65,7 +67,7 @@ pressed("blueprints-pick", (d) => {
   }
   state.item = byId(d.i);
   state.howMany = undefined;
-  state.copies = 1;
+  Object.assign(state, ONE);
   drawBlueprint();
   reveal();
 });
@@ -82,19 +84,23 @@ $("blueprints-set").onclick = (e) => {
   drawBlueprint();
   $("blueprints-set").querySelector(`[data-n="${state.howMany}"]`).focus({ preventScroll: true });
 };
-// The number of copies in a row. A press on a strip in the card goes to that number.
+// The number of copies in a row, of rows and of floors. A press on a strip in the card goes to that number of copies.
 $("blueprints-set").addEventListener("click", (e) => {
   const b = e.target.closest("[data-c]");
   if (!b || b.disabled) return;
-  const up = +b.dataset.c > state.copies;
-  state.copies = +b.dataset.c;
+  const { id, dataset } = b.closest(".step"),
+    up = +b.dataset.c > state[dataset.state];
+  state[dataset.state] = +b.dataset.c;
   drawBlueprint();
-  focusStep($("copies"), up);
+  focusStep($(id), up);
 });
 $("blueprints-info").addEventListener("click", (e) => {
   const bar = e.target.closest(".bar");
   if (!bar) return;
   state.copies = atBar(e, bar, longest(sized(state.item, state.howMany)).n) + 1;
+  // Fewer floors and rows, if there are too many copies to draw.
+  state.floors = Math.max(1, Math.min(state.floors, Math.floor(MOST / (state.copies * state.rows))));
+  state.rows = Math.max(1, Math.min(state.rows, Math.floor(MOST / state.copies)));
   drawBlueprint();
 });
 pressed("phase-filter", (d) => {
@@ -146,7 +152,7 @@ const go = {
   blueprints: (id, n) => {
     state.item = byId(id);
     state.howMany = n ? +n : undefined;
-    state.copies = 1;
+    Object.assign(state, ONE);
     follow();
     drawBlueprint();
   },

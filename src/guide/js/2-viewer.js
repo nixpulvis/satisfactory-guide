@@ -1,11 +1,11 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-blueprint-viewer. This file turns the data of the guide into models.
-import { MAT, box, createViewer, frame, machine, machineTip, powerPole, smooth, splitter, turned } from "satisfactory-blueprint-viewer/model";
+import { MAT, box, branches, createViewer, frame, machine, machineTip, powerPole, smooth, splitter, turned } from "satisfactory-blueprint-viewer/model";
 import { markFor } from "satisfactory-blueprint-viewer/plan";
 import { BLUEPRINTS, CARRY, HIGH, wide } from "../data/1-blueprints.js";
 import { clock, sized } from "../data/3-items.js";
 import { product } from "../data/35-alternates.js";
-import { hasUpper, laneMap, lanesOf, partsOf, rowOf } from "../data/4-lanes.js";
+import { hasUpper, laneMap, lanesOf, partsOf, rowOf, stackOf } from "../data/4-lanes.js";
 import { besides, endsAt, madeIn, rowsOf, stamped } from "../data/5-designs.js";
 import { STOPS } from "../data/7-hypertubes.js";
 import { POWER } from "../data/8-power.js";
@@ -301,9 +301,40 @@ function drawRow(model, it, n) {
     const [[x, y, z], deck] = laneEnd(it, q),
       // The outputs leave from the last copy, and the inputs come in at the first one.
       end = q.way === "Out" ? x : x + (1 - n) * wide(it.c);
-    lanePlate(model, lane(q.n, q.item, q.way), [end, y, z], deck, `${num(q.v * n)}${unit(q.item)}, ${speedOf(q.item, q.v * n)}`);
+    lanePlate(model, lane(q.n, q.item, q.way), [end, y, z], deck, flowOf(q, n));
   });
 }
+const flowOf = (q, n) => `${num(q.v * n)}${unit(q.item)}, ${speedOf(q.item, q.v * n)}`;
+// Draw more than one row: next to each other, and on floors. The lines in front of them take the items to all rows.
+function drawStack(model, it, shape) {
+  const { n, rows, floors } = shape,
+    stack = stackOf(it, shape),
+    all = n * rows * floors,
+    // The two decks can move apart only if there is no other floor above them.
+    [lines, upper] = [turned(model.root), turned(model.root)],
+    split = floors === 1;
+  if (split) {
+    model.lows.push(lines);
+    model.ups.push(upper);
+  }
+  for (let f = 0; f < floors; f++) {
+    const floor = turned(model.root, { at: [0, f * stack.floorHeight, 0] });
+    for (let r = 0; r < rows; r++)
+      rowOf(it, n).forEach(({ x, ...row }) => addBlueprint(model, floor, x, r * sizeOf(it.c), it, { whole: true, tall: floors > 1 ? stack.floorHeight : 0, ...row }));
+  }
+  for (const { port, ...feed } of stack.feeds) {
+    const { v } = laneOf(it, port),
+      g = port.upper && split ? upper : lines;
+    branches(model, g, { ...feed, pipe: port.pipe, arrows: true, style: (share) => belt(v * all * share) });
+    if (!port.pipe) model.note(port.out ? "merger" : "splitter", g);
+  }
+  for (const port of stack.piece.ports) {
+    const q = laneOf(it, port),
+      gates = stack.gates(port);
+    for (const { at } of gates) lanePlate(model, lane(q.n, q.item, q.way), [at[0], at[1] + 1, at[2]], +(port.upper && split), flowOf(q, all / gates.length));
+  }
+}
+const laneOf = (it, port) => lanesOf(it).find((q) => "L" + q.n === port.id);
 // The start of the camera for a scene of the guide, and the height that it looks at.
 function sceneOf(s) {
   const v = s.view;
@@ -325,23 +356,27 @@ function sceneOf(s) {
   const c = BLUEPRINTS[s.item.c],
     side = sizeOf(s.item.c),
     n = s.copies || 1,
+    { rows = 1, floors = 1 } = s,
     long = n * wide(s.item.c),
+    // More than one row, or more than one floor.
+    stack = rows * floors > 1 && stackOf(s.item, { n, rows, floors }),
+    [deep, tall] = [rows * side, stack && floors > 1 ? floors * stack.floorHeight : 0],
     near = ((v === "split" ? 104 : v === "built" ? 86 : 80) * side) / 32;
   return {
-    label: (c.of ? ", " + c.name.toLowerCase() : " blueprint") + (n > 1 ? `, ${n} in a row` : ""),
+    label: (c.of ? ", " + c.name.toLowerCase() : " blueprint") + (n > 1 ? `, ${n} in a row` : "") + (rows > 1 ? `, ${rows} rows` : "") + (floors > 1 ? `, ${floors} floors` : ""),
     // A long row needs a camera that is farther away in a narrow view.
-    ...(long > 48 ? { wide: 1.5, spare: 1.2 } : {}),
+    ...(long > 48 || stack ? { wide: 1.5, spare: 1.2 } : {}),
     decks: v,
     hideLower: v === "built" && c.deck[0] === 0,
-    build: (model) => (n > 1 ? drawRow(model, s.item, n) : addBlueprint(model, model.root, 0, 0, s.item)),
+    build: (model) => (stack ? drawStack(model, s.item, { n, rows, floors }) : n > 1 ? drawRow(model, s.item, n) : addBlueprint(model, model.root, 0, 0, s.item)),
     camera: () => ({
       az: -2.45,
       el: v === "low" || v === "up" ? 0.85 : 0.5,
-      dist: Math.max(near, long * 1.1 + near * 0.5),
+      dist: Math.max(near, (stack ? Math.hypot(long + 16, deep, tall) : long) * 1.1 + near * 0.5),
       cx: wide(s.item.c) - long / 2,
-      cz: side / 2,
+      cz: deep / 2,
     }),
-    height: (gap) => (v === "low" ? 4 : v === "up" ? 16 : 11 + gap / 2),
+    height: (gap) => (tall ? tall / 2 : v === "low" ? 4 : v === "up" ? 16 : 11 + gap / 2),
   };
 }
 

@@ -103,6 +103,34 @@ for (const it of ITEMS) {
     if (has !== ls.some((q) => q.n === +n)) say("LANE OF THE MODEL", it.id, n, has);
   }
 }
+// Rows and floors: each lane starts or ends where the model has its belt or pipe, and no line in front of the rows carries more than it can.
+for (const it of ITEMS) {
+  const { n } = X.longest(it),
+    { b, m } = X.partsOf(it),
+    ends = [...b.map(([part]) => part), ...X.BLUEPRINTS[it.c].j.map((q) => q.part)].flatMap(([d, ...q]) =>
+      ((p) => [p[0], p.at(-1)].map(([x, z]) => [x, X.HIGH[d], z]))(q.filter(Array.isArray)),
+    );
+  X.lanesOf(it).forEach((q) => {
+    const { at, pipe } = X.openingOf(it, q),
+      // A lane can also start at a splitter, or end at a merger.
+      joint = !pipe && m.some((o) => /^[sm]$/.test(o.k) && Math.abs(o.x - at[0]) === 2 && o.z === at[2] && Math.abs(X.HIGH[o.d] + 1.1 - at[1]) < 1e-6);
+    if (!joint && !ends.some(([x, y, z]) => x === at[0] && z === at[2] && Math.abs(y + (pipe ? 1 : 1.1) - at[1]) < 1e-6)) say("OPENING WITHOUT A BELT", it.id, q.n, at);
+  });
+  for (const [c, rows, floors] of [
+    [1, 2, 1],
+    [1, 1, 2],
+    [Math.min(n, 10), 5, 2],
+  ]) {
+    const stack = X.stackOf(it, { n: c, rows, floors });
+    if (stack.columns !== c || stack.rows !== rows || stack.floors !== floors) say("STACK SHAPE", it.id, c, rows, floors);
+    if (stack.floorHeight % 16) say("STACK FLOOR", it.id, stack.floorHeight);
+    X.lanesOf(it).forEach((q) => {
+      const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
+        lines = stack.gates(port).length;
+      if ((q.v * c * rows * floors) / lines > (port.pipe ? PIPES : BELTS).at(-1) + 1e-6) say("STACK LINE TOO SLOW", it.id, q.n);
+    });
+  }
+}
 // A row of copies of each factory blueprint, up to the longest one: every belt and pipe is fast enough, and the longest row is really the longest.
 for (const it of ITEMS) {
   const { n, all, lane } = X.longest(it),

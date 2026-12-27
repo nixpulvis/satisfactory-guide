@@ -1,11 +1,10 @@
 # Satisfactory blueprint guide
 
-A static website with two pages:
+A static website: a guide to Satisfactory blueprints, with a 3D model of each one.
 
-- **The guide** (`index.html`): the blueprint guide, with a 3D model of each blueprint.
-- **The viewer** (`viewer.html`): opens blueprint files from the game, one or a whole folder, and shows them in 3D. With the save file, they are in the same groups as in the game. The files stay in the browser.
+There is no server part. `npm run build` makes a folder of files that any web host can serve.
 
-There is no server part. `npm run build` makes a folder of files that any web host can serve. Each page works alone. A small bar at the top of the guide links to the viewer.
+The [blueprint viewer](https://nixpulvis.com/satisfactory-blueprint-viewer/) is a page of the library. The bar at the top of the guide links to it, and the old address `viewer.html` goes there.
 
 The 3D models and the reader of blueprint files come from a library of their own: [satisfactory-blueprint-viewer](https://github.com/nixpulvis/satisfactory-blueprint-viewer).
 
@@ -26,15 +25,13 @@ The site is at https://nixpulvis.com/satisfactory-guide/. Each push to `master` 
 
 Each pull request from a branch of this repository has a live preview at `/pr-preview/pr-<number>/` there. A comment on the pull request has the link. It goes away when the pull request closes.
 
-Any other static host works too: run `npm run build` and copy the content of `dist`. All addresses are relative, so a subfolder works. The pages must come from a web server: a browser does not load them if you open the files directly.
+Any other static host works too: run `npm run build` and copy the content of `dist`. All addresses are relative, so a subfolder works. The page must come from a web server: a browser does not load it if you open the file directly.
 
 ## Where things are
 
 | Folder | What it has |
 | --- | --- |
 | `index.html`, `src/guide` | The guide: its chapters (HTML), its data, and the code of its page |
-| `viewer.html`, `src/viewer` | The viewer |
-| `public/blueprints` | Blueprints that the site serves |
 | `blueprints` | The factory blueprints as files for the game |
 | `checks`, `tools` | Tests, and the update of the library |
 
@@ -50,10 +47,6 @@ npm test
 This takes the newest commit on `master`. For a different one, use `npm run update-library -- FULL_HASH`.
 
 To try a change of the library that is not on GitHub, clone it next to this folder, run `npm install` and `npm run build` there, and then `npm link ../satisfactory-blueprint-viewer` here. `npm ci` goes back to the commit.
-
-## Serve your own blueprints
-
-Put the `.sbp` file, and the `.sbpcfg` file with the same name, in `public/blueprints`. Folders are the groups in the list: `Category/Subcategory/NAME.sbp`. Then build. The viewer lists them (but not `Demo`, which it shows when it opens), and `viewer.html?blueprint=Category/Subcategory/NAME` opens one directly.
 
 ## Files for the game
 
@@ -71,14 +64,6 @@ A fixed file always wins over the layout in the code. To go back, remove its fil
 
 The 3D models of the guide still come from the layouts in the code, so change those too when a fix moves something.
 
-## The demo
-
-The viewer starts with `public/blueprints/Demo.sbp`. `node tools/demo.mjs` makes it. To show a different one, replace `Demo.sbp` and `Demo.sbpcfg` with files from the game.
-
-## Add a building to the viewer
-
-That is in the library: see its README.
-
 ## Change the guide
 
 Edit `src/guide`: the text is in `chapters`, and the recipes, blueprints and designs are in `data`. Read `docs/guide-rules.md` first. It has the decisions behind the designs.
@@ -86,7 +71,7 @@ Edit `src/guide`: the text is in `chapters`, and the recipes, blueprints and des
 ## Tests
 
 ```sh
-npm test               # checks the data of the guide, builds, and opens both pages in Chromium
+npm test               # checks the data of the guide, builds, and opens the guide in Chromium
 ```
 
 The tests need Chromium once: `npx playwright install chromium`.
