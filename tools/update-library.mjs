@@ -1,7 +1,7 @@
 // Moves the site to a commit of satisfactory-blueprint-viewer: the newest one on master, or the one in the first argument.
 //
-//   npm run library
-//   npm run library -- 575221acb699cf690d6a12a411314f9bcc9843e3
+//   npm run update-library
+//   npm run update-library -- 575221acb699cf690d6a12a411314f9bcc9843e3
 //
 // package.json has the full hash of the commit. Thus the site builds with exactly the version that was tested with it.
 import { execFileSync } from "node:child_process";

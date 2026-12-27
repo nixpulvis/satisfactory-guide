@@ -40,11 +40,11 @@ Any other static host works too: run `npm run build` and copy the content of `di
 `package.json` has the library as a commit of [satisfactory-blueprint-viewer](https://github.com/nixpulvis/satisfactory-blueprint-viewer), and `npm install` builds it. Thus the site builds with exactly the version that was tested with it. Push the library first. Then:
 
 ```sh
-npm run library
+npm run update-library
 npm test
 ```
 
-This takes the newest commit on `master`. For a different one, use `npm run library -- FULL_HASH`.
+This takes the newest commit on `master`. For a different one, use `npm run update-library -- FULL_HASH`.
 
 To try a change of the library that is not on GitHub, clone it next to this folder, run `npm install` and `npm run build` there, and then `npm link ../satisfactory-blueprint-viewer` here. `npm ci` goes back to the commit.
 

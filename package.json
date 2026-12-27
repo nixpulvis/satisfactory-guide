@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "check": "node checks/check.mjs",
     "test": "npm run check && npm run build && node tools/browser-test.mjs",
-    "library": "node tools/library.mjs",
+    "update-library": "node tools/update-library.mjs",
     "format": "prettier --write src tools vite.config.js"
   },
   "dependencies": {
