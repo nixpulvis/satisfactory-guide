@@ -22,12 +22,9 @@ npm run preview    # serves dist, to look at the final result
 
 ## Host it
 
-Any static host works. On a host that builds from git, such as Cloudflare Pages or Netlify, use:
+The site is at https://nixpulvis.github.io/satisfactory-guide/. Each push to `master` runs the tests, and then puts the new version there (see `.github/workflows/publish.yml`).
 
-- Build command: `npm run build`
-- Output folder: `dist`
-
-Or copy the content of `dist` to a web server. All addresses are relative, so a subfolder works too. The pages must come from a web server: a browser does not load them if you open the files directly.
+Any other static host works too: run `npm run build` and copy the content of `dist`. All addresses are relative, so a subfolder works. The pages must come from a web server: a browser does not load them if you open the files directly.
 
 ## Where things are
 
@@ -48,7 +45,7 @@ npm run library -- ../satisfactory-blueprint-viewer
 npm test
 ```
 
-This puts the package in `vendor`, and it goes into git. Thus a web host can build the site without access to the private repository of the library.
+This puts the package in `vendor`, and it goes into git. Thus the site builds with exactly the version that was tested with it.
 
 ## Serve your own blueprints
 

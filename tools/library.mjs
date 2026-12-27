@@ -2,7 +2,7 @@
 //
 //   npm run library -- ../satisfactory-blueprint-viewer
 //
-// The package goes in vendor/ and into git. Thus a web host can build this site without access to the private repository of the library.
+// The package goes in vendor/ and into git. Thus the site builds with exactly the version that was tested with it.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
