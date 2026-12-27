@@ -1,29 +1,33 @@
-// Writes the factory blueprints of the guide as files for the game:
+// Updates the blueprint files of the download:
 //
-//   node tools/blueprints.mjs <folder> [names or parts of names]
+//   npm run blueprints                       after a change of the guide or the library
+//   npm run blueprints -- <files or folder>  takes the blueprints that you fixed in the game
 //
-//   node tools/blueprints.mjs out "Iron Plate" Refinery
-//
-// Without names it writes all of them, in the folders of the guide. The checks in checks/check.mjs also make each one.
-import fs from "node:fs";
-import path from "node:path";
-import { writeBlueprint } from "satisfactory-blueprint-viewer/blueprint";
-import { saveAs } from "../src/guide/data/93-folders.js";
-import { factoryItems, toBlueprint } from "./to-blueprint.mjs";
+// A fixed blueprint also updates all others with the same layout: a new Iron Plate Constructor x4 also makes a new Wire Constructor x4.
+// It lists what changed. Nothing goes to the site before you commit and push it.
+import { execFileSync } from "node:child_process";
+import { makeAll, publish, take, write } from "./game-files.mjs";
 
-const [folder, ...words] = process.argv.slice(2);
-if (!folder) {
-  console.error("Say in which folder the files go: node tools/blueprints.mjs <folder> [names]");
-  process.exit(1);
-}
+const places = process.argv.slice(2),
+  say = (title, list) => list.length && console.log(`${title} (${list.length}):\n${list.map((q) => "  " + q).join("\n")}`);
 
-const wanted = factoryItems().filter((it) => !words.length || words.some((w) => saveAs(it).name.toLowerCase().includes(w.toLowerCase())));
-for (const it of wanted) {
-  const blueprint = toBlueprint(it),
-    { sbp, sbpcfg } = writeBlueprint(blueprint),
-    file = path.join(folder, saveAs(it).folder.replaceAll(" / ", "/"), blueprint.name);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file + ".sbp", sbp);
-  fs.writeFileSync(file + ".sbpcfg", sbpcfg);
+// The descriptions have the versions, and a program reads those only when it starts. Thus the files are written in a second run.
+if (places[0] === "--write") {
+  const { files, problems } = makeAll(),
+    { changed, removed } = write(files);
+  say("Updated", changed);
+  say("Removed", removed);
+  say("These have a fixed blueprint with the same layout, but they are still from the code", problems);
+  if (!changed.length && !removed.length) console.log("No blueprint changed.");
+} else {
+  if (places.length) {
+    const { taken, refused, unknown, open } = take(places);
+    say("Taken from the game", taken);
+    say("Refused", refused);
+    say("Look at these", open);
+    say("Not a factory blueprint of the guide", unknown);
+    if (!taken.length) console.log("No factory blueprint in there is different from the download.");
+  }
+  publish();
+  execFileSync(process.execPath, [import.meta.filename, "--write"], { stdio: "inherit" });
 }
-console.log(`${wanted.length} blueprints in ${folder}`);

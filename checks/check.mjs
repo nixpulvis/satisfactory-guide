@@ -1,6 +1,7 @@
 // Checks the numbers and the layouts. It does not need a browser. Run it with: npm run check
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
-import { problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
+import { changed, makeAll } from "../tools/game-files.mjs";
+import { factoryItems, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
 import * as m0 from "../src/guide/data/1-blueprints.js";
 import * as m1 from "../src/guide/data/2-recipes.js";
 import * as m2 from "../src/guide/data/3-items.js";
@@ -27,6 +28,17 @@ import * as m22 from "../src/guide/data/98-chapters.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
 import { BELTS, PIPES, markFor } from "satisfactory-blueprint-viewer/plan";
+
+// The checks below change the layouts, for example to look at rows, so these come first.
+const GAME_FILES = makeAll().files;
+// Each factory blueprint is also a file for the game: each belt and pipe ends at a real connector of its machine, and each item of a recipe has one.
+const GAME_PROBLEMS = [];
+for (const it of factoryItems())
+  try {
+    problemsOf(toBlueprint(it)).forEach((p) => GAME_PROBLEMS.push(["NOT RIGHT IN THE GAME", it.id, p]));
+  } catch (e) {
+    GAME_PROBLEMS.push(["CAN'T BE BUILT IN THE GAME", it.id, it.c, e.message]);
+  }
 const GUIDE = import.meta.dirname + "/../src/guide/";
 const X = Object.assign({}, m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15, m16, m17, m18, m19, m20, m21, m22);
 X.N = X.ITEMS.length;
@@ -1399,12 +1411,11 @@ for (const all of [X.GENERAL, X.STORE, X.STOPS, X.RAIL])
   const twice = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
   if (twice.length) say("SAME NAME TWICE", twice);
 }
-// Each factory blueprint is also a file for the game: each belt and pipe ends at a real connector of its machine, and each item of a recipe has one.
-for (const it of [...ITEMS, ...X.ALTS])
-  try {
-    problemsOf(toBlueprint(X.sized(it))).forEach((p) => say("NOT RIGHT IN THE GAME", it.id, p));
-  } catch (e) {
-    say("CAN'T BE BUILT IN THE GAME", it.id, it.c, e.message);
-  }
+GAME_PROBLEMS.forEach((p) => say(...p));
+// The download has fixed files, so that no blueprint changes by accident. A change is only right if somebody ran the command and committed the files.
+{
+  const list = changed(GAME_FILES);
+  if (list.length) say("BLUEPRINT FILES CHANGED", `${list.length} files are not as in blueprints/factory. If that is right, run npm run blueprints:`, list.slice(0, 10).join(", "));
+}
 console.log(COUNT + " items, " + X.ALTS.length + " alternates, " + Object.keys(BLUEPRINTS).length + " blueprints, problems " + bad);
 process.exit(bad ? 1 : 0);

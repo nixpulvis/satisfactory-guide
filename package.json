@@ -8,15 +8,16 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "check": "node checks/check.mjs",
+    "check": "node checks/check.mjs && node checks/variants.mjs",
     "test": "npm run check && npm run build && node tools/browser-test.mjs",
+    "blueprints": "node tools/blueprints.mjs",
     "update-library": "node tools/update-library.mjs",
     "format": "prettier --write src tools vite.config.js"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.0.0",
     "@fontsource/barlow-semi-condensed": "^5.0.0",
-    "satisfactory-blueprint-viewer": "git+https://github.com/nixpulvis/satisfactory-blueprint-viewer.git#ae77779113e844352dc791119e65ebc5c8f164cd",
+    "satisfactory-blueprint-viewer": "git+https://github.com/nixpulvis/satisfactory-blueprint-viewer.git#ea946fff66651aa00d7a22422aae4bb8254917e6",
     "three": "^0.188.0"
   },
   "devDependencies": {

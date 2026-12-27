@@ -33,6 +33,7 @@ Any other static host works too: run `npm run build` and copy the content of `di
 | `index.html`, `src/guide` | The guide: its chapters (HTML), its data, and the code of its page |
 | `viewer.html`, `src/viewer` | The viewer |
 | `public/blueprints` | Blueprints that the site serves |
+| `blueprints` | The factory blueprints as files for the game |
 | `checks`, `tools` | Tests, and the update of the library |
 
 ## Get a new version of the library
@@ -54,7 +55,19 @@ Put the `.sbp` file, and the `.sbpcfg` file with the same name, in `public/bluep
 
 ## Files for the game
 
-`node tools/blueprints.mjs out` writes all factory blueprints of the guide as `.sbp` and `.sbpcfg` files, and `node tools/blueprints.mjs out "Iron Plate"` only those with that name. `tools/to-blueprint.mjs` puts each belt and pipe at the real connector of its machine, and `npm run check` makes each blueprint and checks each connection. Each build puts all of them in `factory-blueprints.zip`, the download in the intro (`download` in `vite.config.js`). Nobody has opened these files in the game yet.
+`blueprints/factory` has all factory blueprints as files for the game. The download in the intro is a zip of them. No blueprint changes by itself: `npm test` fails if a change of the guide or the library would make a different file.
+
+To bring back blueprints that you fixed in the game, save them there with the same name. Then:
+
+```sh
+npm run blueprints -- "%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\YOUR SESSION"
+```
+
+It takes only the files that are different from the download, keeps them in `blueprints/fixed`, and updates all other blueprints with the same layout: a fixed Iron Plate Constructor x4 also gives a new Wire Constructor x4. It lists what it changed, and what it could not change. The version in the description of each changed blueprint goes up. Look at the list, then commit and push.
+
+A fixed file always wins over the layout in the code. To go back, remove its files from `blueprints/fixed` and its name from `fixed` in `blueprints/log.json`, and run `npm run blueprints`. After a change of a layout or the library, also run `npm run blueprints`.
+
+The 3D models of the guide still come from the layouts in the code, so change those too when a fix moves something.
 
 ## The demo
 
