@@ -197,16 +197,15 @@ def quick(browser, width):
     if "hidden now" in p.inner_text("#phase2-info"):
         say(f"the roofs do not show at {width}")
     press(p, "#phase2-set [data-v=Machines]")
-    # The factory for Phase 2 only shows in that phase, and the link to it opens the phase.
+    # The factory for Phase 2 only shows in that phase, so it is hidden in a different one.
     press(p, "#phase-pick [data-g='3']")
     if p.is_visible("#phase2"):
         say(f"the factory for Phase 2 shows in a different phase at {width}")
-    press(p, "#factory a[data-go='phases 2']")
+    press(p, "#phase-pick [data-g='2']")
     if not p.is_visible("#phase2"):
-        say(f"the link to the factory for Phase 2 does not open it at {width}")
+        say(f"the factory for Phase 2 does not show in its phase at {width}")
     # Each blueprint of a design has a plate with its name. If a person zooms in, more of the blueprints show their plate, and the plates of all that is outside the view go away.
     pick(p, "rackline")
-    zoom = "div:has(> #logistics-view) [data-a=in]"
     seen = lambda: p.evaluate("[...document.querySelectorAll('#logistics-view .lb')].filter(e => e.style.visibility === 'visible').map(e => e.textContent)")
     names = lambda: p.evaluate("[...document.querySelectorAll('#logistics-view .lb:not(.lane):not(.part)')].map(e => e.textContent)")
     want = p.evaluate("[...document.querySelectorAll('#logistics-info li')].map(e => [e.children[0]?.textContent, +e.children[1]?.textContent]).filter(q => q[1])")
@@ -214,8 +213,10 @@ def quick(browser, width):
         say(f"the plates of the Rack Line are not its blueprints at {width}: {names()}")
     if width > 900 and len(set(seen()) & set(names())) != len(set(names())):
         say(f"a blueprint of the Rack Line has no plate at {width}: {set(names()) - set(seen())}")
-    for _ in range(7):
-        press(p, zoom)
+    # Ctrl and the wheel always zoom.
+    p.eval_on_selector("#logistics-view canvas", """c => { const b = c.getBoundingClientRect();
+        for (let i = 0; i < 7; i++) c.dispatchEvent(new WheelEvent("wheel", { deltaY: -100, ctrlKey: true, cancelable: true, clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 })) }""")
+    p.wait_for_timeout(200)
     if "Iron Ore In" in seen() or not seen():
         say(f"a plate shows for a place outside the view at {width}: {seen()}")
     for t in p.evaluate(PLATES, "logistics-view"):

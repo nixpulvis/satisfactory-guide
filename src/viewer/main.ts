@@ -31,7 +31,7 @@ const rows = (list: [string, string][]) =>
   );
 const number = (n: number) => n.toLocaleString("en-US");
 
-const viewer = createViewer($("view"), { controls: $("controls") });
+const viewer = createViewer($("view"), { controls: $("controls"), wheel: "always" });
 let drawn: Drawn | undefined;
 
 function show(b: Blueprint) {

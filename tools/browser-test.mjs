@@ -48,6 +48,22 @@ await Promise.all([
     check("guide: the ? button opens the help", (await help.isVisible()) && (await help.innerText()).includes("Drag the model"));
     await page.keyboard.press("Escape");
     check("guide: Escape closes the help", !(await help.isVisible()));
+    // The wheel scrolls the page, until the person presses the model.
+    const canvas = page.locator("#blueprints-view canvas"),
+      far = () => canvas.evaluate((c) => +c.dataset.cam.split(",")[2]),
+      down = () => page.evaluate(() => scrollY);
+    await canvas.hover();
+    const [d, y] = [await far(), await down()];
+    await page.mouse.wheel(0, 50);
+    await page.waitForTimeout(200);
+    check("guide: the wheel scrolls the page", (await far()) === d && (await down()) !== y);
+    await canvas.hover();
+    await page.mouse.down();
+    await page.mouse.up();
+    const z = await down();
+    await page.mouse.wheel(0, -100);
+    await page.waitForTimeout(200);
+    check("guide: the wheel zooms after a press on the model", (await far()) < d && (await down()) === z);
   }),
   visit("viewer", "viewer.html", {}, async (page) => {
     await choose(page, "container-and-belts.sbp", "container-and-belts.sbpcfg");
@@ -57,6 +73,13 @@ await Promise.all([
       "viewer: lists the buildings, the cost and the description",
       ["Storage Container", "Iron Plate", "u-1-1-single-container-2"].every((t) => text.includes(t)),
     );
+    const far = () => page.locator("#view canvas").evaluate((c) => +c.dataset.cam.split(",")[2]),
+      before = await far();
+    await page.locator("#view canvas").hover({ position: { x: 100, y: 200 } });
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(200);
+    check("viewer: the wheel zooms", (await far()) > before);
+    await page.click("[data-a=reset]");
     const all = await page.locator("#view canvas").evaluate((c) => c.toDataURL());
     await page.locator("#layers button", { hasText: "Belts" }).click();
     await page.waitForTimeout(200);

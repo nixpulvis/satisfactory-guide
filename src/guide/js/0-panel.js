@@ -68,7 +68,6 @@ ${own("pick", id === "upgrades" ? "" : `<div class="pick"><div id="${id}-pick"><
 <div class="v" id="${id}-view"></div>
 <div class="tools">${decks === undefined ? "" : `<div class="ctl seg" id="${id}-decks">${deck}</div>`}<div class="ctl acts">
 <button data-a="top">Top view</button><button data-a="reset">Reset view</button>
-<div class="seg"><button data-a="out" aria-label="Zoom out">&minus;</button><button data-a="in" aria-label="Zoom in">+</button></div>
 <button data-a="labels">Show labels</button><button data-a="heights" hidden>Show heights</button><button class="ask" popovertarget="view-help" aria-label="Help with the 3D view">?</button></div></div>
 <div class="key mach"></div>
 <div class="key parts"></div>
@@ -85,7 +84,7 @@ document.body.insertAdjacentHTML(
 <dl>
 <div><dt>Turn</dt><dd>Drag the model.</dd></div>
 <div><dt>Move</dt><dd>Drag with the right mouse button, or hold Shift and drag. On a touchscreen, use two fingers.</dd></div>
-<div><dt>Zoom</dt><dd>Press + and &minus; under the model.</dd></div>
+<div><dt>Zoom</dt><dd>Click the model, then turn the mouse wheel. The wheel scrolls the page again when the mouse leaves the model. On a touchpad or a touchscreen, pinch.</dd></div>
 <div><dt>Start again</dt><dd>Press Reset view.</dd></div>
 <div><dt>Labels</dt><dd>Press Show labels. White is a blueprint, orange is what goes in or out, and dark is everything else. Zoom in to see more of them.</dd></div>
 <div><dt>Heights</dt><dd>Press Show heights, on the models where the height of a beam matters.</dd></div>
