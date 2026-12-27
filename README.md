@@ -5,7 +5,7 @@ A static website with two pages:
 - **The guide** (`index.html`): the blueprint guide, with a 3D model of each blueprint.
 - **The viewer** (`viewer.html`): opens blueprint files from the game, one or a whole folder, and shows them in 3D. With the save file, they are in the same groups as in the game. The files stay in the browser.
 
-There is no server part. `npm run build` makes a folder of files that any web host can serve. Each page works alone, and a small bar at the top links the two.
+There is no server part. `npm run build` makes a folder of files that any web host can serve. Each page works alone. A small bar at the top of the guide links to the viewer.
 
 The 3D models and the reader of blueprint files come from a library of their own: [satisfactory-blueprint-viewer](https://github.com/nixpulvis/satisfactory-blueprint-viewer).
 
@@ -73,6 +73,10 @@ npm test               # checks the data of the guide, builds, and opens both pa
 The tests need Chromium once: `npx playwright install chromium`.
 
 `checks/test.py` is a longer test of the guide: each chapter, panel and button, on a desktop and a phone. It needs Python and `pip install playwright pillow`. On a slow computer it can stop at the chapter bar, because it clicks a link while the bar changes.
+
+## License
+
+[MIT](LICENSE).
 
 ## Third-party work
 

@@ -31,7 +31,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - Station bays and ports show the fastest belt (Mk.6, `TOP`). The owner upgrades the belts in the game. Factory blueprints and designs show the slowest belt that is fast enough, because the recipe sets the flow.
 
 - A blueprint has no belt that leads nowhere. The owner does not want to clean up after a stamp. An input stops at the last machine, and an output starts at the first one. Auto Connect makes the belts between two copies, up to 16 m. The longer ones are by hand: the output of the Smelter, of the Constructor x3 and x4 and of the Frame blueprint, and all lanes of the Manufacturer, the Blender and the Belt and Pipe Refinery. `joinCounts` in `src/guide/data/5-designs.js` counts both, and the card of a design shows them. Before, in the Phase 2 factory, 46 ends led nowhere and 4 joined two copies. The layouts in `src/guide/data/1-blueprints.js` still have those parts, and the end of that file moves them to `j`. A design draws them only where two copies touch.
-- A pipe turns with a pipeline junction, for exact corners of 90 degrees (the owner asked for this). A model draws one at each corner and at each place where one pipe meets a different one. The library finds these places (`Model.pipes`, which the viewer page and the planner use too), thus two pipes that meet must have exactly the same point in the data. Do not put a pipe on a curve, also not on the corner of a Pipe Deck. Belts have round corners.
+- A pipe turns with a pipeline junction, for exact corners of 90 degrees (the owner asked for this). A model draws one at each corner and at each place where one pipe meets a different one. The library finds these places (`Model.pipes`, which the viewer page and Composer use too), thus two pipes that meet must have exactly the same point in the data. Do not put a pipe on a curve, also not on the corner of a Pipe Deck. Belts have round corners.
 - A model only has the parts that its recipe uses (`partsOf` in `src/guide/data/4-lanes.js`). A general blueprint has a lane for each possible output, and the owner saw a pipe on the Pure Iron Ingot Refinery that led nowhere. A recipe with two outputs shows both, each on its own lane to the end of the row. A recipe with nothing on the upper deck, such as Turbofuel, has no floor there, and the buttons for the decks go away. Pipes have arrows for the way of the fluid and a box at each junction, because the owner could not see where the fluids go and come together. `checks/check.mjs` looks at each recipe.
 - The same is true for a design: do not show a belt with items on it if nothing brings or takes them. A rack stops at the last lane that it feeds.
 
@@ -80,7 +80,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - Curves stay inside a blueprint. The connection between two blueprints is straight.
 
 ### Shared code
-- The guide, the viewer page and the planner use the same code for the same thing, and it is in the library `satisfactory-blueprint-viewer` (the owner). Do not write a number or a shape again that the library has: recipes, rates, fluids and the power of machines (`RECIPES`, `machinePower`, `powerAt`), the speeds of belts and pipes (`BELTS`, `PIPES`, `markFor`), the colors (`MAT`, `MACHINE_COLORS`), and the drawing of belts, lifts, pipes, junctions and machines.
+- The guide, the viewer page and Composer use the same code for the same thing, and it is in the library `satisfactory-blueprint-viewer` (the owner). Do not write a number or a shape again that the library has: recipes, rates, fluids and the power of machines (`RECIPES`, `machinePower`, `powerAt`), the speeds of belts and pipes (`BELTS`, `PIPES`, `markFor`), the colors (`MAT`, `MACHINE_COLORS`), and the drawing of belts, lifts, pipes, junctions and machines.
 - `src/guide/data/2-recipes.js` only gives the recipes of the library the shorter names of the guide. An alternate in `src/guide/data/35-alternates.js` has only its name, its blueprint and what a person needs first.
 
 ### General
@@ -330,7 +330,4 @@ When the owner tests one of these, change this list and the text in the guide.
 
 ## Ideas for later
 
-- Power connections in the models: which pole, wall outlet or wire goes where, and how one blueprint connects to the next. The owner wants this, but not now. The owner puts the power for the Hub Entrance inside the floor.
-- Alternate recipes with a packager, such as Diluted Packaged Fuel. The owner wants to look at packagers later. The recipes with a converter or a particle accelerator need new blueprints too.
-- Raised junctions, and a larger place for trains to wait.
-- Rocket fuel, nuclear power, trucks.
+These are in the [issues](https://github.com/nixpulvis/satisfactory-guide/issues). The owner puts the power for the Hub Entrance inside the floor.
