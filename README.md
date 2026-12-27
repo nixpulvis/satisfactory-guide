@@ -33,19 +33,20 @@ Any other static host works too: run `npm run build` and copy the content of `di
 | `index.html`, `src/guide` | The guide: its chapters (HTML), its data, and the code of its page |
 | `viewer.html`, `src/viewer` | The viewer |
 | `public/blueprints` | Blueprints that the site serves |
-| `vendor` | The version of the library that the site uses |
 | `checks`, `tools` | Tests, and the update of the library |
 
 ## Get a new version of the library
 
-Clone satisfactory-blueprint-viewer next to this folder. Then:
+`package.json` has the library as a commit of [satisfactory-blueprint-viewer](https://github.com/nixpulvis/satisfactory-blueprint-viewer), and `npm install` builds it. Thus the site builds with exactly the version that was tested with it. Push the library first. Then:
 
 ```sh
-npm run library -- ../satisfactory-blueprint-viewer
+npm run library
 npm test
 ```
 
-This puts the package in `vendor`, and it goes into git. Thus the site builds with exactly the version that was tested with it.
+This takes the newest commit on `master`. For a different one, use `npm run library -- FULL_HASH`.
+
+To try a change of the library that is not on GitHub, clone it next to this folder, run `npm install` and `npm run build` there, and then `npm link ../satisfactory-blueprint-viewer` here. `npm ci` goes back to the commit.
 
 ## Serve your own blueprints
 
