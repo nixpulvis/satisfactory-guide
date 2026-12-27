@@ -13,6 +13,8 @@ import {
 } from "satisfactory-blueprint-viewer/blueprint";
 import { createViewer } from "satisfactory-blueprint-viewer/model";
 import blueprints from "virtual:blueprints";
+import { add, lonely, sessions, type Item, type Session } from "./collection";
+import { fromDrop, fromInput, type Added } from "./files";
 
 const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
 /** An element with a text or other elements in it. The texts of a file never become markup. */
@@ -112,31 +114,124 @@ function load(name: string, main: ArrayBuffer, config?: ArrayBuffer) {
   }
 }
 
-// The files that a person adds. The last pair stays in memory, thus a person can add the .sbpcfg file later.
-let last: { name: string; main: ArrayBuffer } | undefined;
-async function open(files: File[]) {
-  const main = files.find((f) => /\.sbp$/i.test(f.name)),
-    base = (f: File) => f.name.replace(/\.sbp(cfg)?$/i, ""),
-    config = files.find((f) => /\.sbpcfg$/i.test(f.name) && (!main || base(f) === base(main)));
-  if (!main && !config) return fail("Choose a file that ends in .sbp. The game makes one for each blueprint.");
-  const configData = await config?.arrayBuffer();
-  if (!main) {
-    if (last && last.name === base(config!)) return void load(last.name, last.main, configData);
-    return fail(`${config!.name} has only the description. Add ${base(config!)}.sbp too, which has the blueprint.`);
+// The lists of blueprints. A button or a link opens each one.
+let current: { mark: HTMLElement; item: Item } | undefined;
+function mark(e: HTMLElement) {
+  document.querySelectorAll(".names [aria-current]").forEach((o) => o.removeAttribute("aria-current"));
+  e.setAttribute("aria-current", "true");
+}
+/** The headings of the groups, with the names below them. A blueprint without a group needs no heading if there are no others. */
+function groups<T extends { name: string }>(list: { name: string; none: boolean; subcategories: { name: string; blueprints: T[] }[] }[], entry: (item: T) => HTMLElement): Node[] {
+  const plain = list.length === 1 && list[0].none;
+  return list.map((c) =>
+    el(
+      "div",
+      [
+        ...(plain ? [] : [el("h3", c.name)]),
+        ...c.subcategories.flatMap((s) => [
+          ...(plain || (c.none && c.subcategories.length === 1) ? [] : [el("h4", s.name)]),
+          el("div", s.blueprints.map(entry), { class: "names" }),
+        ]),
+      ],
+      { class: "category" },
+    ),
+  );
+}
+
+const buttons = new Map<Item, HTMLElement>();
+let latest = 0;
+async function openItem(item: Item) {
+  const turn = ++latest,
+    [main, config] = await Promise.all([item.main!.arrayBuffer(), item.config?.arrayBuffer()]);
+  // The person can press a different name before the file is read.
+  if (turn !== latest || !load(item.name, main, config)) return;
+  const button = buttons.get(item);
+  if (button) {
+    mark(button);
+    current = { mark: button, item };
   }
-  const data = await main.arrayBuffer();
-  if (!load(base(main), data, configData)) return;
-  last = { name: base(main), main: data };
-  mark();
   history.replaceState(null, "", location.pathname);
   $("panel").scrollIntoView({ block: "nearest" });
 }
-$<HTMLInputElement>("file").onchange = (e) => {
-  const input = e.target as HTMLInputElement;
-  open([...input.files!]);
-  // The same file can be chosen again after the person saved it in the game.
-  input.value = "";
-};
+
+function showList(list: Session[]) {
+  const count = list.reduce((n, s) => n + s.count, 0),
+    open = new Set([...document.querySelectorAll<HTMLDetailsElement>("#sessions details[open]")].map((d) => d.dataset.name)),
+    first = !$("sessions").childElementCount;
+  buttons.clear();
+  $("list").hidden = count < 2;
+  $("count").textContent = `Your blueprints, ${number(count)}`;
+  $("search").closest("label")!.hidden = count < 12;
+  $("sessions").replaceChildren(
+    ...list.flatMap((s, i) => {
+      const inside = groups(s.groups, (item) => {
+        const b = el("button", item.name);
+        b.onclick = () => openItem(item);
+        buttons.set(item, b);
+        return b;
+      });
+      if (list.length === 1) return inside;
+      const d = el("details", [el("summary", `${s.name || "Single files"}, ${number(s.count)}`), ...inside], { "data-name": s.name });
+      d.toggleAttribute("open", first ? !i : open.has(s.name));
+      return [d];
+    }),
+  );
+  const again = current && buttons.get(current.item);
+  if (again) mark(again);
+  const missing = list.filter((s) => !s.grouped);
+  $("groups-note").hidden = !missing.length;
+  $("groups-note").textContent =
+    missing.length < list.length
+      ? `There is no save file for ${missing.map((s) => s.name || "the single files").join(", ")}, so those are not in groups.`
+      : "The groups from the game are in the save file. To see them, add the .sav file of this session, or the whole SaveGames folder.";
+  search();
+}
+function search() {
+  const wanted = $<HTMLInputElement>("search").value.trim().toLowerCase(),
+    hide = (e: Element, inside: string) => ((e as HTMLElement).hidden = ![...e.querySelectorAll<HTMLElement>(inside)].some((b) => !b.hidden));
+  for (const [item, b] of buttons) b.hidden = !item.name.toLowerCase().includes(wanted);
+  document.querySelectorAll("#sessions .names").forEach((e) => {
+    const heading = e.previousElementSibling as HTMLElement | null;
+    hide(e, "button");
+    if (heading?.tagName === "H4") heading.hidden = (e as HTMLElement).hidden;
+  });
+  document.querySelectorAll("#sessions .category").forEach((e) => hide(e, "button"));
+  document.querySelectorAll<HTMLDetailsElement>("#sessions details").forEach((e) => {
+    hide(e, "button");
+    if (wanted && !e.hidden) e.open = true;
+  });
+  $("nothing").hidden = !wanted || [...buttons.values()].some((b) => !b.hidden);
+}
+$("search").oninput = search;
+
+async function open(added: Added[]) {
+  const problems = await add(added),
+    { list, problems: more } = await sessions(),
+    all = list.flatMap((s) => s.groups.flatMap((c) => c.subcategories.flatMap((s) => s.blueprints))),
+    has = (end: string) => added.some(({ file }) => file.name.toLowerCase().endsWith(end)),
+    mains = new Set(added.map(({ file }) => file)),
+    { configs } = lonely();
+  problems.push(...more);
+  showList(list);
+  if (!all.length) {
+    if (configs.length) problems.push(`${configs[0].config!.name} has only the description. Add ${configs[0].name}.sbp too, which has the blueprint.`);
+    else if (has(".sav") && !problems.length) problems.push("A save file has the groups, but not the blueprints. Add the blueprint files (.sbp) too.");
+    else if (!problems.length) problems.push("There are no blueprints in what you added. Choose files that end in .sbp. The game makes one for each blueprint.");
+  }
+  fail(problems.join(" "));
+  // Show something new at once. A save alone changes only the list, and a description belongs to the blueprint that shows now.
+  const next = all.find((i) => mains.has(i.main!)) ?? (current && mains.has(current.item.config!) ? current.item : undefined);
+  if (next) await openItem(next);
+  if (problems.length) fail(problems.join(" "));
+}
+for (const id of ["file", "folder"])
+  $<HTMLInputElement>(id).onchange = (e) => {
+    const input = e.target as HTMLInputElement,
+      added = fromInput(input.files!);
+    // The same file can be chosen again after the person saved it in the game.
+    input.value = "";
+    open(added);
+  };
 const over = (on: boolean) => document.body.classList.toggle("over", on);
 addEventListener("dragover", (e) => {
   e.preventDefault();
@@ -146,31 +241,48 @@ addEventListener("dragleave", (e) => e.relatedTarget || over(false));
 addEventListener("drop", (e) => {
   e.preventDefault();
   over(false);
-  open([...e.dataTransfer!.files]);
+  fromDrop(e.dataTransfer!).then(open);
 });
 
-// The blueprints that the site has itself (public/blueprints).
-function mark(name?: string) {
-  document.querySelectorAll<HTMLElement>("#names a").forEach((a) => (a.textContent === name ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-}
-async function fromSite(name: string) {
-  const b = blueprints.find((b) => b.name === name);
-  if (!b) return fail(`This site has no blueprint with the name ${name}.`);
+// The blueprints that the site has itself (public/blueprints). Their folders are the groups: Category/Subcategory/NAME.sbp.
+const links = new Map<string, HTMLElement>();
+async function fromSite(path: string) {
+  const b = blueprints.find((b) => b.name === path);
+  if (!b) return fail(`This site has no blueprint with the name ${path}.`);
   const get = async (end: string) => {
-    const r = await fetch(`./blueprints/${name.split("/").map(encodeURIComponent).join("/")}.${end}`);
+    const r = await fetch(`./blueprints/${path.split("/").map(encodeURIComponent).join("/")}.${end}`);
     if (!r.ok) throw new Error(String(r.status));
     return r.arrayBuffer();
   };
   try {
     const [main, config] = await Promise.all([get("sbp"), b.config ? get("sbpcfg") : undefined]);
-    if (load(name.split("/").at(-1)!, main, config)) mark(name);
+    if (load(path.split("/").at(-1)!, main, config)) mark(links.get(path)!);
   } catch {
-    fail(`${name} did not load.`);
+    fail(`${path} did not load.`);
   }
 }
 if (blueprints.length) {
+  const list: Parameters<typeof groups<{ name: string; path: string }>>[0] = [];
+  for (const { name: path } of blueprints) {
+    const parts = path.split("/"),
+      name = parts.pop()!,
+      [category = "Other", ...rest] = parts,
+      sub = rest.join(" / ");
+    let c = list.find((c) => c.name === category);
+    if (!c) list.push((c = { name: category, none: !parts.length, subcategories: [] }));
+    let s = c.subcategories.find((s) => s.name === sub);
+    if (!s) c.subcategories.push((s = { name: sub, blueprints: [] }));
+    s.blueprints.push({ name, path });
+  }
+  list.sort((a, b) => Number(a.none) - Number(b.none));
   $("served").hidden = false;
-  $("names").append(...blueprints.map(({ name }) => el("a", name, { href: "?blueprint=" + encodeURIComponent(name) })));
+  $("site-names").append(
+    ...groups(list, ({ name, path }) => {
+      const a = el("a", name, { href: "?blueprint=" + encodeURIComponent(path) });
+      links.set(path, a);
+      return a;
+    }),
+  );
 }
 const wanted = new URLSearchParams(location.search).get("blueprint");
 if (wanted) fromSite(wanted);

@@ -58,11 +58,66 @@
   outline: 3px solid var(--or);
   outline-offset: 2px;
 }
-#served {
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.choose.plain span {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px light-dark(#8d909b, #6d707c);
+}
+#served,
+#list {
   margin-top: 24px;
 }
-#served h2 {
+:is(#served, #list) h2 {
   font-size: 24px;
+}
+.list-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+.list-top input {
+  font: inherit;
+  min-height: 44px;
+  width: 220px;
+  max-width: 100%;
+  margin-inline-start: 6px;
+  padding: 0 12px;
+  color: inherit;
+  background: light-dark(#fff, #202126);
+  border: 1px solid light-dark(#8d909b, #6d707c);
+  border-radius: 6px;
+}
+.lists {
+  margin-top: 10px;
+  max-height: min(420px, 55vh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 4px 16px 16px;
+  border: 1px solid light-dark(#b4b7c1, #4d505c);
+  border-radius: 8px;
+  background: light-dark(#fff, #202126);
+}
+.lists h3 {
+  margin: 16px 0 0;
+}
+.lists h4 {
+  margin: 10px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.lists summary {
+  cursor: pointer;
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 600;
 }
 .names {
   display: flex;
@@ -70,7 +125,7 @@
   gap: 8px;
   margin-top: 10px;
 }
-.names a {
+.names :is(a, button) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -78,10 +133,17 @@
   border: 1px solid var(--line);
   border-radius: 6px;
   color: inherit;
+  background: none;
+  font: inherit;
   font-weight: 600;
+  text-align: start;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
-.names a[aria-current] {
+.names :is(a, button):hover {
+  border-color: var(--or);
+}
+.names [aria-current] {
   background: var(--or);
   border-color: var(--or);
   color: var(--dk);

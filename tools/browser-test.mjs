@@ -62,6 +62,54 @@ await Promise.all([
     await page.waitForFunction(() => !document.querySelector("#error").hidden);
     check("viewer: explains a bad file", (await page.locator("#error").innerText()).includes("not a blueprint file"));
   }),
+  visit("many blueprints", "viewer.html", {}, async (page) => {
+    // The list as text: # for a session, ## for a category, ### for a subcategory, * for the one that shows.
+    const list = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("#sessions :is(summary, h3, h4, button)")]
+          .filter((e) => e.checkVisibility())
+          .map((e) => ({ SUMMARY: "# ", H3: "## ", H4: "### " })[e.tagName] ?? (e.hasAttribute("aria-current") ? "* " : ""))
+          .map((mark, i) => mark + [...document.querySelectorAll("#sessions :is(summary, h3, h4, button)")].filter((e) => e.checkVisibility())[i].textContent)
+          .join(", "),
+      );
+    const same = async (what, wanted) => {
+      const is = await list();
+      check(`many blueprints: ${what}${is === wanted ? "" : `, not ${is}`}`, is === wanted);
+    };
+    const title = (name) => page.waitForFunction((n) => document.querySelector("#name").textContent === n, name);
+    const GROUPS = "## Buildings, ### Floors, * Floors, ## Factory, ### Storage, Storage, Storage Copy, ## Undefined, Logic";
+    await page.setInputFiles("#folder", fixture("SaveGames"));
+    await title("Floors");
+    await same("a folder has the groups of the newest save", `# My Factory, 4, ${GROUPS}, # Old World, 1`);
+    await page.locator("#sessions button", { hasText: "Storage Copy" }).click();
+    await title("Storage Copy");
+    await same("a press on a name opens it", `# My Factory, 4, ${GROUPS.replace("* Floors", "Floors").replace("Storage Copy", "* Storage Copy")}, # Old World, 1`);
+    check("many blueprints: the description comes with it", (await page.locator("#info").innerText()).includes("u-1-1-single-container-2"));
+
+    // Single files first, and the save later.
+    await page.reload();
+    const my = (n) => fixture(`SaveGames/blueprints/My Factory/${n}`);
+    await page.setInputFiles("#file", [my("Storage.sbp"), my("Floors.sbp"), my("Logic.sbp")]);
+    await title("Floors");
+    await same("files without a save are in one list", "* Floors, Logic, Storage");
+    check("many blueprints: says how to get the groups", (await page.locator("#groups-note").innerText()).includes("SaveGames"));
+    await page.setInputFiles("#file", fixture("SaveGames/1234/My Factory.sav"));
+    await page.waitForSelector("#sessions h3");
+    await same("a save that comes later makes the groups", GROUPS.replace(", Storage Copy", ""));
+
+    // A drop of a folder. A page can't make a folder for a drop, thus this one has the same shape.
+    await page.reload();
+    await page.evaluate(() => {
+      const file = (name, text) => ({ isFile: true, name, fullPath: "/Dropped/" + name, file: (ok) => ok(new File([text], name)) }),
+        parts = [[file("bad.sbp", "no"), file("notes.txt", "no")], [file("worse.sbp", "no")], []];
+      const folder = { isFile: false, name: "Dropped", fullPath: "/Dropped", createReader: () => ({ readEntries: (ok) => ok(parts.shift()) }) };
+      const e = new Event("drop", { cancelable: true });
+      e.dataTransfer = { items: [{ webkitGetAsEntry: () => folder }], files: [] };
+      window.dispatchEvent(e);
+    });
+    await page.waitForFunction(() => !document.querySelector("#error").hidden);
+    await same("a dropped folder gives all its files", "bad, worse");
+  }),
   visit("viewer on a phone", "viewer.html", { width: 390, height: 844, colorScheme: "dark" }, async (page) => {
     await choose(page, "mod-circuitry.sbp");
     check("viewer on a phone: fits the screen", await fits(page));

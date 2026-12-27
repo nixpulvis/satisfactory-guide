@@ -15,7 +15,7 @@
   "dependencies": {
     "@fontsource/barlow": "^5.0.0",
     "@fontsource/barlow-semi-condensed": "^5.0.0",
-    "satisfactory-blueprint-viewer": "file:vendor/satisfactory-blueprint-viewer-0.1.0.tgz",
+    "satisfactory-blueprint-viewer": "file:vendor/satisfactory-blueprint-viewer-0.2.0.tgz",
     "three": "^0.188.0"
   },
   "devDependencies": {

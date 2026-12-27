@@ -3,7 +3,7 @@
 A static website with two pages:
 
 - **The guide** (`index.html`): the blueprint guide, with a 3D model of each blueprint.
-- **The viewer** (`viewer.html`): opens a blueprint file from the game and shows it in 3D. The file stays in the browser.
+- **The viewer** (`viewer.html`): opens blueprint files from the game, one or a whole folder, and shows them in 3D. With the save file, they are in the same groups as in the game. The files stay in the browser.
 
 There is no server part. `npm run build` makes a folder of files that any web host can serve. Each page works alone, and a small bar at the top links the two.
 
@@ -49,7 +49,7 @@ This puts the package in `vendor`, and it goes into git. Thus the site builds wi
 
 ## Serve your own blueprints
 
-Put the `.sbp` file, and the `.sbpcfg` file with the same name, in `public/blueprints`. Then build. The viewer lists them, and `viewer.html?blueprint=NAME` opens one directly.
+Put the `.sbp` file, and the `.sbpcfg` file with the same name, in `public/blueprints`. Folders are the groups in the list: `Category/Subcategory/NAME.sbp`. Then build. The viewer lists them, and `viewer.html?blueprint=Category/Subcategory/NAME` opens one directly.
 
 ## Add a building to the viewer
 
