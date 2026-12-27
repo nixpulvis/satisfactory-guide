@@ -1,11 +1,12 @@
 // Makes a blueprint of the game from a layout in src/guide/data/1-blueprints.js. The layout says where the machines are and how the belts and
 // the pipes run. Here each building gets the direction, the connectors and the height that it has in the game, from the measured places in
-// the library. What does not fit is an error. The guide has no file for these blueprints yet: see the README.
+// the library. What does not fit is an error.
 import { connectorsOf, placed, roundedSpline } from "satisfactory-blueprint-viewer/blueprint";
 import { BELTS, PIPES, RECIPES, isFluid as isFluidItem, markFor } from "satisfactory-blueprint-viewer/plan";
-import { BLUEPRINTS, HIGH, MACHINE, wide } from "../src/guide/data/1-blueprints.js";
+import { BLUEPRINTS, HIGH, MACHINE, SIZES, wide } from "../src/guide/data/1-blueprints.js";
 import { isFluid, recipeClass } from "../src/guide/data/2-recipes.js";
-import { clock } from "../src/guide/data/3-items.js";
+import { ITEMS, clock, sized, slots } from "../src/guide/data/3-items.js";
+import { ALTS } from "../src/guide/data/35-alternates.js";
 import { hasUpper, lanesOf, partsOf } from "../src/guide/data/4-lanes.js";
 import { saveAs } from "../src/guide/data/93-folders.js";
 
@@ -33,6 +34,9 @@ const minus = (a, b) => a.map((v, i) => v - b[i]),
 
 /** The connectors of a building in the blueprint. */
 export const connectors = (b) => connectorsOf(b.type).map((c) => ({ ...c, at: placed(b, c.at), way: turned(b.rotation, c.way) }));
+
+/** Each factory blueprint of the guide as an item, with one for each size. */
+export const factoryItems = () => [...ITEMS, ...ALTS].flatMap((it) => (SIZES[it.c] ? Array.from({ length: slots(it) }, (_, i) => sized(it, i + 1)) : [it]));
 
 /** The blueprint of an item of the guide (an entry of ITEMS or ALTS, or one that sized made smaller). */
 export function toBlueprint(it) {

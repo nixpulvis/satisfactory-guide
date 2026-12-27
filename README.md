@@ -54,7 +54,7 @@ Put the `.sbp` file, and the `.sbpcfg` file with the same name, in `public/bluep
 
 ## Files for the game
 
-`node tools/blueprints.mjs out` writes all factory blueprints of the guide as `.sbp` and `.sbpcfg` files, and `node tools/blueprints.mjs out "Iron Plate"` only those with that name. `tools/to-blueprint.mjs` puts each belt and pipe at the real connector of its machine, and `npm run check` makes each blueprint and checks each connection. Nobody has opened these files in the game yet.
+`node tools/blueprints.mjs out` writes all factory blueprints of the guide as `.sbp` and `.sbpcfg` files, and `node tools/blueprints.mjs out "Iron Plate"` only those with that name. `tools/to-blueprint.mjs` puts each belt and pipe at the real connector of its machine, and `npm run check` makes each blueprint and checks each connection. Each build puts all of them in `factory-blueprints.zip`, the download in the intro (`download` in `vite.config.js`). Nobody has opened these files in the game yet.
 
 ## The demo
 

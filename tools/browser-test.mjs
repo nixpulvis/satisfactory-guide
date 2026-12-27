@@ -1,8 +1,12 @@
 // Opens the built site in a real browser: the guide, and the viewer page with real blueprint files.
 //
 //   npm run build && npm run test:browser
+import fs from "node:fs";
 import path from "node:path";
+import { unzipSync } from "fflate";
+import { readBlueprint } from "satisfactory-blueprint-viewer/blueprint";
 import { folder, launch, open } from "./browser.mjs";
+import { factoryItems } from "./to-blueprint.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, ".."),
   files = folder(path.join(ROOT, "dist")),
@@ -61,6 +65,14 @@ await Promise.all([
     await page.waitForTimeout(500);
     check("guide: draws a model", (await colors(page, "#blueprints-view canvas")) > 20);
     // Copies in a row, up to the fastest belt.
+    // The test has no server, and without one the browser can't save a file. Thus it opens the file that the link names.
+    const zip = await page.locator("#summary .dl").getAttribute("href"),
+      files = Object.entries(unzipSync(fs.readFileSync(path.join(ROOT, "dist", zip)))),
+      names = files.map(([name]) => name).filter((name) => name.endsWith(".sbp"));
+    check("guide: the download has each factory blueprint", names.length === factoryItems().length && files.length === 2 * names.length);
+    const [, plates] = files.find(([name]) => name === "Iron Plate Constructor x4.sbp");
+    check("guide: the viewer reads a downloaded file", readBlueprint("x", plates.slice().buffer).buildings.filter((b) => b.recipe === "Iron Plate").length === 4);
+
     const more = page.locator('#copies [aria-label="In a row: more"]'),
       picture = () => page.locator("#blueprints-view canvas").evaluate((c) => c.toDataURL()),
       single = await picture();

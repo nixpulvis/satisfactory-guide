@@ -293,6 +293,7 @@ The names of the sources are in brackets. The files are those of the public modd
 ### Files for the game
 - The owner wants to test the blueprints in the game as files, and later to use the files themselves as the reference of the guide, without code for each blueprint.
 - `tools/to-blueprint.mjs` makes a file from a layout. The connectors are measured in blueprints from the game. If the connectors of a machine do not fit a layout, change the layout.
+- The intro has a download of all factory blueprints. The owner asked for it at the start of the guide. Each build makes it, so never add the zip to the repository. When the files work in the game, take the warning away there.
 - The Refinery: seen from its input side, the pipes are on the left and the belts on the right, thus on opposite sides of the back too. The guide had it as a mirror image before 2026-12-27.
 - A bend of a belt has a radius of at least 2 m, so two bends in a row need 4 m between them.
 - Two junctions need more than 2 m between them. The pipe that crosses a different one goes up 3 m.

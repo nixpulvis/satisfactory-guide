@@ -8,11 +8,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { writeBlueprint } from "satisfactory-blueprint-viewer/blueprint";
-import { SIZES } from "../src/guide/data/1-blueprints.js";
-import { ITEMS, sized, slots } from "../src/guide/data/3-items.js";
-import { ALTS } from "../src/guide/data/35-alternates.js";
 import { saveAs } from "../src/guide/data/93-folders.js";
-import { toBlueprint } from "./to-blueprint.mjs";
+import { factoryItems, toBlueprint } from "./to-blueprint.mjs";
 
 const [folder, ...words] = process.argv.slice(2);
 if (!folder) {
@@ -20,8 +17,7 @@ if (!folder) {
   process.exit(1);
 }
 
-const all = [...ITEMS, ...ALTS].flatMap((it) => (SIZES[it.c] ? Array.from({ length: slots(it) }, (_, i) => sized(it, i + 1)) : [it])),
-  wanted = all.filter((it) => !words.length || words.some((w) => saveAs(it).name.toLowerCase().includes(w.toLowerCase())));
+const wanted = factoryItems().filter((it) => !words.length || words.some((w) => saveAs(it).name.toLowerCase().includes(w.toLowerCase())));
 for (const it of wanted) {
   const blueprint = toBlueprint(it),
     { sbp, sbpcfg } = writeBlueprint(blueprint),
