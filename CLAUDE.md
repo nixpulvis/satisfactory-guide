@@ -1,16 +1,15 @@
-# Satisfactory guide and blueprint viewer
+# Satisfactory guide
 
-A static site with two pages: the guide (`index.html`, `src/guide`) and the standalone viewer (`viewer.html`, `src/viewer`). The README has the folders and the commands.
+A static site with one page, the guide (`index.html`, `src/guide`). The README has the folders and the commands.
 
 Two other repositories belong to it:
-- [satisfactory-blueprint-viewer](https://github.com/nixpulvis/satisfactory-blueprint-viewer): the library that draws, reads blueprint files and has the recipes.
+- [satisfactory-blueprint-viewer](https://github.com/nixpulvis/satisfactory-blueprint-viewer): the library that draws, reads blueprint files and has the recipes. The standalone viewer page is there too.
 - [satisfactory-composer](https://github.com/nixpulvis/satisfactory-composer): the tool that plans factories. It uses the same library.
 
 ## Before you change something
 
 - **The guide's content or models:** read `docs/guide-rules.md` first. It has the owner's decisions and the facts about the game. Add new decisions there.
 - **Drawing, recipes, belt speeds, power, colors, reading files:** these belong in the library, so that all apps share them. Do not copy them into this repository.
-- **The viewer page** has no link to the guide, on purpose.
 
 ## The rules that matter most
 
@@ -25,9 +24,9 @@ Two other repositories belong to it:
 
 ## Test and publish
 
-- `npm test` checks the data, builds, and opens both pages in Chromium. If you change a model, also look at a screenshot of it.
+- `npm test` checks the data, builds, and opens the page in Chromium. If you change a model, also look at a screenshot of it.
 - New rules get a check in `checks/check.mjs`, if a program can check them.
-- Each push to `master` that passes the tests goes live by itself at https://nixpulvis.com/satisfactory-guide/. Look at the live page after it.
+- Each push to `master` that passes the tests goes live by itself at https://nixpulvis.com/satisfactory-guide/. Look at the live page after it. Each pull request has a live preview, with the link in a comment.
 - Commits have no co-author or attribution lines.
 
 ## Update the library
