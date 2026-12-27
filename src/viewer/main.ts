@@ -15,7 +15,7 @@ import {
   type Layer,
   type Rate,
 } from "satisfactory-blueprint-viewer/blueprint";
-import { createViewer, modColor, type PointerAt } from "satisfactory-blueprint-viewer/model";
+import { MAT, createViewer, cssColor, modColor, type PointerAt } from "satisfactory-blueprint-viewer/model";
 import blueprints from "virtual:blueprints";
 import { add, lonely, sessions, type Item, type Session } from "./collection";
 import { fromDrop, fromInput, type Added } from "./files";
@@ -167,7 +167,7 @@ function layers() {
   );
 }
 
-const colorOf = ({ mod }: { mod?: string }) => (mod ? "#" + modColor(mod).toString(16).padStart(6, "0") : "#b07cff");
+const colorOf = ({ mod }: { mod?: string }) => cssColor(mod ? modColor(mod) : MAT.alien.color.getHex());
 function info(b: Blueprint) {
   const parts: Node[] = [],
     recipes = countRecipes(b),
