@@ -29,21 +29,21 @@ export function pack() {
       used.set(id, n + 1);
       ids.set(b.id, n ? `${id} ${n}` : id);
     }
-    files[name] = list
-      .filter((b) => b.type !== "PowerLine")
-      .map(({ id, type, position, rotation, scale, path, top, topTurn, holes, length, paint, recipe, recipeClass, clock, boost, ends }) => {
-        const text = JSON.stringify({
-          ...{ id: ids.get(id), type, position: round(position), path: round(path), top: round(top), topTurn: round(topTurn), length, recipe, recipeClass, clock, boost },
-          rotation: isStraight(rotation) ? undefined : round(rotation),
-          scale: isPlain(scale) ? undefined : round(scale),
-          // Slot0 is the usual paint.
-          paint: paint === "Slot0" ? undefined : paint,
-          holes: holes?.map((hole) => hole && ids.get(hole)),
-          ends: ends?.map(({ name, pipe, to }) => ({ name, pipe, to: to && [ids.get(to[0]), to[1]] })),
-        });
-        if (!buildings.has(text)) buildings.set(text, buildings.size);
-        return buildings.get(text);
+    files[name] = list.map(({ id, type, position, rotation, scale, path, top, topTurn, holes, length, paint, recipe, recipeClass, clock, boost, ends, wire, line }) => {
+      const text = JSON.stringify({
+        ...{ id: ids.get(id), type, position: round(position), path: round(path), top: round(top), topTurn: round(topTurn), length, recipe, recipeClass, clock, boost },
+        rotation: isStraight(rotation) ? undefined : round(rotation),
+        scale: isPlain(scale) ? undefined : round(scale),
+        // Slot0 is the usual paint.
+        paint: paint === "Slot0" ? undefined : paint,
+        wire: wire?.map((end) => ids.get(end)),
+        line: round(line),
+        holes: holes?.map((hole) => hole && ids.get(hole)),
+        ends: ends?.map(({ name, pipe, to }) => ({ name, pipe, to: to && [ids.get(to[0]), to[1]] })),
       });
+      if (!buildings.has(text)) buildings.set(text, buildings.size);
+      return buildings.get(text);
+    });
   }
   return { buildings: [...buildings.keys()].map((text) => JSON.parse(text)), files };
 }

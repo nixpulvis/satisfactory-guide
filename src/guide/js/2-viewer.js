@@ -152,7 +152,7 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), ...laneEnd(it, q)));
   }
   const height = tall || Q;
-  if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...blueprint.buildings.map(topOf)), Q / 2], size: Math.min(W, Q) });
+  if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...blueprint.buildings.filter((b) => !b.wire).map(topOf)), Q / 2], size: Math.min(W, Q) });
   model.addFrame(frame(g, { size: [W, height, Q], at: [W / 2, height / 2, Q / 2] }));
 }
 
