@@ -7,7 +7,7 @@
 <meta name="description" content="Reusable Satisfactory blueprints for a whole playthrough, with 3D models: 76 items, 98 alternate recipes, power plants, hypertubes, trains and storage.">
 <link rel="icon" href="./icon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-  <script type="module" crossorigin src="./assets/index-BV2DQGGn.js"></script>
+  <script type="module" crossorigin src="./assets/index-C5BuRXyD.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Xh_hyLoQ.css">
 </head>
 <body>
@@ -144,19 +144,20 @@
 <p>Every factory blueprint has its belts and pipes in the same numbered places, called lanes. So when you stamp copies side by side, each lane meets the same lane of the next copy, and the whole row joins up.</p>
 <dl>
 <div><dt>Lane 1</dt><dd>In, on the floor.</dd></div>
-<div><dt>Lane 2</dt><dd>In or out, on the floor, depending on the machine. It is in for blenders and manufacturers, and out for all others.</dd></div>
-<div><dt>Lanes 3 and 4</dt><dd>More ways in, 5 m above lanes 1 and 2.</dd></div>
+<div><dt>Lane 2</dt><dd>Out, on the floor. Only for blender recipes that send out a fluid, such as the water from a battery. Everything else leaves it empty.</dd></div>
+<div><dt>Lane 3</dt><dd>In or out, on the floor, depending on the machine. It is in for blenders and manufacturers, and out for all others.</dd></div>
+<div><dt>Lanes 4 and 5</dt><dd>More ways in, 5 m above lanes 1 and 3.</dd></div>
 <div><dt>Lane 6</dt><dd>Out, on the upper deck. Refineries, blenders and manufacturers send their solid items out here.</dd></div>
-<div><dt>Lane 7</dt><dd>Out, on the floor next to lane 2. Only for blender recipes that send out a fluid, such as the water from a battery. Other recipes leave it empty.</dd></div>
 </dl></div>
-<svg viewBox="0 0 430 400" role="img" aria-label="Side view of a blueprint. Lanes 1 and 3 are at the front of the lower deck, one above the other. Lanes 2 and 4 are at the back in the same way. Lane 2 is an output, but an input for blenders and manufacturers. Lane 6, an output, is at the back of the upper deck. Lane 5, at the front of the upper deck, is not used. Lane 7, an output, is on the floor in front of lane 2.">
+<svg viewBox="0 0 430 400" role="img" aria-label="Side view of a blueprint. Lanes 1, 2 and 3 are on the floor, from the front to the back. Lane 4 is above lane 1, and lane 5 is above lane 3. Lane 6, an output, is at the back of the upper deck. Lane 2 is an output. Lane 3 is an output for most machines, but an input for blenders and manufacturers.">
+<defs><clipPath id="half"><rect x="347" y="321" width="34" height="17"/></clipPath></defs>
 <rect x="35" y="25" width="360" height="330" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/>
 <rect x="35" y="343" width="360" height="12" fill="currentColor"/><rect x="35" y="208" width="360" height="12" fill="currentColor" opacity=".55"/>
 <g fill="#5f668c"><rect x="148" y="250" width="134" height="93" rx="3"/><rect x="148" y="98" width="134" height="110" rx="3"/></g>
 <g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="#fff" text-anchor="middle"><text x="215" y="302">Machines</text><text x="215" y="158">Machines</text></g>
-<g stroke="currentColor" stroke-width="2"><circle cx="66" cy="321" r="17" fill="var(--bg)"/><circle cx="364" cy="321" r="17" fill="currentColor"/><circle cx="318" cy="321" r="17" fill="currentColor"/><circle cx="66" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="185" r="17" fill="currentColor"/><circle cx="66" cy="185" r="17" fill="none" stroke-dasharray="4 4"/></g>
-<g font-family="Barlow,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor"><text x="66" y="327">1</text><text x="364" y="327" fill="var(--bg)">2</text><text x="318" y="327" fill="var(--bg)">7</text><text x="66" y="266">3</text><text x="364" y="266">4</text><text x="66" y="191">5</text><text x="364" y="191" fill="var(--bg)">6</text></g>
-<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor"><text x="364" y="158" text-anchor="middle">Out</text><text x="215" y="380" text-anchor="middle">Filled circles: usually out</text><text x="45" y="158">Not used</text><text x="35" y="380">Front</text><text x="395" y="380" text-anchor="end">Back</text></g>
+<g stroke="currentColor" stroke-width="2"><circle cx="66" cy="321" r="17" fill="var(--bg)"/><circle cx="364" cy="321" r="17" fill="var(--bg)"/><path d="M347 321a17 17 0 0 0 34 0z" fill="currentColor"/><circle cx="318" cy="321" r="17" fill="currentColor"/><circle cx="66" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="185" r="17" fill="currentColor"/></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor"><text x="66" y="327">1</text><text x="364" y="327">3</text><text x="364" y="327" fill="var(--bg)" clip-path="url(#half)">3</text><text x="318" y="327" fill="var(--bg)">2</text><text x="66" y="266">4</text><text x="364" y="266">5</text><text x="364" y="191" fill="var(--bg)">6</text></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor"><text x="364" y="158" text-anchor="middle">Out</text><text x="215" y="380" text-anchor="middle">Filled: out. Half: in or out</text><text x="35" y="380">Front</text><text x="395" y="380" text-anchor="end">Back</text></g>
 </svg></div></section>
 <style>.ra{background:light-dark(#e3e4e8,#26272c)}.ra .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);margin-top:22px;display:grid}.ra svg{width:100%;height:auto;margin:14px 0 4px;display:block}.ra p{margin-top:10px}.ra h3{font-size:26px}.ra text{fill:var(--ink);font:600 17px Barlow,Arial,sans-serif}.ra .w{fill:#fff}.ra .k{fill:#1b1c20}.ra a{color:inherit}.ra .cb{fill:#5f668c}.ra .fl{fill:light-dark(#787878,#5d5d5d)}.ra line,.ra path{fill:none;stroke-width:4px}.ra .i{stroke:light-dark(#3b3d46,#c3c5cd)}.ra .o{stroke:light-dark(#1b1c20,#ededf0)}.ra .hd{fill:light-dark(#1b1c20,#ededf0);stroke:none}.ra .t{stroke-width:2px;stroke:var(--ink)}@media (width<=800px){.ra .two{grid-template-columns:minmax(0,1fr)}}</style>
 <section class="band ra alt" id="rows"><div class="in">
@@ -184,7 +185,7 @@
 <text x="249" y="156" text-anchor="middle">Splitter</text>
 <path class="t" d="M146 226H314M146 220V232M314 220V232"/><text x="230" y="252" text-anchor="middle">Aisle, 8 m or more</text>
 </svg>
-<p>Empty floor after every row. The product comes out at the back and the next row takes it in at the front, so its belt crosses over here. If it goes to lane 3, it also needs a lift, 5 m up. This is also the place for a splitter, if you want to keep some of what the row makes.</p>
+<p>Empty floor after every row. The product comes out at the back and the next row takes it in at the front, so its belt crosses over here. If it goes to lane 4, it also needs a lift, 5 m up. This is also the place for a splitter, if you want to keep some of what the row makes.</p>
 <p>One foundation, 8 m, is enough for a single row. Use two or three if belts have to cross.</p>
 </div></div>
 <div class="plan">
@@ -252,7 +253,7 @@
 <p>What moves items inside one site. Racks carry belts between your rows and along your buildings, one belt each, and you stack as many as you need.</p>
 <div class="wd"></div>
 <div class="plan">
-<div><h3>Stacking</h3><p>The next rack stands on the posts of the one below, 6 m higher. Rack 1 is level with lanes 3 and 4, and rack 2 is level with lane 6. A stack is one foundation wide, however many belts it has. Leave <a href="#auto-connect">Auto Connect</a> on when you add the next rack.</p></div>
+<div><h3>Stacking</h3><p>The next rack stands on the posts of the one below, 6 m higher. Rack 1 is level with lanes 4 and 5, and rack 2 is level with lane 6. A stack is one foundation wide, however many belts it has. Leave <a href="#auto-connect">Auto Connect</a> on when you add the next rack.</p></div>
 <div><h3>Direction</h3><p>Every rack in a stack can run its own way. The straight pieces, the splitter and the merger look the same from both ends, so you only turn them around.</p></div>
 <div><h3>Connecting a lane</h3><p>Put a Rack Splitter where a row starts, or a Rack Merger where it ends, and pull a lift to the lane. If the rack is level with the lane, <a href="#auto-connect">Auto Connect</a> does it. There's room for lifts on both sides of the belt, past every rack below. <b>Full Row</b> shows it for one to four lanes.</p></div>
 <div><h3>The end of a row</h3><p>An <a href="#logistics" data-go="logistics spill ">Overflow Splitter</a> feeds the next row first and sends the rest to storage. A <a href="#logistics" data-go="logistics sink ">Sink</a> takes whatever nothing else wants.</p></div>
