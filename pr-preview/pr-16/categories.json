@@ -1,0 +1,98 @@
+{
+ "categories": [
+  {
+   "name": "General",
+   "any": [
+    "re:^(Leg|Floor Pillar|Pillar Middle|Pillar Bottom|Floor Truss|Floor Base|Yard Edge|Yard Corner)$",
+    "re:^(Walkway|Walkway Corner|Walkway Crossing|Walkway Ramp|Stairs)$",
+    "re:^(Lamp Post|Flood Light|Sign Tower)$"
+   ]
+  },
+  {
+   "name": "Factory",
+   "any": [
+    "re:^(Iron Ingot Smelter|Copper Ingot Smelter|Caterium Ingot Smelter|Steel Ingot Foundry|Aluminum Ingot Foundry|Pure Aluminum Ingot Smelter|Basic Iron Ingot Foundry|Coke Steel Ingot Foundry|Compacted Steel Ingot Foundry|Copper Alloy Ingot Foundry|Fused Quartz Crystal Foundry|Iron Alloy Ingot Foundry|Molded Beam Foundry|Molded Steel Pipe Foundry|Solid Steel Ingot Foundry|Steel Cast Plate Foundry|Tempered Caterium Ingot Foundry|Tempered Copper Ingot Foundry)$",
+    "re:^(Iron Plate Constructor x1|Iron Plate Constructor x2|Iron Plate Constructor x3|Iron Plate Constructor x4|Iron Rod Constructor x1|Iron Rod Constructor x2|Iron Rod Constructor x3|Iron Rod Constructor x4|Wire Constructor x1|Wire Constructor x2|Wire Constructor x3|Wire Constructor x4|Copper Sheet Constructor x1|Copper Sheet Constructor x2|Copper Sheet Constructor x3|Copper Sheet Constructor x4|Concrete Constructor x1|Concrete Constructor x2|Concrete Constructor x3|Concrete Constructor x4|Screws Constructor|Cable Constructor|Steel Beam Constructor x1|Steel Beam Constructor x2|Steel Beam Constructor x3|Steel Beam Constructor x4|Steel Pipe Constructor x1|Steel Pipe Constructor x2|Steel Pipe Constructor x3|Steel Pipe Constructor x4|Quickwire Constructor x1|Quickwire Constructor x2|Quickwire Constructor x3|Quickwire Constructor x4|Empty Canister Constructor x1|Empty Canister Constructor x2|Empty Canister Constructor x3|Empty Canister Constructor x4|Quartz Crystal Constructor x1|Quartz Crystal Constructor x2|Quartz Crystal Constructor x3|Quartz Crystal Constructor x4|Silica Constructor x1|Silica Constructor x2|Silica Constructor x3|Silica Constructor x4|Aluminum Casing Constructor x1|Aluminum Casing Constructor x2|Aluminum Casing Constructor x3|Aluminum Casing Constructor x4|Empty Fluid Tank Constructor x1|Empty Fluid Tank Constructor x2|Empty Fluid Tank Constructor x3|Empty Fluid Tank Constructor x4|Reanimated SAM Constructor x1|Reanimated SAM Constructor x2|Reanimated SAM Constructor x3|Reanimated SAM Constructor x4|Ficsite Trigon Constructor x1|Ficsite Trigon Constructor x2|Ficsite Trigon Constructor x3|Ficsite Trigon Constructor x4|Copper Powder Constructor x1|Copper Powder Constructor x2|Aluminum Beam Constructor x1|Aluminum Beam Constructor x2|Aluminum Beam Constructor x3|Aluminum Beam Constructor x4|Aluminum Rod Constructor x1|Aluminum Rod Constructor x2|Aluminum Rod Constructor x3|Aluminum Rod Constructor x4|Biocoal Constructor x1|Biocoal Constructor x2|Biocoal Constructor x3|Biocoal Constructor x4|Cast Screws Constructor x1|Cast Screws Constructor x2|Cast Screws Constructor x3|Cast Screws Constructor x4|Caterium Wire Constructor x1|Caterium Wire Constructor x2|Caterium Wire Constructor x3|Caterium Wire Constructor x4|Charcoal Constructor x1|Charcoal Constructor x2|Charcoal Constructor x3|Charcoal Constructor x4|Iron Pipe Constructor x1|Iron Pipe Constructor x2|Iron Pipe Constructor x3|Iron Pipe Constructor x4|Iron Wire Constructor x1|Iron Wire Constructor x2|Iron Wire Constructor x3|Iron Wire Constructor x4|Steel Canister Constructor x1|Steel Canister Constructor x2|Steel Canister Constructor x3|Steel Canister Constructor x4|Steel Rod Constructor x1|Steel Rod Constructor x2|Steel Rod Constructor x3|Steel Rod Constructor x4|Steel Screws Constructor x1|Steel Screws Constructor x2|Steel Screws Constructor x3|Steel Screws Constructor x4)$",
+    "re:^(Reinforced Plate Assembler|Rotor Assembler|Modular Frame Assembler|Smart Plating Assembler x1|Smart Plating Assembler x2|Encased Beam Assembler x1|Encased Beam Assembler x2|Stator Assembler x1|Stator Assembler x2|Motor Assembler x1|Motor Assembler x2|Versatile Framework Assembler x1|Versatile Framework Assembler x2|Automated Wiring Assembler x1|Automated Wiring Assembler x2|Circuit Board Assembler x1|Circuit Board Assembler x2|AI Limiter Assembler x1|AI Limiter Assembler x2|Alclad Aluminum Sheet Assembler x1|Alclad Aluminum Sheet Assembler x2|Assembly Director System Assembler x1|Assembly Director System Assembler x2|Heat Sink Assembler x1|Heat Sink Assembler x2|Electromagnetic Control Rod Assembler x1|Electromagnetic Control Rod Assembler x2|Magnetic Field Generator Assembler x1|Magnetic Field Generator Assembler x2|Pressure Conversion Cube Assembler x1|Pressure Conversion Cube Assembler x2|Encased Plutonium Cell Assembler x1|Encased Plutonium Cell Assembler x2|Black Powder Assembler x1|Black Powder Assembler x2|Compacted Coal Assembler x1|Compacted Coal Assembler x2|Adhered Iron Plate Assembler x1|Adhered Iron Plate Assembler x2|Alclad Casing Assembler x1|Alclad Casing Assembler x2|Automated Miner Assembler x1|Automated Miner Assembler x2|Bolted Frame Assembler x1|Bolted Frame Assembler x2|Bolted Iron Plate Assembler x1|Bolted Iron Plate Assembler x2|Caterium Circuit Board Assembler x1|Caterium Circuit Board Assembler x2|Cheap Silica Assembler x1|Cheap Silica Assembler x2|Coated Iron Canister Assembler x1|Coated Iron Canister Assembler x2|Coated Iron Plate Assembler x1|Coated Iron Plate Assembler x2|Copper Rotor Assembler x1|Copper Rotor Assembler x2|Crystal Computer Assembler x1|Crystal Computer Assembler x2|Electric Motor Assembler x1|Electric Motor Assembler x2|Electrode Circuit Board Assembler x1|Electrode Circuit Board Assembler x2|Electromagnetic Connection Rod Assembler x1|Electromagnetic Connection Rod Assembler x2|Encased Industrial Pipe Assembler x1|Encased Industrial Pipe Assembler x2|Fine Black Powder Assembler x1|Fine Black Powder Assembler x2|Fine Concrete Assembler x1|Fine Concrete Assembler x2|Fused Quickwire Assembler x1|Fused Quickwire Assembler x2|Fused Wire Assembler x1|Fused Wire Assembler x2|Heat Exchanger Assembler x1|Heat Exchanger Assembler x2|Insulated Cable Assembler x1|Insulated Cable Assembler x2|OC Supercomputer Assembler x1|OC Supercomputer Assembler x2|Plastic AI Limiter Assembler x1|Plastic AI Limiter Assembler x2|Plutonium Fuel Unit Assembler x1|Plutonium Fuel Unit Assembler x2|Quickwire Cable Assembler x1|Quickwire Cable Assembler x2|Quickwire Stator Assembler x1|Quickwire Stator Assembler x2|Rubber Concrete Assembler x1|Rubber Concrete Assembler x2|Silicon Circuit Board Assembler x1|Silicon Circuit Board Assembler x2|Steel Rotor Assembler x1|Steel Rotor Assembler x2|Steeled Frame Assembler x1|Steeled Frame Assembler x2|Stitched Iron Plate Assembler x1|Stitched Iron Plate Assembler x2|Rotor Assembler Mk\\.2)$",
+    "re:^(Computer Manufacturer|Heavy Modular Frame Manufacturer|Adaptive Control Unit Manufacturer|Modular Engine Manufacturer|Crystal Oscillator Manufacturer|High-Speed Connector Manufacturer|Radio Control Unit Manufacturer|Supercomputer Manufacturer|Turbo Motor Manufacturer|Thermal Propulsion Rocket Manufacturer|Uranium Fuel Rod Manufacturer|Plutonium Fuel Rod Manufacturer|SAM Fluctuator Manufacturer|Singularity Cell Manufacturer|Ballistic Warp Drive Manufacturer|Automated Speed Wiring Manufacturer|Caterium Computer Manufacturer|Classic Battery Manufacturer|Flexible Framework Manufacturer|Heavy Encased Frame Manufacturer|Heavy Flexible Frame Manufacturer|Infused Uranium Cell Manufacturer|Insulated Crystal Oscillator Manufacturer|Plastic Smart Plating Manufacturer|Radio Connection Unit Manufacturer|Radio Control System Manufacturer|Rigor Motor Manufacturer|Silicon High-Speed Connector Manufacturer|Super-State Computer Manufacturer|Turbo Electric Motor Manufacturer|Uranium Fuel Unit Manufacturer)$",
+    "re:^(Plastic Refinery|Rubber Refinery|Fuel Refinery|Residual Fuel Refinery|Petroleum Coke Refinery|Residual Plastic Refinery|Residual Rubber Refinery|Turbofuel Refinery|Alumina Solution Refinery|Aluminum Scrap Refinery|Sulfuric Acid Refinery|Battery Blender|Cooling System Blender|Fused Modular Frame Blender|Encased Uranium Cell Blender|Nitric Acid Blender|Non-Fissile Uranium Blender|Biochemical Sculptor Blender|Heavy Oil Residue Refinery|Polymer Resin Refinery|Coated Cable Refinery|Electrode Aluminum Scrap Refinery|Leached Caterium Ingot Refinery|Leached Copper Ingot Refinery|Leached Iron Ingot Refinery|Polyester Fabric Refinery|Pure Caterium Ingot Refinery|Pure Copper Ingot Refinery|Pure Iron Ingot Refinery|Pure Quartz Crystal Refinery|Quartz Purification Refinery|Recycled Plastic Refinery|Recycled Rubber Refinery|Sloppy Alumina Refinery|Steamed Copper Sheet Refinery|Turbo Heavy Fuel Refinery|Wet Concrete Refinery|Cooling Device Blender|Diluted Fuel Blender|Distilled Silica Blender|Fertile Uranium Blender|Heat-Fused Frame Blender|Instant Scrap Blender|Nitro Rocket Fuel Blender|Turbo Blend Fuel Blender)$"
+   ]
+  }
+ ],
+ "subcategories": [
+  {
+   "name": "Foundations",
+   "cat": "General",
+   "any": [
+    "re:^(Leg|Floor Pillar|Pillar Middle|Pillar Bottom|Floor Truss|Floor Base|Yard Edge|Yard Corner)$"
+   ]
+  },
+  {
+   "name": "Walkways",
+   "cat": "General",
+   "any": [
+    "re:^(Walkway|Walkway Corner|Walkway Crossing|Walkway Ramp|Stairs)$"
+   ]
+  },
+  {
+   "name": "Lighting",
+   "cat": "General",
+   "any": [
+    "re:^(Lamp Post|Flood Light|Sign Tower)$"
+   ]
+  },
+  {
+   "name": "Smelting",
+   "cat": "Factory",
+   "any": [
+    "re:^(Iron Ingot Smelter|Copper Ingot Smelter|Caterium Ingot Smelter|Steel Ingot Foundry|Aluminum Ingot Foundry|Pure Aluminum Ingot Smelter|Basic Iron Ingot Foundry|Coke Steel Ingot Foundry|Compacted Steel Ingot Foundry|Copper Alloy Ingot Foundry|Fused Quartz Crystal Foundry|Iron Alloy Ingot Foundry|Molded Beam Foundry|Molded Steel Pipe Foundry|Solid Steel Ingot Foundry|Steel Cast Plate Foundry|Tempered Caterium Ingot Foundry|Tempered Copper Ingot Foundry)$"
+   ]
+  },
+  {
+   "name": "Constructors",
+   "cat": "Factory",
+   "any": [
+    "re:^(Iron Plate Constructor x1|Iron Plate Constructor x2|Iron Plate Constructor x3|Iron Plate Constructor x4|Iron Rod Constructor x1|Iron Rod Constructor x2|Iron Rod Constructor x3|Iron Rod Constructor x4|Wire Constructor x1|Wire Constructor x2|Wire Constructor x3|Wire Constructor x4|Copper Sheet Constructor x1|Copper Sheet Constructor x2|Copper Sheet Constructor x3|Copper Sheet Constructor x4|Concrete Constructor x1|Concrete Constructor x2|Concrete Constructor x3|Concrete Constructor x4|Screws Constructor|Cable Constructor|Steel Beam Constructor x1|Steel Beam Constructor x2|Steel Beam Constructor x3|Steel Beam Constructor x4|Steel Pipe Constructor x1|Steel Pipe Constructor x2|Steel Pipe Constructor x3|Steel Pipe Constructor x4|Quickwire Constructor x1|Quickwire Constructor x2|Quickwire Constructor x3|Quickwire Constructor x4|Empty Canister Constructor x1|Empty Canister Constructor x2|Empty Canister Constructor x3|Empty Canister Constructor x4|Quartz Crystal Constructor x1|Quartz Crystal Constructor x2|Quartz Crystal Constructor x3|Quartz Crystal Constructor x4|Silica Constructor x1|Silica Constructor x2|Silica Constructor x3|Silica Constructor x4|Aluminum Casing Constructor x1|Aluminum Casing Constructor x2|Aluminum Casing Constructor x3|Aluminum Casing Constructor x4|Empty Fluid Tank Constructor x1|Empty Fluid Tank Constructor x2|Empty Fluid Tank Constructor x3|Empty Fluid Tank Constructor x4|Reanimated SAM Constructor x1|Reanimated SAM Constructor x2|Reanimated SAM Constructor x3|Reanimated SAM Constructor x4|Ficsite Trigon Constructor x1|Ficsite Trigon Constructor x2|Ficsite Trigon Constructor x3|Ficsite Trigon Constructor x4|Copper Powder Constructor x1|Copper Powder Constructor x2|Aluminum Beam Constructor x1|Aluminum Beam Constructor x2|Aluminum Beam Constructor x3|Aluminum Beam Constructor x4|Aluminum Rod Constructor x1|Aluminum Rod Constructor x2|Aluminum Rod Constructor x3|Aluminum Rod Constructor x4|Biocoal Constructor x1|Biocoal Constructor x2|Biocoal Constructor x3|Biocoal Constructor x4|Cast Screws Constructor x1|Cast Screws Constructor x2|Cast Screws Constructor x3|Cast Screws Constructor x4|Caterium Wire Constructor x1|Caterium Wire Constructor x2|Caterium Wire Constructor x3|Caterium Wire Constructor x4|Charcoal Constructor x1|Charcoal Constructor x2|Charcoal Constructor x3|Charcoal Constructor x4|Iron Pipe Constructor x1|Iron Pipe Constructor x2|Iron Pipe Constructor x3|Iron Pipe Constructor x4|Iron Wire Constructor x1|Iron Wire Constructor x2|Iron Wire Constructor x3|Iron Wire Constructor x4|Steel Canister Constructor x1|Steel Canister Constructor x2|Steel Canister Constructor x3|Steel Canister Constructor x4|Steel Rod Constructor x1|Steel Rod Constructor x2|Steel Rod Constructor x3|Steel Rod Constructor x4|Steel Screws Constructor x1|Steel Screws Constructor x2|Steel Screws Constructor x3|Steel Screws Constructor x4)$"
+   ]
+  },
+  {
+   "name": "Assemblers",
+   "cat": "Factory",
+   "any": [
+    "re:^(Reinforced Plate Assembler|Rotor Assembler|Modular Frame Assembler|Smart Plating Assembler x1|Smart Plating Assembler x2|Encased Beam Assembler x1|Encased Beam Assembler x2|Stator Assembler x1|Stator Assembler x2|Motor Assembler x1|Motor Assembler x2|Versatile Framework Assembler x1|Versatile Framework Assembler x2|Automated Wiring Assembler x1|Automated Wiring Assembler x2|Circuit Board Assembler x1|Circuit Board Assembler x2|AI Limiter Assembler x1|AI Limiter Assembler x2|Alclad Aluminum Sheet Assembler x1|Alclad Aluminum Sheet Assembler x2|Assembly Director System Assembler x1|Assembly Director System Assembler x2|Heat Sink Assembler x1|Heat Sink Assembler x2|Electromagnetic Control Rod Assembler x1|Electromagnetic Control Rod Assembler x2|Magnetic Field Generator Assembler x1|Magnetic Field Generator Assembler x2|Pressure Conversion Cube Assembler x1|Pressure Conversion Cube Assembler x2|Encased Plutonium Cell Assembler x1|Encased Plutonium Cell Assembler x2|Black Powder Assembler x1|Black Powder Assembler x2|Compacted Coal Assembler x1|Compacted Coal Assembler x2|Adhered Iron Plate Assembler x1|Adhered Iron Plate Assembler x2|Alclad Casing Assembler x1|Alclad Casing Assembler x2|Automated Miner Assembler x1|Automated Miner Assembler x2|Bolted Frame Assembler x1|Bolted Frame Assembler x2|Bolted Iron Plate Assembler x1|Bolted Iron Plate Assembler x2|Caterium Circuit Board Assembler x1|Caterium Circuit Board Assembler x2|Cheap Silica Assembler x1|Cheap Silica Assembler x2|Coated Iron Canister Assembler x1|Coated Iron Canister Assembler x2|Coated Iron Plate Assembler x1|Coated Iron Plate Assembler x2|Copper Rotor Assembler x1|Copper Rotor Assembler x2|Crystal Computer Assembler x1|Crystal Computer Assembler x2|Electric Motor Assembler x1|Electric Motor Assembler x2|Electrode Circuit Board Assembler x1|Electrode Circuit Board Assembler x2|Electromagnetic Connection Rod Assembler x1|Electromagnetic Connection Rod Assembler x2|Encased Industrial Pipe Assembler x1|Encased Industrial Pipe Assembler x2|Fine Black Powder Assembler x1|Fine Black Powder Assembler x2|Fine Concrete Assembler x1|Fine Concrete Assembler x2|Fused Quickwire Assembler x1|Fused Quickwire Assembler x2|Fused Wire Assembler x1|Fused Wire Assembler x2|Heat Exchanger Assembler x1|Heat Exchanger Assembler x2|Insulated Cable Assembler x1|Insulated Cable Assembler x2|OC Supercomputer Assembler x1|OC Supercomputer Assembler x2|Plastic AI Limiter Assembler x1|Plastic AI Limiter Assembler x2|Plutonium Fuel Unit Assembler x1|Plutonium Fuel Unit Assembler x2|Quickwire Cable Assembler x1|Quickwire Cable Assembler x2|Quickwire Stator Assembler x1|Quickwire Stator Assembler x2|Rubber Concrete Assembler x1|Rubber Concrete Assembler x2|Silicon Circuit Board Assembler x1|Silicon Circuit Board Assembler x2|Steel Rotor Assembler x1|Steel Rotor Assembler x2|Steeled Frame Assembler x1|Steeled Frame Assembler x2|Stitched Iron Plate Assembler x1|Stitched Iron Plate Assembler x2|Rotor Assembler Mk\\.2)$"
+   ]
+  },
+  {
+   "name": "Manufacturers",
+   "cat": "Factory",
+   "any": [
+    "re:^(Computer Manufacturer|Heavy Modular Frame Manufacturer|Adaptive Control Unit Manufacturer|Modular Engine Manufacturer|Crystal Oscillator Manufacturer|High-Speed Connector Manufacturer|Radio Control Unit Manufacturer|Supercomputer Manufacturer|Turbo Motor Manufacturer|Thermal Propulsion Rocket Manufacturer|Uranium Fuel Rod Manufacturer|Plutonium Fuel Rod Manufacturer|SAM Fluctuator Manufacturer|Singularity Cell Manufacturer|Ballistic Warp Drive Manufacturer|Automated Speed Wiring Manufacturer|Caterium Computer Manufacturer|Classic Battery Manufacturer|Flexible Framework Manufacturer|Heavy Encased Frame Manufacturer|Heavy Flexible Frame Manufacturer|Infused Uranium Cell Manufacturer|Insulated Crystal Oscillator Manufacturer|Plastic Smart Plating Manufacturer|Radio Connection Unit Manufacturer|Radio Control System Manufacturer|Rigor Motor Manufacturer|Silicon High-Speed Connector Manufacturer|Super-State Computer Manufacturer|Turbo Electric Motor Manufacturer|Uranium Fuel Unit Manufacturer)$"
+   ]
+  },
+  {
+   "name": "Fluids",
+   "cat": "Factory",
+   "any": [
+    "re:^(Plastic Refinery|Rubber Refinery|Fuel Refinery|Residual Fuel Refinery|Petroleum Coke Refinery|Residual Plastic Refinery|Residual Rubber Refinery|Turbofuel Refinery|Alumina Solution Refinery|Aluminum Scrap Refinery|Sulfuric Acid Refinery|Battery Blender|Cooling System Blender|Fused Modular Frame Blender|Encased Uranium Cell Blender|Nitric Acid Blender|Non-Fissile Uranium Blender|Biochemical Sculptor Blender|Heavy Oil Residue Refinery|Polymer Resin Refinery|Coated Cable Refinery|Electrode Aluminum Scrap Refinery|Leached Caterium Ingot Refinery|Leached Copper Ingot Refinery|Leached Iron Ingot Refinery|Polyester Fabric Refinery|Pure Caterium Ingot Refinery|Pure Copper Ingot Refinery|Pure Iron Ingot Refinery|Pure Quartz Crystal Refinery|Quartz Purification Refinery|Recycled Plastic Refinery|Recycled Rubber Refinery|Sloppy Alumina Refinery|Steamed Copper Sheet Refinery|Turbo Heavy Fuel Refinery|Wet Concrete Refinery|Cooling Device Blender|Diluted Fuel Blender|Distilled Silica Blender|Fertile Uranium Blender|Heat-Fused Frame Blender|Instant Scrap Blender|Nitro Rocket Fuel Blender|Turbo Blend Fuel Blender)$"
+   ]
+  }
+ ],
+ "order": [
+  "General",
+  "Factory"
+ ],
+ "sub_order": {
+  "General": [
+   "Foundations",
+   "Walkways",
+   "Lighting"
+  ],
+  "Factory": [
+   "Smelting",
+   "Constructors",
+   "Assemblers",
+   "Manufacturers",
+   "Fluids"
+  ]
+ }
+}
