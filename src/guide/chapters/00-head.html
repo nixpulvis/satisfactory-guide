@@ -27,12 +27,13 @@
 .get{margin-top:22px;max-width:62ch}
 .sum .dl{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:8px;background:var(--dk);color:#fff;font-weight:600;font-size:18px;text-decoration:none}
 .sum .dl:hover,.sum .dl:focus-visible{text-decoration:underline;text-underline-offset:4px}
-.sum .get .sets{border:0}
+/* The menu floats over the page, so that nothing moves when it opens. */
+.sum .get .sets{border:0;position:relative}
 .sum .get .sets .dl{font-size:18px;padding:0 20px;gap:12px;cursor:pointer;list-style:none}
 .sum .sets .dl::-webkit-details-marker{display:none}
 .sum .sets .dl::after{content:"";width:9px;height:9px;border:solid;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
 .sum .sets[open] .dl::after{transform:translateY(2px) rotate(225deg)}
-.sets ul{list-style:none;margin:8px 0 0;padding:4px 20px;border-radius:8px;background:var(--dk);color:#fff}
+.sets ul{position:absolute;z-index:4;top:100%;left:0;width:min(440px,100%);list-style:none;margin:8px 0 0;padding:4px 20px;border-radius:8px;background:var(--dk);color:#fff;box-shadow:0 10px 40px #0008}
 .sum .sets li{font-size:16px;margin:0;padding:12px 0}
 .sets li+li{border-top:1px solid #43454f}
 .sets li a{font-weight:600;font-size:18px;text-underline-offset:4px}

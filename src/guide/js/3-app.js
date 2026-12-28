@@ -117,6 +117,18 @@ pressed("blueprints-decks", (d) => {
   state.view = d.v;
   drawBlueprint();
 });
+// The menu of downloads closes after a choice, with a click outside of it, and with Escape.
+{
+  const menu = document.querySelector("#summary .sets");
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".sets summary")) menu.open = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !menu.open) return;
+    if (menu.contains(document.activeElement)) menu.querySelector("summary").focus();
+    menu.open = false;
+  });
+}
 // The power poles or the chained power, for all models of the guide. The cards have the description to save.
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-w]");

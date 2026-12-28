@@ -61,9 +61,17 @@ await Promise.all([
     check("guide: the Tab key in the chapter bar does not move the page", await page.evaluate((y) => scrollY === y && document.activeElement.hash === "#lanes", top));
     // Copies in a row, up to the fastest belt.
     // The test has no server, and without one the browser can't save a file. Thus it opens the file that the link names.
+    const height = () => page.evaluate(() => document.documentElement.scrollHeight),
+      closed = await height();
     await page.locator("#summary .sets summary").click();
+    check("guide: the page does not move when the menu opens", (await height()) === closed);
     const sets = page.locator("#summary .sets a");
     check("guide: the menu has each set of blueprints", (await sets.allInnerTexts()).join() === "Base,Chained power" && (await sets.last().isVisible()));
+    await page.keyboard.press("Escape");
+    check("guide: Escape closes the menu", !(await sets.last().isVisible()));
+    await page.locator("#summary .sets summary").click();
+    await page.locator("#summary h1").click();
+    check("guide: a click outside closes the menu", !(await sets.last().isVisible()));
     const unzip = async (link) => Object.entries(unzipSync(fs.readFileSync(path.join(ROOT, "dist", await link.getAttribute("href"))))),
       files = await unzip(sets.first()),
       other = await unzip(sets.last()),
