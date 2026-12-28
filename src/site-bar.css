@@ -20,3 +20,13 @@
 .site-bar a[aria-current] {
   color: var(--or);
 }
+/* On a phone, the three names stay on one line. */
+@media (max-width: 400px) {
+  .site-bar {
+    gap: 2px;
+    padding: 0 11px;
+  }
+  .site-bar a {
+    padding: 0 5px;
+  }
+}
