@@ -798,7 +798,7 @@ if (
         far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]),
         E = T.flatMap((p) => [p[0], p.at(-1)]),
         free = E.filter((e, i) => !E.some((q, j) => i !== j && far(e, q) < 0.06) && !W.O.some((q) => far(e, q) < 0.06)),
-        want = { roundabout: 4, round3: 3, turnaround: 2, crossroads: 4, entrance: 3 }[k] || b.tubes || 2;
+        want = { roundabout: 4, round3: 3, turnaround: 1, crossroads: 4, entrance: 3 }[k] || b.tubes || 2;
       if (free.length !== want)
         say(
           "TUBE NOT JOINED",

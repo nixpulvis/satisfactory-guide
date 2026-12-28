@@ -119,6 +119,7 @@ const FOLDERS = [
         crossing: ["Railway", "Two double tracks that cross."],
         hub4: ["Hypertube Junction", "Joins four tubes inside a roundabout."],
         hub3: ["Hypertube Junction", "Joins three tubes inside a roundabout."],
+        tubeloop: ["Hypertube Junction", "Turns the tube around at the end of a line."],
       },
       Elevation: {
         flat: ["Railway", "The top of a pillar, for level track."],

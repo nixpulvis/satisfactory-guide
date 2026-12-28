@@ -280,7 +280,8 @@ The names of the sources are in brackets. The files are those of the public modd
 
 ### The hypertube on a railway
 - Each double track piece carries a hypertube, also the raised tops and the junctions. The owner wants the same rules as for the other hypertubes: one tube in both directions, and no tube longer than 100 m.
-- Each line ends at an End Stop. Do not let a tube end in the air. At a turnaround, the tube goes over the ring and the End Stop is outside it, so that nobody crosses the tracks.
+- Do not let a tube end in the air. A line of hypertubes ends at an End Stop. At a turnaround, the tube turns around too, and does not end (the owner, 2026-12-28): the Tube Loop inside the ring has one hypertube junction, and its two other openings are the two ends of one loop. To get out there, use a Tube Exit before the turnaround.
+- A junction sends a person to the left if nobody chose a different way, and it remembers the way for each opening. (wiki) At a Tube Loop, left leads into the loop and then back to the line.
 - The tube is 9.3 m above the track, in the middle. An engine is 6 m high. One post stands between the two tracks.
 - A hypertube junction has three openings, 120 degrees apart. Thus four ways need two junctions.
 - A tube reaches 100 m from support to support.
@@ -352,6 +353,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - The Sign Tower and the Flood Light: if the walls stand on the pillar, and if the billboards and the flood light attach to the walls.
 - The HUB on the Hub Floor: if it fits on the dark part, and which way its door is. (The MAM, the Equipment Workshop and the AWESOME Shop can be in a blueprint: the owner has one with them.)
 - The posts between the two tracks, and the tubes above the trains.
+- The Tube Loop: if the four pieces of the loop bend smoothly, if the junction leads back to the line by itself, and what the Hypertube Stations mod does with a loop.
 - The walkway of a port above the trains. The floor is 9 m up, and the bottom of the floor is 7 m above the track.
 - The spacers for raised track, and the bend of the track between two tops.
 - The direction of a Regulator when its blueprint is rotated.

@@ -90,7 +90,7 @@ const CHAPTERS = {
         ["Single blueprints", ["straight", "curve", "switch"]],
       ],
       Junctions: [
-        ["Blueprints", ["quarter", "qone", "qring", "crossing", "hub4", "hub3"]],
+        ["Blueprints", ["quarter", "qone", "qring", "crossing", "hub4", "hub3", "tubeloop"]],
         ["Designs", ["roundabout", "round3", "turnaround", "crossroads"]],
       ],
     },
