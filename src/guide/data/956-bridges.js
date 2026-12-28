@@ -164,7 +164,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
             [8, 1, z],
           ],
         ]),
-        ...belt.flatMap((z) => [on(LEG, b(0, 3, z)), ["riser", 4, z, ...(d > 0 ? [LEG + 1.6, 1.6] : [1.6, LEG + 1.6])], b(5, 8, z)]),
+        ...belt.flatMap((z) => [on(LEG, b(0, 3, z)), ["riser", 4, z, ...(d > 0 ? [LEG + 2.6, 1.6] : [1.6, LEG + 2.6])], b(5, 8, z)]),
         ...pole(c, 4, LEG + 4.5, 0.5),
       ];
     },

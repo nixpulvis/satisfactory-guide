@@ -335,8 +335,11 @@ function wires(poles, machines, fail) {
   return list;
 }
 
-/** What is wrong with the connections of a blueprint. Both ends of each one must be at the same place and face each other. */
-export function problemsOf({ buildings, designer }) {
+/**
+ * What is wrong with the connections of a blueprint. Both ends of each one must be at the same place and face each other. corner is for a piece
+ * that a belt or a pipe can leave at each of its four sides, and not only at the two along x.
+ */
+export function problemsOf({ buildings, designer }, { corner = false } = {}) {
   const byId = new Map(buildings.map((b) => [b.id, b])),
     found = [],
     side = designer[0] * (TILE / 2),
@@ -380,11 +383,12 @@ export function problemsOf({ buildings, designer }) {
         found.push(`${b.id} ${name} is not at ${to.join(" ")}: ${way.map((v) => +v.toFixed(2))}`);
       if (dot(one.way, two.way) > -0.999) found.push(`${b.id} ${name} does not face ${to.join(" ")}`);
     }
-    // A belt or a pipe is only open at the side of the blueprint.
-    if (b.path || b.top)
+    // A belt or a pipe is only open at the side of the blueprint. A hypertube ends at its supports.
+    if ((b.path || b.top) && b.type !== "PipeHyper")
       for (const name of (b.path && /Pipe/.test(b.type) ? ["PipelineConnection0", "PipelineConnection1"] : ["ConveyorAny0", "ConveyorAny1"]).filter((n) => !names.includes(n))) {
-        const x = at(b, name).at[0];
-        if (Math.abs((x + side) % TILE) > NEAR || Math.abs(x) > side + NEAR) found.push(`${b.id} ${name} is open`);
+        const { at: place, way } = at(b, name),
+          atSide = (v) => Math.abs((v + side) % TILE) < NEAR && Math.abs(v) < side + NEAR;
+        if (!atSide(place[corner && Math.abs(way[2]) > 0.9 ? 2 : 0])) found.push(`${b.id} ${name} is open`);
       }
   }
   for (const { id, position } of buildings) if (Math.max(Math.abs(position[0]), Math.abs(position[2])) > side) found.push(`${id} is outside the designer`);

@@ -1674,6 +1674,28 @@ for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
   });
   clashes({ belts: two }).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
 }
+// The files of the Utility Bridges: all is joined inside, and nothing stands in something else. Each belt starts and ends in a lane at the edge of its piece, 1 m above
+// the floor of a deck or of the ground, thus two pieces always meet.
+for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utility Bridge/.test(f.name))) {
+  const { buildings, designer } = readBlueprint(name, sbp.slice().buffer),
+    n = +name.match(/ x(\d)/)[1],
+    lines = linesIn(buildings),
+    wrong = problemsOf({ designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) }, { corner: true }),
+    free = buildings.flatMap((b) =>
+      b.type.startsWith("ConveyorBelt") ? [0, 1].flatMap((i) => (b.ends?.some((e) => e.to && e.name === "ConveyorAny" + i) ? [] : [placed(b, b.path.at(-i))])) : [],
+    ),
+    lane = (v) => ((v % 8) + 8) % 8,
+    ups = new Set([2, 2 + (/Slope/.test(name) ? 8 : /Entry|Exit/.test(name) ? 16 : 0)]);
+  if (wrong.length) say("NOT RIGHT IN THE GAME", name, wrong.join("; "));
+  clashes(lines).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
+  if (free.length !== 2 * n) say("A BRIDGE HAS THE WRONG NUMBER OF ENDS", name, free.length);
+  for (const [x, y, z] of free) {
+    const at = [x, z].map(lane).filter((v) => Math.min(v, 8 - v) > 0.01);
+    if (at.length !== 1 || !X.deckLanes(n, 0).some((l) => Math.abs(l - at[0]) < 0.01)) say("NOT IN A LANE", name, x, z);
+    if (![...ups].some((v) => Math.abs(v - y) < 0.01)) say("NOT AT THE HEIGHT OF A DECK", name, y);
+  }
+  if (!buildings.some((b) => b.type === "PipeHyper") || buildings.filter((b) => b.type === "PipeHyperSupport").length !== 2) say("NO HYPERTUBE", name);
+}
 // With chained power, a blueprint is the same but for its poles, and one line goes through all of its machines, with a free connection at both ends.
 for (const f of GAME_FILES.filter((q) => q.dir === CHAINED)) {
   const read = ({ name, sbp }) => readBlueprint(name, sbp.slice().buffer).buildings,

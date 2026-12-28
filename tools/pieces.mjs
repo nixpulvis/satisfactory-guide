@@ -1,32 +1,17 @@
-// The blueprints of the General part as files for the game: foundations, walkways and lights. The Belt Elevators are here too. Each one is a list of buildings, because
-// nothing here depends on a recipe. The places are the same as in the model of the guide: 0 is a corner of the piece, on the ground.
+// The blueprints that are not for a recipe, as files for the game. Those of the General part and the Belt Elevators are lists of buildings here. All others come from
+// the parts of their model (from-model.mjs). The places are the same as in the model of the guide: 0 is a corner of the piece, on the ground.
 // The directions and the origins of the buildings are measured in a save of the owner.
 import { iconOf, roundedSpline } from "satisfactory-blueprint-viewer/blueprint";
 import { FLOOR } from "../src/guide/data/91-storage.js";
 import { ELEVATOR } from "../src/guide/data/958-elevator.js";
 import { PIECES, versionsOf } from "../src/guide/data/98-chapters.js";
 import { saveAs } from "../src/guide/data/93-folders.js";
+import { flip } from "../src/guide/data/9-trains.js";
+import { along, both, buildingsOf, join, minus, quarter, size } from "./from-model.mjs";
 
 const TILE = 8,
   WALL = 1, // The game puts what is on a wall 0.5 m from its middle.
-  range = (n, from = 0, step = 1) => Array.from({ length: n }, (_, i) => from + i * step),
-  size = (v) => Math.hypot(...v),
-  /** Turns around the vertical axis by quarters: one turn takes the front of a building from +z to +x. */
-  quarter = (n) => [0, Math.sin((n * Math.PI) / 4), 0, Math.cos((n * Math.PI) / 4)],
-  /** The turn that takes +x to a direction. A beam goes along its x. */
-  along = ([x, y, z]) => {
-    const length = size([x, y, z]),
-      half = [length + x, y, z],
-      k = size([half[0], z, y]);
-    return k < 1e-6 ? [0, 1, 0, 0] : [0, -z / k, y / k, half[0] / k];
-  },
-  /** Two turns, first b and then a. */
-  both = ([ax, ay, az, aw], [bx, by, bz, bw]) => [
-    aw * bx + ax * bw + ay * bz - az * by,
-    aw * by - ax * bz + ay * bw + az * bx,
-    aw * bz + ax * by - ay * bx + az * bw,
-    aw * bw - ax * bx - ay * by - az * bz,
-  ];
+  range = (n, from = 0, step = 1) => Array.from({ length: n }, (_, i) => from + i * step);
 
 /** What a piece can add. Each one takes the place of the building in the piece. */
 function builder() {
@@ -37,7 +22,7 @@ function builder() {
       return b;
     },
     beam = (from, to, type = "Beam_Painted") => {
-      const way = to.map((v, i) => v - from[i]);
+      const way = minus(to, from);
       return add(type, from, along(way), { length: +size(way).toFixed(4) });
     };
   return {
@@ -245,11 +230,6 @@ const GENERAL = {
   },
 };
 
-/** Joins an end of a belt or a lift to an end of another one. */
-function join(a, end, b, otherEnd) {
-  a.ends.push({ name: end, pipe: false, to: [b.id, otherEnd] });
-  b.ends.push({ name: otherEnd, pipe: false, to: [a.id, end] });
-}
 /** The Belt Elevator for n belts. The model (958-elevator.js) says why it has this form. All belts are Mk.1, as in the factory blueprints. */
 const elevator = (n) => ({
   icon: "ConveyorLiftMk1",
@@ -275,21 +255,44 @@ const elevator = (n) => ({
     }
   },
 });
-const ALL = [...Object.entries(GENERAL).map(([key, how]) => [PIECES[key], how]), ...versionsOf(PIECES.elevator).map((piece) => [piece, elevator(...piece.version)])];
 
-/** The blueprints of the General part: for each one its piece, its folder, and the blueprint. */
+/**
+ * The pieces that have a file from their model. A Utility Bridge has a file with 1, 2 and 3 belts. The card in the guide has many more versions of it, and a menu with
+ * a file for each of them would be too long.
+ */
+const BRIDGES = ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit"],
+  MODELS = BRIDGES.flatMap((key) => [1, 2, 3].map((belts) => PIECES[key].make(belts)));
+
+/** A file for each piece, and for both sides of a piece that a player can't flip. */
+const sidesOf = (piece) => (piece.flip ? [["Right", piece], ["Left", flip(piece)]] : [[undefined, piece]]); // prettier-ignore
+const ALL = [
+  ...[...Object.entries(GENERAL).map(([key, how]) => [PIECES[key], how]), ...versionsOf(PIECES.elevator).map((piece) => [piece, elevator(...piece.version)])].map(
+    ([piece, { icon, build }]) => {
+      const b = builder();
+      build(b);
+      return { piece, icon, buildings: b.buildings };
+    },
+  ),
+  ...MODELS.flatMap((piece) => sidesOf(piece).map(([side, { p }]) => ({ piece, side, buildings: buildingsOf(p, (key) => PIECES[key]) }))),
+];
+
+/** The numbers of the icons that the cards name. */
+const ICONS = { "Hypertube Support": "PipeHyperSupport", "Conveyor Lift": "ConveyorLiftMk1" };
+
+/** The blueprints that are not for a recipe: for each one its piece, its folder, and the blueprint. */
 export const generalBlueprints = () =>
-  ALL.map(([piece, { icon, build }]) => {
-    const { name, text, code, folder } = saveAs(piece),
-      b = builder();
-    build(b);
-    // The middle of the designer is at 0. A move by whole tiles keeps the floors on its grid.
-    const [w, l] = piece.size.match(/\d+/g).map(Number),
-      move = [w, l].map((v) => (v > TILE ? -TILE : 0));
-    for (const q of b.buildings) q.position = [q.position[0] + move[0], q.position[1], q.position[2] + move[1]];
+  ALL.map(({ piece, side, icon, buildings }) => {
+    const { name, text, code, folder, icon: iconName } = saveAs(piece, side),
+      [w, l, h] = piece.size.match(/\d+/g).map(Number),
+      designer = [4, 5].find((n) => Math.max(w, l) <= n * TILE),
+      type = icon ?? ICONS[iconName],
+      // The middle of the designer is at 0. The floors stay on its grid.
+      move = [w, l].map((v) => TILE * (Math.ceil((designer - Math.ceil(v / TILE)) / 2) - designer / 2));
+    if (!designer || !type || h > 40) throw new Error(`${name} has no designer or no icon: ${iconName}`);
+    for (const q of buildings) q.position = [q.position[0] + move[0], q.position[1], q.position[2] + move[1]];
     return {
       piece,
       folder,
-      blueprint: { name, description: text.join("\n"), color: code, icon: iconOf(`Build_${icon}`), designer: [4, 4, 4], cost: [], buildings: b.buildings, gameBuild: 0 },
+      blueprint: { name, description: text.join("\n"), color: code, icon: iconOf(`Build_${type}`), designer: [designer, designer, designer], cost: [], buildings, gameBuild: 0 },
     };
   });
