@@ -14,14 +14,16 @@ import { pip } from "./8-power.js";
 const LANE = [2, 4, 6],
   DECKUP = 4,
   TYPES = { Full: "Utility Bridge", Two: "Two-Way Utility Bridge", Belts: "Belt Deck", Pipes: "Pipe Deck", Fluids: "Utility Bridge" };
-// The belts have the first lanes, as in an aisle and at a balancer, and the pipes next to them have the last ones.
-// Pipes alone have the same places from both sides, because the exit of a Pipe Deck is its entry too if you turn it by half: one is in the middle, and two are at the sides.
+// Belts and pipes have the same places (the owner, 2026-12-28): one is in the middle, two are at the sides, and three fill the deck. Thus a deck is the same from both sides, and a piece can be turned by half.
+// On a deck with both, the belts have the first lanes and the pipes have the last ones.
 // left is for a corner to the left, which is made as the reflection of one to the right: its lanes are in the reverse order, thus they are correct after the reflection.
-const PIPED = { 0: [], 1: [4], 2: [2, 6], 3: LANE },
+const PLACES = [[], [4], [2, 6], LANE],
   lanesOf = ({ belts, pipes, left }) => {
     const side = (l) => (left ? l.map((z) => 8 - z) : l);
-    return { belt: side(LANE.slice(0, belts)), pipe: side(belts ? LANE.slice(3 - pipes) : PIPED[pipes]) };
+    return belts && pipes ? { belt: side(LANE.slice(0, belts)), pipe: side(LANE.slice(3 - pipes)) } : { belt: side(PLACES[belts]), pipe: side(PLACES[pipes]) };
   };
+// The lanes of the belts and then of the pipes, for the designs.
+const deckLanes = (belts, pipes) => Object.values(lanesOf({ belts, pipes })).flat();
 let BRIDGE, bridgeChain, bridgeEnd;
 {
   const SHOP = "From the AWESOME Shop",
@@ -498,8 +500,8 @@ let BRIDGE, bridgeChain, bridgeEnd;
           0,
           [
             [x + 8, 40],
-            [x + 8, 40 + LANE[i]],
-            [X, 40 + LANE[i]],
+            [x + 8, 40 + deckLanes(N, 0)[i]],
+            [X, 40 + deckLanes(N, 0)[i]],
           ],
           TOP,
         ]),
@@ -615,15 +617,11 @@ let BRIDGE, bridgeChain, bridgeEnd;
         ? `The three run 2 m apart, right up to both edges.${belts && pipes ? " The belts are on one side, and the pipes on the other." : ""}`
         : belts && pipes
           ? "The belt runs on one side of the deck, and the pipe on the other."
-          : pipes > 1
+          : belts + pipes > 1
             ? "The two run at the sides, 4 m apart."
-            : pipes
-              ? "The pipe runs down the middle."
-              : belts > 1
-                ? "The two run 2 m apart, on one side of the deck."
-                : belts
-                  ? "The belt runs on one side of the deck, so there's room to walk."
-                  : "The deck is free, so you can walk on it.",
+            : belts + pipes
+              ? `The ${belts ? "belt" : "pipe"} runs down the middle.`
+              : "The deck is free, so you can walk on it.",
     where = (c) =>
       c.tube
         ? "Goes on a Leg, or on top of a Belt Deck."
@@ -788,8 +786,5 @@ let BRIDGE, bridgeChain, bridgeEnd;
   GENERAL.longbridge = longBridge(4, "Belt Deck", "Nothing");
   GENERAL.farmine = farMine(3);
 }
-
-// The lanes of a deck: first the belts, then the pipes.
-const deckLanes = (belts, pipes) => Object.values(lanesOf({ belts, pipes })).flat();
 
 export { LANE, TYPES, BRIDGE, bridgeChain, deckLanes };

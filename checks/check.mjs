@@ -1391,7 +1391,9 @@ for (const [k, b] of Object.entries(X.PIECES))
       if (u[1] < 0 || u[2] > 7 || u[3] < 0 || u[4] > long || u[5] < 0 || u[6] > wide) say("THE BALANCER IS TOO LARGE", id, u);
       boxes.slice(i + 1).forEach((v) => u[0] !== v[0] && hit(u, v) && say("THE BALANCER TOUCHES ITSELF", id, u, v));
     });
-    if (![...side.In, ...side.Out].every((z) => [2, 4, 6, 10].includes(z)) || side.In.length !== n || side.Out.length !== m) say("A BELT IS IN A DIFFERENT LANE", id, side);
+    // The lanes are those of a deck, and of a second deck beside it for a fourth belt.
+    const lanes = (k) => [...X.deckLanes(Math.min(k, 3), 0), ...(k > 3 ? [12] : [])].join();
+    if (side.In.join() !== lanes(n) || side.Out.join() !== lanes(m)) say("A BELT IS IN A DIFFERENT LANE", id, side);
     // Each set of full Ins that the Outs can take.
     for (let set = 1; set < 2 ** n; set++) {
       const on = Array.from({ length: n }, (_, i) => +!!(set & (2 ** i))),

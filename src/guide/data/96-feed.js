@@ -5,7 +5,7 @@ import { tiles } from "./7-hypertubes.js";
 import { blueprintName } from "./93-folders.js";
 import { itemOf } from "./35-alternates.js";
 import { TOP } from "./9-trains.js";
-import { LANE, BRIDGE } from "./956-bridges.js";
+import { BRIDGE, deckLanes } from "./956-bridges.js";
 
 // This file is after 93-folders.js, because it uses the names of the factory blueprints.
 // A factory that sends its extra parts to the storage: a small design from 5-designs.js, a deck, and a storage hub with one floor.
@@ -92,9 +92,9 @@ import { LANE, BRIDGE } from "./956-bridges.js";
       // Up to the deck, over it, and down to the start of the storage hub.
       ["riser", BR - 5, tz, 12.6, FLOOR + 2.6],
       ["use", [belt(0, TOP, [BR - 4, tz], [BR, tz])], 0, FLOOR, 0],
-      ["use", "leg", BR, 0, tz - LANE[0]],
-      ["use", "leg", BR + 24, 0, tz - LANE[0]],
-      ["use", BRIDGE("straight", "Belts", 1).list, BR, FLOOR, tz - LANE[0]],
+      ["use", "leg", BR, 0, tz - deckLanes(1, 0)[0]],
+      ["use", "leg", BR + 24, 0, tz - deckLanes(1, 0)[0]],
+      ["use", BRIDGE("straight", "Belts", 1).list, BR, FLOOR, tz - deckLanes(1, 0)[0]],
       ["use", [belt(0, TOP, [BR + 32, tz], [BR + 34, tz])], 0, FLOOR, 0],
       ["riser", BR + 35, tz, 1.6, FLOOR + 2.6],
       belt(0, TOP, [BR + 36, tz], [BX, tz]),

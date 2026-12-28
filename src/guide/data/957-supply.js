@@ -47,8 +47,8 @@ const SUPPLY = (() => {
       outs = items.length - ins,
       out = outs > ins,
       type = items.length ? (ins && outs ? "Two" : main ? "Full" : "Belts") : main ? "Fluids" : "Pipes",
-      // Three belts are the same from both sides, thus the pieces can be turned around. Without that, the belts that go out are the ones that run back.
-      turned = out && items.length > 2,
+      // A deck with only belts is the same from both sides, thus the pieces can be turned around. With a pipe beside them, the belts that go out are the ones that run back.
+      turned = out && items.length === cars.length,
       load = {
         belts: items.length,
         pipes: cars.length - items.length,
