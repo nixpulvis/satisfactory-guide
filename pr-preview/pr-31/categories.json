@@ -22,7 +22,7 @@
   {
    "name": "Transport",
    "any": [
-    "re:^(Utility Bridge x1|Utility Bridge x2|Utility Bridge x3|Short Utility Bridge x1|Short Utility Bridge x2|Short Utility Bridge x3|Utility Bridge Slope Up x1|Utility Bridge Slope Up x2|Utility Bridge Slope Up x3|Utility Bridge Slope Down x1|Utility Bridge Slope Down x2|Utility Bridge Slope Down x3|Utility Bridge Corner x1 Right|Utility Bridge Corner x1 Left|Utility Bridge Corner x2 Right|Utility Bridge Corner x2 Left|Utility Bridge Corner x3 Right|Utility Bridge Corner x3 Left)$"
+    "re:^(Utility Bridge x1|Utility Bridge x2|Utility Bridge x3|Short Utility Bridge x1|Short Utility Bridge x2|Short Utility Bridge x3|Utility Bridge Slope Up x1|Utility Bridge Slope Up x2|Utility Bridge Slope Up x3|Utility Bridge Slope Down x1|Utility Bridge Slope Down x2|Utility Bridge Slope Down x3|Utility Bridge Corner x1 Right|Utility Bridge Corner x1 Left|Utility Bridge Corner x2 Right|Utility Bridge Corner x2 Left|Utility Bridge Corner x3 Right|Utility Bridge Corner x3 Left|Utility Bridge Entry x1|Utility Bridge Entry x2|Utility Bridge Entry x3|Utility Bridge Exit x1|Utility Bridge Exit x2|Utility Bridge Exit x3)$"
    ]
   }
  ],
@@ -94,7 +94,7 @@
    "name": "Utility Bridges",
    "cat": "Transport",
    "any": [
-    "re:^(Utility Bridge x1|Utility Bridge x2|Utility Bridge x3|Short Utility Bridge x1|Short Utility Bridge x2|Short Utility Bridge x3|Utility Bridge Slope Up x1|Utility Bridge Slope Up x2|Utility Bridge Slope Up x3|Utility Bridge Slope Down x1|Utility Bridge Slope Down x2|Utility Bridge Slope Down x3|Utility Bridge Corner x1 Right|Utility Bridge Corner x1 Left|Utility Bridge Corner x2 Right|Utility Bridge Corner x2 Left|Utility Bridge Corner x3 Right|Utility Bridge Corner x3 Left)$"
+    "re:^(Utility Bridge x1|Utility Bridge x2|Utility Bridge x3|Short Utility Bridge x1|Short Utility Bridge x2|Short Utility Bridge x3|Utility Bridge Slope Up x1|Utility Bridge Slope Up x2|Utility Bridge Slope Up x3|Utility Bridge Slope Down x1|Utility Bridge Slope Down x2|Utility Bridge Slope Down x3|Utility Bridge Corner x1 Right|Utility Bridge Corner x1 Left|Utility Bridge Corner x2 Right|Utility Bridge Corner x2 Left|Utility Bridge Corner x3 Right|Utility Bridge Corner x3 Left|Utility Bridge Entry x1|Utility Bridge Entry x2|Utility Bridge Entry x3|Utility Bridge Exit x1|Utility Bridge Exit x2|Utility Bridge Exit x3)$"
    ]
   }
  ],
