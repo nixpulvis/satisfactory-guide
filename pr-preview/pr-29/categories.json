@@ -1,0 +1,107 @@
+{
+ "categories": [
+  {
+   "name": "General",
+   "any": [
+    "re:^(Leg|Floor Pillar|Pillar Middle|Pillar Bottom|Floor Truss|Floor Base|Yard Edge|Yard Corner)$",
+    "re:^(Walkway|Walkway Corner|Walkway Crossing|Walkway Ramp|Stairs)$",
+    "re:^(Lamp Post|Flood Light|Sign Tower)$"
+   ]
+  },
+  {
+   "name": "Factory",
+   "any": [
+    "re:^(Smelter|Foundry)$",
+    "re:^(Constructor x1|Constructor x2|Constructor x3|Constructor x4|Screw and Cable Constructor)$",
+    "re:^(Plate and Rotor Assembler|Modular Frame Assembler|Assembler x1|Assembler x2|Rotor Assembler Mk\\.2)$",
+    "re:^(Manufacturer)$",
+    "re:^(Refinery|Belt and Pipe Refinery|Blender)$",
+    "re:^(Belt Elevator x1|Belt Elevator x2|Belt Elevator x3)$"
+   ]
+  }
+ ],
+ "subcategories": [
+  {
+   "name": "Foundations",
+   "cat": "General",
+   "any": [
+    "re:^(Leg|Floor Pillar|Pillar Middle|Pillar Bottom|Floor Truss|Floor Base|Yard Edge|Yard Corner)$"
+   ]
+  },
+  {
+   "name": "Walkways",
+   "cat": "General",
+   "any": [
+    "re:^(Walkway|Walkway Corner|Walkway Crossing|Walkway Ramp|Stairs)$"
+   ]
+  },
+  {
+   "name": "Lighting",
+   "cat": "General",
+   "any": [
+    "re:^(Lamp Post|Flood Light|Sign Tower)$"
+   ]
+  },
+  {
+   "name": "Smelting",
+   "cat": "Factory",
+   "any": [
+    "re:^(Smelter|Foundry)$"
+   ]
+  },
+  {
+   "name": "Constructors",
+   "cat": "Factory",
+   "any": [
+    "re:^(Constructor x1|Constructor x2|Constructor x3|Constructor x4|Screw and Cable Constructor)$"
+   ]
+  },
+  {
+   "name": "Assemblers",
+   "cat": "Factory",
+   "any": [
+    "re:^(Plate and Rotor Assembler|Modular Frame Assembler|Assembler x1|Assembler x2|Rotor Assembler Mk\\.2)$"
+   ]
+  },
+  {
+   "name": "Manufacturers",
+   "cat": "Factory",
+   "any": [
+    "re:^(Manufacturer)$"
+   ]
+  },
+  {
+   "name": "Fluids",
+   "cat": "Factory",
+   "any": [
+    "re:^(Refinery|Belt and Pipe Refinery|Blender)$"
+   ]
+  },
+  {
+   "name": "Logistics",
+   "cat": "Factory",
+   "any": [
+    "re:^(Belt Elevator x1|Belt Elevator x2|Belt Elevator x3)$"
+   ]
+  }
+ ],
+ "order": [
+  "General",
+  "Factory"
+ ],
+ "sub_order": {
+  "General": [
+   "Foundations",
+   "Walkways",
+   "Lighting"
+  ],
+  "Factory": [
+   "Smelting",
+   "Constructors",
+   "Assemblers",
+   "Manufacturers",
+   "Fluids",
+   "Logistics"
+  ]
+ }
+}
