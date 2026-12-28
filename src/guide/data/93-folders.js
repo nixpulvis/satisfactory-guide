@@ -5,7 +5,7 @@ import VERSIONS from "./versions.json" with { type: "json" };
 // How to save each blueprint in the game: its folder, name, description, icon and color. The cards and the Folders chapter use this.
 // [category, icon color, color code, { subcategory: blueprints }]. The categories are the parts of the guide.
 // A list has keys of BLUEPRINTS. The name and the description come from the layout, and the icon is its machine.
-// In the other ones, each blueprint has [icon, what it does]. The key is the key of the piece, and the name is n of the piece. check.js finds a blueprint that is not here.
+// In the other ones, each blueprint has [icon, what it does], and {n} is the number of belts or pipes, such as "2 belts". The key is the key of the piece, and the name is n of the piece. check.js finds a blueprint that is not here.
 const FOLDERS = [
   [
     "General",
@@ -52,7 +52,6 @@ const FOLDERS = [
         bsplit: ["Conveyor Splitter", "Takes items off the belt of a rack, on either side."],
         bmerge: ["Conveyor Merger", "Puts items onto the belt of a rack, on either side."],
         bturn: ["Conveyor Belt", "Takes the belt of a rack around a corner."],
-        bridge: ["Conveyor Belt", "Takes the belt of a rack over a gap, 32 m."],
         spill: ["Smart Splitter", "Feeds the next row first and sends the rest to storage."],
         sink: ["AWESOME Sink", "Sits in a belt line and sinks what backs up."],
       },
@@ -89,41 +88,14 @@ const FOLDERS = [
         endstop: ["Hypertube Entrance", "A stop at the end of a line, with stairs down."],
         deck: ["Modern Railing", "Makes a stop wider."],
       },
-      Skyways: {
-        skyway: ["Hypertube Support", "Carries 3 belts, a hypertube and power over 32 m."],
-        skyshort: ["Hypertube Support", "Carries 3 belts, a hypertube and power over 8 m, for gaps and corners."],
-        skyup: ["Hypertube Support", "Goes up 8 m."],
-        skydown: ["Hypertube Support", "Goes down 8 m."],
-        skycorner: ["Hypertube Support", "Turns by 90°."],
-        skyentry: ["Conveyor Lift", "Takes 3 belts from the ground up to the deck."],
-        skyexit: ["Conveyor Lift", "Takes 3 belts from the deck down to the ground."],
-        skyentry2: ["Conveyor Lift", "Takes 6 belts up to a Skyway on top of a Belt Deck."],
-        skyexit2: ["Conveyor Lift", "Takes 6 belts down from a Skyway on top of a Belt Deck."],
-      },
-      "Two-Way Skyways": {
-        twsky: ["Hypertube Support", "Carries 2 belts one way and 1 back, a hypertube and power over 32 m."],
-        twshort: ["Hypertube Support", "Carries 2 belts one way and 1 back, a hypertube and power over 8 m, for gaps and corners."],
-        twup: ["Hypertube Support", "Goes up 8 m the way the outer belts run."],
-        twdown: ["Hypertube Support", "Goes down 8 m the way the outer belts run."],
-        twcorner: ["Hypertube Support", "Turns by 90°."],
-        twentry: ["Conveyor Lift", "Takes 2 belts up to the deck and 1 down."],
-        twexit: ["Conveyor Lift", "Takes 2 belts down from the deck and 1 up."],
-      },
-      "Belt Decks": {
-        bdeck: ["Conveyor Belt", "Carries 3 belts over 32 m."],
-        bdshort: ["Conveyor Belt", "Carries 3 belts over 8 m, for gaps and corners."],
-        bdup: ["Conveyor Belt", "Goes up 8 m."],
-        bddown: ["Conveyor Belt", "Goes down 8 m."],
-        bdcorner: ["Conveyor Belt", "Turns by 90°."],
-        bdentry: ["Conveyor Lift", "Takes 3 belts from the ground up to the deck."],
-        bdexit: ["Conveyor Lift", "Takes 3 belts from the deck down to the ground."],
-      },
-      "Pipe Decks": {
-        pdeck: ["Pipeline", "Carries 3 pipes over 32 m."],
-        pdshort: ["Pipeline", "Carries 3 pipes over 8 m, for gaps and corners."],
-        pdup: ["Pipeline", "Goes up 8 m."],
-        pdcorner: ["Pipeline", "Turns by 90°."],
-        pdexit: ["Pipeline", "Takes 3 pipes between the deck and the ground."],
+      "Utility Bridges": {
+        ubridge: ["Hypertube Support", "Carries {n} over 32 m."],
+        ubshort: ["Hypertube Support", "Carries {n} over 8 m, for gaps and corners."],
+        ubup: ["Hypertube Support", "Goes up 8 m, with {n}."],
+        ubdown: ["Hypertube Support", "Goes down 8 m, with {n}."],
+        ubcorner: ["Hypertube Support", "Turns by 90°, with {n}."],
+        ubentry: ["Conveyor Lift", "The start of a utility line. Carries {n}."],
+        ubexit: ["Conveyor Lift", "The end of a utility line. Carries {n}."],
       },
       Track: {
         double: ["Railway", "Straight double track, 40 m, with the tube above it."],
@@ -218,9 +190,9 @@ const saveAs = (b, side) => {
         lanes = made ? [] : b.facts.filter((q) => q[0].startsWith("Lane ")).map(([lane, v]) => `${lane}, ${v.replace(/ ?<.*/, "")}`);
       return {
         name: made ? layoutName(b.c) : b.n + (side ? " " + side : ""),
-        text: [made ? made.note : list[k][1], ...lanes, `Designer: Mk.${mk}`, `Version: ${VERSIONS[made ? layoutName(b.c) : b.n] || 1}`],
+        text: [made ? made.note : list[k][1].replace("{n}", b.carries), ...lanes, `Designer: Mk.${mk}`, `Version: ${VERSIONS[made ? layoutName(b.c) : b.n] || 1}`],
         folder: `${part} / ${sub}`,
-        icon: made ? MACHINES[made.m.filter((m) => m.id).at(-1).k] : list[k][0],
+        icon: made ? MACHINES[made.m.filter((m) => m.id).at(-1).k] : b.icon || list[k][0],
         color,
         code,
       };

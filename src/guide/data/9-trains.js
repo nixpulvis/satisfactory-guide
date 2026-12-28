@@ -99,7 +99,7 @@ const bayFloor = (x) => [0, 8].flatMap((a) => tiles(a, 0, a + 8, 24, 1, a === x 
 const TOP = BELTS.at(-1),
   TOPT = `<span class="mk mk4">Mk.${BELTS.length}</span> ${TOP.toLocaleString("en-US")}/min`;
 // Each bay has its own belt or pipe, straight out of the back. Thus each car can have a different item, and each platform can have a full belt.
-// OUT is the place of that belt or pipe along the bay. A belt leaves in the middle of a foundation, thus it is in line with a skyway, a rack and a bridge. The container is 1 m to the side, because it is in line with the openings of the platform.
+// OUT is the place of that belt or pipe along the bay. A belt leaves in the middle of a foundation, thus it is in line with a utility line and a rack. The container is 1 m to the side, because it is in line with the openings of the platform.
 const OUT = { Load: 4, Unload: 12, Fluid: 8 };
 const straightBelt = (d, x, a, b) => [
   "belt",
@@ -488,7 +488,7 @@ const RAILS = {
       ["Power", "None"],
       ["Unlocks at", "Tier 6"],
     ],
-    how: 'Two straight belts join the container to the platform. Your own belt goes in at the back, in the middle of a foundation, so a <a href="#skyways">skyway</a> or a rack lines up with it. There\'s a second opening above it if you ever want two belts for one car.',
+    how: 'Two straight belts join the container to the platform. Your own belt goes in at the back, in the middle of a foundation, so a <a href="#bridges">utility line</a> or a rack lines up with it. There\'s a second opening above it if you ever want two belts for one car.',
     heights: canopyH,
     parts: [
       "Industrial storage container",
@@ -1310,8 +1310,8 @@ const RAILS = {
     t: [],
   },
 };
-// The order of the cars at a station, from the end where the trains come in. Each group of three has a deck. The skyway has the first three cars with items, the Belt Deck beside it has the other two, and the fluids come last, on Pipe Decks.
-// Only the skyway can have belts in the two directions. The odd one is in the middle, because it is the middle belt of a Two-Way Skyway.
+// The order of the cars at a station, from the end where the trains come in. Each group of three has a deck. The Utility Bridge has the first three cars with items, the Belt Deck beside it has the other two, and the fluids come last. They can share a deck with belts.
+// Only the Utility Bridge can have belts in the two directions. The odd one is in the middle, because it is the middle belt of a Two-Way Utility Bridge.
 const carOrder = (L, U, F) => {
   const n = Math.max(0, L + U - 3),
     rest = U >= n ? "Unload" : "Load",
@@ -1321,11 +1321,11 @@ const carOrder = (L, U, F) => {
   return [...first, ...Array(n).fill(rest), ...Array(F).fill("Fluid")];
 };
 // The station. L, U and F are the numbers of cars to load, to unload and for fluid, 5 cars together at most.
-// Car 1 is next to the engine. carOrder gives the order, from the other end. The owner can use any order if there is no skyway, because each bay has its own belt.
+// Car 1 is next to the engine. carOrder gives the order, from the other end. The owner can use any order if there is no utility line, because each bay has its own belt.
 const CARS = 5;
 const BAY = { Load: ["load", loadP, "Item In"], Unload: ["unload", unloadP, "Item Out"], Fluid: ["fluid", "fluid", "Fluid In or Out"] };
-// way says what is behind the bays: belts, a skyway, or smelters on the way from a skyway. even is On if a Balancer goes in between. SUPPLY makes the parts for it (957-supply.js).
-// A skyway needs one car with items at the least, because it has belts. The smelters and the balancer are only for a station where all cars load. The smelters have room for three belts, and a balancer for four.
+// way says what is behind the bays: belts, a utility line, or smelters on the way from a utility line. even is On if a Balancer goes in between. SUPPLY makes the parts for it (957-supply.js).
+// The smelters and the balancer are only for a station where all cars load. The smelters have room for three belts, and a balancer for four.
 const station = (L, U, F, way = "Belts", even = "Off") => {
   const order = carOrder(L, U, F),
     kinds = [...order].reverse(),
@@ -1337,10 +1337,12 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
     can = (other) => Array.from({ length: CARS + 1 }, (_, i) => i).filter((i) => i + other >= 1 && i + other <= CARS),
     first = kinds[0] === "Fluid" ? "startf" : "start",
     items = L + U - (first === "start" ? 1 : 0),
+    // With only fluids, there are pipes behind the bays.
+    plain = L + U ? "Belts" : "Pipes",
     fluids = F - (first === "startf" ? 1 : 0),
     loads = !U && !F,
-    from = !(L + U) ? "Belts" : way === "Smelters" && !(loads && L < 4) ? "Skyway" : way,
-    evens = loads && from === "Skyway" && L > 1 && L < 5,
+    from = way === "Smelters" && !(loads && L < 4) ? "Utility Line" : way === "Pipes" ? "Belts" : way,
+    evens = loads && from === "Utility Line" && L > 1 && L < 5,
     sup = from !== "Belts" ? late.SUPPLY.station(S, order, from, evens ? even : "Off") : { p: [], uses: [], hand: [], facts: [], t: [] };
   return {
     n: "Station",
@@ -1357,7 +1359,7 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
       ["Load", can(U + F), L, "+"],
       ["Unload", can(L + F), U, "+"],
       ["Fluid", can(L + U), F, "+"],
-      ...(L + U ? [["Connected by", loads && L < 4 ? ["Belts", "Skyway", "Smelters"] : ["Belts", "Skyway"], from]] : []),
+      ["Connected by", loads && L < 4 ? [plain, "Utility Line", "Smelters"] : [plain, "Utility Line"], from === "Belts" ? plain : from],
       ...(evens ? [["Balancer", ["Off", "On"], even]] : []),
     ],
     ...(sup.tubes ? { tubes: sup.tubes, dist: 205 + 14 * n + sup.wide, cx: S / 2 - 12 - sup.wide / 3, cz: 34 + sup.wide / 4, cy: 4, az: -0.45, el: 0.6 } : {}),
@@ -1380,7 +1382,7 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
       ["Cars", `${n} of ${CARS}`],
       ["Length", `${48 + 16 * n} m`],
       ["Power", `50 MW, and ${50 * n} more while a train loads`],
-      ["Hypertube Stop", sup.tubes ? "Along the front of the entrance" : "In the middle of the entrance"],
+      ["Hypertube Stop", sup.tubes ? "Across the aisle from the entrance" : "In the middle of the entrance"],
       ...(L + U ? [["Each belt", TOPT]] : []),
       ...(F ? [["Each pipe", pip]] : []),
       ...sup.facts,
@@ -1391,8 +1393,8 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
       (n > 1 ? ", then a Freight Platform against its open end for each other car" : "") +
       ". Then stamp the Station Entrance beside the train station and " +
       (n > 1 ? `a bay beside each platform. ${sup.tubes ? "" : "The cars can be in any order. "}` : "the bay beside the platform. ") +
-      `A <a href="#hypertubes" data-go="hypertubes platform ">Hypertube Stop</a> goes in front of the entrance, ${sup.tubes ? "turned so that its tube comes from the skyway" : "in the middle"}. ` +
-      "The station grows at the end where the train comes in, so leave room there, and leave room behind the bays for the belts.",
+      `A <a href="#hypertubes" data-go="hypertubes platform ">Hypertube Stop</a> goes ${sup.tubes ? "across the aisle from the entrance, turned so that its tube comes from the utility line" : "in front of the entrance, in the middle"}. ` +
+      `The station grows at the end where the train comes in, so leave room there, and leave room behind the bays for the ${plain.toLowerCase()}.`,
     p: [
       ["use", first, x(0), 0, -16],
       ...kinds.slice(1).map((k, i) => ["use", k === "Fluid" ? "extraf" : "extra", x(i + 1), 0, -16]),
@@ -1401,7 +1403,7 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
       ...kinds.map((k, i) => ["use", BAY[k][1], x(i), 0, 24]),
       ["use", "hall", S, 0, 24],
       // The stop is 8 m wide and the entrance is 16 m wide. Thus the stop is half a foundation to the side, in the middle of the entrance.
-      sup.tubes ? ["use", "platform", S, 0, 48, 0, 1] : ["use", "platform", S + 4, 0, 64, 1],
+      sup.tubes ? ["use", "platform", S, 0, sup.stop, 0, 1] : ["use", "platform", S + 4, 0, 64, 1],
       ...(sup.tubes
         ? []
         : [
@@ -1445,7 +1447,7 @@ const ring = (...Q) => [
 ];
 // The port. L is the number of lines, 1 to 4. K is the cargo. The next line is 72 m further, which is one switch (24 m) and three straight tracks (16 m).
 // The port has one hypertube stop, the Port Hypertube Stop, in the middle of the side where trains and the tube come in. A walkway 9 m up goes from there over the track of each line, with stairs down to each Station Entrance.
-const CARGO = ["Both", "Load", "Unload", "Fluid"];
+const CARGO = ["Both", "Load", "Unload", "Fluid", "Mixed"];
 const portWalk = (L) => [
   [
     "path",
@@ -1462,13 +1464,19 @@ const portWalk = (L) => [
   ["rail", 112.3, 72 * L - 24.3, 119.7, 72 * L - 24.3, 9],
 ];
 // The three bays of a line, from the end where the train comes in, for each cargo.
-const TRIO = { Both: ["Load", "Unload", "Load"], Load: ["Load", "Load", "Load"], Unload: ["Unload", "Unload", "Unload"], Fluid: ["Fluid", "Fluid", "Fluid"] };
-// Behind the bays there is an aisle of 8 m for the belts or pipes, one for each car. They are 2 m apart, the same as at a Skyway Exit. The belt of the bay that is nearest to the end is the nearest to the bays. Thus no belt crosses a different one.
-// With a skyway, the Hypertube Stop of the line takes the last 16 m of the aisle, in front of the entrance.
+const TRIO = {
+  Both: ["Load", "Unload", "Load"],
+  Load: ["Load", "Load", "Load"],
+  Unload: ["Unload", "Unload", "Unload"],
+  Fluid: ["Fluid", "Fluid", "Fluid"],
+  Mixed: ["Load", "Unload", "Fluid"],
+};
+// Behind the bays there is an aisle of 8 m for the belts or pipes, one for each car. They are 2 m apart, the same as at a Utility Bridge Exit. The belt of the bay that is nearest to the end is the nearest to the bays. Thus no belt crosses a different one.
+// With a utility line, the Hypertube Stop of the line starts in the middle of the entrance, and it ends at the foot of the Port Stairs.
 const portLine = (z, K, stop) => [
-  ["use", K === "Fluid" ? "startf" : "start", 72, 0, z - 20],
-  ...[56, 40].map((x) => ["use", K === "Fluid" ? "extraf" : "extra", x, 0, z - 20]),
-  ...tiles(40, z + 44, stop ? 88 : 104, z + 52, 1),
+  // The first car of TRIO is the last one of the train.
+  ...TRIO[K].map((k, i) => ["use", (i > 1 ? "start" : "extra") + (k === "Fluid" ? "f" : ""), 40 + 16 * i, 0, z - 20]),
+  ...tiles(40, z + 44, stop ? 96 : 104, z + 52, 1),
   ["use", "straight", 24, 0, z - 4],
   ["use", "straight", 104, 0, z - 4],
   ...TRIO[K].flatMap((k, i) => {
@@ -1490,7 +1498,7 @@ const portP = (L, K, sky) => [
     const z = 4 + 72 * i,
       last = i === L - 1;
     return [
-      ...portLine(z, K, sky && K !== "Fluid"),
+      ...portLine(z, K, sky),
       ["sig", 40, 1, z, 0, 0],
       ["sig", 104, 1, z, L > 1, 0],
       ...(last
@@ -1533,10 +1541,13 @@ const stock = (p) => {
   });
   return [N, H].map((o) => Object.entries(o).map(([k, n]) => [n, k]));
 };
-// If sky is On, each line has a skyway of its own. For fluids, that is a Pipe Deck.
+// If sky is On, each line has a utility line of its own. For fluids, it has pipes.
 const port = (L = 2, K = "Both", sky = "Off") => {
   const on = sky === "On",
     sup = on ? late.SUPPLY.port(L, TRIO[K]) : { p: [], hand: [], facts: [], t: [], tubes: 0 },
+    // What runs along the aisle: belts, pipes or both.
+    [belts, pipes] = [K !== "Fluid", TRIO[K].includes("Fluid")],
+    line = belts && pipes ? "belt or pipe" : pipes ? "pipe" : "belt",
     p = [...portP(L, K, on), ...sup.p],
     [uses, hand] = stock(p),
     T = 72 * L;
@@ -1555,7 +1566,7 @@ const port = (L = 2, K = "Both", sky = "Off") => {
     opts: [
       ["Lines", [1, 2, 3, 4], L, "+"],
       ["Cargo", CARGO, K],
-      ["Skyways", ["Off", "On"], sky],
+      ["Utility Lines", ["Off", "On"], sky],
     ],
     make: port,
     p,
@@ -1563,23 +1574,25 @@ const port = (L = 2, K = "Both", sky = "Off") => {
     uses,
     hand: [
       ...hand,
-      [3 * L, K === "Fluid" ? "Pipeline, one for each car" : "Conveyor belt, one for each car"],
+      ...(belts ? [[(pipes ? 2 : 3) * L, `Conveyor belt, one for each car${pipes ? " with items" : ""}`]] : []),
+      ...(pipes ? [[(belts ? 1 : 3) * L, `Pipeline, one for each car${belts ? " with fluid" : ""}`]] : []),
       ...sup.hand,
       [1, "Hypertube, from the Port Entrance"],
       [1, "Railing, at the end of the walkway"],
     ],
     facts: [
       ["Flat ground you need", `152 × ${T + 32} m`],
-      ...(K === "Fluid" ? [] : [["Each belt", TOPT]]),
+      ...(belts ? [["Each belt", TOPT]] : []),
+      ...(pipes ? [["Each pipe", pip]] : []),
       ["Trains at once", L === 1 ? "1" : `${L}, one on each line`],
-      ["Hypertube Stops", sup.tubes ? `${1 + L}, one for the port and one for each skyway` : L === 1 ? "1" : "1, with a walkway to every line"],
+      ["Hypertube Stops", sup.tubes ? `${1 + L}, one for the port and one for each utility line` : L === 1 ? "1" : "1, with a walkway to every line"],
       ["Power", `${50 * L} MW, ${sup.tubes ? `${30 * (1 + L)} for the stops` : "30 for the stop"}, and up to ${150 * L} more for trains`],
       ...sup.facts,
     ],
     steps: [
       "Stamp the Port Entrance first. The open ends of the port line up with it.",
       "For the first line, stamp the Station and First Platform, and two Freight Platforms against its open end.",
-      "Stamp the Station Entrance and the bays in a row along the belt side, and run a belt along the aisle behind them for each car.",
+      `Stamp the Station Entrance and the bays in a row along the belt side, and run a ${line} along the aisle behind them for each car.`,
       "Do the same for every other line, 72 m further each time.",
       "Join the lines with a switch on each side, and a curve at the last one.",
       "Put the Port Hypertube Stop between the two tracks, on the side where trains come in.",
@@ -1587,15 +1600,9 @@ const port = (L = 2, K = "Both", sky = "Off") => {
       "Drag one straight tube from the Tube Exit on the main line to the Port Hypertube Stop.",
       ...(sup.steps || []),
     ],
-    how: "Where the belts meet the single track, take them over it with conveyor lifts, at least 8 m up. To add a line later, swap the two curves for switches and carry the walkway on from its end. Lines with different cargo fit together.",
+    how: `${on ? "" : `Where the ${belts && pipes ? "belts and pipes" : `${line}s`} meet the single track, take them over it${belts ? ` with ${pipes ? "" : "conveyor "}lifts${pipes ? " and pipeline junctions" : ""}` : ""}, at least 8 m up. `}To add a line later, swap the two curves for switches and carry the walkway on from its end. Lines with different cargo fit together.`,
     l: [...(L > 1 ? [["Path Signal", "before the first switch", 0.6, 8, -32]] : [])],
-    t: [
-      ["Trains in", 4, 2.5, -46],
-      ["Trains out", 140, 2.5, -46],
-      [K === "Fluid" ? "One pipe for each car" : "One belt for each car", 41, 2.5, 52],
-      ...sup.t,
-      ["Tube in", 76, 1 + TH, -63],
-    ],
+    t: [["Trains in", 4, 2.5, -46], ["Trains out", 140, 2.5, -46], [`One ${line} for each car`, 41, 2.5, 52], ...sup.t, ["Tube in", 76, 1 + TH, -63]],
   };
 };
 RAIL.port = port();

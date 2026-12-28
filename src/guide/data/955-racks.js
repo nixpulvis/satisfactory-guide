@@ -6,7 +6,7 @@ import { flow, isFront, isRaised, laneMap, lanesOf } from "./4-lanes.js";
 import { HIGH, deepOf, wide } from "./1-blueprints.js";
 import { GENERAL } from "./92-general.js";
 
-// The Logistics chapter: the belt racks and the Belt Bridge. A rack carries one belt, and racks stack. The pieces are a part of GENERAL, thus they use the same format.
+// The Logistics chapter: the belt racks. A rack carries one belt, and racks stack. The pieces are a part of GENERAL, thus they use the same format.
 // A rack is 6 m higher than the one below it, because the lanes of a factory blueprint have the same steps: lanes 4 and 5 are at the height of the first rack, and lane 6, which only the largest blueprints have, is at the height of the second one.
 // The belt and the splitters are 4 m wide, in the middle (x = 2 to 6). There is a free strip of 2 m on both sides, and a lift fits in it. The posts are in the middle of each foundation (z = 4), thus the places in front of the lanes (z = 2 and z = 6) are always free.
 // All pieces but the corner are the same if you turn them by half. Thus one blueprint is enough for a belt in either direction.
@@ -43,30 +43,6 @@ const rack = (kind, d = 1, v = 0) => {
 };
 // A piece at x and z on rack k. The first rack is 1.
 const onRack = (k, x, z, ...q) => ["use", rack(...q), x, RACKUP * (k - 1), z];
-// The Belt Bridge, 32 m along x, with its belt in the middle.
-const bridge = (v) =>
-  Object.assign(
-    [
-      ...tiles(0, 0, 32, 8, 1),
-      [
-        "belt",
-        0,
-        [
-          [0, 4],
-          [32, 4],
-        ],
-        v,
-      ],
-      ...[0, 7].flatMap((z) => [
-        ["b", 0, 4.5, z, 32, 5.5, z + 1, "or"],
-        ...[0, 10, 21, 31].map((x) => ["b", x, 1, z, x + 1, 5, z + 1, "slate"]),
-        ["beam", [1, 1.5, z + 0.5], [10, 4.2, z + 0.5], 0.8, "slate"],
-        ["beam", [31, 1.5, z + 0.5], [22, 4.2, z + 0.5], 0.8, "slate"],
-      ]),
-      ...[0, 31].map((x) => ["b", x, 4.5, 1, x + 1, 5.5, 7, "or"]),
-    ],
-    { nm: "Belt Bridge", box: [32, 5.5, 8] },
-  );
 {
   const SHOP = "From the AWESOME Shop",
     heights = [
@@ -175,39 +151,6 @@ const bridge = (v) =>
           ...lanes.map(({ n }) => [`Lane ${n}`, 0, isRaised(n) ? 7.6 : 2.6, isFront(n) ? 2 : back]),
           [`${it.n} Out`, W + 4, 7, 0],
         ],
-      };
-    },
-    // Racks on both sides of a gap, with a bridge between them for each belt.
-    bridgeLine = (N) => {
-      const p = [1, 2, 3].slice(0, N).flatMap((k) => {
-        const d = k % 2 ? 1 : -1;
-        return [onRack(k, 0, 0, "rack", d, TOP), ["use", bridge(TOP), 0, RACKUP * k - 1, 48, 1], onRack(k, 0, 48, "rack", d, TOP)];
-      });
-      return {
-        n: "Bridge Line",
-        ex: 1,
-        open: 0,
-        routes: 0,
-        az: 0.8,
-        el: 0.3,
-        dist: 100 + 8 * N,
-        cx: 4,
-        cy: 2 + 3 * N,
-        cz: 32,
-        opts: [["Belts", [1, 2, 3], N, 1]],
-        make: (n) => bridgeLine(+n),
-        use: "Takes racks across a road or a gap. Each Belt Bridge is in line with one rack, and bridges stack the same way.",
-        uses: count(p),
-        facts: [
-          ["Gap", "32 m, or more with another bridge"],
-          ["Room underneath", "4 m, and 6 m more for each rack you start higher"],
-          ["Unlocks at", "Tier 4"],
-        ],
-        steps: ["End the racks at the gap, and snap a bridge to each one, with its floor level with the floor under the belt.", "Start the next racks at the other end."],
-        how: 'A truck fits under the second rack. For more room, put the bridge on <a href="#foundations" data-go="foundations leg ">Legs</a>.',
-        p,
-        l: [],
-        t: [1, 2, 3].slice(0, N).map((k) => [`Rack ${k}`, 4, 6 * k + 1, 0]),
       };
     };
   // Three rows on one belt. The smelters are far enough back that the belt only has to run one way.
@@ -347,34 +290,8 @@ const bridge = (v) =>
       ],
       parts: ["Conveyor belt with a turn", "1 foundation of 1 m", "4 more metal beams for the posts at the other end, and 1 more across"],
     }),
-    bridge: {
-      n: "Belt Bridge",
-      az: -0.7,
-      el: 0.3,
-      dist: 62,
-      cx: 16,
-      cy: 2.5,
-      cz: 4,
-      size: "32 × 8 × 6 m",
-      use: "Takes one belt over a gap of 32 m, with room to walk next to it.",
-      facts: [
-        ["The belt", TOPT],
-        [SHOP, "Structural Beam Pack"],
-        ["Unlocks at", "Tier 4"],
-      ],
-      how: 'Its belt is in line with a rack, and bridges stack 6 m apart, like racks. On <a href="#foundations" data-go="foundations leg ">Legs</a>, it\'s level with a second floor. You can swap the belt for a pipe.',
-      heights: [
-        ["Posts", 0, 4, 21.5, 7.5],
-        ["Top beams", 3.5, 4.5, 16, 7.5, 4],
-      ],
-      parts: ["4 foundations of 1 m", "Conveyor belt, 32 m", "8 metal beams, 4 m high, for the posts", "4 angled metal beams", "4 Painted Beams in orange, around the top"],
-      p: [...bridge(TOP), ["man", 20, 1, 6.2]],
-      l: [],
-      t: [],
-    },
     fullrow: fullRow(2),
     rackline: rackLine(),
-    bridgeline: bridgeLine(2),
   });
 }
 
