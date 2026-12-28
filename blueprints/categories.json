@@ -1,6 +1,14 @@
 {
  "categories": [
   {
+   "name": "General",
+   "any": [
+    "re:^(Leg|Floor Pillar|Pillar Middle|Pillar Bottom|Floor Truss|Floor Base|Yard Edge|Yard Corner)$",
+    "re:^(Walkway|Walkway Corner|Walkway Crossing|Walkway Ramp|Stairs)$",
+    "re:^(Lamp Post|Flood Light|Sign Tower)$"
+   ]
+  },
+  {
    "name": "Factory",
    "any": [
     "re:^(Iron Ingot Smelter|Copper Ingot Smelter|Caterium Ingot Smelter|Steel Ingot Foundry|Aluminum Ingot Foundry|Pure Aluminum Ingot Smelter|Basic Iron Ingot Foundry|Coke Steel Ingot Foundry|Compacted Steel Ingot Foundry|Copper Alloy Ingot Foundry|Fused Quartz Crystal Foundry|Iron Alloy Ingot Foundry|Molded Beam Foundry|Molded Steel Pipe Foundry|Solid Steel Ingot Foundry|Steel Cast Plate Foundry|Tempered Caterium Ingot Foundry|Tempered Copper Ingot Foundry)$",
@@ -12,6 +20,27 @@
   }
  ],
  "subcategories": [
+  {
+   "name": "Foundations",
+   "cat": "General",
+   "any": [
+    "re:^(Leg|Floor Pillar|Pillar Middle|Pillar Bottom|Floor Truss|Floor Base|Yard Edge|Yard Corner)$"
+   ]
+  },
+  {
+   "name": "Walkways",
+   "cat": "General",
+   "any": [
+    "re:^(Walkway|Walkway Corner|Walkway Crossing|Walkway Ramp|Stairs)$"
+   ]
+  },
+  {
+   "name": "Lighting",
+   "cat": "General",
+   "any": [
+    "re:^(Lamp Post|Flood Light|Sign Tower)$"
+   ]
+  },
   {
    "name": "Smelting",
    "cat": "Factory",
@@ -49,9 +78,15 @@
   }
  ],
  "order": [
+  "General",
   "Factory"
  ],
  "sub_order": {
+  "General": [
+   "Foundations",
+   "Walkways",
+   "Lighting"
+  ],
   "Factory": [
    "Smelting",
    "Constructors",

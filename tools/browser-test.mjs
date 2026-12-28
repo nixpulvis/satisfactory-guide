@@ -6,7 +6,7 @@ import path from "node:path";
 import { unzipSync } from "fflate";
 import { readBlueprint } from "satisfactory-blueprint-viewer/blueprint";
 import { folder, launch, open } from "./browser.mjs";
-import { factoryItems } from "./to-blueprint.mjs";
+import { blueprints } from "./game-files.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, ".."),
   files = folder(path.join(ROOT, "dist")),
@@ -53,7 +53,7 @@ await Promise.all([
     const zip = await page.locator("#summary .dl").getAttribute("href"),
       files = Object.entries(unzipSync(fs.readFileSync(path.join(ROOT, "dist", zip)))),
       names = files.map(([name]) => name).filter((name) => name.endsWith(".sbp"));
-    check("guide: the download has each factory blueprint", names.length === factoryItems().length && files.length === 2 * names.length);
+    check("guide: the download has each factory and General blueprint", names.length === blueprints().length && files.length === 2 * names.length);
     // The tool that sorts them reads these rules in Python, but the patterns mean the same here.
     const { subcategories } = JSON.parse(fs.readFileSync(path.join(ROOT, "dist", await page.locator('#summary a[href$="categories.json"]').getAttribute("href")), "utf8")),
       places = (name) => subcategories.filter((s) => s.any.some((p) => new RegExp(p.replace("re:", ""), "i").test(name))).length;

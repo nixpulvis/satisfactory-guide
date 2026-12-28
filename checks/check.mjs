@@ -1456,7 +1456,7 @@ GAME_PROBLEMS.forEach((p) => say(...p));
 // The download has fixed files, so that no blueprint changes by accident. A change is only right if somebody ran the command and committed the files.
 {
   const list = changed(GAME_FILES);
-  if (list.length) say("BLUEPRINT FILES CHANGED", `${list.length} files are not as in blueprints/factory. If that is right, run npm run blueprints:`, list.slice(0, 10).join(", "));
+  if (list.length) say("BLUEPRINT FILES CHANGED", `${list.length} files are not as in blueprints/factory and blueprints/general. If that is right, run npm run blueprints:`, list.slice(0, 10).join(", "));
   if (categoriesChanged()) say("CATEGORIES CHANGED", "blueprints/categories.json is not right for the folders of the guide. Run npm run blueprints.");
 }
 console.log(COUNT + " items, " + X.ALTS.length + " alternates, " + Object.keys(BLUEPRINTS).length + " blueprints, problems " + bad);

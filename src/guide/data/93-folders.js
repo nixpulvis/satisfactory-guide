@@ -220,7 +220,7 @@ const saveAs = (b, side) => {
           : b.facts.filter((q) => q[0].startsWith("Lane ")).map(([lane, v]) => `${lane}, ${v.replace(/ ?<.*/, "")}`);
       return {
         name: made ? blueprintName(b) : b.n + (side ? " " + side : ""),
-        text: [...(made ? [] : [list[k][1]]), ...lanes, `Designer: Mk.${mk}`, `Version: ${(made && VERSIONS[blueprintName(b)]) || 1}`],
+        text: [...(made ? [] : [list[k][1]]), ...lanes, `Designer: Mk.${mk}`, `Version: ${VERSIONS[made ? blueprintName(b) : b.n] || 1}`],
         folder: `${part} / ${sub}`,
         icon: made ? product(b) : list[k][0],
         color,

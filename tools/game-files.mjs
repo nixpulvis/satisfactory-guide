@@ -1,6 +1,7 @@
 // The files in blueprints/: what a player downloads, and the blueprints that somebody fixed in the game.
 //
-//   blueprints/factory  one .sbp and one .sbpcfg file for each factory blueprint. This is the download of the guide.
+//   blueprints/factory  one .sbp and one .sbpcfg file for each factory blueprint
+//   blueprints/general  the same for the General part. Both folders are the download of the guide.
 //   blueprints/categories.json  the category of each blueprint, as rules for https://github.com/gudkovWay/satisfactory-tools
 //   blueprints/fixed    files that the game saved. They always win over the layouts of the guide.
 //   blueprints/log.json the names of the fixed files, the newest last, and a hash of each version of each file that was in the download.
@@ -9,7 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { readBlueprint, writeBlueprint } from "satisfactory-blueprint-viewer/blueprint";
 import { FOLDERS, saveAs } from "../src/guide/data/93-folders.js";
-import { FACTORY } from "./factory.mjs";
+import { FACTORY, GENERAL } from "./factory.mjs";
+import { generalBlueprints } from "./pieces.mjs";
 import { factoryItems, toBlueprint } from "./to-blueprint.mjs";
 import { machinesOf, missing, variant } from "./variant.mjs";
 
@@ -33,14 +35,21 @@ const OLD_ICON = 14;
 
 const readLog = () => (fs.existsSync(LOG) ? JSON.parse(fs.readFileSync(LOG, "utf8")) : { fixed: [], published: {} });
 
-/** All files as they must be now. For each one: its name, its two contents, and from where it comes. Problems are texts for the person. */
+/** All blueprints that are files: from the layouts of the factory part, and from the pieces of the General part. dir is where the file goes, and it is the item. */
+export const blueprints = () => [
+  ...factoryItems().map((it) => ({ it, plan: toBlueprint(it), dir: FACTORY, folder: saveAs(it).folder })),
+  ...generalBlueprints().map(({ blueprint, folder }) => ({ plan: blueprint, dir: GENERAL, folder })),
+];
+
+/** All files as they must be now. For each one: its name, its folder, its two contents, and from where it comes. Problems are texts for the person. */
 export function makeAll({ fixed } = readLog()) {
-  const all = factoryItems().map((it) => ({ it, plan: toBlueprint(it) })),
+  const all = blueprints(),
     byName = new Map(all.map((q) => [q.plan.name, q])),
     problems = [],
     // The newest first.
     sources = [...fixed].reverse().map((name) => ({ name, it: byName.get(name)?.it, content: bytes(path.join(FIXED, name + ".sbp")) }));
-  const files = all.map(({ it, plan }) => {
+  const files = all.map(({ it, plan, dir }) => {
+    const about = { name: plan.name, dir };
     const own = sources.find((s) => s.name === plan.name);
     if (own) {
       const config = path.join(FIXED, plan.name + ".sbpcfg"),
@@ -50,17 +59,17 @@ export function makeAll({ fixed } = readLog()) {
           { ...before, icon: icon === undefined || icon === OLD_ICON ? plan.icon : icon, color: color ?? plan.color, description: plan.description },
           own.content,
         );
-      return { name: plan.name, layout: it.c, from: own.name, sbp: new Uint8Array(own.content), sbpcfg };
+      return { ...about, from: own.name, sbp: new Uint8Array(own.content), sbpcfg };
     }
     const why = new Set();
-    for (const s of sources.filter((q) => q.it?.c === it.c))
+    for (const s of sources.filter((q) => it && q.it?.c === it.c))
       try {
-        return { name: plan.name, layout: it.c, from: s.name, ...variant(s.content, s.it, it) };
+        return { ...about, from: s.name, ...variant(s.content, s.it, it) };
       } catch (e) {
         why.add(`${s.name}: ${e.message}`);
       }
     if (why.size) problems.push(`${plan.name}, because ${[...why].join(", and ")}`);
-    return { name: plan.name, layout: it.c, from: undefined, ...writeBlueprint(plan) };
+    return { ...about, from: undefined, ...writeBlueprint(plan) };
   });
   return { files, problems };
 }
@@ -71,7 +80,7 @@ export function makeAll({ fixed } = readLog()) {
  */
 export function categories() {
   const folders = new Map();
-  for (const { folder, name } of factoryItems().map((it) => saveAs(it))) folders.set(folder, [...(folders.get(folder) ?? []), name]);
+  for (const { folder, plan } of blueprints()) folders.set(folder, [...(folders.get(folder) ?? []), plan.name]);
   const exactly = (names) => [`re:^(${names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$`],
     rules = { categories: [], subcategories: [], order: [], sub_order: {} };
   for (const [category, , , subs] of FOLDERS) {
@@ -87,9 +96,8 @@ export function categories() {
 }
 export const categoriesChanged = () => !same(CATEGORIES, categories());
 
-/** The names of the files that are not in blueprints/factory as they must be. */
-export const changed = (files) =>
-  files.filter((f) => !same(path.join(FACTORY, f.name + ".sbp"), f.sbp) || !same(path.join(FACTORY, f.name + ".sbpcfg"), f.sbpcfg)).map((f) => f.name);
+/** The names of the files that are not in their folder as they must be. */
+export const changed = (files) => files.filter((f) => !same(path.join(f.dir, f.name + ".sbp"), f.sbp) || !same(path.join(f.dir, f.name + ".sbpcfg"), f.sbpcfg)).map((f) => f.name);
 
 /** Write the files that changed, and count their versions. */
 export function publish() {
@@ -109,16 +117,16 @@ export function publish() {
 
 export function write(files) {
   const list = changed(files),
-    names = new Set(files.map((f) => f.name));
-  fs.mkdirSync(FACTORY, { recursive: true });
+    right = new Set(files.flatMap((f) => [".sbp", ".sbpcfg"].map((end) => path.join(f.dir, f.name + end))));
+  for (const dir of [FACTORY, GENERAL]) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(CATEGORIES, categories());
   for (const f of files.filter((q) => list.includes(q.name))) {
-    fs.writeFileSync(path.join(FACTORY, f.name + ".sbp"), f.sbp);
-    fs.writeFileSync(path.join(FACTORY, f.name + ".sbpcfg"), f.sbpcfg);
+    fs.writeFileSync(path.join(f.dir, f.name + ".sbp"), f.sbp);
+    fs.writeFileSync(path.join(f.dir, f.name + ".sbpcfg"), f.sbpcfg);
   }
-  const old = fs.readdirSync(FACTORY).filter((f) => !names.has(f.replace(/\.sbp(cfg)?$/, "")));
-  for (const f of old) fs.rmSync(path.join(FACTORY, f));
-  return { changed: list, removed: old.filter((f) => f.endsWith(".sbp")).map((f) => f.slice(0, -4)) };
+  const old = [FACTORY, GENERAL].flatMap((dir) => fs.readdirSync(dir).map((f) => path.join(dir, f))).filter((f) => !right.has(f));
+  for (const f of old) fs.rmSync(f);
+  return { changed: list, removed: old.filter((f) => f.endsWith(".sbp")).map((f) => path.basename(f, ".sbp")) };
 }
 
 /**
@@ -127,7 +135,7 @@ export function write(files) {
  */
 export function take(places) {
   const log = readLog(),
-    items = new Map(factoryItems().map((it) => [toBlueprint(it).name, it])),
+    plans = new Map(blueprints().map(({ plan }) => [plan.name, plan])),
     known = new Set(Object.values(log.published).flat()),
     files = places.flatMap((p) => (fs.statSync(p).isDirectory() ? fs.readdirSync(p).map((f) => path.join(p, f)) : [p])).filter((f) => f.endsWith(".sbp")),
     // Two fixes for the same layout: the one that was saved last counts.
@@ -135,15 +143,15 @@ export function take(places) {
     result = { taken: [], refused: [], unknown: [], open: [] };
   for (const { f } of byTime) {
     const name = path.basename(f, ".sbp"),
-      it = items.get(name),
+      plan = plans.get(name),
       content = bytes(f);
-    if (!it) {
+    if (!plan) {
       result.unknown.push(name);
       continue;
     }
     if (known.has(hash(content)) || same(path.join(FIXED, name + ".sbp"), content)) continue;
     try {
-      const machines = machinesOf(readBlueprint(name, content), toBlueprint(it)),
+      const machines = machinesOf(readBlueprint(name, content), plan),
         open = missing(machines);
       if (open.length) result.open.push(`${name} has nothing at ${open.join(", ")}`);
     } catch (e) {

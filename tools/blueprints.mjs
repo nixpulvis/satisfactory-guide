@@ -25,8 +25,8 @@ if (places[0] === "--write") {
     say("Taken from the game", taken);
     say("Refused", refused);
     say("Look at these", open);
-    say("Not a factory blueprint of the guide", unknown);
-    if (!taken.length) console.log("No factory blueprint in there is different from the download.");
+    say("Not a blueprint in the download", unknown);
+    if (!taken.length) console.log("No blueprint in there is different from the download.");
   }
   publish();
   execFileSync(process.execPath, [import.meta.filename, "--write"], { stdio: "inherit" });

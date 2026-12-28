@@ -5,7 +5,15 @@ import { RAIL } from "./9-trains.js";
 import { STORE } from "./91-storage.js";
 import { PHASE2 } from "./97-phase2.js";
 import { BALANCERS } from "./952-balancers.js";
+// These add their pieces to the lists above.
 import "./93-lighting.js";
+import "./94-buildings.js";
+import "./945-foundations.js";
+import "./95-mines.js";
+import "./955-racks.js";
+import "./956-skyways.js";
+import "./957-supply.js";
+import "./96-feed.js";
 import { late } from "../late.js";
 
 // Where each piece is in the guide. The order here is the order of the lists. It does not depend on the data file that has the piece.

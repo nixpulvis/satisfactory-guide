@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { zipSync } from "fflate";
 import { defineConfig } from "vite";
-import { FACTORY, pack } from "./tools/factory.mjs";
+import { FACTORY, GENERAL, pack } from "./tools/factory.mjs";
 
 const GUIDE = path.join(import.meta.dirname, "src/guide");
 const chapters = () =>
@@ -64,12 +64,12 @@ function factory() {
   };
 }
 
-/** The downloads in the intro: the files in blueprints/factory, side by side as in the folder of the game, and the categories for them. */
+/** The downloads in the intro: the files in blueprints/factory and blueprints/general, side by side as in the folder of the game, and the categories for them. */
 function download() {
-  const NAME = "factory-blueprints.zip",
+  const NAME = "guide-blueprints.zip",
     CATEGORIES = "categories.json",
     categories = () => fs.readFileSync(path.join(import.meta.dirname, "blueprints", CATEGORIES)),
-    zip = () => zipSync(Object.fromEntries(fs.readdirSync(FACTORY).map((f) => [f, new Uint8Array(fs.readFileSync(path.join(FACTORY, f)))])));
+    zip = () => zipSync(Object.fromEntries([FACTORY, GENERAL].flatMap((dir) => fs.readdirSync(dir).map((f) => [f, new Uint8Array(fs.readFileSync(path.join(dir, f)))]))));
   return {
     name: "download",
     configureServer(server) {

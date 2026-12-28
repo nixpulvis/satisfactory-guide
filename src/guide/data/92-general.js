@@ -129,7 +129,7 @@ const GENERAL = {
       ["Catwalks", "Modern Catwalks, AWESOME Shop"],
     ],
     how: "It goes back and forth, 4 m at a time, so the next Stairs start right where these end. At the very top, add two Straight Catwalks as a landing. To get up to a Raised Floor, sink the Stairs into the ground until they end level with it.",
-    parts: ["8 Catwalk Ramps, 2 m up each", "8 Straight Catwalks, for the landings", "4 metal beams, 16 m high"],
+    parts: ["8 Catwalk Ramps, 2 m up each", "6 Catwalk Corners and 2 Catwalk T-Crossings, for the landings", "4 metal beams, 16 m high"],
     p: [
       ...[0, 7].flatMap((x) => [0, 15].map((z) => ["b", x, 0, z, x + 1, FLOOR, z + 1, "slate"])),
       // The landings: at the way in 0 and 8 m up, and at the other end 4 and 12 m up.

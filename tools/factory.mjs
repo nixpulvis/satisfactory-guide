@@ -2,9 +2,11 @@
 // the build puts it in the page (vite.config.js), and Node uses this file.
 import fs from "node:fs";
 import path from "node:path";
-import { readBlueprint } from "satisfactory-blueprint-viewer/blueprint";
+import { readBlueprint, usualPaint } from "satisfactory-blueprint-viewer/blueprint";
 
-export const FACTORY = path.resolve(import.meta.dirname, "../blueprints/factory");
+const BLUEPRINTS = path.resolve(import.meta.dirname, "../blueprints");
+export const FACTORY = path.join(BLUEPRINTS, "factory"),
+  GENERAL = path.join(BLUEPRINTS, "general");
 
 const round = (v) => (typeof v === "number" ? +v.toFixed(4) : Array.isArray(v) ? v.map(round) : v),
   isStraight = (rotation) => rotation.join() === "0,0,0,1",
@@ -34,8 +36,7 @@ export function pack() {
         ...{ id: ids.get(id), type, position: round(position), path: round(path), top: round(top), topTurn: round(topTurn), length, recipe, recipeClass, clock, boost },
         rotation: isStraight(rotation) ? undefined : round(rotation),
         scale: isPlain(scale) ? undefined : round(scale),
-        // Slot0 is the usual paint.
-        paint: paint === "Slot0" ? undefined : paint,
+        paint: paint === usualPaint(type) ? undefined : paint,
         wire: wire?.map((end) => ids.get(end)),
         line: round(line),
         holes: holes?.map((hole) => hole && ids.get(hole)),

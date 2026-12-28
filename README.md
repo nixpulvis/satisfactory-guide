@@ -32,7 +32,7 @@ Any other static host works too: run `npm run build` and copy the content of `di
 | Folder | What it has |
 | --- | --- |
 | `index.html`, `src/guide` | The guide: its chapters (HTML), its data, and the code of its page |
-| `blueprints` | The factory blueprints as files for the game |
+| `blueprints` | The factory and General blueprints as files for the game |
 | `checks`, `tools` | Tests, and the update of the library |
 
 ## Get a new version of the library
@@ -50,7 +50,7 @@ To try a change of the library that is not on GitHub, clone it next to this fold
 
 ## Files for the game
 
-`blueprints/factory` has all factory blueprints as files for the game. The download in the intro is a zip of them. No blueprint changes by itself: `npm test` fails if a change of the guide or the library would make a different file.
+`blueprints/factory` has all factory blueprints as files for the game, and `blueprints/general` has the foundations, walkways and lights. The download in the intro is a zip of both. No blueprint changes by itself: `npm test` fails if a change of the guide or the library would make a different file.
 
 To bring back blueprints that you fixed in the game, save them there with the same name. Then:
 
@@ -64,7 +64,7 @@ A fixed file always wins over the layout in the code. To go back, remove its fil
 
 The game keeps the categories of blueprints only in the save file. `blueprints/categories.json` has the folders of the guide as rules for [satisfactory-tools](https://github.com/gudkovWay/satisfactory-tools), which writes them into a save. The intro says how. `npm run blueprints` makes this file too. The link to the tool names one commit that we read and tried, so read the changes before you move it to a newer one.
 
-The 3D models of the factory blueprints come from the same files (`src/guide/data/99-files.js`), so a fix from the game also changes the models, in the designs too. The layouts in `src/guide/data/1-blueprints.js` only make the files that nobody fixed yet.
+The 3D models of the factory blueprints come from the same files (`src/guide/data/99-files.js`), so a fix from the game also changes the models, in the designs too. The layouts in `src/guide/data/1-blueprints.js` only make the files that nobody fixed yet. The General files come from `tools/pieces.mjs`, and their models are still drawn by code, so change both.
 
 ## Change the guide
 
