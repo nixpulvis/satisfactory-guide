@@ -196,13 +196,14 @@ const hit = (a, b) => {
   const o = (p, q) => Math.min(a[q], b[q]) - Math.max(a[p], b[p]) > 1e-6;
   return o(1, 2) && o(3, 4) && o(5, 6);
 };
-// In a compact layout, the belts go from connector to connector, inside the boxes of the machines and the splitters. A splitter, a merger or a lift is
-// up to 2 m inside the box of its machine, at the opening. Players build it like this: in 30 blueprints from the game, the middle of a splitter is 6 m
-// from the middle of a constructor or a smelter, and 10 m from that of an assembler.
+// In a compact layout, the belts go from connector to connector, inside the boxes of the machines and the splitters. A splitter or a merger is up
+// to 2 m inside the box of its machine, at the opening. Players build it like this: in 30 blueprints from the game, the middle of a splitter is 6 m
+// from the middle of a constructor or a smelter, and 10 m from that of an assembler. A lift stays outside, because the game puts it 3 m from the opening.
 const tucked = (a, b) => {
   const kind = (q) => (/^(belt|lift)/.test(q[0]) ? "way" : /^[sm]\d/.test(q[0]) ? "joint" : /^[a-z]\d+$/.test(q[0]) ? "machine" : ""),
     pair = [kind(a), kind(b)].sort().join(),
-    deep = { "joint,machine": 2, "machine,way": 3, "joint,way": 1 }[pair] ?? 0;
+    lift = [a, b].some((q) => q[0].startsWith("lift")),
+    deep = { "joint,machine": 2, "machine,way": lift ? 0 : 3, "joint,way": 1 }[pair] ?? 0;
   return Math.min(a[6], b[6]) - Math.max(a[5], b[5]) <= deep + 1e-6;
 };
 function boxes(c) {

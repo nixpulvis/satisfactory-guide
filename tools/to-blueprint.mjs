@@ -122,7 +122,8 @@ export function toBlueprint(it) {
       .filter(([q]) => q[4] !== "pipe")
       .map(([[x, z, from = 0, to = 1], flow]) => ({ x, z, flow, ends: [from, to].map((d, i) => end({ x, z, d, r: 1, last: !!i, lift: true })) })),
     gap = (e, s) => Math.max(Math.abs(e.x - s.x) - s.w - e.r, Math.abs(e.z - s.z) - s.l - e.r),
-    boxAt = (e, is = () => true) => boxes.filter((s) => s.d === e.d && is(s) && gap(e, s) < NEAR).sort((a, b) => gap(e, a) - gap(e, b))[0];
+    // A splitter or a merger can stand partly in the box of a machine, and an end there joins it and not the machine.
+    boxAt = (e, is = () => true) => boxes.filter((s) => s.d === e.d && is(s) && gap(e, s) < NEAR).sort((a, b) => gap(e, a) - gap(e, b) || b.joint - a.joint)[0];
   for (const e of ends) {
     if (e.mate || e.box) continue;
     e.mate = ends.find((o) => o !== e && !o.mate && !o.box && o.d === e.d && o.last !== e.last && Math.max(Math.abs(o.x - e.x), Math.abs(o.z - e.z)) < e.r + o.r + NEAR);

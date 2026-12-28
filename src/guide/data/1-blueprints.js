@@ -72,7 +72,7 @@ const asmRow = (n) => ({
   ...compact({
     of: "Assembler x" + n,
     note: (n > 1 ? "Two assemblers" : "One assembler") + " with a lane for each part. The second lane is 5 m above the first one, with a lift right on each machine.",
-    ...{ k: "a", box: { w: 9, l: 16, h: 11 }, xs: n > 1 ? [6, 18] : [8], W: 8 * n + 8, deep: 24, z: 12, ends: [6, 5], two: true },
+    ...{ k: "a", box: { w: 9, l: 16, h: 11 }, xs: n > 1 ? [6, 18] : [8], W: 8 * n + 8, deep: 24, z: 14, ends: [6, 5], two: true },
     poles: [n > 1 ? [12, 12] : [1.5, 12]],
   }),
   of: "Assembler",
