@@ -390,11 +390,24 @@ for (const [id, steps] of Object.keys(DESIGNS).flatMap((k) => (X.PLAN[k].even ? 
         ],
       }).forEach((b) => x.push(["k" + i + " " + b[0], ...b.slice(1)]));
     });
+    // A pipe by hand can use the room for the pipe between two copies, on the same line.
+    const onLine = (a, b) => a[0] === "m pipe" && /:pipe$/.test(b[0]) && [1, 2, 5, 6].every((k) => a[k] === b[k]);
     x.forEach((a, i) =>
       [...x.slice(i + 1), ...B].forEach((b) => {
-        if (a[0] !== b[0] && hit(a, b)) say("AISLE", id, s.n, a, b);
+        if (a[0] !== b[0] && !onLine(a, b) && hit(a, b)) say("AISLE", id, s.n, a, b);
       }),
     );
+    // A pipe that ends in a blueprint must meet the end of one of its lanes there.
+    const pipes = (s.more?.b ?? []).filter((q) => q.at(-1) === "pipe").map(([, ...q]) => q.slice(0, -1));
+    for (const [px, pz] of pipes.flatMap((p) => [p[0], p.at(-1)]))
+      for (const u of s.stamps) {
+        const sub = X.stamped(u),
+          [mx, , mz] = m4.middleOf(sub),
+          [dx, dz] = [px - u[0], pz - u[1]];
+        if (dx < 0 || dx > X.wide(sub.c) || dz < 0 || dz > 32) continue;
+        const ends = Object.values(fileOf(sub).lanes).flatMap((l) => (l.port.pipe ? [l.at, l.next] : []));
+        if (!ends.some((e) => e && Math.hypot(e[0] + mx - dx, e[2] + mz - dz) < 0.1)) say("A PIPE ENDS AT NOTHING", id, s.n, u[2], px, pz);
+      }
     // With extra machines, each row runs at 100% and sends more than the next rows use. No belt is too fast.
     if (s.store) {
       if (X.rowsOf(id, s).some((r) => r.speed < 1 - 1e-9)) say("A ROW IS NOT AT 100%", id, s.n, s.extra);

@@ -191,7 +191,7 @@ const PLAN = {
     }),
   },
   // Three blueprints in a line, and by is the number of smelters in each step. One full alumina blueprint feeds one scrap blueprint, and that feeds three of smelters.
-  // The water that the scrap refineries give back goes around the front to the first blueprint.
+  // The water that the scrap refineries give back starts at the last junction of their blueprint, and goes around the front to the first one.
   "pure-aluminum-ingot": {
     max: 3,
     by: 4,
@@ -209,7 +209,7 @@ const PLAN = {
       more: {
         b: [
           [0, [32, 30], [36, 30], [36, 34], [40, 34], "pipe"],
-          [0, [40, 62], [-6, 62], [-6, 2], [0, 2], "pipe"],
+          [0, [70, 62], [-6, 62], [-6, 2], [0, 2], "pipe"],
           [2, [-6, 2], [-6, -4], "pipe"],
         ],
         s: [],
