@@ -40,6 +40,14 @@ await Promise.all([
     await page.locator("#blueprints-view").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     check("guide: draws a model", (await colors(page, "#blueprints-view canvas")) > 20);
+    // The Tab key goes through the chapter bar, and the page stays where it is.
+    await page.evaluate(() => (location.hash = "factory"));
+    await page.waitForFunction(() => document.querySelector("nav .top a.on")?.hash === "#factory");
+    const top = await page.evaluate(() => scrollY);
+    await page.locator('nav .top a[href="#sites"]').evaluate((a) => a.focus({ preventScroll: true }));
+    for (let i = 0; i < 10 && (await page.evaluate(() => document.activeElement.hash)) !== "#lanes"; i++) await page.keyboard.press("Tab");
+    await page.waitForTimeout(100);
+    check("guide: the Tab key in the chapter bar does not move the page", await page.evaluate((y) => scrollY === y && document.activeElement.hash === "#lanes", top));
     // Copies in a row, up to the fastest belt.
     // The test has no server, and without one the browser can't save a file. Thus it opens the file that the link names.
     const zip = await page.locator("#summary .dl").getAttribute("href"),

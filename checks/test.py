@@ -13,7 +13,7 @@ With --shot and --look there is one picture for each of: light, dark and phone. 
 """
 import os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError, sync_playwright
 
 
 ROOT, args, start = os.path.dirname(os.path.abspath(__file__)), sys.argv[1:], time.time()
@@ -135,6 +135,14 @@ def text(browser):
     print("\n".join(l for l in p.inner_text("body").split("\n") if l.strip()))
 
 
+def marked(p, href, part, width):
+    """Wait until the chapter bar marks this link and its part. On a slow computer, that takes a while."""
+    try:
+        p.wait_for_function("([h, part]) => document.querySelector('nav a[aria-current]')?.getAttribute('href') === h && document.querySelector('nav .top a.on')?.getAttribute('href') === part", arg=[href, part])
+    except TimeoutError:
+        say(f"the chapter bar does not mark {href} at {width}")
+
+
 def quick(browser, width):
     p = page(browser, width)
     if p.evaluate("document.documentElement.scrollWidth") > width:
@@ -173,14 +181,11 @@ def quick(browser, width):
         part.click()
         here = part.get_attribute("href")
         # The page scrolls to the chapter first, and then the bar changes.
-        p.wait_for_function("h => [...document.querySelectorAll('nav .top a.on')].some(a => a.getAttribute('href') === h)", arg=here)
-        p.wait_for_timeout(120)
+        marked(p, here, here, width)
         for link in [part, *p.locator(f'nav .sub[data-p="{here}"] a').all()]:
             href = link.get_attribute("href")
             link.click()
-            p.wait_for_timeout(60)
-            if href not in p.eval_on_selector_all("nav a[aria-current]", "l => l.map(x => x.getAttribute('href'))") or "on" not in (part.get_attribute("class") or ""):
-                say(f"the chapter bar does not mark {href} at {width}")
+            marked(p, href, here, width)
     # The phases: more speed adds machines, and a name opens the design with that number.
     press(p, "#phase-pick [data-g='2']")
     if "3 h 20 min" not in p.inner_text("#phase-bars") or "2 assemblers" not in p.inner_text("#phase-bars"):
