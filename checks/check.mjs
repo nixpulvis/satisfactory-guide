@@ -1152,7 +1152,7 @@ for (const [k, b] of Object.entries(X.PIECES))
     for (const type of ["Full", "Two", "Belts", "Pipes", ...(/entry|exit/.test(shape) ? ["Double"] : [])])
       for (const n of type === "Double" ? [6] : type === "Two" ? [2, 3] : [1, 2, 3]) {
         const L = X.BRIDGE(shape, type, n),
-          lanes = type === "Pipes" ? X.PIPED[n] : X.LANE.slice(0, n),
+          lanes = type === "Pipes" ? X.deckLanes(0, n) : X.deckLanes(type === "Double" ? 3 : n, 0),
           E = flat(L.list),
           two = type === "Double",
           // The heights of the belts at the ground side and at the deck side.
@@ -1243,13 +1243,22 @@ for (const [k, b] of Object.entries(X.PIECES))
       starts = new Map(all.map(([[a], t]) => [a, t])),
       stops = new Map(all.map(([[, b], t]) => [b, t]));
     if (starts.size !== all.length || stops.size !== all.length) say("TWO BELTS MEET HEAD ON", name);
-    cars.forEach((K, k) => {
-      const e = `${far} 16 ${z0 + 8 * Math.floor(k / 3) + (K === "Fluid" ? X.PIPED[cars.slice(k - (k % 3), k - (k % 3) + 3).filter(Boolean).length] : X.LANE)[k % 3]}`;
-      // k is -1 for a place that no car uses.
-      if (!K) return starts.has(e) || stops.has(e) ? say("A BELT WITHOUT A CAR", name, k) : 0;
-      const [l, t] = K === "Unload" ? [stops, "belt"] : [starts, K === "Fluid" ? "pipe" : "belt"];
-      if (l.get(e) !== t) say("A CAR HAS NO BELT IN ITS DIRECTION", name, k, K);
-    });
+    // Each group of three cars has a deck, and a lane without a car is empty.
+    for (let c = 0; 3 * c < cars.length; c++) {
+      const g = cars.slice(3 * c, 3 * c + 3),
+        pipes = g.filter((k) => k === "Fluid").length,
+        lanes = X.deckLanes(g.length - pipes, pipes);
+      for (const z of X.LANE) {
+        const e = `${far} 16 ${z0 + 8 * c + z}`,
+          K = g[lanes.indexOf(z)];
+        if (!K) {
+          if (starts.has(e) || stops.has(e)) say("A BELT WITHOUT A CAR", name, c, z);
+          continue;
+        }
+        const [l, t] = K === "Unload" ? [stops, "belt"] : [starts, K === "Fluid" ? "pipe" : "belt"];
+        if (l.get(e) !== t) say("A CAR HAS NO BELT IN ITS DIRECTION", name, c, z, K);
+      }
+    }
     // The two belts of the aisle and the lifts: each end at x = far + 72 is a start and a stop.
     for (const [[a, b]] of all)
       for (const e of [a, b]) if (+e.split(" ")[0] === far + 72 && e.split(" ")[1] === "0" && !(starts.has(e) && stops.has(e))) say("A BELT TURNS AROUND AT THE LIFTS", name, e);
@@ -1258,14 +1267,11 @@ for (const [k, b] of Object.entries(X.PIECES))
   for (let a = 0; a < 6; a++)
     for (let b = 0; a + b < 6; b++)
       for (let c = 0; a + b + c < 6; c++) {
-        if (!(a + b)) continue;
+        if (!(a + b + c)) continue;
         const o = X.carOrder(a, b, c),
-          count = (K) => o.filter((k) => k === K).length,
-          items = o.filter((k) => k !== "Fluid"),
-          // The fluids start at a new deck.
-          places = [...items, ...Array((3 - (items.length % 3)) % 3).fill(0), ...o.slice(items.length)];
+          count = (K) => o.filter((k) => k === K).length;
         if (count("Load") !== a || count("Unload") !== b || count("Fluid") !== c) say("THE CARS ARE WRONG", a, b, c, o);
-        joints("station " + [a, b, c], X.RAIL.station.make(a, b, c, "Utility Line").p, 48, o.length > 1 ? -56 : -72, places);
+        joints("station " + [a, b, c], X.RAIL.station.make(a, b, c, "Utility Line").p, 48, o.length > 1 ? -56 : -72, o);
       }
   for (const K of X.RAIL.port.opts[1][1]) joints("port " + K, X.RAIL.port.make(1, K, "On").p, 48, -32, X.TRIO[K]);
   // In a port with utility bridges, each line has one utility bridge of its own.
@@ -1273,7 +1279,7 @@ for (const [k, b] of Object.entries(X.PIECES))
     for (const K of X.RAIL.port.opts[1][1]) {
       const m = X.RAIL.port
         .make(n, K, "On")
-        .uses.filter((q) => /^(Two-Way )?Utility Bridge (Entry|Exit) (x\d( Back)?|\d Pipes?)$/.test(q[1]))
+        .uses.filter((q) => /^(Two-Way )?Utility Bridge (Entry|Exit) (x\d( Back)?|(\d Belts? )?\d Pipes?)$/.test(q[1]))
         .reduce((s, q) => s + q[0], 0);
       if (m !== n) say("A LINE OF THE PORT HAS NO UTILITY BRIDGE", n, K, m);
     }

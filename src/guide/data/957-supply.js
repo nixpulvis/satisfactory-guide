@@ -1,6 +1,6 @@
 import { deepOf, wide } from "./1-blueprints.js";
 import { itemOf } from "./35-alternates.js";
-import { LANE, PIPED, TYPES, bridgeChain } from "./956-bridges.js";
+import { TYPES, bridgeChain, deckLanes } from "./956-bridges.js";
 import { BALANCERS } from "./952-balancers.js";
 import { OUT, RAIL, TOP, port, station } from "./9-trains.js";
 import { noodle, tiles } from "./7-hypertubes.js";
@@ -23,28 +23,40 @@ const SUPPLY = (() => {
     ways = (tubes) => [...tubes.map((t) => ["path", t]), ["ride", tubes.flatMap((t, i) => (i ? t.slice(1) : t))]],
     wires = (l) => l.slice(1).map((w, i) => ["wire", l[i], w]),
     count = (names) => Object.entries(names.reduce((o, n) => ({ ...o, [n]: (o[n] || 0) + 1 }), {})).map(([n, q]) => [q, n]);
-  // The cargo of the cars as [Load, Unload] in words, for a label.
+  // The cargo of the cars in words, for a label.
   const both = (l) => {
-    const [a, b] = ["Load", "Unload"].map((K) => l.filter((k) => k === K).length),
-      belts = (n) => `${n} belt${n > 1 ? "s" : ""}`;
-    return a && b ? `${belts(a)} in, ${b} out` : belts(a || b) + (a ? " in" : " out");
+    const [a, b, c] = ["Load", "Unload", "Fluid"].map((K) => l.filter((k) => k === K).length),
+      belts = (n) => `${n} belt${n > 1 ? "s" : ""}`,
+      ways = a && b ? `${belts(a)} in, ${b} out` : a || b ? belts(a || b) + (a ? " in" : " out") : "";
+    return [ways, c && `${c} pipe${c > 1 ? "s" : ""}`].filter(Boolean).join(", ");
+  };
+  // The lanes of the cars on their deck.
+  const lanesFor = (cars) => {
+    const pipes = cars.filter((k) => k === "Fluid").length;
+    return deckLanes(cars.length - pipes, pipes);
   };
   // The last part of a utility line, 64 m, and the piece with the lifts at x = E. cars has the cargo of the one to three cars that it is for, and the first one takes the first lane. z is the middle of the deck.
   // The utility line runs in the direction of most of its belts. If they bring something in, it ends with an exit. If they take something away, it starts with an entry, and all its pieces are turned around.
   // main is false for a deck beside the first one, which has no tube.
   const deck = (cars, E, z, main = true) => {
-    const ins = cars.filter((k) => k !== "Unload").length,
-      out = cars.length > 2 * ins || !ins,
-      type = cars[0] === "Fluid" ? (main ? "Fluids" : "Pipes") : ins && ins < cars.length ? "Two" : main ? "Full" : "Belts",
-      n = cars.length,
-      // Three lanes are the same from both sides, thus the pieces can be turned around. With one or two belts they can't, thus they are the pieces with all belts back.
-      turned = out && n > 2,
-      back = out && !turned ? "12".slice(0, n) : undefined,
+    const items = cars.filter((k) => k !== "Fluid"),
+      ins = items.filter((k) => k === "Load").length,
+      outs = items.length - ins,
+      out = outs > ins,
+      type = items.length ? (ins && outs ? "Two" : main ? "Full" : "Belts") : main ? "Fluids" : "Pipes",
+      // Three belts are the same from both sides, thus the pieces can be turned around. Without that, the belts that go out are the ones that run back.
+      turned = out && items.length > 2,
+      load = {
+        belts: items.length,
+        pipes: cars.length - items.length,
+        tube: main,
+        back: turned ? (ins ? "2" : "") : items.map((k, i) => (k === "Unload" ? i + 1 : "")).join(""),
+      },
       two = [
-        ["straight", type, n, back],
-        ["straight", type, n, back],
+        ["straight", load],
+        ["straight", load],
       ],
-      C = turned ? bridgeChain([["entry", type, n], ...two], [E + 8, 0, z], 2) : bridgeChain([...two, ["exit", type, n, back]], [E - 64, LEG, z], 0);
+      C = turned ? bridgeChain([["entry", load], ...two], [E + 8, 0, z], 2) : bridgeChain([...two, ["exit", load]], [E - 64, LEG, z], 0);
     // The tube and the wires, from the far end.
     return { ...C, type, out, turned, tube: turned ? C.tube.map((t) => [...t].reverse()).reverse() : C.tube, poles: turned ? [...C.poles].reverse() : C.poles };
   };
@@ -57,7 +69,8 @@ const SUPPLY = (() => {
         L = cars.length,
         items = cars.filter((k) => k !== "Fluid"),
         fluids = cars.slice(items.length),
-        groups = [items, fluids].flatMap((l) => Array.from({ length: Math.ceil(l.length / 3) }, (_, c) => l.slice(3 * c, 3 * c + 3))),
+        // Three cars for each deck. Belts and pipes can share one.
+        groups = Array.from({ length: Math.ceil(L / 3) }, (_, c) => cars.slice(3 * c, 3 * c + 3)),
         cols = groups.length,
         // The place of the piece with the lifts. The smelters or the balancer go between it and the bays.
         // With one car, it is further away, because the tube needs 30 m to come down.
@@ -65,7 +78,7 @@ const SUPPLY = (() => {
         E = smelt ? SMELT[0] - 16 : balance ? 8 - B.long : L > 1 ? 8 : -8,
         decks = groups.map((g, c) => deck(g, E, 52 + 8 * c, !c)),
         C = decks[0],
-        lanes = groups.flatMap((g, c) => g.map((_, i) => 8 * c + (g[0] === "Fluid" ? PIPED[g.length] : LANE)[i])),
+        lanes = groups.flatMap((g, c) => lanesFor(g).map((z) => 8 * c + z)),
         // The lane of car k in the aisle, counted from the exit, and the place of its bay.
         lane = (k) => 48 + (B ? B.side.Out[k] : lanes[k]),
         bay = (k) => 16 + 16 * k + OUT[cars[k]],
@@ -171,14 +184,15 @@ const SUPPLY = (() => {
           `Run ${fluids.length ? "a belt or a pipe" : "a belt"} along the aisle for each bay. The bay nearest to the utility line takes the lane nearest to the bays, so nothing crosses.`,
           "Draw the tube from the utility line down to the Hypertube Stop." + (mast ? " It's more than 100 m, so it needs a Pylon on the way." : ""),
         ],
-        t: groups.map((g, c) => [g[0] === "Fluid" ? `${g.length} pipe${g.length > 1 ? "s" : ""}` : both(g), E - 63, LEG + 3.5, 52 + 8 * c]),
+        t: groups.map((g, c) => [both(g), E - 63, LEG + 3.5, 52 + 8 * c]),
       };
     },
     // Beside a port: a utility line for each of the n lines. cars has the cargo of the three cars, the same for each line. The aisle behind the bays is at z = 48 to 56 and starts at x = 40. The track where the trains come in is at x = 0 to 8, and the belts go over it.
     // For fluids it has three pipes, and a tube too (the owner, 2026-12-28).
     // The Hypertube Stop of a line is along the front of its Station Entrance, the same as at a station.
     port(n, cars) {
-      const fluid = cars[0] === "Fluid",
+      const fluids = cars.filter((k) => k === "Fluid").length,
+        lines = !fluids ? "belts" : fluids === 3 ? "pipes" : "belts and pipes",
         decks = Array.from({ length: n }, (_, i) => {
           const z = 52 + 72 * i,
             { p, tube, poles, out, type, names } = deck(cars, 32, z);
@@ -205,13 +219,13 @@ const SUPPLY = (() => {
           [n, "Hypertube, from each utility line down to its Hypertube Stop"],
           [decks.reduce((s, w) => s + w.poles.length, 0), "Power line, from each utility line to its Station Entrance"],
         ],
-        facts: [["Each line", `A ${TYPES[type]}, ${fluid ? "3 pipes" : both(cars)}`]],
+        facts: [["Each line", `A ${TYPES[type]}, ${both(cars)}`]],
         steps: [
-          `Run a ${TYPES[type]} over the track to each line. Its ${end} goes at the start of the aisle, in line with the three ${fluid ? "pipes" : "belts"}.` +
-            (out ? " Turn it with its belts away from the port." : type === "Two" ? " Its outer belts come in, and the middle one goes out." : ""),
+          `Run a ${TYPES[type]} over the track to each line. Its ${end} goes at the start of the aisle, in line with the three ${lines}.` +
+            (out ? " Turn it with its belts away from the port." : type === "Two" && !fluids ? " Its outer belts come in, and the middle one goes out." : ""),
           "Put a Hypertube Stop along the front of each Station Entrance, and draw the tube of its utility line down to it.",
         ],
-        t: decks.map((w) => [fluid ? "3 pipes" : both(cars), -31, LEG + 3.5, w.z]),
+        t: decks.map((w) => [both(cars), -31, LEG + 3.5, w.z]),
       };
     },
   };

@@ -208,7 +208,16 @@ let BRIDGE, bridgeChain, bridgeEnd;
                   .map((w) => " " + w)
                   .join(""),
         [on, back] = ways(c),
-        turned = !back || (on && c.back === "2") ? "" : on ? ` Belt${back > 1 ? "s" : ""} ${[...c.back].join(" and ")} Back` : " Back";
+        turned =
+          !back || (on && c.back === "2")
+            ? ""
+            : on
+              ? ` Belt${back > 1 ? "s" : ""} ${[...c.back].join(" and ")} Back`
+              : c.pipes
+                ? c.belts > 1
+                  ? " Belts Back"
+                  : " Belt Back"
+                : " Back";
       return (s === "short" ? "Short " : c.double ? "Double " : "") + kind(c) + SHAPE[s] + load + turned;
     },
     // What a type of the designs carries.
@@ -780,4 +789,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
   GENERAL.farmine = farMine(3);
 }
 
-export { LANE, PIPED, TYPES, BRIDGE, bridgeChain };
+// The lanes of a deck: first the belts, then the pipes.
+const deckLanes = (belts, pipes) => Object.values(lanesOf({ belts, pipes })).flat();
+
+export { LANE, TYPES, BRIDGE, bridgeChain, deckLanes };
