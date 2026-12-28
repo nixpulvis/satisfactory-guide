@@ -314,6 +314,8 @@ The names of the sources are in brackets. The files are those of the public modd
 ## Not tested in the game
 
 - The files of the factory blueprints (`tools/blueprints.mjs`): the game lists them (the owner, 2026-12-28), but not if one can be built, and if the belts, the pipes and the power work at once.
+- The smaller layouts of the factory blueprints: if each one can be stamped, runs, and joins the next copy with Auto Connect. The owner built the old, bigger Smelter once.
+- The lines in front of rows and floors ("Lines to build by hand"): if a splitter snaps to the end of a lift and to the lift behind it, and if a pipe goes up through its floor hole.
 - The height of the coal blueprint. It is exactly 32 m.
 - If a support snaps to a floor from below.
 - The Skyway Entry and the Skyway Exit: if three lifts fit side by side (six in the Double ones), and if Auto Connect joins them to the deck and to the aisle.

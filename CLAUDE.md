@@ -18,6 +18,7 @@ Two other repositories belong to it:
 - A model has only the parts that its recipe uses, and no belt or pipe that leads nowhere.
 - Fluids stay on the floor. Belts come in above them, with lifts right on the machines.
 - Pipes turn with junctions, exactly 90 degrees, and their ends meet at exactly the same point.
+- Belts part only on level ground, and two lifts never share a column. Lines outside the blueprints are fine if the card says how to build them.
 - Write rates as 30/min or 30 m³/min.
 - Descriptions of items are the text of the game or the wiki, never our own.
 - Look up sizes and facts of the game. Do not guess them.
