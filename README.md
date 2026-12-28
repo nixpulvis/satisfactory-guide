@@ -76,7 +76,7 @@ npm test               # checks the data of the guide, builds, and opens the gui
 
 The tests need Chromium once: `npx playwright install chromium`.
 
-`checks/test.py` is a longer test of the guide: each chapter, panel and button, on a desktop and a phone. It needs Python and `pip install playwright pillow`. On a slow computer it can stop at the chapter bar, because it clicks a link while the bar changes.
+`checks/test.py` is a longer test of the guide: each chapter, panel and button, on a desktop and a phone. It needs Python and `pip install playwright pillow`.
 
 ## License
 
