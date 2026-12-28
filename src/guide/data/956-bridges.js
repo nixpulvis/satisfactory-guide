@@ -10,6 +10,8 @@ import { pip } from "./8-power.js";
 // Decks stack DECKUP apart: the floor of the next deck is on the top beams, and half of the beam is in that floor. Four decks are one floor of 16 m. The Entry and the Exit of an upper deck are 8 m further out than those of the deck below, thus they are the normal pieces for any load (the owner, 2026-12-28): a short piece on the ground carries the lower deck out below them, and a short piece of the upper deck goes over the lower lifts. Decks also go side by side. The outer ones have no Legs.
 // The top beams, the tube and the pole have the same height above the deck as on a Pylon. Thus a tube can go on to a Pylon or a Junction on a Leg.
 // The belts go from edge to edge. The tube goes from support to support, at the most 4 m from the edges, and Auto Connect can close a gap of up to 16 m.
+// The Entry and the Exit are frames around the lifts, and the lifts are by hand, because a lift in a blueprint has one height (the owner, 2026-12-28). The belts end at the top, and the posts can go into the ground. Thus they work at any height. c.high is how high the deck is above the ground, normally one Leg.
+// The hand of BRIDGE has the parts that a person builds in the frame.
 // BRIDGE gives a piece as a list of parts: BRIDGE(shape, type, number of belts or pipes, back), or BRIDGE(shape, c). Its other values are for bridgeChain: from is the height of its start, exit is where the next piece starts (x, y, z, turn), and tube and pole are for the tube and the wires.
 const LANE = [2, 4, 6],
   DECKUP = 4,
@@ -24,7 +26,7 @@ const PLACES = [[], [4], [2, 6], LANE],
   };
 // The lanes of the belts and then of the pipes, for the designs.
 const deckLanes = (belts, pipes) => Object.values(lanesOf({ belts, pipes })).flat();
-let BRIDGE, bridgeChain, bridgeEnd;
+let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
 {
   const SHOP = "From the AWESOME Shop",
     UP = 8,
@@ -135,37 +137,52 @@ let BRIDGE, bridgeChain, bridgeEnd;
         : []),
       ...pole(c, 15.5, 4.5, 0.5),
     ],
-    // The end of a deck. The belts come in at the height of a deck on a Leg, go down lifts, and leave on the ground. d is -1 for the entry, where they go up.
+    // The end of a deck: a frame of one Leg that is open in the middle and has no floor on the ground, so that it can go into the ground. The belts end at the top, on a half foundation. d is -1 for the entry, where they start there.
     end = (c, d) => {
-      const // A belt between two places along x. The direction depends on d.
-        b = (x0, x1, z) => ["belt", 0, (d > 0 ? [x0, x1] : [x1, x0]).map((x) => [x, z]), TOP],
-        { belt, pipe } = lanesOf(c);
+      const { belt, pipe } = lanesOf(c);
       return [
-        ...tiles(0, 0, 8, 8, 1),
-        ...[0, 7].flatMap((x) => [0, 7].map((z) => ["b", x, 1, z, x + 1, LEG + 4, z + 1, "slate"])),
+        ["b", 0, LEG, 0, 4, LEG + 1, 8, "conc"],
+        ...[0, 7].flatMap((x) => [0, 7].map((z) => ["b", x, 0, z, x + 1, LEG + 4, z + 1, "slate"])),
+        ["b", 3, LEG - 1, 1, 4, LEG, 7, "slate"],
         ...[0, 7].flatMap((z) => [
           ["b", 0, LEG + 3.5, z, 8, LEG + 4.5, z + 1, "or"],
-          ["b", 1, LEG - 0.5, z, 7, LEG + 0.5, z + 1, "slate"],
-          ["beam", [1, 1.4, z + 0.5], [7, LEG - 0.8, z + 0.5], 0.8, "or"],
-          ["beam", [7, 1.4, z + 0.5], [1, LEG - 0.8, z + 0.5], 0.8, "or"],
+          ["b", 1, LEG - 1, z, 7, LEG, z + 1, "slate"],
+          ["beam", [1, 0.6, z + 0.5], [7, LEG - 1.4, z + 0.5], 0.8, "or"],
+          ["beam", [7, 0.6, z + 0.5], [1, LEG - 1.4, z + 0.5], 0.8, "or"],
         ]),
-        ...(!c.tube
-          ? []
-          : [1, 7].flatMap((x) => [
-              ["b", x - 0.5, LEG + 3.5, 1, x + 0.5, LEG + 4.5, 7, "slate"],
-              ["ring", x, LEG + TY, 4, "slate"],
-            ])),
+        ...holders(c, [1, 7], () => LEG),
         ...pipe.map((z) => [
           "pipeup",
           [
             [0, LEG + 1, z],
             [4, LEG + 1, z],
-            [4, 1, z],
+          ],
+        ]),
+        ...belt.map((z) => on(LEG, ["belt", 0, (d > 0 ? [0, 4] : [4, 0]).map((x) => [x, z]), TOP])),
+        ...pole(c, 4, LEG + 4.5, 0.5),
+      ];
+    },
+    // What a person builds in the frame: a lift on each belt, a pipe straight down on each pipe, and the lines on the ground. 0 is the ground.
+    shaft = (c, d) => {
+      const H = c.high ?? LEG,
+        { belt, pipe } = lanesOf(c);
+      return [
+        ...tiles(0, 0, 8, 8, 1),
+        ...pipe.map((z) => [
+          "pipeup",
+          [
+            [4, H + 1, z],
+            [5, H + 1, z],
+            [5, 1, z],
             [8, 1, z],
           ],
         ]),
-        ...belt.flatMap((z) => [on(LEG, b(0, 3, z)), ["riser", 4, z, ...(d > 0 ? [LEG + 1.6, 1.6] : [1.6, LEG + 1.6])], b(5, 8, z)]),
-        ...pole(c, 4, LEG + 4.5, 0.5),
+        ...belt.flatMap((z) => [
+          ["riser", 5, z, ...(d > 0 ? [H + 2.6, 1.6] : [1.6, H + 2.6])],
+          ["belt", 0, (d > 0 ? [6, 8] : [8, 6]).map((x) => [x, z]), TOP],
+        ]),
+        // Above one Leg, the posts go on below the frame.
+        ...(H > LEG ? [0, 7].flatMap((x) => [0, 7].map((z) => ["b", x, 0, z, x + 1, H - LEG, z + 1, "slate"])) : []),
       ];
     },
     line = (xs, h = () => 0) => xs.map((x) => [x, TY + h(x), 4]),
@@ -176,7 +193,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
       down: { p: (c) => slope(c, -1), from: UP, exit: [32, 0, 4, 0], len: 33, box: [32, 8], rise: UP, pole: [16, 15.5, 0.5], tube: line([4, 12, 20, 28], (x) => UP - x / 4) },
       corner: { p: corner, exit: [12, 0, 16, 3], len: 21, box: [16, 16], pole: [15.5, 11.5, 0.5], tube: arc(8).map(([x, z]) => [x, TY, z]) },
       entry: { len: 8, box: [8, 8], rise: LEG },
-      exit: { p: (c) => end(c, 1), len: 8, box: [8, 8], rise: LEG },
+      exit: { p: (c) => end(c, 1), hand: (c) => shaft(c, 1), len: 8, box: [8, 8], rise: LEG },
     },
     SHAPE = { straight: "", short: "", up: " Slope Up", down: " Slope Down", corner: " Corner", entry: " Entry", exit: " Exit" },
     many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`,
@@ -217,7 +234,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
       tube: type !== "Belts" && type !== "Pipes",
       back,
     });
-  // The entry is the exit, reflected along x, because its belts come in on the ground side.
+  // The entry is the exit, reflected along x, because its belts come from the ground side.
   const mirrorX = (p, w) =>
     p.map(([t, ...a]) =>
       t === "b"
@@ -233,6 +250,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
                 : [t, w - a[0], ...a.slice(1)],
     );
   SHAPES.entry.p = (c) => mirrorX(end(c, -1), 8);
+  SHAPES.entry.hand = (c) => mirrorX(shaft(c, -1), 8);
   // The belts of these lanes, the other way.
   const turnBelts = (p, lanes) =>
     p.map(([t, ...a]) =>
@@ -252,24 +270,22 @@ let BRIDGE, bridgeChain, bridgeEnd;
       { belt } = lanesOf(c),
       { tube } = c,
       ends = shape === "entry" || shape === "exit",
+      turned = [...c.back].map((i) => belt[i - 1]),
+      high = c.high ?? LEG,
       nm = nameOf(shape, c);
     return {
-      list: Object.assign(
-        turnBelts(
-          S.p(c),
-          [...c.back].map((i) => belt[i - 1]),
-        ),
-        {
-          nm: nm + (shape === "corner" ? " Right" : ""),
-          box: [S.box[0], (ends ? LEG : S.rise || 0) + (tube ? 11.5 : 4.5), S.box[1]],
-        },
-      ),
+      list: Object.assign(turnBelts(S.p(c), turned), {
+        nm: nm + (shape === "corner" ? " Right" : ""),
+        box: [S.box[0], (ends ? LEG : S.rise || 0) + (tube ? 11.5 : 4.5), S.box[1]],
+      }),
       nm,
       len: S.len,
-      from: shape === "exit" ? LEG : S.from || 0,
-      exit: shape === "exit" ? [8, 0, 4, 0] : shape === "entry" ? [8, LEG, 4, 0] : S.exit,
-      pole: !tube ? 0 : ends ? [4, LEG + 11.5, 0.5] : S.pole,
-      tube: !tube ? 0 : ends ? [1, 3, 5, 7].map((x) => [x, LEG + TY, 4]) : S.tube,
+      // The frame goes into the ground if the deck is lower than one Leg.
+      ...(ends && { hand: turnBelts(S.hand(c), turned), frame: high - LEG }),
+      from: shape === "exit" ? high : S.from || 0,
+      exit: shape === "exit" ? [8, 0, 4, 0] : shape === "entry" ? [8, high, 4, 0] : S.exit,
+      pole: !tube ? 0 : ends ? [4, high + 11.5, 0.5] : S.pole,
+      tube: !tube ? 0 : ends ? [1, 3, 5, 7].map((x) => [x, high + TY, 4]) : S.tube,
     };
   };
   const spinner = (x, y, z, q) => {
@@ -288,7 +304,8 @@ let BRIDGE, bridgeChain, bridgeEnd;
       const L = BRIDGE(...k),
         y0 = y - L.from,
         { x0, z0, to } = spinner(x, y0, z, q);
-      o.p.push(["use", L.list, x0, y0, z0, q, 1]);
+      o.p.push(["use", L.list, x0, y0 + (L.frame ?? 0), z0, q, 1]);
+      if (L.hand) o.p.push(["use", L.hand, x0, y0, z0, q, 1]);
       o.names.push(L.list.nm);
       o.at.push({ k, L, y: y0, to });
       if (L.tube) {
@@ -319,6 +336,15 @@ let BRIDGE, bridgeChain, bridgeEnd;
   const tubeWay = (l) => l.flatMap((t, i) => (i ? t.slice(1) : t)),
     wiresOf = (l) => l.slice(1).map((w, i) => ["wire", l[i], w]),
     count = (names) => Object.entries(names.reduce((o, n) => ({ ...o, [n]: (o[n] || 0) + 1 }), {})).map(([n, q]) => [q, n]);
+  // What a person builds in the Entry or the Exit of these decks. n is how many ends each one has.
+  bridgeHand = (decks, n, high = LEG) => {
+    const sum = (k) => n * decks.reduce((s, d) => s + d[k], 0);
+    return [
+      ...(sum("belts") ? [[sum("belts"), `Conveyor lift, ${high} m, one for each belt`]] : []),
+      ...(sum("pipes") ? [[sum("pipes"), "Pipeline, straight down, with a pipeline junction at each end"]] : []),
+      [n * decks.length, "Foundation, 1 m, under the lifts"],
+    ];
+  };
   // A utility line from one place to another. n is the number of straight pieces: one before the slope, and the others on both sides of the corner. below and beside add a deck.
   // The deck beside it is on the outer side of the corner, thus it has a short piece before and after its corner.
   const longBridge = (n, below, beside) => {
@@ -389,10 +415,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
       chains: [C, ...D, ...E],
       use: "Joins two places that are far apart. Start with one deck, and add another below it or beside it when you need more belts or pipes.",
       uses: [...count([C, ...D, ...E].flatMap((c) => c.names)), [legs.length + longer.length, "Leg"], [2, "End Stop"]],
-      hand: [
-        [2, "Hypertube, from an End Stop up to the utility line"],
-        [wires.length, "Power line, from pole to pole"],
-      ],
+      hand: [[2, "Hypertube, from an End Stop up to the utility line"], [wires.length, "Power line, from pole to pole"], ...bridgeHand(decks, 2)],
       facts: [
         ["This one is", `${C.len} m long`],
         ["Carries", [many(sum("belts"), "belt"), ...(sum("pipes") ? [many(sum("pipes"), "pipe")] : []), "1 hypertube", "power"].join(", ")],
@@ -413,6 +436,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
         ...(beside !== "Nothing" ? ["Snap the deck beside it to the side of the first one. It needs no Legs. Before and after a corner, the outer deck needs a short piece."] : []),
         "Pull a wire from pole to pole as you go, because Auto Connect doesn't join wires.",
         `Finish with ${two ? "the two Exits" : "a Utility Bridge Exit"}, and draw the tube down to an End Stop at each end.`,
+        'At both ends, <a href="#bridges" data-go="bridges ubend ">pull a lift down</a> from each belt.',
         "At the end, snap more Legs under the ones that don't reach the ground.",
       ],
       how: 'With one deck on a Leg, the tube is as high as on a <a href="#hypertubes" data-go="hypertubes pylon ">Pylon</a>, so it can run on over Pylons, or into a Junction of your main hypertube.',
@@ -436,6 +460,67 @@ let BRIDGE, bridgeChain, bridgeEnd;
         ["In", two ? -16 : -8, G + 3, 4],
         ["Out", last[0], G + 3, last[2]],
       ],
+    };
+  };
+  // The end of a utility line, on a floor that is any distance below it. way is Down if the belts come in, and Up if they start here.
+  const lineEnd = (way, high, c) => {
+    const down = way === "Down",
+      load = { ...c, high },
+      keys = [["straight", load]],
+      C = down ? bridgeChain([...keys, ["exit", load]], [-32, high, 4], 0) : bridgeChain([["entry", load], ...keys], [-8, 0, 4], 0),
+      // The end of the deck, and the direction from the deck to the open side: 1 is +x.
+      [edge, d] = down ? [0, 1] : [0, -1],
+      ring = down ? C.tube.at(-1).at(-1) : C.tube[0][0],
+      S = bridgeEnd([edge + 8 * d, 0, 4], down ? 0 : 2, 0, ring),
+      tubes = down ? [...C.tube, S.tube] : [[...S.tube].reverse(), ...C.tube],
+      wires = wiresOf([...C.poles, S.pole]),
+      x = (a, b) => (down ? [a, b] : [-b, -a]),
+      [x0, x1] = x(-36, 60);
+    return {
+      n: "Utility Line End",
+      ex: 1,
+      open: 0,
+      routes: 0,
+      az: down ? 0.5 : -0.5,
+      el: 0.3,
+      dist: 125 + high,
+      cx: down ? 16 : -16,
+      cy: high / 2 + 1,
+      cz: 4,
+      opts: [
+        ["Belts go", ["Down", "Up"], way],
+        ["Height", [4, 7, 10, 13, 16, 22, 30, 41], high, 1],
+        ["Belts", [0, 1, 2, 3], c.belts, 1],
+        ["Pipes", [0, 1, 2, 3], c.pipes, 1],
+      ],
+      make: (w, h, belts, pipes) => lineEnd(w, +h, step(c, +belts, +pipes, true, "")),
+      use: "A utility line can come in at any height. The belts end at the top of the Entry or the Exit, and you pull the lifts down to wherever the floor is.",
+      uses: [...count(C.names), [1, "End Stop"]],
+      hand: [
+        ...bridgeHand([c], 1, high),
+        ...(high > LEG ? [[4, `Metal beam, ${high - LEG} m, below the posts`]] : []),
+        [1, "Hypertube, down to the End Stop"],
+        [wires.length, "Power line, down to the End Stop"],
+      ],
+      facts: [
+        ["The deck is", `${high} m above the floor`],
+        ["Lifts reach", "4 m to 48 m"],
+        ["Unlocks at", "Tier 4"],
+      ],
+      steps: [
+        `Snap the ${down ? "Exit" : "Entry"} to the ${down ? "end" : "start"} of the utility line, at the height of the deck. ${high < LEG ? "Its posts go into the ground." : high > LEG ? "Make its posts longer with metal beams." : "Here it's just as high as a Leg."}`,
+        ...(c.belts
+          ? [
+              `Snap a lift to the end of each belt at the top, and pull it down to the floor. ${down ? "The items go down" : "It carries the items up"}, whichever end you start from.`,
+            ]
+          : []),
+        ...(c.pipes ? ["Put a pipeline junction on the end of each pipe, and run a pipe straight down to a second one."] : []),
+        "Draw the tube down to an End Stop, and pull a wire to it.",
+      ],
+      how: "Less than 4 m to go? Then leave out the Exit and the lifts, and slope the belts down.",
+      p: [["b", x0, Math.min(-2, high - LEG - 1), -12, x1, 0, 20, "soil"], ...C.p, ...S.p, ...tubes.map((t) => ["path", t]), ["ride", tubeWay(tubes)], ...wires],
+      l: [],
+      t: [],
     };
   };
   // Up to three miners, each with its own belt, and the start of their utility line. The mines are in a row, 40 m apart. Their belts turn into an aisle in front of the gates: the one that is nearest to the utility line is the nearest to the gates, thus no belt crosses a different one.
@@ -475,7 +560,8 @@ let BRIDGE, bridgeChain, bridgeEnd;
       uses: [...M.uses.map(([q, n]) => [q * N, n]), [1, `Utility Bridge Entry x${N}`], [1, `Utility Bridge x${N}`, "the first one"], [1, "End Stop"]],
       hand: [
         ...M.hand.map(([q, n]) => [q * N, n]),
-        [N, "Conveyor belt, from a gate to the Utility Bridge Entry"],
+        [N, "Conveyor belt, from a gate to its lift"],
+        ...bridgeHand([specOf("Full", N)], 1),
         [floor.length, "Foundation, 1 m, under the belts"],
         [1, "Hypertube, from the End Stop up to the utility line"],
         [wires.length, "Power line, to the miners and to the End Stop"],
@@ -487,7 +573,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
       ],
       steps: [
         "Build the mines first, with their gates in one line.",
-        "Put a Utility Bridge Entry at the end of the aisle in front of the gates.",
+        `Put a Utility Bridge Entry at the end of the aisle in front of the gates, and <a href="#bridges" data-go="bridges ubend Up,16,${N},0">pull a lift up</a> to each belt at its top.`,
         "Run each belt out of its gate and along the aisle. The mine nearest to the utility line takes the lane nearest to the gates, so nothing crosses.",
         "Draw the tube down to an End Stop, and connect the stop and the miners to the pole on the utility line.",
       ],
@@ -630,40 +716,22 @@ let BRIDGE, bridgeChain, bridgeEnd;
       return !on ? "" : `the ${on > 1 ? "belts" : "belt"} ${back ? `that ${on > 1 ? "don't" : "doesn't"} run back ` : ""}${on > 1 ? "go" : "goes"}`;
     },
     slopeWay = (c, up) => (along(c) ? ` ${up} is the way ${along(c)}.` : ""),
-    tower = (c, up) => {
-      const [on, back] = ways(c);
-      return [
-        ...(c.belts
-          ? [
-              on && back
-                ? `Lifts take ${many(on, "belt")} ${up ? "up" : "down"}, and ${back} ${up ? "down" : "up"}.`
-                : `The lifts take ${c.belts > 1 ? "the belts" : "the belt"} ${up === !!on ? "up from" : "down to"} the ground.`,
-            ]
-          : []),
-        ...(c.pipes ? [`The ${c.pipes > 1 ? "pipes go" : "pipe goes"} straight ${up ? "up" : "down"}.`] : []),
-        ...(c.belts || c.pipes ? [] : ["It holds up the end of the hypertube."]),
-      ].join(" ");
-    },
+    tower = (c, up) =>
+      c.belts || c.pipes
+        ? `${and([...(c.belts ? [c.belts > 1 ? "belts" : "belt"] : []), ...(c.pipes ? [c.pipes > 1 ? "pipes" : "pipe"] : [])]).replace(/^/, "The ")} ${up ? "start" : c.belts + c.pipes > 1 ? "end" : "ends"} at the top, inside the frame. You build the way ${up ? "up" : "down"} by hand, so it works at any height.`
+        : "It holds up the end of the hypertube.",
     towerParts = (c) => [
-      "1 foundation of 1 m",
-      ...(c.belts ? [c.belts > 1 ? `${c.belts} conveyor lifts, 16 m, side by side` : "Conveyor lift, 16 m"] : []),
-      ...(c.belts ? ["A short belt at each end of a lift"] : []),
-      ...(c.pipes ? [`${many(c.pipes, "pipeline")}, straight down, with ${2 * c.pipes} pipeline junctions`] : []),
-      `4 metal beams, 19 m high, at the corners`,
+      "1 half foundation of 1 m, at the top",
+      ...goods(c, "4 m"),
+      "4 metal beams, 20 m high, at the corners",
+      "3 metal beams below the foundation",
       "4 angled Painted Beams, crossed",
       "2 Painted Beams in orange, along the top",
     ],
-    // The labels at the two sides of an entry or an exit.
-    signs = (c, y0, y1) => {
-      const [on, back] = ways(c),
-        side = (a, b) => [a && `${back && on ? a + " " : ""}In`, b && `${back && on ? b + " " : ""}Out`].filter(Boolean).join(", ");
-      return c.belts
-        ? [
-            [side(on, back), 0.3, y0, 4],
-            [side(back, on), 7.7, y1, 4],
-          ]
-        : [];
-    },
+    sunk = (c) => [
+      "Sink it into the ground until its top is level with the deck. For more than 16 m, make its posts longer with metal beams.",
+      ...(c.belts || c.pipes ? [`Then <a href="#bridges" data-go="bridges ubend ">bring each line down</a>.`] : []),
+    ],
     stack = [["Next deck", "4 m higher, on the top beams"]];
   const CARDS = {
     straight: (c) => ({
@@ -742,29 +810,25 @@ let BRIDGE, bridgeChain, bridgeEnd;
       el: 0.2,
       dist: 62,
       use: `The start of a ${kind(c)}. ${tower(c, true)}`,
-      facts: [["Up", "16 m, the height of a Leg"]],
-      how: "It stands on its own, so it takes the place of the first Leg." + (c.belts ? "" : " Without belts, this is the piece for the other end, turned around."),
+      facts: [["Works", "At any height"]],
+      how: sunk(c).join(" ") + (c.belts ? "" : " Without belts, this is the piece for the other end, turned around."),
       parts: towerParts(c),
-      t: signs(c, 3, 19),
     }),
     exit: (c) => ({
       az: -0.75,
       el: 0.2,
       dist: 62,
       use: `The end of a ${kind(c)}. ${tower(c, false)}`,
-      facts: [["Down", "16 m, the height of a Leg"]],
-      how:
-        "It stands on its own, so it takes the place of the last Leg." +
-        (c.belts + c.pipes > 1 ? " Everything comes out in the lanes of an aisle of 8 m." : "") +
-        (c.belts ? "" : " Without belts, it's for the other end too."),
+      facts: [["Works", "At any height"]],
+      how: sunk(c).join(" ") + (c.belts ? "" : " Without belts, it's for the other end too."),
       parts: towerParts(c),
-      t: signs(c, 19, 3),
     }),
   };
   const KEYS = { straight: "ubridge", short: "ubshort", up: "ubup", down: "ubdown", corner: "ubcorner", entry: "ubentry", exit: "ubexit" };
   for (const shape in KEYS) GENERAL[KEYS[shape]] = card(shape, specOf("Full"));
   GENERAL.longbridge = longBridge(4, "Belt Deck", "Nothing");
+  GENERAL.ubend = lineEnd("Down", 13, { belts: 2, pipes: 1, tube: true, back: "" });
   GENERAL.farmine = farMine(3);
 }
 
-export { LANE, TYPES, BRIDGE, bridgeChain, deckLanes };
+export { LANE, TYPES, BRIDGE, bridgeChain, bridgeHand, deckLanes };

@@ -2,6 +2,7 @@
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
 import { CHAINED, FACTORY, GENERAL } from "../tools/folders.mjs";
 import { categoriesChanged, changed, makeAll } from "../tools/game-files.mjs";
+import { NO_FILE } from "../tools/pieces.mjs";
 import { connectors, factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
 import * as m0 from "../src/guide/data/1-blueprints.js";
 import * as m1 from "../src/guide/data/2-recipes.js";
@@ -989,8 +990,8 @@ if (
       h = (m) => (b.hand || []).filter((q) => q[1].startsWith(m)).reduce((a, q) => a + q[0], 0) + inside(m),
       P = (t) => b.p.filter((q) => q[0] === "plat" && q[5] === t).length,
       sg = J.filter((s) => s.path).length,
-      // The mines of a Far Mine are lists without a name, and their foundations count too.
-      conc = (p) => p.reduce((n, q) => n + (q[0] === "b" && q[7] === "conc") + (k.startsWith("farmine") && q[0] === "use" && Array.isArray(q[1]) && !q[1].nm ? conc(q[1]) : 0), 0),
+      // The mines of a Far Mine and the ends of a utility line are lists without a name, and their foundations count too.
+      conc = (p) => p.reduce((n, q) => n + (q[0] === "b" && q[7] === "conc") + (!k.startsWith("phase2") && q[0] === "use" && Array.isArray(q[1]) && !q[1].nm ? conc(q[1]) : 0), 0),
       // The factory blueprints have no floor of their own.
       under = X.floorUnder(b.p.filter((q) => q[0] === "blueprint").map(([, id, x, z, , , n]) => [x, z, id, n]))[0],
       F = conc(b.p) + under;
@@ -1173,13 +1174,11 @@ for (const [k, b] of Object.entries(X.PIECES))
       for (const n of type === "Two" ? [2, 3] : [1, 2, 3]) {
         const L = X.BRIDGE(shape, type, n),
           lanes = type === "Pipes" ? X.deckLanes(0, n) : X.deckLanes(n, 0),
-          E = flat(L.list),
-          // The heights of the belts at the ground side and at the deck side.
-          deck = [16],
-          ground = [0],
-          [a, b] = shape === "entry" ? [ground, deck] : shape === "exit" ? [deck, ground] : [[L.from], [L.exit[1]]],
+          // The Entry and the Exit with the lifts that a person builds in them.
+          E = flat([...L.list, ...(L.hand ?? [])]),
+          [a, b] = [[L.from], [L.exit[1]]],
           want = [...a.flatMap((y) => lanes.map((z) => [0, y + 1, z])), ...b.flatMap((y) => lanes.map((z) => (L.exit[3] ? [16 - z, y + 1, 16] : [L.exit[0], y + 1, z])))];
-        if (E.length !== want.length && !/entry|exit/.test(shape)) say("A UTILITY BRIDGE HAS THE WRONG NUMBER OF BELTS", shape, type, n);
+        if (E.length !== want.length && !L.hand) say("A UTILITY BRIDGE HAS THE WRONG NUMBER OF BELTS", shape, type, n);
         for (const w of want) if (!E.some((e) => far(e, w) < 0.01)) say("A LANE OF A UTILITY BRIDGE HAS NO BELT AT THE EDGE", shape, type, n, w);
       }
   // Pieces with the same load join, whatever their shapes and sides are: at both ends, each lane has the same kind of line in the same direction. In a corner, a pipe and a belt stay 2 m apart.
@@ -1200,8 +1199,10 @@ for (const [k, b] of Object.entries(X.PIECES))
         ubcorner: [([x, , z]) => (x === 0 ? ["start", z] : z === 16 ? ["end", 16 - x] : 0), ([x, , z]) => (x === 0 ? ["start", z - 8] : z === 0 ? ["end", x - 8] : 0)],
       },
       far = { ubshort: 8, ubentry: 8, ubexit: 8 },
+      // In these, a person builds the lines on the ground.
+      only = { ubentry: "end", ubexit: "start" },
       seen = {};
-    for (const k of ["ubridge", "ubshort", "ubup", "ubdown", "ubentry", "ubexit", "ubcorner"])
+    for (const k of ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit"])
       for (const v of X.versionsOf(X.GENERAL[k]))
         (sides[k] || [([x, , z]) => (x === 0 ? ["start", z] : x === (far[k] || 32) ? ["end", z] : 0)]).forEach((place, i) => {
           const { p } = i ? X.flip(v) : v,
@@ -1214,8 +1215,12 @@ for (const [k, b] of Object.entries(X.PIECES))
               .join();
           const load = v.version.join();
           seen[load] ??= got;
-          if (got !== seen[load]) say("PIECES WITH THE SAME LOAD DO NOT JOIN", v.n, i, got, seen[load]);
-          if (got.split(",").filter(Boolean).length !== 2 * (v.version[0] + v.version[1])) say("A PIECE HAS THE WRONG NUMBER OF LINES", v.n, i, got);
+          const want = seen[load]
+            .split(",")
+            .filter((l) => !only[k] || l.startsWith(only[k]))
+            .join();
+          if (got !== want) say("PIECES WITH THE SAME LOAD DO NOT JOIN", v.n, i, got, want);
+          if (got.split(",").filter(Boolean).length !== (only[k] ? 1 : 2) * (v.version[0] + v.version[1])) say("A PIECE HAS THE WRONG NUMBER OF LINES", v.n, i, got);
           if (k === "ubcorner") {
             const on = (kind) => p.filter(([t]) => t === kind).map((q) => q[2]);
             for (const b of on("belt"))
@@ -1228,6 +1233,26 @@ for (const [k, b] of Object.entries(X.PIECES))
           }
         });
   }
+  // The end of a utility line works at any height: a lift hangs in the frame, 1 m in front of the end of each belt, and it has a length that the game permits.
+  {
+    const { opts, make } = X.GENERAL.ubend;
+    for (const way of opts[0][1])
+      for (const high of opts[1][1])
+        for (const [belts, pipes] of [
+          [1, 0],
+          [2, 1],
+          [3, 0],
+          [0, 3],
+        ]) {
+          const all = make(way, high, belts, pipes).p.flatMap(([t, l, x]) => (t === "use" && Array.isArray(l) ? l.map((q) => [x, q]) : [])),
+            // The place of the edge of the deck is x = 0.
+            lifts = all.filter(([, [t]]) => t === "riser").map(([x, [, a, z, y0, y1]]) => [way === "Down" ? x + a : -x - a, z, Math.abs(y1 - y0)]);
+          if (lifts.length !== belts) say("A BELT HAS NO LIFT AT THE END OF A UTILITY LINE", way, high, belts);
+          for (const [x, z, long] of lifts)
+            if (x !== 5 || !X.deckLanes(belts, pipes).includes(z) || Math.abs(long - high - 1) > 0.01 || high < 4 || high > 48)
+              say("A LIFT DOES NOT FIT AT THE END OF A UTILITY LINE", way, high, x, z, long);
+        }
+  }
   for (const n of X.GENERAL.longbridge.opts[0][1])
     for (const u of X.GENERAL.longbridge.opts[1][1])
       for (const v of X.GENERAL.longbridge.opts[2][1])
@@ -1235,7 +1260,7 @@ for (const [k, b] of Object.entries(X.PIECES))
           C.at.forEach((q, i) => {
             const next = C.at[i + 1];
             if (!next) return;
-            const g = q.L.tube && far(q.to(q.L.tube.at(-1)), next.to(next.L.tube[0]));
+            const g = q.L.tube && next.L.tube && far(q.to(q.L.tube.at(-1)), next.to(next.L.tube[0]));
             if (g > 16) say("AUTO CONNECT CANNOT JOIN THE TUBE", n, u, v, q.k, next.k, g);
           });
   // On a stack, each piece of the upper deck stands on the top beams of a piece of the lower one, at the same place.
@@ -1267,7 +1292,9 @@ for (const [k, b] of Object.entries(X.PIECES))
     );
   };
   const joints = (name, p, z0, far, cars) => {
-    const all = p.flatMap((v) => (v[0] === "use" && v[1].nm ? ends(v[1], ...v.slice(2, 6)) : ends([v], 0, 0, 0, 0))).filter(([e]) => e.every((q) => +q.split(" ")[2] >= z0)),
+    const all = p
+        .flatMap((v) => (v[0] === "use" && Array.isArray(v[1]) ? ends(v[1], ...v.slice(2, 6)) : ends([v], 0, 0, 0, 0)))
+        .filter(([e]) => e.every((q) => +q.split(" ")[2] >= z0)),
       starts = new Map(all.map(([[a], t]) => [a, t])),
       stops = new Map(all.map(([[, b], t]) => [b, t]));
     if (starts.size !== all.length || stops.size !== all.length) say("TWO BELTS MEET HEAD ON", name);
@@ -1377,19 +1404,21 @@ for (const [k, b] of Object.entries(X.PIECES))
           if (level !== l) say("A BELT IS AT A DIFFERENT LEVEL", id, from, to);
           w.slice(1).forEach((e, c) => {
             const s = w[c],
-              d = Math.abs(s[0] - e[0]) + Math.abs(s[1] - e[1]);
-            // A turn has a radius of 2 m.
-            if ((s[0] !== e[0] && s[1] !== e[1]) || d < (w.length > 2 ? 2 : 1)) say("A BELT IS TOO SHORT", id, from, to, d);
-            const flat = s[1] === e[1];
-            box(
-              "link" + i,
-              level,
-              level,
-              Math.min(s[0], e[0]) - (flat ? 0 : 0.95),
-              Math.max(s[0], e[0]) + (flat ? 0 : 0.95),
-              Math.min(s[1], e[1]) - (flat ? 0.95 : 0),
-              Math.max(s[1], e[1]) + (flat ? 0.95 : 0),
-            );
+              slant = s[0] !== e[0] && s[1] !== e[1],
+              // In the game, a belt goes 1 m into the block of a splitter and into that of a lift.
+              into = (k) => +(k ? c === w.length - 2 && (!!parts[j + 1] || !!units[to]) : c === 0 && (j > 0 || !!units[from])),
+              alongZ = (k) => w[k][0] === w[k + 1][0],
+              turnAt = (k) => +(k > 0 && k < w.length - 1 && alongZ(k - 1) !== alongZ(k)),
+              d = Math.abs(s[0] - e[0]) + (slant ? 0 : Math.abs(s[1] - e[1])) + into(1) + (slant ? 0 : into(0));
+            // A turn has a radius of 2 m. A belt that changes its lane has two turns.
+            if (slant ? X.laneRadius(d, e[1] - s[1]) < 2 : d < Math.max(1, 2 * (turnAt(c) + turnAt(c + 1)))) say("A BELT IS TOO SHORT", id, from, to, d);
+            // A belt that changes its lane is not in the whole area between its ends, so it has a box for each piece of its bends.
+            const points = slant ? [s, ...X.laneChange(s, e)] : [s, e];
+            points.slice(1).forEach(([x, z], k) => {
+              const [u, v] = points[k],
+                [wx, wz] = u === x ? [0.95, 0] : [0, 0.95];
+              box("link" + i, level, level, Math.min(u, x) - wx, Math.max(u, x) + wx, Math.min(v, z) - wz, Math.max(v, z) + wz);
+            });
           });
           p = w.at(-1);
           if (j === parts.length - 1 && units[to]) touch(to, p, level);
@@ -1508,6 +1537,10 @@ for (const L of [2, 3, 4]) {
   for (const f of ["chapters", "data"].flatMap((d) => fs.readdirSync(GUIDE + d).map((n) => `${d}/${n}`)))
     for (const m of fs.readFileSync(GUIDE + f, "utf8").matchAll(/href="#([\w-]+)"[^>]*?data-go="(\w+) (\w+)/g))
       if (m[2] !== "phases" && m[2] !== "blueprints" && (home[m[3]] !== m[2] || m[1] !== m[2])) say("WRONG LINK", f, m[0]);
+  // A link with a version names every choice that has no default.
+  for (const f of fs.readdirSync(GUIDE + "data"))
+    for (const [link, k, version] of fs.readFileSync(GUIDE + "data/" + f, "utf8").matchAll(/data-go="\w+ (\w+) ((?:\$\{[^}]*\}|[^"$])+)"/g))
+      if (X.PIECES[k]?.make && version.split(",").length < X.PIECES[k].make.length) say("A LINK DOES NOT NAME EVERY CHOICE", f, link);
 }
 // No chapter uses something that comes later. Only the intro (summary) looks ahead. The first band of a part can name the chapters of that part.
 // This looks at the links, at the names of the pieces and at the subjects below, in the text of each chapter and on each card with each choice.
@@ -1673,6 +1706,42 @@ for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
     two.push([out.at, ins[i].at.map((v, k) => v + (k === 1 ? X.FLOOR : 0))]);
   });
   clashes({ belts: two }).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
+}
+// The files of the Utility Bridges: all is joined inside, and nothing stands in something else. Each belt starts and ends in a lane at the edge of its piece, 1 m above
+// the floor of a deck or of the ground, thus two pieces always meet.
+for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utility Bridge/.test(f.name))) {
+  const { buildings, designer } = readBlueprint(name, sbp.slice().buffer),
+    n = +name.match(/ x(\d)/)[1],
+    lines = linesIn(buildings),
+    // In the Entry and the Exit, the belts stop on the half foundation at the top, where the lifts go.
+    frame = /Entry|Exit/.test(name),
+    wrong = problemsOf({ designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) }, { corner: true, grid: frame ? 4 : 8 }),
+    free = buildings.flatMap((b) =>
+      b.type.startsWith("ConveyorBelt") ? [0, 1].flatMap((i) => (b.ends?.some((e) => e.to && e.name === "ConveyorAny" + i) ? [] : [placed(b, b.path.at(-i))])) : [],
+    ),
+    lane = (v) => ((v % 8) + 8) % 8,
+    ups = new Set([2, 2 + (/Slope/.test(name) ? 8 : 0)].map((v) => v + (frame ? 16 : 0)));
+  if (wrong.length) say("NOT RIGHT IN THE GAME", name, wrong.join("; "));
+  clashes(lines).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
+  if (free.length !== 2 * n) say("A BRIDGE HAS THE WRONG NUMBER OF ENDS", name, free.length);
+  for (const [x, y, z] of free) {
+    const at = (frame ? [0, z] : [x, z]).map(lane).filter((v) => Math.min(v, 8 - v) > 0.01);
+    if (at.length !== 1 || !X.deckLanes(n, 0).some((l) => Math.abs(l - at[0]) < 0.01)) say("NOT IN A LANE", name, x, z);
+    if (![...ups].some((v) => Math.abs(v - y) < 0.01)) say("NOT AT THE HEIGHT OF A DECK", name, y);
+  }
+  if (!buildings.some((b) => b.type === "PipeHyper") || buildings.filter((b) => b.type === "PipeHyperSupport").length !== 2) say("NO HYPERTUBE", name);
+}
+// The files that come from a model: all is joined inside, and nothing stands in something else. The checks above look at those of the Belt Elevators and the Utility Bridges.
+{
+  const isChecked = (name) => /Utility Bridge|Belt Elevator/.test(name),
+    listed = X.FOLDERS.flatMap(([, , , subs]) => Object.values(subs).flatMap((l) => (Array.isArray(l) ? [] : Object.keys(l)))).filter((key) => !NO_FILE.includes(key));
+  for (const key of listed) if (!GAME_FILES.some((f) => f.dir === GENERAL && f.name.startsWith(X.PIECES[key].n))) say("NO FILE", key);
+  for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && !isChecked(f.name))) {
+    const { buildings, designer } = readBlueprint(name, sbp.slice().buffer),
+      wrong = problemsOf({ designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) }, { corner: true, grid: 4 });
+    if (wrong.length) say("NOT RIGHT IN THE GAME", name, wrong.join("; "));
+    clashes(linesIn(buildings)).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
+  }
 }
 // With chained power, a blueprint is the same but for its poles, and one line goes through all of its machines, with a free connection at both ends.
 for (const f of GAME_FILES.filter((q) => q.dir === CHAINED)) {

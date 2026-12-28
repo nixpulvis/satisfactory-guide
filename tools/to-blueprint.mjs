@@ -335,8 +335,11 @@ function wires(poles, machines, fail) {
   return list;
 }
 
-/** What is wrong with the connections of a blueprint. Both ends of each one must be at the same place and face each other. */
-export function problemsOf({ buildings, designer }) {
+/**
+ * What is wrong with the connections of a blueprint. Both ends of each one must be at the same place and face each other. corner is for a piece
+ * that a belt or a pipe can leave at each of its four sides, and not only at the two along x.
+ */
+export function problemsOf({ buildings, designer }, { corner = false, grid = TILE } = {}) {
   const byId = new Map(buildings.map((b) => [b.id, b])),
     found = [],
     side = designer[0] * (TILE / 2),
@@ -350,6 +353,9 @@ export function problemsOf({ buildings, designer }) {
         return { at: placed(b, p), way: unit(turned(b.rotation, s ?? minus(p, before))) };
       }
       if (b.top) return { at: placed(b, i ? b.top : [0, 0, 0]), way: turned(b.rotation, turned((i && b.topTurn) || quarter(0), [1, 0, 0])), lift: true };
+      // The connectors of the railways. A platform has one at each end of its track, and a signal and a switch stand right at the end of a track.
+      if (name.startsWith("Platform")) return { at: placed(b, [i ? -TILE : TILE, 0, 0]) };
+      if (/^(Guarded|Observed|Controlled)Connection$/.test(name)) return { at: b.position };
       return connectors(b).find((c) => c.name === name);
     };
   const holeAt = (b, name) => b.holes?.[+name.at(-1)],
@@ -365,8 +371,12 @@ export function problemsOf({ buildings, designer }) {
     if (new Set(names).size < names.length) found.push(`${b.id} has two things at one end`);
     for (const { name, to } of b.ends ?? []) {
       const one = at(b, name),
-        two = at(byId.get(to[0]), to[1]),
-        way = minus(two.at, one.at),
+        two = at(byId.get(to[0]), to[1]);
+      if (!one?.way || !two?.way) {
+        if (!one || !two || !same(one.at, two.at)) found.push(`${b.id} ${name} is not at ${to.join(" ")}`);
+        continue;
+      }
+      const way = minus(two.at, one.at),
         hole = holeAt(b, name),
         far = dot(way, one.way),
         reach = one.lift !== two.lift && !(b.path || byId.get(to[0]).path) ? REACH : 0;
@@ -380,11 +390,12 @@ export function problemsOf({ buildings, designer }) {
         found.push(`${b.id} ${name} is not at ${to.join(" ")}: ${way.map((v) => +v.toFixed(2))}`);
       if (dot(one.way, two.way) > -0.999) found.push(`${b.id} ${name} does not face ${to.join(" ")}`);
     }
-    // A belt or a pipe is only open at the side of the blueprint.
-    if (b.path || b.top)
+    // A belt or a pipe is only open at the side of the blueprint. A hypertube ends at its supports, and a railway can end at an angle.
+    if ((b.path || b.top) && !/^(PipeHyper|RailroadTrack)/.test(b.type))
       for (const name of (b.path && /Pipe/.test(b.type) ? ["PipelineConnection0", "PipelineConnection1"] : ["ConveyorAny0", "ConveyorAny1"]).filter((n) => !names.includes(n))) {
-        const x = at(b, name).at[0];
-        if (Math.abs((x + side) % TILE) > NEAR || Math.abs(x) > side + NEAR) found.push(`${b.id} ${name} is open`);
+        const { at: place, way } = at(b, name),
+          atSide = (v) => Math.abs((v + side) % grid) < NEAR && Math.abs(v) < side + NEAR;
+        if (!atSide(place[corner && Math.abs(way[2]) > 0.9 ? 2 : 0])) found.push(`${b.id} ${name} is open`);
       }
   }
   for (const { id, position } of buildings) if (Math.max(Math.abs(position[0]), Math.abs(position[2])) > side) found.push(`${id} is outside the designer`);

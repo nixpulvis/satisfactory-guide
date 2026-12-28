@@ -50,7 +50,7 @@ To try a change of the library that is not on GitHub, clone it next to this fold
 
 ## Files for the game
 
-`blueprints/factory` has the 16 factory blueprints as files for the game. Each one is for all items of its layout and has no recipes, unless a machine makes the same thing for all of them. `blueprints/general` has the foundations, walkways, lights and Belt Elevators. `blueprints/chained` has the factory blueprints again without power poles: the lines go from machine to machine (`chainPower` in the library). The menu in the intro has a zip for each set, and `DOWNLOADS` in `tools/folders.mjs` says what is in it. No blueprint changes by itself: `npm test` fails if a change of the guide or the library would make a different file.
+`blueprints/factory` has the 16 factory blueprints as files for the game. Each one is for all items of its layout and has no recipes, unless a machine makes the same thing for all of them. `blueprints/general` has all others that have a file: every other blueprint of the guide except the four of the Hub, which the owner built in the game. `tools/pieces.mjs` lists them. Most come from the parts of their model (`tools/from-model.mjs`), so a change of a model changes the file too: run `npm run blueprints` after it. `blueprints/chained` has the factory blueprints again without power poles: the lines go from machine to machine (`chainPower` in the library). The menu in the intro has a zip for each set, and `DOWNLOADS` in `tools/folders.mjs` says what is in it. No blueprint changes by itself: `npm test` fails if a change of the guide or the library would make a different file.
 
 To bring back blueprints that you fixed in the game, save them there with the same name. Then:
 

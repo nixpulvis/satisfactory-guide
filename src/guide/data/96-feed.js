@@ -57,10 +57,10 @@ import { BRIDGE, deckLanes } from "./956-bridges.js";
     ],
     hand: [
       floorUnder(s.stamps),
-      [aisle.length, "Foundation, 1 m, for the rest of the aisle"],
+      [aisle.length + 1, "Foundation, 1 m, for the rest of the aisle and under the Exit"],
       [s.links.filter((q) => q.level).length, "Conveyor lift, 5 m, from an Overflow Splitter to lane 4 of the next row"],
       [1, "Conveyor lift, 11 m, for the smart plating"],
-      [1, "Conveyor lift, up to the deck"],
+      [2, "Conveyor lift, 16 m, up to the deck and down in the Exit"],
       [1, "Merger, where the smart plating joins the storage belt"],
     ],
     steps: [
@@ -95,7 +95,7 @@ import { BRIDGE, deckLanes } from "./956-bridges.js";
       ["use", [belt(0, TOP, [BR - 4, tz], [BR, tz])], 0, FLOOR, 0],
       ["use", "leg", BR, 0, tz - deckLanes(1, 0)[0]],
       ["use", BRIDGE("straight", "Belts", 1).list, BR, FLOOR, tz - deckLanes(1, 0)[0]],
-      ["use", BRIDGE("exit", "Belts", 1).list, BR + 32, 0, tz - deckLanes(1, 0)[0]],
+      ...["list", "hand"].map((k) => ["use", BRIDGE("exit", "Belts", 1)[k], BR + 32, 0, tz - deckLanes(1, 0)[0]]),
       ["use", h.p, BX, 0, tz + 28],
     ],
     l: [["Storage Hub", "", BX + 16, 21, tz + 28]],

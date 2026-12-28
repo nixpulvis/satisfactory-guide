@@ -40,10 +40,10 @@ const bayP = (dir) => [
   ["split4", 4, 1, 4, "on"],
   straightBelt(0, 4, 6, 13),
   ["cont", 4, 1, 18.5],
-  ["signz", 4, 4, 24.1, 4.4, 1.3, "ITEM NAME"],
+  ["signz", 4, 4, 24.1, 2, 1, "ITEM NAME"],
   // The Uploader on the deck, and the lift from the upper opening of the container.
   ["depot", 4, DECK, 19],
-  ["riser", 4, 25, 6, 12],
+  ["riser", 4, 25.5, 5.6, 11.6],
 ];
 const bayT = (dir) => [
   ["All items In", dir > 0 ? 0.5 : 7.5, 2.5, 4],
@@ -85,7 +85,7 @@ const STORE = {
       `3 conveyor belts, Mk.${BELTS.length} in the end`,
       `4 foundations of 1 m for the floor, the one at the hall ${PAINTED}`,
       "2 foundations of 1 m for the deck",
-      "7 metal beams, for the posts and under the next floor",
+      "11 metal beams, for the posts and under the next floor",
       "2 Painted Beams in orange, at the hall",
       "Sign",
     ],
@@ -131,7 +131,7 @@ const STORE = {
       ...[0, 15].flatMap((z) => [0, 7].map((x) => ["b", x, 1, z, x + 1, 9, z + 1, "slate"])),
       ...[0, 7].map((x) => ["b", x, 8.5, 0, x + 1, 9.5, 16, "or"]),
       ["b", 0, 9.5, 0, 8, 10, 16, "glass"],
-      ["sign", 7.9, 11.2, 8, 10, 2, "STORAGE"],
+      ["sign", 7.9, 12, 8, 8, 4, "STORAGE"],
       ["b", 1, 1, 15.4, 7, 9, 15.6, "glass"],
       ["b", 2, 1, 13.6, 6, 1.6, 14.6, "slate"],
     ],
@@ -183,7 +183,7 @@ const STORE = {
       ["split4", 10, 1, 4, "side"],
       straightBelt(0, 10, 6, 10),
       ...[1, 6].map((x) => ["b", x, 1, 7, x + 1, 6, 8, "slate"]),
-      ["use", [["signz", 0, 0, 0, 5, 1.4, "SINK"]], 4, 4.8, 6.9, 2],
+      ["use", [["signz", 0, 0, 0, 8, 4, "SINK"]], 4, 4.8, 6.9, 2],
       ["pole", 14.8, 1, 7, 7],
     ],
     l: [
