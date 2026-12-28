@@ -17,7 +17,7 @@ import { STORE } from "../data/91-storage.js";
 import { GENERAL } from "../data/92-general.js";
 import { blueprintName } from "../data/93-folders.js";
 import { PHASE2 } from "../data/97-phase2.js";
-import { beltIn, fileOf, portsOf } from "../data/99-files.js";
+import { beltIn, fileOf, portsOf, runsOf } from "../data/99-files.js";
 import { legend } from "./0-panel.js";
 import { KIND, atSpeed, byId, designInfo, icon, info, kinds, lane, metersUp, num, plural, speedOf, unit } from "./1-ui.js";
 import { drawPart } from "./15-parts.js";
@@ -101,8 +101,9 @@ const topOf = ({ type, position }) => {
   return position[1] + (s.h ?? 0) / (s.mid || s.is === "floor" ? 2 : 1);
 };
 // Draw a factory blueprint from its file. whole is true inside a design: then it has one plate with its name, and not a plate for each machine.
+// runs has the directions in its pipes, if they are not those of one blueprint alone.
 // near says if a copy of this blueprint touches it in its row: [before, after]. Only then is there a belt between the two, and joins has the flows of those belts.
-function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), joins = lanes, tall = 0, near = [false, false] } = {}) {
+function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), joins = lanes, tall = 0, near = [false, false], runs } = {}) {
   const { blueprint, lanes: lines, flows } = fileOf(it),
     Q = deepOf(it.c),
     W = wide(it.c),
@@ -115,6 +116,7 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
         return { mark, moving: flow > 0 };
       },
       against: (b) => flows.get(b.id) < 0,
+      runs: (b) => runs?.get(b.id),
       nameOf: (b) => NAMES[b.type],
     });
   // A row goes along x. An input goes on to the next copy, and an output comes from the copy before.
@@ -362,7 +364,9 @@ function drawStack(model, it, shape) {
   for (let f = 0; f < floors; f++) {
     const floor = turned(model.root, { at: [0, f * stack.floorHeight, 0] });
     for (let r = 0; r < rows; r++)
-      rowOf(it, n).forEach(({ x, ...row }) => addBlueprint(model, floor, x, r * deepOf(it.c), it, { whole: true, tall: floors > 1 ? stack.floorHeight : 0, ...row }));
+      rowOf(it, n).forEach(({ x, ...row }, i) =>
+        addBlueprint(model, floor, x, r * deepOf(it.c), it, { whole: true, runs: runsOf(it, stack, (f * rows + r) * n + i), tall: floors > 1 ? stack.floorHeight : 0, ...row }),
+      );
   }
   for (const { port, ...feed } of stack.feeds) {
     const { v } = laneOf(it, port),

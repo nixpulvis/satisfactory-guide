@@ -1,6 +1,6 @@
 import packed from "#factory";
 import { upperFloor } from "satisfactory-blueprint-viewer/blueprint";
-import { flowsOf, lanesOf as lanesIn, markFor, pieceOf, throughOf } from "satisfactory-blueprint-viewer/plan";
+import { flowsOf, lanesOf as lanesIn, markFor, pieceOf, pipeRuns, throughOf } from "satisfactory-blueprint-viewer/plan";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { laneMap, lanesOf, middleOf, openingOf } from "./4-lanes.js";
@@ -72,5 +72,25 @@ const portsOf = (it) => {
     return { ...port, at: [port.at[0], at[1] + middle[1] + (port.pipe ? 0 : 0.1), at[2] + middle[2]], through };
   });
 };
+/** The parts of the pipes of a copy in a Stack, each in the direction of its fluid, by the id of the pipe. A copy that joins no other row or floor has none. */
+function runsOf(it, stack, copy) {
+  const { blueprint, lanes, flows } = fileOf(it),
+    middle = middleOf(it),
+    list = lanesOf(it).flatMap((q) => {
+      const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
+        taps = port.pipe ? stack.taps(port, copy) : [];
+      return taps.length
+        ? [
+            ...(pipeRuns(
+              blueprint,
+              lanes[q.key],
+              flows,
+              taps.map((t) => ({ ...t, at: t.at?.map((v, i) => v - middle[i]) })),
+            ) ?? []),
+          ]
+        : [];
+    });
+  return new Map(list);
+}
 
-export { beltIn, fileOf, portsOf };
+export { beltIn, fileOf, portsOf, runsOf };
