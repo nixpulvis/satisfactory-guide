@@ -1,7 +1,7 @@
 // Makes a blueprint of the game from a layout in src/guide/data/1-blueprints.js. The layout says where the machines are and how the belts and
 // the pipes run. Here each building gets the direction, the connectors and the height that it has in the game, from the measured places in
 // the library. What does not fit is an error.
-import { connectorsOf, placed, roundedSpline } from "satisfactory-blueprint-viewer/blueprint";
+import { connectorsOf, iconOf, placed, roundedSpline } from "satisfactory-blueprint-viewer/blueprint";
 import { BELTS, PIPES, RECIPES, isFluid as isFluidItem, markFor } from "satisfactory-blueprint-viewer/plan";
 import { BLUEPRINTS, HIGH, MACHINE, SIZES, wide } from "../src/guide/data/1-blueprints.js";
 import { isFluid, recipeClass } from "../src/guide/data/2-recipes.js";
@@ -269,7 +269,16 @@ export function toBlueprint(it) {
   wires(poles, boxes.filter((s) => !s.joint).map((s) => s.b), fail).forEach((wire) => add("PowerLine", [0, 0, 0], { wire })); // prettier-ignore
 
   for (const b of buildings) b.position = plus(b.position, move);
-  return { name, description: text.join("\n"), color: code, designer: [depth / TILE, depth / TILE, depth / TILE], cost: [], buildings, gameBuild: 0 };
+  return {
+    name,
+    description: text.join("\n"),
+    color: code,
+    icon: iconOf(RECIPES[recipeClass(Object.values(it.s).at(-1)[0])].out[0][0]),
+    designer: [depth / TILE, depth / TILE, depth / TILE],
+    cost: [],
+    buildings,
+    gameBuild: 0,
+  };
 }
 
 /** The product of two turns: first b, then a. */

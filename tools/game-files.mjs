@@ -20,10 +20,13 @@ export const FACTORY = path.join(DIR, "factory"),
 const bytes = (file) => new Uint8Array(fs.readFileSync(file)).buffer,
   hash = (content) => crypto.createHash("sha256").update(new Uint8Array(content)).digest("hex").slice(0, 16),
   same = (file, content) => fs.existsSync(file) && Buffer.compare(fs.readFileSync(file), Buffer.from(content)) === 0,
-  save = (file, value) => {
+  save = (file, value, indent = 1) => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify(value, null, 1) + "\n");
+    fs.writeFileSync(file, JSON.stringify(value, null, indent) + "\n");
   };
+
+// The first download had this icon for all blueprints, a FICSMAS tree. Nobody chose it.
+const OLD_ICON = 14;
 
 const readLog = () => (fs.existsSync(LOG) ? JSON.parse(fs.readFileSync(LOG, "utf8")) : { fixed: [], published: {} });
 
@@ -40,7 +43,10 @@ export function makeAll({ fixed } = readLog()) {
       const config = path.join(FIXED, plan.name + ".sbpcfg"),
         { icon, color } = readBlueprint(plan.name, own.content, fs.existsSync(config) ? bytes(config) : undefined),
         before = readBlueprint(plan.name, own.content),
-        { sbpcfg } = writeBlueprint({ ...before, icon, color: color ?? plan.color, description: plan.description }, own.content);
+        { sbpcfg } = writeBlueprint(
+          { ...before, icon: icon === undefined || icon === OLD_ICON ? plan.icon : icon, color: color ?? plan.color, description: plan.description },
+          own.content,
+        );
       return { name: plan.name, layout: it.c, from: own.name, sbp: new Uint8Array(own.content), sbpcfg };
     }
     const why = new Set();
@@ -72,7 +78,7 @@ export function publish() {
     if (list.length > 1) versions[f.name] = list.length;
   }
   save(LOG, log);
-  save(VERSIONS, versions);
+  save(VERSIONS, versions, 2);
   return result;
 }
 

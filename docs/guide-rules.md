@@ -297,6 +297,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - `tools/to-blueprint.mjs` makes a file from a layout. The connectors are measured in blueprints from the game. If the connectors of a machine do not fit a layout, change the layout.
 - The intro has a download of all factory blueprints. The owner asked for it at the start of the guide. Each build makes the zip from `blueprints/factory`. When the files work in the game, take the warning away there.
 - A lift that goes through a floor needs a Conveyor Lift Floor Hole, in the models and in the files (the owner). It comes from the AWESOME Shop. In the game, a lift stops at the hole, in the middle of the floor, and a second lift goes on from there. (blueprints saved by the game) `addHoles` in `src/guide/js/2-viewer.js` draws the holes, and `problemsOf` in `tools/to-blueprint.mjs` finds a lift without one.
+- Each file has the icon of its item, and the color of its category. The category itself is only in the save file, so files that a player copies always start in the category Undefined.
 - The Refinery: seen from its input side, the pipes are on the left and the belts on the right, thus on opposite sides of the back too. The guide had it as a mirror image before 2026-12-27.
 - A bend of a belt has a radius of at least 2 m, so two bends in a row need 4 m between them.
 - Two junctions need more than 2 m between them. The pipe that crosses a different one goes up 3 m.

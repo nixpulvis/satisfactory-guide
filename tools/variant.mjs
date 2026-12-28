@@ -140,6 +140,6 @@ export function variant(file, from, to) {
     const { recipeClass, clock } = slotOf(s);
     Object.assign(m, { recipeClass, clock });
   }
-  const { name, description, color } = target;
-  return writeBlueprint({ ...b, name, description, color, icon: undefined, buildings: b.buildings.filter((q) => !gone.has(q)) }, file);
+  const { name, description, color, icon } = target;
+  return writeBlueprint({ ...b, name, description, color, icon, buildings: b.buildings.filter((q) => !gone.has(q)) }, file);
 }
