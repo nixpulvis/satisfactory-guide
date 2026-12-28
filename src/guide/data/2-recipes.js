@@ -22,6 +22,9 @@ for (const [id, r] of Object.entries(RECIPES)) {
     first = (FIRST[name] ?? []).map((k) => inputs.find(([item]) => item === k));
   RC[name] = [Object.fromEntries([...first, ...inputs]), made[1], made[0], by, id];
 }
+// The class of an item in the library, from its name in the guide.
+const CLASSES = Object.fromEntries(Object.values(RECIPES).flatMap((r) => [...r.in, ...r.out].map(([item]) => [short(itemName(item)), item]))),
+  itemClass = (n) => CLASSES[n];
 // Fluids go in pipes. All other items go on belts.
 const FLUIDS = new Set(
     Object.values(RECIPES)
@@ -31,6 +34,7 @@ const FLUIDS = new Set(
   ),
   isFluid = (n) => FLUIDS.has(n);
 const makes = (r) => RC[r][2],
-  recipeClass = (r) => RC[r][4];
+  recipeClass = (r) => RC[r][4],
+  recipeOf = (id) => recipeName(RECIPES[id].name);
 
-export { RC, isFluid, makes, recipeClass };
+export { RC, isFluid, itemClass, makes, recipeClass, recipeOf };

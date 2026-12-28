@@ -9,6 +9,7 @@ import { POWER, mwText, net } from "../data/8-power.js";
 import { blueprintName, saveAs } from "../data/93-folders.js";
 import { isFluid, makes } from "../data/2-recipes.js";
 import { late } from "../late.js";
+import { fileOf } from "../data/99-files.js";
 import { state } from "../state.js";
 
 // Each machine type has one color and one shape. The model, the labels and the key all use this list.
@@ -280,8 +281,6 @@ function card(item, id) {
     K = CARRY[item.c],
     // The build has belts or pipes that this recipe does not use.
     spare = partsOf(item).b.length < c.b.length,
-    // A lift to the upper deck goes through its floor.
-    hole = partsOf(item).l.some(([[, , from = 0, to = 1]]) => from === 1 || to === 1),
     two = ls.filter((q) => q.way === "Out").length > 1,
     inside = Math.max(...[...K.b, ...K.l].map((q) => carried(q, item, {})));
   // id is the chapter that has the panel. The name and the number of machines go in the bar at the top of the panel.
@@ -312,7 +311,7 @@ ${rows ? rowBox(item) : ""}<ul>${Object.entries(cnt)
       return `<li><span class="wrap2">${kinds(n, t)}: ${r}</span><span>${num(+o)}${unit(makes(r))} each${atSpeed(clock([r, +o]))}</span></li>`;
     })
     .join("")}
-<li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${hole ? "<li><span>From the AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${others(item)}<li><span>Blueprint size${many && c.w < 32 ? " (width × depth)" : ""}</span><span>${many && c.w < 32 ? c.w + " × " : ""}${c.size || 32} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift needed inside</span><span>${badge(inside)}</span></li></ul>
+<li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>From the AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${others(item)}<li><span>Blueprint size${many && c.w < 32 ? " (width × depth)" : ""}</span><span>${many && c.w < 32 ? c.w + " × " : ""}${c.size || 32} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift needed inside</span><span>${badge(inside)}</span></li></ul>
 ${saveBox(saveAs(item))}
 ${two ? "<p>It has two outputs, each on its own lane. Give both somewhere to go, because the machines stop when either one backs up.</p>\n" : ""}${spare ? "<p>This recipe doesn't use every lane of the build, so the model leaves those belts and pipes out.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELTS.map((v, i) => `<div><span class="mk mk${Math.min(i + 1, 4)}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
 <p>${((q) => (q.length ? "Feed it with " + q.map((x) => x.t).join(", ") + "." + (suppliers(item).some((x) => !x.k && !/ Ore$|^(Limestone|Coal|Sulfur|Water|Crude Oil|Raw Quartz|Bauxite|Uranium|Nitrogen Gas|SAM)$/.test(x.n)) ? " Some of its other inputs have no blueprint here." : "") : ""))(suppliers(item).filter((x) => x.k))}</p>`;

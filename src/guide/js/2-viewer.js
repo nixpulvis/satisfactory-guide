@@ -1,12 +1,14 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-blueprint-viewer. This file turns the data of the guide into models.
-import { MAT, box, branches, createViewer, floorHole, frame, machine, machineTip, powerPole, smooth, splitter, turned } from "satisfactory-blueprint-viewer/model";
+import { MAT, box, branches, createViewer, floorHole, frame, machineTip, smooth, splitter, turned } from "satisfactory-blueprint-viewer/model";
+import { drawCopy, kindOf, placed } from "satisfactory-blueprint-viewer/blueprint";
 import { markFor } from "satisfactory-blueprint-viewer/plan";
 import { Box3, Vector3 } from "three";
-import { BLUEPRINTS, CARRY, HIGH, wide } from "../data/1-blueprints.js";
-import { clock, sized } from "../data/3-items.js";
+import { BLUEPRINTS, HIGH, MACHINE, wide } from "../data/1-blueprints.js";
+import { RC, isFluid, recipeOf } from "../data/2-recipes.js";
+import { sized } from "../data/3-items.js";
 import { product } from "../data/35-alternates.js";
-import { hasUpper, laneMap, lanesOf, partsOf, rowOf, stackOf } from "../data/4-lanes.js";
+import { laneMap, lanesOf, middleOf, rowOf, stackOf } from "../data/4-lanes.js";
 import { besides, endsAt, madeIn, rowsOf, stamped } from "../data/5-designs.js";
 import { STOPS } from "../data/7-hypertubes.js";
 import { POWER } from "../data/8-power.js";
@@ -15,6 +17,7 @@ import { STORE } from "../data/91-storage.js";
 import { GENERAL } from "../data/92-general.js";
 import { blueprintName } from "../data/93-folders.js";
 import { PHASE2 } from "../data/97-phase2.js";
+import { beltIn, fileOf, keyOf, portsOf } from "../data/99-files.js";
 import { legend } from "./0-panel.js";
 import { KIND, atSpeed, byId, designInfo, icon, info, kinds, lane, metersUp, num, plural, speedOf, unit } from "./1-ui.js";
 import { drawPart } from "./15-parts.js";
@@ -49,7 +52,8 @@ const addBelt = (model, g, d, p, flow) => {
   const path = smooth(p).map(([x, z]) => [x, HIGH[d] + 1.1, z]);
   model.belt(g, path, belt(flow));
 };
-const inPipe = (d, [x, z]) => [x, HIGH[d] + 1, z];
+const PIPE_UP = 1.75, // The height of a pipe at a machine of the game, above its floor.
+  inPipe = (d, [x, z]) => [x, HIGH[d] + PIPE_UP, z];
 // The pipes of one group are drawn together (model.pipes), because there is a junction where two of them meet.
 const pipeAt = (d, p) => p.map((q) => inPipe(d, q));
 // A lift from the level a to the level b. One that ends on the upper deck gets longer when the decks move apart.
@@ -81,51 +85,74 @@ const laneEnd = (it, { n, way }) => {
   return [[way === "Out" ? wide(it.c) - 1 : x, y, z], deck];
 };
 
-// Draw a factory blueprint. whole is true inside a design: then it has one plate with its name, and not a plate for each machine.
+// The name in the legend of a building in a file: the machines have the letters of KIND.
+const NAMES = {
+  ...Object.fromEntries(Object.entries(MACHINE).map(([k, type]) => [type, k])),
+  ConveyorAttachmentSplitter: "splitter",
+  ConveyorAttachmentSplitterSmart: "smart",
+  ConveyorAttachmentMerger: "merger",
+  FoundationPassthrough_Lift: "hole",
+  PowerPoleMk1: "pole",
+  PowerPoleWall: "outlet",
+  StreetLight: "lamp",
+};
+// The height of the top of a building in a file. The origin of a floor or a splitter is in its middle.
+const topOf = ({ type, position }) => {
+  const { shape: s } = kindOf(type);
+  return position[1] + (s.h ?? 0) / (s.mid || s.is === "floor" ? 2 : 1);
+};
+// Draw a factory blueprint from its file. whole is true inside a design: then it has one plate with its name, and not a plate for each machine.
 // near says if a copy of this blueprint touches it in its row: [before, after]. Only then is there a belt between the two, and joins has the flows of those belts.
 function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), joins = lanes, tall = 0, near = [false, false] } = {}) {
-  const c = BLUEPRINTS[it.c],
-    K = CARRY[it.c],
-    [z0, z1] = c.deck,
+  const { blueprint, lanes: lines, flows } = fileOf(it),
     Q = sizeOf(it.c),
     W = wide(it.c),
     g = turned(parent, { at: [ox, 0, oz] }),
-    lo = turned(g),
-    up = turned(g),
-    deck = (d) => (d === 1 ? up : lo),
-    parts = partsOf(it, lanes),
-    pipes = [],
-    run = ([d, ...q], v) => {
-      const [p, pipe] = pathOf(q);
-      pipe ? pipes.push(pipeAt(d, p)) : addBelt(model, deck(d), d, p, v);
-    };
-  model.lows.push(lo);
-  model.ups.push(up);
-  box(lo, { size: [W, 1, Q], at: [W / 2, 0.5, Q / 2], material: MAT.slab, edges: true });
-  if (hasUpper(parts)) {
-    box(up, { size: [W, 1, z1 - z0], at: [W / 2, 11.5, (z0 + z1) / 2], material: MAT.slabUpper, edges: true });
-    noteFloor(model, up, [0, 11, z0], [W, 12, z1]);
+    middle = middleOf(it),
+    { low, up } = drawCopy(model, g, blueprint, {
+      at: middle,
+      style: (b) => {
+        const { flow, mark } = beltIn(it, b, lanes);
+        return { mark, moving: flow > 0 };
+      },
+      against: (b) => flows.get(b.id) < 0,
+      nameOf: (b) => NAMES[b.type],
+    });
+  // A row goes along x. An input goes on to the next copy, and an output comes from the copy before.
+  const pipes = [];
+  for (const { n, item, way } of lanesOf(it)) {
+    const { at, next } = lines[keyOf(n)],
+      out = way === "Out",
+      flow = joins[keyOf(n)];
+    if (!next || !flow || !near[out ? 0 : 1]) continue;
+    const over = (p, x) => [p[0] + x, p[1], p[2]],
+      path = out ? [over(at, -W), next] : [next, over(at, W)];
+    if (isFluid(item)) pipes.push(path);
+    else
+      model.belt(
+        n === 5 || n === 6 ? up : low,
+        path.map(([x, y, z]) => [x, y + 0.1, z]),
+        belt(flow),
+      );
   }
-  parts.m.forEach((m) => {
-    const t = deck(m.d),
-      y = HIGH[m.d];
-    model.note({ p: "pole", s: "splitter", m: "merger" }[m.k] || m.k, t);
-    if (m.k === "p") return powerPole(t, { at: [m.x, y, m.z], height: m.h });
-    if (m.k === "s" || m.k === "m") return splitter(t, { at: [m.x, y, m.z] });
-    const real = { kind: KIND[m.k][0], at: [m.x, y, m.z], width: m.w, length: m.l, height: m.h };
-    machine(t, real);
-    if (whole) return;
-    const u = it.s[m.id];
-    model.label(u[0], machineTip(real), { sub: num(u[1]) + "/min" + atSpeed(clock(u)), deck: m.d, color: KIND[m.k][1] });
-  });
-  parts.b.forEach(([part, v]) => run(part, v));
-  c.j.forEach(({ to, part }, i) => near[to > 0 ? 1 : 0] && joins[K.j[i]] && run(part, joins[K.j[i]]));
-  // A lift to the upper deck is in neither of the two decks, because it is between them.
-  parts.l.forEach(([[x, z, a = 0, b = 1, pipe], v]) => (pipe ? pipes.push(riseAt(x, z, a, b)) : addLift(model, a === 1 || b === 1 ? g : lo, x, z, a, b, v)));
-  model.pipes(lo, pipes, { arrows: true });
-  if (!whole) lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), ...laneEnd(it, q)));
+  model.pipes(low, pipes, { arrows: true });
+  // The place of a building in this group.
+  const machines = blueprint.buildings.filter((b) => b.recipeClass).map((b) => ({ b, shape: kindOf(b.type).shape })),
+    inGroup = (b, p) => placed(b, p).map((v, i) => v + middle[i]);
+  if (!whole) {
+    for (const { b, shape } of machines) {
+      const { w: width, l: length, h: height, kind } = shape,
+        name = recipeOf(b.recipeClass);
+      model.label(name, inGroup(b, machineTip({ kind, at: [0, 0, 0], width, length, height })), {
+        sub: num(RC[name][1] * (b.clock ?? 1)) + "/min" + atSpeed(b.clock ?? 1),
+        deck: +(b.position[1] >= HIGH[1]),
+        color: KIND[NAMES[b.type]][1],
+      });
+    }
+    lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), ...laneEnd(it, q)));
+  }
   const height = tall || Q;
-  if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...c.m.map((m) => HIGH[m.d] + m.h)), Q / 2], size: Math.min(W, Q) });
+  if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...blueprint.buildings.filter((b) => !b.wire).map(topOf)), Q / 2], size: Math.min(W, Q) });
   model.addFrame(frame(g, { size: [W, height, Q], at: [W / 2, height / 2, Q / 2] }));
 }
 
@@ -150,7 +177,7 @@ const DRAW = {
   ride: (model, g, p, once) => model.rider(g, p, once),
 };
 // The kinds of pipes, with the points in the middle of the pipe. pipe is on one level. pipeup has points with a height, x, y, z, and y is the floor below the pipe.
-const PIPE = { pipe: pipeAt, pipeup: (p) => p.map(([x, y, z]) => [x, y + 1, z]) };
+const PIPE = { pipe: pipeAt, pipeup: (p) => p.map(([x, y, z]) => [x, y + PIPE_UP, z]) };
 // The materials of foundations.
 const FLOORS = new Set(["conc", "light", "glassf"]);
 // The name in the legend (PARTS in 0-panel.js) of each part that has one. The belts, the pipes and the factory blueprints do this when they are drawn.
@@ -342,7 +369,7 @@ const flowOf = (q, n) => `${num(q.v * n)}${unit(q.item)}, ${speedOf(q.item, q.v 
 // Draw more than one row: next to each other, and on floors. The lines in front of them take the items to all rows.
 function drawStack(model, it, shape) {
   const { n, rows, floors } = shape,
-    stack = stackOf(it, shape),
+    stack = stackOf(it, shape, portsOf(it)),
     all = n * rows * floors,
     // The two decks can move apart only if there is no other floor above them.
     [lines, upper] = [turned(model.root), turned(model.root)],

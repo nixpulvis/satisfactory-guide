@@ -94,6 +94,13 @@ const rowOf = (it, n) =>
     const flows = (inputs, outputs) => laneMap(lanesOf(it).map((q) => ({ ...q, v: q.v * (q.way === "In" ? inputs : outputs) })));
     return { x: (i + 1 - n) * wide(it.c), lanes: flows(n - i, i + 1), joins: flows(n - i - 1, i), near: [i > 0, i < n - 1] };
   });
+// The place in the guide of the middle of the designer, which is at 0 in a file. A corner of the blueprint is at 0 in the guide. A small blueprint
+// is in the middle, moved by whole foundations to stay on the grid.
+const TILE = 8,
+  middleOf = (it) => {
+    const { size = 32 } = BLUEPRINTS[it.c];
+    return [size / 2 - TILE * Math.floor((size - wide(it.c)) / TILE / 2), 0, size / 2];
+  };
 // Rows next to each other and floors on top of each other. The library has the places of the copies, and the lines that take the items to all rows.
 // MOST is the largest number of copies that the guide draws. A floor is 16 m, as in the rest of the guide.
 const MOST = 100,
@@ -112,11 +119,12 @@ const openingOf = (it, { n, item, way }) => {
   return { id: "L" + n, out: way === "Out", pipe, upper: d === 1, at: [x, HIGH[d] + (pipe ? 1 : 1.1), ends[0]?.[1] ?? z] };
 };
 // The copies of a blueprint: n in a row, in rows and on floors. If one belt or pipe cannot carry a lane for all of them, each row has its own.
-const stackOf = (it, { n, rows = 1, floors = 1 }) => {
+// ports are the openings in its file (portsOf in 99-files.js), which the model needs. The numbers on the card do not.
+const stackOf = (it, { n, rows = 1, floors = 1 }, ports = lanesOf(it).map((q) => openingOf(it, q))) => {
   const lanes = lanesOf(it),
     [W, Q, all] = [wide(it.c), BLUEPRINTS[it.c].size || 32, n * rows * floors];
   return new Stack(
-    { min: [0, 0, 0], max: [W, tallOf(it), Q], ports: lanes.map((q) => openingOf(it, q)) },
+    { min: [0, 0, 0], max: [W, tallOf(it), Q], ports },
     {
       ...{ copies: all, rows, floors, at: [W / 2 + (1 - n) * W, 0, Q / 2], floorHeight: Math.ceil(tallOf(it) / FLOOR) * FLOOR },
       apart: lanes.filter((q) => fits(q) < all).map((q) => "L" + q.n),
@@ -124,4 +132,4 @@ const stackOf = (it, { n, rows = 1, floors = 1 }) => {
   );
 };
 
-export { MOST, hasUpper, lanesOf, laneMap, flow, longest, openingOf, partsOf, rowOf, stackOf };
+export { MOST, hasUpper, lanesOf, laneMap, flow, longest, middleOf, openingOf, partsOf, rowOf, stackOf };

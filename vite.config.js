@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { zipSync } from "fflate";
 import { defineConfig } from "vite";
+import { FACTORY, pack } from "./tools/factory.mjs";
 
 const GUIDE = path.join(import.meta.dirname, "src/guide");
 const chapters = () =>
@@ -43,13 +44,32 @@ function guide() {
   };
 }
 
+/** The files in blueprints/factory for the models. The page imports them as #factory. */
+function factory() {
+  const id = "\0factory";
+  return {
+    name: "factory",
+    enforce: "pre",
+    resolveId: (name) => (name === "#factory" ? id : undefined),
+    load: (name) => (name === id ? `export default JSON.parse(${JSON.stringify(JSON.stringify(pack()))})` : undefined),
+    configureServer(server) {
+      server.watcher.add(FACTORY);
+      server.watcher.on("change", (f) => {
+        if (!f.startsWith(FACTORY)) return;
+        const module = server.moduleGraph.getModuleById(id);
+        if (module) server.moduleGraph.invalidateModule(module);
+        server.ws.send({ type: "full-reload" });
+      });
+    },
+  };
+}
+
 /** The downloads in the intro: the files in blueprints/factory, side by side as in the folder of the game, and the categories for them. */
 function download() {
   const NAME = "factory-blueprints.zip",
-    DIR = path.join(import.meta.dirname, "blueprints/factory"),
     CATEGORIES = "categories.json",
     categories = () => fs.readFileSync(path.join(import.meta.dirname, "blueprints", CATEGORIES)),
-    zip = () => zipSync(Object.fromEntries(fs.readdirSync(DIR).map((f) => [f, new Uint8Array(fs.readFileSync(path.join(DIR, f)))])));
+    zip = () => zipSync(Object.fromEntries(fs.readdirSync(FACTORY).map((f) => [f, new Uint8Array(fs.readFileSync(path.join(FACTORY, f)))])));
   return {
     name: "download",
     configureServer(server) {
@@ -66,7 +86,7 @@ function download() {
 export default defineConfig({
   // Relative addresses, so that the site works in any folder of any static host.
   base: "./",
-  plugins: [guide(), download()],
+  plugins: [guide(), factory(), download()],
   build: {
     target: "es2023",
     // The page uses new CSS such as light-dark(). Keep it as it is written.

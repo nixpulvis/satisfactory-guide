@@ -4,6 +4,9 @@
   "license": "MIT",
   "version": "0.1.0",
   "type": "module",
+  "imports": {
+    "#factory": "./tools/factory.mjs"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -17,7 +20,7 @@
   "dependencies": {
     "@fontsource/barlow": "^5.0.0",
     "@fontsource/barlow-semi-condensed": "^5.0.0",
-    "satisfactory-blueprint-viewer": "git+https://github.com/nixpulvis/satisfactory-blueprint-viewer.git#db51fe2f1a839f449d06cc968bb90e3c166a395b",
+    "satisfactory-blueprint-viewer": "git+https://github.com/nixpulvis/satisfactory-blueprint-viewer.git#1291a7c8fe801ceacb86dc3397008216af61e8c3",
     "three": "^0.188.0"
   },
   "devDependencies": {

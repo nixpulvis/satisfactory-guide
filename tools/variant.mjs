@@ -71,11 +71,13 @@ export function variant(file, from, to) {
     walk(start);
     return found;
   };
-  /** How much is on a belt: what the machines after it take, or else what the machines before it make. */
+  /**
+   * How much is on a belt: what the machines after it take, or what the machines before it make. A belt after a splitter does not carry all
+   * that was made, and a belt before a merger does not carry all that is taken. Thus the smaller number is right.
+   */
   const flowOf = (q, side) => {
-    const after = reach(q, true),
-      list = after.length ? after : reach(q, false);
-    return list.length ? list.reduce((sum, { machine, name }) => sum + (machine[side][name] ?? 0), 0) : undefined;
+    const sums = [reach(q, true), reach(q, false)].filter((l) => l.length).map((l) => l.reduce((sum, { machine, name }) => sum + (machine[side][name] ?? 0), 0));
+    return sums.length ? Math.min(...sums) : undefined;
   };
 
   // A lane goes straight through the splitters and the mergers, from the side of the blueprint. All of its belts have one mark, because in a row
