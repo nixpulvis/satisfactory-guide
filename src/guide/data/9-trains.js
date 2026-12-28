@@ -236,6 +236,20 @@ const HUB3 = (e) => {
     ...post(15, 0),
   ];
 };
+// The end of a line needs one junction. Its two other openings are the two ends of one loop, thus each way through the junction leads back to the line at z = 16.
+// The supports on the loop are 12 m from its center at 0, -3.
+const LOOP = [
+  ["use", mast([0, -0.5], [0, 4]), 0, 0, 9],
+  ["split", 0, 1 + TH, 11, dirs(90, 210, 330)],
+  ...dirs(210, 330).map((d) => arm(0, 11, d, [12 * Math.sign(d[0]), -3], [0, 0, -1])),
+  tube(arc(0, -3, 12, 270, 180)),
+  tube(arc(0, -3, 12, 180, 90)),
+  tube(ln([0, 13.5], [0, 16])),
+  ...post(0, 15, 1, 90),
+  ...post(-12, -3, 1, 90),
+  ...post(12, -3, 1, 90),
+  ...post(0, -15),
+];
 const QONE = [arc(0, 0, RR, 0, RA), arc(0, 0, RR, RA, 90), WAYIN];
 const QUARTER = [arc(0, 0, RR, 0, RA), arc(0, 0, RR, RA, 90 - RA), arc(0, 0, RR, 90 - RA, 90), WAYIN, swap(WAYIN)];
 // The tracks of a double line: straight, and moved h to the side over a length of L. The tracks are d from the line in the middle, thus they stay 8 m apart in the curves.
@@ -1099,6 +1113,27 @@ const RAILS = {
     l: [["Hypertube junction", "", 16, 12, 10]],
     t: [],
   },
+  tubeloop: {
+    n: "Tube Loop",
+    az: 0.75,
+    el: 0.5,
+    dist: 64,
+    cx: 16,
+    cy: 4,
+    cz: 17,
+    size: "32 × 32 × 11 m",
+    use: "Turns the tube around at the end of a line, so you ride back the way you came.",
+    facts: [
+      ["Hypertube", "1 way, with a loop"],
+      ["Height", "The same as above the track"],
+      ["Unlocks at", "Tier 6"],
+    ],
+    how: "Turn it so the single opening faces the line. Draw the loop in four pieces, from one opening of the junction over the three supports to the other. You can go around it either way.",
+    parts: ["1 hypertube junction", "4 hypertube supports on Painted Beams", "1 Painted Beam below the junction, with a bar on top", "12 foundations of 1 m"],
+    p: [...tiles(0, 8, 32, 24, 1), ...tiles(8, 0, 24, 8, 1), ...tiles(8, 24, 24, 32, 1), ["use", LOOP, 16, 0, 16]],
+    l: [["Hypertube junction", "", 16, 12, 27]],
+    t: [["To the line", 16, 10.3, 32]],
+  },
   branchoff: {
     n: "Port Turnoff",
     az: 0.75,
@@ -1396,8 +1431,8 @@ const RAIL = {
 // The center of the ring is at 0, 0. Trains drive on the right, thus they go around to the left. ring gives a ring with a double line on some of its four sides.
 // Quarter q has the way in from side q+3 and the way out to side q. If a side has no line, the quarter does not have that track.
 const ring = (...Q) => [
-  ...(Q.length > 3 ? at("hub4", -16, -16) : Q.length > 2 ? at("hub3", -16, -8) : []),
-  ...(Q.length > 2 ? Q.map((q) => ["use", [tube(ln([16, 0], [40, 0]))], 0, 0, 0, q]) : []),
+  ...(Q.length > 3 ? at("hub4", -16, -16) : Q.length > 2 ? at("hub3", -16, -8) : at("tubeloop", -16, -16)),
+  ...Q.map((q) => ["use", [tube(ln([16, 0], [40, 0]))], 0, 0, 0, q]),
   ...[0, 1, 2, 3].map((q) => [
     "use",
     Q.includes((q + 3) % 4) ? at(Q.includes(q) ? "quarter" : "qone", 0, 0) : Q.includes(q) ? [["use", flip(RAILS.qone).p, 40, 0, 0, 3]] : at("qring", 0, 0),
@@ -1641,21 +1676,21 @@ Object.assign(RAIL, {
     cz: 2,
     open: 2,
     routes: 1,
-    use: "The end of a double line. Trains go around the ring and leave on the other track.",
+    use: "The end of a double line. Trains go around the ring and leave on the other track, and the tube turns around in the middle.",
     uses: [
       [1, "One-Way Quarter Right"],
       [1, "One-Way Quarter Left"],
       [2, "Closed Quarter"],
       [1, "Junction Signals"],
-      [1, "End Stop"],
+      [1, "Tube Loop"],
     ],
     facts: [
-      ["Size", "62 × 136 m"],
+      ["Size", "62 × 103 m"],
       ["Path Signals", "1, on the way in"],
       ["Block Signals", "1, on the way out"],
     ],
-    how: "Put the End Stop on the far side of the ring and drag the tube to it in one piece, straight over the ring. The stairs then come down outside the tracks. When your network grows, replace the quarters on the side you need.",
-    p: [...ring(3), ...at("endstop", -8, -32, 1), tube(ln([0, 40], [0, -32]))],
+    how: "Put the Tube Loop in the middle, with its opening toward the line, and drag the tube over the ring to the Junction Signals. To get out near the end of the line, use a Tube Exit before the turnaround. When your network grows, replace the quarters on the side you need, and the Tube Loop with a Tube Hub.",
+    p: ring(3),
     l: [...RL.slice(0, 2)],
     t: RO,
   },
