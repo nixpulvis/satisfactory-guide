@@ -2,64 +2,84 @@
  "fixed": [],
  "published": {
   "Iron Plate Constructor x1": [
-   "e9e4ca51681cac1b"
+   "e9e4ca51681cac1b",
+   "a4867298fc5d1a22"
   ],
   "Iron Plate Constructor x2": [
-   "60a9a1a8f6587794"
+   "60a9a1a8f6587794",
+   "40a673fa69e0771b"
   ],
   "Iron Plate Constructor x3": [
-   "addcd83c97636ccc"
+   "addcd83c97636ccc",
+   "819a67ffeeeedff8"
   ],
   "Iron Plate Constructor x4": [
-   "932b12f4a70af2f2"
+   "932b12f4a70af2f2",
+   "1248e3bb73640e4b"
   ],
   "Iron Rod Constructor x1": [
-   "a1da77fc90cce6f7"
+   "a1da77fc90cce6f7",
+   "f149c6917f6bc36f"
   ],
   "Iron Rod Constructor x2": [
-   "9347ab8b11000386"
+   "9347ab8b11000386",
+   "06ffc0464a9273ef"
   ],
   "Iron Rod Constructor x3": [
-   "8a4ed3ac6b8dc85a"
+   "8a4ed3ac6b8dc85a",
+   "05f4579688a7e549"
   ],
   "Iron Rod Constructor x4": [
-   "acb00d56f41a9d78"
+   "acb00d56f41a9d78",
+   "4f07cd530abb0722"
   ],
   "Wire Constructor x1": [
-   "9ff677ce63f0f680"
+   "9ff677ce63f0f680",
+   "ce157786de3a9849"
   ],
   "Wire Constructor x2": [
-   "0cc18ae98db1f64c"
+   "0cc18ae98db1f64c",
+   "dd0a77f577850464"
   ],
   "Wire Constructor x3": [
-   "0948d720df5f46e1"
+   "0948d720df5f46e1",
+   "551788f921cc5ce3"
   ],
   "Wire Constructor x4": [
-   "5a43ca42b02a7e7e"
+   "5a43ca42b02a7e7e",
+   "4165ea90fc6b4c09"
   ],
   "Copper Sheet Constructor x1": [
-   "6312ee2473dca3fb"
+   "6312ee2473dca3fb",
+   "0485a259c581c111"
   ],
   "Copper Sheet Constructor x2": [
-   "e3f5f7dde1a65b2b"
+   "e3f5f7dde1a65b2b",
+   "f0803cc6bd91695f"
   ],
   "Copper Sheet Constructor x3": [
-   "79bc197cd040a1dc"
+   "79bc197cd040a1dc",
+   "4a18a9df5bd0e724"
   ],
   "Copper Sheet Constructor x4": [
-   "f5fe47893c700455"
+   "f5fe47893c700455",
+   "03d2166af60c8bb6"
   ],
   "Concrete Constructor x1": [
-   "31ecc7c912199589"
+   "31ecc7c912199589",
+   "b56c08b032420f5f"
   ],
   "Concrete Constructor x2": [
-   "3de03e63468a6a63"
+   "3de03e63468a6a63",
+   "c3c26831d9d85a98"
   ],
   "Concrete Constructor x3": [
-   "1faedb28b1ad8d7e"
+   "1faedb28b1ad8d7e",
+   "ea6bd29daf25b254"
   ],
   "Concrete Constructor x4": [
-   "2f446b9d50ede9bc"
+   "2f446b9d50ede9bc",
+   "de0c35cdab64860c"
   ],
   "Screws Constructor": [
    "dc9e620b05a8ebfe"
@@ -68,316 +88,419 @@
    "5aa6729b73c578c8"
   ],
   "Reinforced Plate Assembler": [
-   "10982fb84149f2ef"
+   "10982fb84149f2ef",
+   "43b1a4a65e1efd51"
   ],
   "Rotor Assembler": [
-   "4e07326739f979d0"
+   "4e07326739f979d0",
+   "a6c8a62e0dac5d48"
   ],
   "Modular Frame Assembler": [
-   "54b8374fccd49bcc"
+   "54b8374fccd49bcc",
+   "905653297d7e333c"
   ],
   "Smart Plating Assembler x1": [
-   "6636c3cf08316728"
+   "6636c3cf08316728",
+   "fc29ace63ebae03b"
   ],
   "Smart Plating Assembler x2": [
-   "2db67868906f8caa"
+   "2db67868906f8caa",
+   "947d7e5bdaba6c67"
   ],
   "Steel Beam Constructor x1": [
-   "4ca4d67c6c8ad236"
+   "4ca4d67c6c8ad236",
+   "ee89daf9c7dbba4b"
   ],
   "Steel Beam Constructor x2": [
-   "c64748fe9be5d2b1"
+   "c64748fe9be5d2b1",
+   "07a47aa9ca13809e"
   ],
   "Steel Beam Constructor x3": [
-   "660f2cbd9a6a2f10"
+   "660f2cbd9a6a2f10",
+   "ed07d762a7b156d7"
   ],
   "Steel Beam Constructor x4": [
-   "5ad6591a10eeef8f"
+   "5ad6591a10eeef8f",
+   "2f99d2e90ca16f55"
   ],
   "Steel Pipe Constructor x1": [
-   "5f1527db49b95f18"
+   "5f1527db49b95f18",
+   "3134e69fb240adcc"
   ],
   "Steel Pipe Constructor x2": [
-   "0952958cb75ef871"
+   "0952958cb75ef871",
+   "ad59d2382cfcc456"
   ],
   "Steel Pipe Constructor x3": [
-   "8c67fe75a7a69e56"
+   "8c67fe75a7a69e56",
+   "69b32f9786581436"
   ],
   "Steel Pipe Constructor x4": [
-   "1fe866723eba60e4"
+   "1fe866723eba60e4",
+   "2b6ca76a6d9bcfc2"
   ],
   "Encased Beam Assembler x1": [
-   "fec91c252a894ff1"
+   "fec91c252a894ff1",
+   "d0c242295f53482d"
   ],
   "Encased Beam Assembler x2": [
-   "7c00214bb6b44a7e"
+   "7c00214bb6b44a7e",
+   "6fa0e22fc50a27e7"
   ],
   "Stator Assembler x1": [
-   "155bd2de58960259"
+   "155bd2de58960259",
+   "1238f9dface48a02"
   ],
   "Stator Assembler x2": [
-   "6ee8dab062bfdae4"
+   "6ee8dab062bfdae4",
+   "0dd86288fc917bb1"
   ],
   "Motor Assembler x1": [
-   "098de1f73020209c"
+   "098de1f73020209c",
+   "a45a10e56a27ebfd"
   ],
   "Motor Assembler x2": [
-   "97c16f57c41ce143"
+   "97c16f57c41ce143",
+   "7f77bb5f98b965ab"
   ],
   "Versatile Framework Assembler x1": [
-   "cc3c4e2f90a035e3"
+   "cc3c4e2f90a035e3",
+   "cf0652041419461f"
   ],
   "Versatile Framework Assembler x2": [
-   "dc185e82210995a4"
+   "dc185e82210995a4",
+   "99b7b171d2ca543e"
   ],
   "Automated Wiring Assembler x1": [
-   "906158b17c1d83a2"
+   "906158b17c1d83a2",
+   "f56af934cabf66b4"
   ],
   "Automated Wiring Assembler x2": [
-   "9ccd2b3fc2dde3cf"
+   "9ccd2b3fc2dde3cf",
+   "1eb8bfbc5dbce147"
   ],
   "Plastic Refinery": [
-   "6c81fd11d5418382"
+   "6c81fd11d5418382",
+   "aaf114d3da5e53de"
   ],
   "Rubber Refinery": [
-   "576623383a528da3"
+   "576623383a528da3",
+   "c5fdef1ca8815c39"
   ],
   "Circuit Board Assembler x1": [
-   "6c9a755911a01100"
+   "6c9a755911a01100",
+   "09ffdb45d97364e8"
   ],
   "Circuit Board Assembler x2": [
-   "0161e991908c9ee6"
+   "0161e991908c9ee6",
+   "c2d35e8c59d28a43"
   ],
   "Computer Manufacturer": [
-   "cc9caf0aec4802c0"
+   "cc9caf0aec4802c0",
+   "04bfdde02b445614"
   ],
   "Heavy Modular Frame Manufacturer": [
-   "3735860f561393b9"
+   "3735860f561393b9",
+   "5aad5dcfac098fa0"
   ],
   "Adaptive Control Unit Manufacturer": [
-   "b9c46a42b9566829"
+   "b9c46a42b9566829",
+   "fdad4d0261952e42"
   ],
   "Modular Engine Manufacturer": [
-   "d02f1471a097db73"
+   "d02f1471a097db73",
+   "a15d9ce7e1b7035a"
   ],
   "Crystal Oscillator Manufacturer": [
-   "313728e5679c837b"
+   "313728e5679c837b",
+   "28e04ffa922c306b"
   ],
   "High-Speed Connector Manufacturer": [
-   "a351bcf9190c6fe2"
+   "a351bcf9190c6fe2",
+   "f31925c8fa1b45eb"
   ],
   "Radio Control Unit Manufacturer": [
-   "e8afd7b6e5dc18be"
+   "e8afd7b6e5dc18be",
+   "87672f145a57281f"
   ],
   "Supercomputer Manufacturer": [
-   "27f93143253c7328"
+   "27f93143253c7328",
+   "692261e7d153bd81"
   ],
   "Turbo Motor Manufacturer": [
-   "07004b8f63cacefb"
+   "07004b8f63cacefb",
+   "5690f81a2f848e91"
   ],
   "Thermal Propulsion Rocket Manufacturer": [
-   "64cbbc90c1561ac1"
+   "64cbbc90c1561ac1",
+   "31650f2d5aa2aa3d"
   ],
   "Uranium Fuel Rod Manufacturer": [
-   "35145df51e6cd2ac"
+   "35145df51e6cd2ac",
+   "a34c0582995f1039"
   ],
   "Plutonium Fuel Rod Manufacturer": [
-   "2dc2a9c86963981d"
+   "2dc2a9c86963981d",
+   "d72db4fd70d852f6"
   ],
   "SAM Fluctuator Manufacturer": [
-   "7310c145873e2cd2"
+   "7310c145873e2cd2",
+   "fd902b752709296e"
   ],
   "Singularity Cell Manufacturer": [
-   "19909440fc6be0f9"
+   "19909440fc6be0f9",
+   "b317924fb09a4049"
   ],
   "Ballistic Warp Drive Manufacturer": [
-   "db859fcbce06a035"
+   "db859fcbce06a035",
+   "f90965b51f4321cb"
   ],
   "AI Limiter Assembler x1": [
-   "8d25f41e7b773222"
+   "8d25f41e7b773222",
+   "deaafa361e5b374b"
   ],
   "AI Limiter Assembler x2": [
-   "be6a88d86a54fbf9"
+   "be6a88d86a54fbf9",
+   "d75489b3c99239a3"
   ],
   "Alclad Aluminum Sheet Assembler x1": [
-   "3c9e44c9e684cc4c"
+   "3c9e44c9e684cc4c",
+   "0fc9bc11853056bd"
   ],
   "Alclad Aluminum Sheet Assembler x2": [
-   "91e703c8d186160f"
+   "91e703c8d186160f",
+   "bb495311b60939d9"
   ],
   "Assembly Director System Assembler x1": [
-   "ab4ee3c0f4f48cfd"
+   "ab4ee3c0f4f48cfd",
+   "e426c4156620751d"
   ],
   "Assembly Director System Assembler x2": [
-   "f37827061963d3a8"
+   "f37827061963d3a8",
+   "3bdb1f4f573b55da"
   ],
   "Heat Sink Assembler x1": [
-   "37e636b213a210d4"
+   "37e636b213a210d4",
+   "d69253577d625543"
   ],
   "Heat Sink Assembler x2": [
-   "b9f887552ff721e5"
+   "b9f887552ff721e5",
+   "a35fb4b0fcaff85a"
   ],
   "Electromagnetic Control Rod Assembler x1": [
-   "d881be6857877c2d"
+   "d881be6857877c2d",
+   "eb0bff1463c8d9d7"
   ],
   "Electromagnetic Control Rod Assembler x2": [
-   "83e1baae114a48e5"
+   "83e1baae114a48e5",
+   "47097a261e1d19ae"
   ],
   "Magnetic Field Generator Assembler x1": [
-   "8d62c06116cb642e"
+   "8d62c06116cb642e",
+   "64b8b103c4d502a0"
   ],
   "Magnetic Field Generator Assembler x2": [
-   "d25147e87d5267a9"
+   "d25147e87d5267a9",
+   "4fe621c349357b33"
   ],
   "Pressure Conversion Cube Assembler x1": [
-   "c34835d8fb7c4277"
+   "c34835d8fb7c4277",
+   "2940ac9928a53a9c"
   ],
   "Pressure Conversion Cube Assembler x2": [
-   "e9bef2b9b9147cde"
+   "e9bef2b9b9147cde",
+   "ee7838e31774e4d5"
   ],
   "Encased Plutonium Cell Assembler x1": [
-   "dbb85444b276e62c"
+   "dbb85444b276e62c",
+   "f152049230ca254c"
   ],
   "Encased Plutonium Cell Assembler x2": [
-   "e351db3f5aa63a7a"
+   "e351db3f5aa63a7a",
+   "7bb781d957794804"
   ],
   "Black Powder Assembler x1": [
-   "76d86c73b3e48595"
+   "76d86c73b3e48595",
+   "9ac72d299e552c30"
   ],
   "Black Powder Assembler x2": [
-   "4ab77e38d5331f14"
+   "4ab77e38d5331f14",
+   "2c17f77591a6c1ae"
   ],
   "Compacted Coal Assembler x1": [
-   "0eaf3f261d2bb0d0"
+   "0eaf3f261d2bb0d0",
+   "39a221d996d19910"
   ],
   "Compacted Coal Assembler x2": [
-   "244585aa6595d99f"
+   "244585aa6595d99f",
+   "6b269c1b12d26027"
   ],
   "Quickwire Constructor x1": [
-   "346932b231654165"
+   "346932b231654165",
+   "f8c6650c741c1336"
   ],
   "Quickwire Constructor x2": [
-   "4661b6289aadee3e"
+   "4661b6289aadee3e",
+   "83c78962128ac996"
   ],
   "Quickwire Constructor x3": [
-   "2a5af01d4ec9a124"
+   "2a5af01d4ec9a124",
+   "35cb392899ff2736"
   ],
   "Quickwire Constructor x4": [
-   "695ae5360da49792"
+   "695ae5360da49792",
+   "78a611c1024fa501"
   ],
   "Empty Canister Constructor x1": [
-   "18b364ae28bd33d2"
+   "18b364ae28bd33d2",
+   "c18085bffd5894ed"
   ],
   "Empty Canister Constructor x2": [
-   "5d5d9f77148f1bf0"
+   "5d5d9f77148f1bf0",
+   "c6241fe3460b41f4"
   ],
   "Empty Canister Constructor x3": [
-   "de781476283ffa4e"
+   "de781476283ffa4e",
+   "2b3f2a38022ea4d2"
   ],
   "Empty Canister Constructor x4": [
-   "70bf0eecc64f7a87"
+   "70bf0eecc64f7a87",
+   "9dbb2649f9f83773"
   ],
   "Quartz Crystal Constructor x1": [
-   "965a8f6bc68f31a5"
+   "965a8f6bc68f31a5",
+   "d08f450d8f14219b"
   ],
   "Quartz Crystal Constructor x2": [
-   "b1e21358d31f900b"
+   "b1e21358d31f900b",
+   "c234a50db06c634f"
   ],
   "Quartz Crystal Constructor x3": [
-   "f8fb609034beb88b"
+   "f8fb609034beb88b",
+   "e8c5ad63e40a6430"
   ],
   "Quartz Crystal Constructor x4": [
-   "c4d6301b462c9435"
+   "c4d6301b462c9435",
+   "6bd6f9370bacd7b4"
   ],
   "Silica Constructor x1": [
-   "17738ccd6aa226d7"
+   "17738ccd6aa226d7",
+   "96ac5dc1674c09c1"
   ],
   "Silica Constructor x2": [
-   "7be568e9d98cd25a"
+   "7be568e9d98cd25a",
+   "5170b12918b93d7f"
   ],
   "Silica Constructor x3": [
-   "8936513d0c3d4e07"
+   "8936513d0c3d4e07",
+   "163259932dbe032d"
   ],
   "Silica Constructor x4": [
-   "da657db152871f3e"
+   "da657db152871f3e",
+   "7028270981199fbd"
   ],
   "Aluminum Casing Constructor x1": [
-   "d20da223d0456a1a"
+   "d20da223d0456a1a",
+   "acd373a58f72eb65"
   ],
   "Aluminum Casing Constructor x2": [
-   "e8a64ad8bb70ea30"
+   "e8a64ad8bb70ea30",
+   "3b8e8a01deade1c8"
   ],
   "Aluminum Casing Constructor x3": [
-   "6ccd10801b9ef56a"
+   "6ccd10801b9ef56a",
+   "8db38aee7723b4dc"
   ],
   "Aluminum Casing Constructor x4": [
-   "2e5d271e2ed09cc8"
+   "2e5d271e2ed09cc8",
+   "ecdc762b44dd855a"
   ],
   "Empty Fluid Tank Constructor x1": [
-   "df6bde79f0406dd5"
+   "df6bde79f0406dd5",
+   "f7334b6cfdf0e329"
   ],
   "Empty Fluid Tank Constructor x2": [
-   "b62fffccced8a045"
+   "b62fffccced8a045",
+   "662be829ae215acf"
   ],
   "Empty Fluid Tank Constructor x3": [
-   "8cf0331f01f58139"
+   "8cf0331f01f58139",
+   "8e8e25e203ca5bb1"
   ],
   "Empty Fluid Tank Constructor x4": [
-   "468a6123d34a6bf7"
+   "468a6123d34a6bf7",
+   "260f367aeeb20b7f"
   ],
   "Reanimated SAM Constructor x1": [
-   "90270f5843d2dd8a"
+   "90270f5843d2dd8a",
+   "9441c8e8e90d8c30"
   ],
   "Reanimated SAM Constructor x2": [
-   "9f2acc5768a71ddf"
+   "9f2acc5768a71ddf",
+   "4a64f730c937471d"
   ],
   "Reanimated SAM Constructor x3": [
-   "9079828fd1174dd6"
+   "9079828fd1174dd6",
+   "99a3bc81cbbd3135"
   ],
   "Reanimated SAM Constructor x4": [
-   "7105e29c6601022d"
+   "7105e29c6601022d",
+   "37a54e7f4db1d10e"
   ],
   "Ficsite Trigon Constructor x1": [
-   "1d2268003358f218"
+   "1d2268003358f218",
+   "a5398c2eb913d081"
   ],
   "Ficsite Trigon Constructor x2": [
-   "79f0dfc1ddae926e"
+   "79f0dfc1ddae926e",
+   "058ca1c4f890b3a0"
   ],
   "Ficsite Trigon Constructor x3": [
-   "5be6e118a1a77130"
+   "5be6e118a1a77130",
+   "e6e4182c9b62beed"
   ],
   "Ficsite Trigon Constructor x4": [
-   "376763c65978d34d"
+   "376763c65978d34d",
+   "a0a109a0f2a392c5"
   ],
   "Copper Powder Constructor x1": [
-   "5eff4a4f5115a2f9"
+   "5eff4a4f5115a2f9",
+   "42f46d335fd15fb4"
   ],
   "Copper Powder Constructor x2": [
-   "447f46dede3acee5"
+   "447f46dede3acee5",
+   "54d75612538ec958"
   ],
   "Iron Ingot Smelter": [
-   "1e4efeaec998814b"
+   "1e4efeaec998814b",
+   "0cfe58bc7433e4a8"
   ],
   "Copper Ingot Smelter": [
-   "5fa4cfb71f350d2d"
+   "5fa4cfb71f350d2d",
+   "8ce3439c68ddae78"
   ],
   "Caterium Ingot Smelter": [
-   "9c4c8090fcdf8dc6"
+   "9c4c8090fcdf8dc6",
+   "5b131a08baf8288c"
   ],
   "Steel Ingot Foundry": [
-   "a95cc0fd432f2958"
+   "a95cc0fd432f2958",
+   "622a23e0a24583b8"
   ],
   "Aluminum Ingot Foundry": [
-   "d148edb4ead9e3c4"
+   "d148edb4ead9e3c4",
+   "8533ff22cc6c12e0"
   ],
   "Fuel Refinery": [
-   "ee90e6b8e9032563"
+   "ee90e6b8e9032563",
+   "9e78b151c3ec6e4f"
   ],
   "Residual Fuel Refinery": [
    "a87c4c66afe8231b"
   ],
   "Petroleum Coke Refinery": [
-   "52e2e15496c6ae08"
+   "52e2e15496c6ae08",
+   "86dc5104705b1bd1"
   ],
   "Residual Plastic Refinery": [
    "218de1d5bebbf602"
@@ -419,367 +542,488 @@
    "a552cf0a6d30d27a"
   ],
   "Pure Aluminum Ingot Smelter": [
-   "c341596d9b4afc90"
+   "c341596d9b4afc90",
+   "aa7ad95c0a61ca58"
   ],
   "Basic Iron Ingot Foundry": [
-   "be705736f3d634c2"
+   "be705736f3d634c2",
+   "f70d79f370431c8e"
   ],
   "Coke Steel Ingot Foundry": [
-   "8bffe613c202f5f7"
+   "8bffe613c202f5f7",
+   "92fb927680caef66"
   ],
   "Compacted Steel Ingot Foundry": [
-   "a9329a2b2bceb506"
+   "a9329a2b2bceb506",
+   "a46f3310c1815a68"
   ],
   "Copper Alloy Ingot Foundry": [
-   "8a08ca89676f7f2f"
+   "8a08ca89676f7f2f",
+   "54f75cc491408aab"
   ],
   "Fused Quartz Crystal Foundry": [
-   "4237529d04a078cf"
+   "4237529d04a078cf",
+   "37607f8595cd229b"
   ],
   "Iron Alloy Ingot Foundry": [
-   "cbb5849f5eaca889"
+   "cbb5849f5eaca889",
+   "1ec746356551a7d4"
   ],
   "Molded Beam Foundry": [
-   "1b05a5989f772e5a"
+   "1b05a5989f772e5a",
+   "b0bcfbaa494283bf"
   ],
   "Molded Steel Pipe Foundry": [
-   "55b4c11347f29824"
+   "55b4c11347f29824",
+   "15f79c463a9b5758"
   ],
   "Solid Steel Ingot Foundry": [
-   "a355ead1eb2a04e5"
+   "a355ead1eb2a04e5",
+   "57ed7404402b184a"
   ],
   "Steel Cast Plate Foundry": [
-   "3872a3621e72512f"
+   "3872a3621e72512f",
+   "45258bc154ec35e8"
   ],
   "Tempered Caterium Ingot Foundry": [
-   "3ddadf0c36b74fa9"
+   "3ddadf0c36b74fa9",
+   "8e929a2e2ff2744d"
   ],
   "Tempered Copper Ingot Foundry": [
-   "d144a4df9c0c1e9e"
+   "d144a4df9c0c1e9e",
+   "5e7fbb22e9bd0e34"
   ],
   "Aluminum Beam Constructor x1": [
-   "71a9fca3b292fa4a"
+   "71a9fca3b292fa4a",
+   "98655ae2c84cffa5"
   ],
   "Aluminum Beam Constructor x2": [
-   "058eb893d6527ebe"
+   "058eb893d6527ebe",
+   "48722a7017144bdb"
   ],
   "Aluminum Beam Constructor x3": [
-   "73dd27cf541439df"
+   "73dd27cf541439df",
+   "149b6333432e4a22"
   ],
   "Aluminum Beam Constructor x4": [
-   "5198be4e871e98c7"
+   "5198be4e871e98c7",
+   "d01b918a182fe733"
   ],
   "Aluminum Rod Constructor x1": [
-   "4f422e24db7d4465"
+   "4f422e24db7d4465",
+   "31308181466acc2c"
   ],
   "Aluminum Rod Constructor x2": [
-   "e0c9d06eaf696580"
+   "e0c9d06eaf696580",
+   "0b054a74b1c427c3"
   ],
   "Aluminum Rod Constructor x3": [
-   "74823a3d73cec383"
+   "74823a3d73cec383",
+   "a95fba2493a12a0a"
   ],
   "Aluminum Rod Constructor x4": [
-   "23f46931327ea2ad"
+   "23f46931327ea2ad",
+   "a1e30a71c961299c"
   ],
   "Biocoal Constructor x1": [
-   "65d0902bfbcafbba"
+   "65d0902bfbcafbba",
+   "a1d7987c59134a85"
   ],
   "Biocoal Constructor x2": [
-   "cd15a73c30d4d867"
+   "cd15a73c30d4d867",
+   "3214e87fc961dcdd"
   ],
   "Biocoal Constructor x3": [
-   "1db8a49aa2cb153d"
+   "1db8a49aa2cb153d",
+   "885aa96274371205"
   ],
   "Biocoal Constructor x4": [
-   "01d86dd43666085b"
+   "01d86dd43666085b",
+   "4e5c491c2af1bf5d"
   ],
   "Cast Screws Constructor x1": [
-   "21482119813e65a4"
+   "21482119813e65a4",
+   "ec345ec0ac0420ac"
   ],
   "Cast Screws Constructor x2": [
-   "c0093c256467fa88"
+   "c0093c256467fa88",
+   "9e194f9a06557034"
   ],
   "Cast Screws Constructor x3": [
-   "e7a2a1e576082d05"
+   "e7a2a1e576082d05",
+   "11d58f7c527c31b2"
   ],
   "Cast Screws Constructor x4": [
-   "31cbe3118dd0a065"
+   "31cbe3118dd0a065",
+   "d9c95ff185bf177f"
   ],
   "Caterium Wire Constructor x1": [
-   "b1a1a09b5fdab584"
+   "b1a1a09b5fdab584",
+   "44101493f1783dcd"
   ],
   "Caterium Wire Constructor x2": [
-   "7f2760309e384502"
+   "7f2760309e384502",
+   "efa80cccb029b7f4"
   ],
   "Caterium Wire Constructor x3": [
-   "a086af6683a807f5"
+   "a086af6683a807f5",
+   "5576c71f2e8f237d"
   ],
   "Caterium Wire Constructor x4": [
-   "72039a31c92b0e06"
+   "72039a31c92b0e06",
+   "fc3bc758d4daa5be"
   ],
   "Charcoal Constructor x1": [
-   "619f701e3397d22d"
+   "619f701e3397d22d",
+   "4863893e95f3fa16"
   ],
   "Charcoal Constructor x2": [
-   "4f41cb5052e5be3b"
+   "4f41cb5052e5be3b",
+   "3bb2799fbb1ec4bd"
   ],
   "Charcoal Constructor x3": [
-   "054b3beb221d5985"
+   "054b3beb221d5985",
+   "0b25cced6ed753eb"
   ],
   "Charcoal Constructor x4": [
-   "1d9c805689c952bd"
+   "1d9c805689c952bd",
+   "66b6a799e0d723f1"
   ],
   "Iron Pipe Constructor x1": [
-   "9e93a5985f27b55e"
+   "9e93a5985f27b55e",
+   "52cd4bb479e25b89"
   ],
   "Iron Pipe Constructor x2": [
-   "ec6728e8fa8428fa"
+   "ec6728e8fa8428fa",
+   "866a2eb11c78202e"
   ],
   "Iron Pipe Constructor x3": [
-   "28b94ea9a374795e"
+   "28b94ea9a374795e",
+   "c5504835f31f3402"
   ],
   "Iron Pipe Constructor x4": [
-   "6773bc0c0c3398af"
+   "6773bc0c0c3398af",
+   "00d4308cdf1b802a"
   ],
   "Iron Wire Constructor x1": [
-   "b5f0c0df23a9cd69"
+   "b5f0c0df23a9cd69",
+   "ac6d64b8a3ffc9b4"
   ],
   "Iron Wire Constructor x2": [
-   "00d3324373743363"
+   "00d3324373743363",
+   "c40640b1c601590f"
   ],
   "Iron Wire Constructor x3": [
-   "288ce218af8bc14b"
+   "288ce218af8bc14b",
+   "c86b1fefa8d02566"
   ],
   "Iron Wire Constructor x4": [
-   "7c7cba26838562ec"
+   "7c7cba26838562ec",
+   "cbd040f8c87b2876"
   ],
   "Steel Canister Constructor x1": [
-   "18e50c76949247f7"
+   "18e50c76949247f7",
+   "ee037f587503679c"
   ],
   "Steel Canister Constructor x2": [
-   "90c7d6e950493bf3"
+   "90c7d6e950493bf3",
+   "fecfc1a8356287cf"
   ],
   "Steel Canister Constructor x3": [
-   "e3f89318d092ac1e"
+   "e3f89318d092ac1e",
+   "6a6e3a7fe0e08a62"
   ],
   "Steel Canister Constructor x4": [
-   "25a254d983293f9e"
+   "25a254d983293f9e",
+   "b11123e4817c68c2"
   ],
   "Steel Rod Constructor x1": [
-   "9ffa773e0073f044"
+   "9ffa773e0073f044",
+   "281d11ae77095a87"
   ],
   "Steel Rod Constructor x2": [
-   "c92b047b9c522ad0"
+   "c92b047b9c522ad0",
+   "043d8c331a410a7b"
   ],
   "Steel Rod Constructor x3": [
-   "9ea5477f9e048365"
+   "9ea5477f9e048365",
+   "4488265774bc893e"
   ],
   "Steel Rod Constructor x4": [
-   "ca6443ffc5e8977a"
+   "ca6443ffc5e8977a",
+   "e113e434b00fbdfe"
   ],
   "Steel Screws Constructor x1": [
-   "a6f2a6c00529ad85"
+   "a6f2a6c00529ad85",
+   "6f00454834bb01a5"
   ],
   "Steel Screws Constructor x2": [
-   "01e55a3ba9b9546f"
+   "01e55a3ba9b9546f",
+   "dfdf53b0b3a176d6"
   ],
   "Steel Screws Constructor x3": [
-   "c1797a94d92f4bde"
+   "c1797a94d92f4bde",
+   "0923fdebe739723c"
   ],
   "Steel Screws Constructor x4": [
-   "391b2aef31803f50"
+   "391b2aef31803f50",
+   "5fd1bbf4aad894aa"
   ],
   "Adhered Iron Plate Assembler x1": [
-   "8bd32b5afe00c164"
+   "8bd32b5afe00c164",
+   "d6bb1cf0b0d26476"
   ],
   "Adhered Iron Plate Assembler x2": [
-   "8ac722e380cc91d5"
+   "8ac722e380cc91d5",
+   "0fdf95d5ceb3a32a"
   ],
   "Alclad Casing Assembler x1": [
-   "89f6fa8b9c405d08"
+   "89f6fa8b9c405d08",
+   "f225193e72e13465"
   ],
   "Alclad Casing Assembler x2": [
-   "74aac0a6e4719b68"
+   "74aac0a6e4719b68",
+   "fbedd2e72c6f3cb6"
   ],
   "Automated Miner Assembler x1": [
-   "02753ea4cb974140"
+   "02753ea4cb974140",
+   "ef26b621248f4abe"
   ],
   "Automated Miner Assembler x2": [
-   "e147d848e69d77fa"
+   "e147d848e69d77fa",
+   "10549ecf6a692d7d"
   ],
   "Bolted Frame Assembler x1": [
-   "d31d00ca572ae666"
+   "d31d00ca572ae666",
+   "d6ec24a94f5b3287"
   ],
   "Bolted Frame Assembler x2": [
-   "ad02b9346b47e33c"
+   "ad02b9346b47e33c",
+   "30c6c63f9dc28021"
   ],
   "Bolted Iron Plate Assembler x1": [
-   "84029adac8c7b627"
+   "84029adac8c7b627",
+   "6cc6f5cbb696e3f0"
   ],
   "Bolted Iron Plate Assembler x2": [
-   "28c61ffbf5cb3812"
+   "28c61ffbf5cb3812",
+   "92c0d9603f95ec9e"
   ],
   "Caterium Circuit Board Assembler x1": [
-   "283704b6a353605d"
+   "283704b6a353605d",
+   "a76e4c07a4f76e2b"
   ],
   "Caterium Circuit Board Assembler x2": [
-   "68e60105eddfeafd"
+   "68e60105eddfeafd",
+   "0c0b0a6402cc3fde"
   ],
   "Cheap Silica Assembler x1": [
-   "dc1ad1dd0d467a53"
+   "dc1ad1dd0d467a53",
+   "e7355491e9b5cd74"
   ],
   "Cheap Silica Assembler x2": [
-   "7085c30fd6b9b099"
+   "7085c30fd6b9b099",
+   "bfb37ee9e5ff55b2"
   ],
   "Coated Iron Canister Assembler x1": [
-   "dd5c4983ecfb6c57"
+   "dd5c4983ecfb6c57",
+   "17041dfc20df512f"
   ],
   "Coated Iron Canister Assembler x2": [
-   "bc8582407243900f"
+   "bc8582407243900f",
+   "2f8c62479a1ac503"
   ],
   "Coated Iron Plate Assembler x1": [
-   "f1703da7934a8f5b"
+   "f1703da7934a8f5b",
+   "cbec616e10137499"
   ],
   "Coated Iron Plate Assembler x2": [
-   "3de1d77df7d50889"
+   "3de1d77df7d50889",
+   "9c09f44a0411c37a"
   ],
   "Copper Rotor Assembler x1": [
-   "5ffa6216a2d737f2"
+   "5ffa6216a2d737f2",
+   "67e71f8fe2ff2056"
   ],
   "Copper Rotor Assembler x2": [
-   "ef8fb5348c541d36"
+   "ef8fb5348c541d36",
+   "782e9a99ebada137"
   ],
   "Crystal Computer Assembler x1": [
-   "ac7cb60bf0b10c0b"
+   "ac7cb60bf0b10c0b",
+   "00584b95e9ffccea"
   ],
   "Crystal Computer Assembler x2": [
-   "0743af6a9cb95ccc"
+   "0743af6a9cb95ccc",
+   "6150df14d8aa3c16"
   ],
   "Electric Motor Assembler x1": [
-   "92064be0a0085349"
+   "92064be0a0085349",
+   "76257d2d8fa9e2c6"
   ],
   "Electric Motor Assembler x2": [
-   "76ebc34c2a33420f"
+   "76ebc34c2a33420f",
+   "12ac799d07112866"
   ],
   "Electrode Circuit Board Assembler x1": [
-   "300a75274b3b41e3"
+   "300a75274b3b41e3",
+   "cfc889400f5f4842"
   ],
   "Electrode Circuit Board Assembler x2": [
-   "2a41e64a25f6c4f2"
+   "2a41e64a25f6c4f2",
+   "9f022236222a229c"
   ],
   "Electromagnetic Connection Rod Assembler x1": [
-   "ebfb55da2a8407c0"
+   "ebfb55da2a8407c0",
+   "17b32f8e5d62d091"
   ],
   "Electromagnetic Connection Rod Assembler x2": [
-   "5c8f099496420510"
+   "5c8f099496420510",
+   "3ddcca5d2dbe392e"
   ],
   "Encased Industrial Pipe Assembler x1": [
-   "84d714f71f84d65b"
+   "84d714f71f84d65b",
+   "a18f1da9ea575536"
   ],
   "Encased Industrial Pipe Assembler x2": [
-   "09fcf31cd23f0b56"
+   "09fcf31cd23f0b56",
+   "6632df95174e0de7"
   ],
   "Fine Black Powder Assembler x1": [
-   "180cc9974c05e433"
+   "180cc9974c05e433",
+   "1f2068c0f3c9c029"
   ],
   "Fine Black Powder Assembler x2": [
-   "3692a58a8a81c76e"
+   "3692a58a8a81c76e",
+   "46b30c8da52db0ee"
   ],
   "Fine Concrete Assembler x1": [
-   "53d36e71d4b351ea"
+   "53d36e71d4b351ea",
+   "bc7d80ce0170619e"
   ],
   "Fine Concrete Assembler x2": [
-   "d30b814a632116b1"
+   "d30b814a632116b1",
+   "7f05955a053eb057"
   ],
   "Fused Quickwire Assembler x1": [
-   "926916ec0d5d57f0"
+   "926916ec0d5d57f0",
+   "8563d51876db63f4"
   ],
   "Fused Quickwire Assembler x2": [
-   "4cbcd9a756efe055"
+   "4cbcd9a756efe055",
+   "110c8f7d0c1f9e97"
   ],
   "Fused Wire Assembler x1": [
-   "e47222eb4c962751"
+   "e47222eb4c962751",
+   "74ae650259093978"
   ],
   "Fused Wire Assembler x2": [
-   "706012ef0086e4cd"
+   "706012ef0086e4cd",
+   "27d3c74034082d0f"
   ],
   "Heat Exchanger Assembler x1": [
-   "5841a548fc9b5c4c"
+   "5841a548fc9b5c4c",
+   "0b3d7523d40fce9e"
   ],
   "Heat Exchanger Assembler x2": [
-   "9c41e53b360bfb1e"
+   "9c41e53b360bfb1e",
+   "e69d430577ae87d2"
   ],
   "Insulated Cable Assembler x1": [
-   "ea5dce12c728d3a8"
+   "ea5dce12c728d3a8",
+   "9892a4c2a70d74e1"
   ],
   "Insulated Cable Assembler x2": [
-   "dbaf2524eb2a0a60"
+   "dbaf2524eb2a0a60",
+   "279b90ffa9db12ea"
   ],
   "OC Supercomputer Assembler x1": [
-   "7563624aa4dd52ae"
+   "7563624aa4dd52ae",
+   "f637d1f05d039189"
   ],
   "OC Supercomputer Assembler x2": [
-   "2cee7c4229abdeb1"
+   "2cee7c4229abdeb1",
+   "e13b29914bbbdf54"
   ],
   "Plastic AI Limiter Assembler x1": [
-   "65cd3cae33210990"
+   "65cd3cae33210990",
+   "093df073edbddac6"
   ],
   "Plastic AI Limiter Assembler x2": [
-   "5e7385d531e8f89b"
+   "5e7385d531e8f89b",
+   "efaf93fe255198b2"
   ],
   "Plutonium Fuel Unit Assembler x1": [
-   "c0635ad6f9324cd4"
+   "c0635ad6f9324cd4",
+   "50180a6a2f18272f"
   ],
   "Plutonium Fuel Unit Assembler x2": [
-   "05726dc04093abed"
+   "05726dc04093abed",
+   "751192719ca617cb"
   ],
   "Quickwire Cable Assembler x1": [
-   "d28354adc393f98f"
+   "d28354adc393f98f",
+   "d6109fb7690c0511"
   ],
   "Quickwire Cable Assembler x2": [
-   "9b39d4ba62a81b7a"
+   "9b39d4ba62a81b7a",
+   "354576e8d5106542"
   ],
   "Quickwire Stator Assembler x1": [
-   "c4e05a21405c4f3d"
+   "c4e05a21405c4f3d",
+   "df90eb81ceb3e216"
   ],
   "Quickwire Stator Assembler x2": [
-   "993228524866611a"
+   "993228524866611a",
+   "79f87e14fe1ffe96"
   ],
   "Rubber Concrete Assembler x1": [
-   "0bfecbc02bef0893"
+   "0bfecbc02bef0893",
+   "1dcf5828f146e6b3"
   ],
   "Rubber Concrete Assembler x2": [
-   "6013697e9a3c6660"
+   "6013697e9a3c6660",
+   "78b9e20bf2756269"
   ],
   "Silicon Circuit Board Assembler x1": [
-   "8ebbb641bbd7a78c"
+   "8ebbb641bbd7a78c",
+   "d95ae388aee9cae5"
   ],
   "Silicon Circuit Board Assembler x2": [
-   "e2d770f9416b56b0"
+   "e2d770f9416b56b0",
+   "51605e2cc5e6d100"
   ],
   "Steel Rotor Assembler x1": [
-   "02e2e6a9fa466640"
+   "02e2e6a9fa466640",
+   "5af149945ec50a87"
   ],
   "Steel Rotor Assembler x2": [
-   "83823cf5708cdcc1"
+   "83823cf5708cdcc1",
+   "bc6cda56ba0fd3ba"
   ],
   "Steeled Frame Assembler x1": [
-   "6d33e2e3b50cd197"
+   "6d33e2e3b50cd197",
+   "9ede531d4613d51d"
   ],
   "Steeled Frame Assembler x2": [
-   "ed9e54d498f85c1d"
+   "ed9e54d498f85c1d",
+   "a8ad36964fa145cb"
   ],
   "Stitched Iron Plate Assembler x1": [
-   "dfd498aba8a1a0b3"
+   "dfd498aba8a1a0b3",
+   "4a9268fe87aa90e2"
   ],
   "Stitched Iron Plate Assembler x2": [
-   "a6533e0ac8e8c222"
+   "a6533e0ac8e8c222",
+   "e83dfc8f4d569bdc"
   ],
   "Heavy Oil Residue Refinery": [
-   "352430f9d52f22e4"
+   "352430f9d52f22e4",
+   "8a6b2293d46aac0b"
   ],
   "Polymer Resin Refinery": [
-   "e86355ff5147804b"
+   "e86355ff5147804b",
+   "e017d33f71bc59ac"
   ],
   "Coated Cable Refinery": [
    "7080b2fd5e18feac"
@@ -833,52 +1077,68 @@
    "749a7a459f4df0ae"
   ],
   "Automated Speed Wiring Manufacturer": [
-   "9d3b5f64f4dc0ea8"
+   "9d3b5f64f4dc0ea8",
+   "95b6e5c7f40787bb"
   ],
   "Caterium Computer Manufacturer": [
-   "f3354ff3d88823c9"
+   "f3354ff3d88823c9",
+   "b8853359e82e5380"
   ],
   "Classic Battery Manufacturer": [
-   "72c6c2078533b8f2"
+   "72c6c2078533b8f2",
+   "48143d23043f6fc4"
   ],
   "Flexible Framework Manufacturer": [
-   "ce67512779bacfd0"
+   "ce67512779bacfd0",
+   "5d7d0de9a2ac3b75"
   ],
   "Heavy Encased Frame Manufacturer": [
-   "2bb85d0fd1ec2552"
+   "2bb85d0fd1ec2552",
+   "40b19e866146e1f7"
   ],
   "Heavy Flexible Frame Manufacturer": [
-   "25eb37cbb62a8dfa"
+   "25eb37cbb62a8dfa",
+   "d09740dc7e4dbc6d"
   ],
   "Infused Uranium Cell Manufacturer": [
-   "cc73db7f5173a419"
+   "cc73db7f5173a419",
+   "24b52d76fee62885"
   ],
   "Insulated Crystal Oscillator Manufacturer": [
-   "381fa6a966cdf1fc"
+   "381fa6a966cdf1fc",
+   "7808629815c8970b"
   ],
   "Plastic Smart Plating Manufacturer": [
-   "2e6dfcf74a025db2"
+   "2e6dfcf74a025db2",
+   "66f10b403562661e"
   ],
   "Radio Connection Unit Manufacturer": [
-   "f6a52bac5b2c06fa"
+   "f6a52bac5b2c06fa",
+   "d744fcb5eae6b594"
   ],
   "Radio Control System Manufacturer": [
-   "dd666014f1074e4d"
+   "dd666014f1074e4d",
+   "ad7f8f39dfaa42d0"
   ],
   "Rigor Motor Manufacturer": [
-   "75cfd4274592c1ce"
+   "75cfd4274592c1ce",
+   "8288cd0a34be96de"
   ],
   "Silicon High-Speed Connector Manufacturer": [
-   "a07d95113e59444c"
+   "a07d95113e59444c",
+   "14ef714189c09015"
   ],
   "Super-State Computer Manufacturer": [
-   "455ba6102c7c16c2"
+   "455ba6102c7c16c2",
+   "a6306312df1a74e4"
   ],
   "Turbo Electric Motor Manufacturer": [
-   "2184a4c94b2145a4"
+   "2184a4c94b2145a4",
+   "6d23535072fe13ce"
   ],
   "Uranium Fuel Unit Manufacturer": [
-   "8d7aad551568e2a3"
+   "8d7aad551568e2a3",
+   "2dc613581c18c10b"
   ],
   "Cooling Device Blender": [
    "5278c493dc6efd5d"

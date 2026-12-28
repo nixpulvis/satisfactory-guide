@@ -19,6 +19,7 @@ const PARTS = {
   splitter: ["Splitter", color("splitter")],
   merger: ["Merger", color("splitter")],
   smart: ["Smart Splitter", color("splitter")],
+  hole: ["Conveyor Lift Floor Hole", color("steel")],
   pole: ["Power pole", color("power")],
   outlet: ["Wall outlet", color("power")],
   coal: ["Coal generator", color("generator")],

@@ -92,6 +92,7 @@ await Promise.all([
       await page.locator("#find").fill(item);
       await page.locator(`#blueprints-pick [data-i="${item}"]`).click();
       check(`guide: ${item} ${upper ? "has" : "has no"} buttons for the decks`, (await page.locator("#blueprints-decks").isVisible()) === upper);
+      check(`guide: ${item} ${upper ? "has" : "has no"} floor hole`, (await page.locator("#blueprints .key.parts").innerText()).includes("Conveyor Lift Floor Hole") === upper);
     }
     await page.locator("#foundations .ask").click();
     const help = page.locator("#view-help");

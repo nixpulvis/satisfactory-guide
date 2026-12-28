@@ -9,7 +9,8 @@ const isBelt = ({ type }) => /^Conveyor(Belt|Lift)Mk/.test(type),
   isJoint = ({ type }) => type.startsWith("ConveyorAttachment"),
   isPipe = ({ type }) => type.startsWith("Pipeline"),
   isMachine = (b) => !!b.recipeClass,
-  isFloor = ({ type }) => /^Foundation/.test(type),
+  isFloor = ({ type }) => /^Foundation(?!Passthrough)/.test(type),
+  isHole = ({ type }) => type === "FoundationPassthrough_Lift",
   UPPER = 6, // Higher than this is the upper floor.
   far = (a, b) => Math.hypot(...a.position.map((v, i) => v - b.position[i])),
   mark = (b) => +b.type.at(-1);
@@ -128,6 +129,11 @@ export function variant(file, from, to) {
   for (const q of b.buildings) {
     const near = (q.ends ?? []).flatMap((e) => (e.to && byId.get(e.to[0])) || []);
     if (isJoint(q) && near.length && near.every((o) => gone.has(o))) gone.add(q);
+  }
+  // A floor hole goes with its lifts.
+  for (const q of b.buildings.filter(isHole)) {
+    const lifts = b.buildings.filter((o) => o.holes?.includes(q.id));
+    if (lifts.length && lifts.every((o) => gone.has(o))) gone.add(q);
   }
   if (!target.buildings.some((q) => isFloor(q) && q.position[1] > UPPER)) for (const q of b.buildings) if (isFloor(q) && q.position[1] > UPPER) gone.add(q);
   for (const [m, s] of machines) {

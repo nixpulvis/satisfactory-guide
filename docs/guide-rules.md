@@ -296,6 +296,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - The owner does not want a blueprint to change by accident, and wants an easy way to bring back the ones that they fix. Thus the files are in the repository, a check compares them, and `npm run blueprints` takes fixed files and updates the others with the same layout (see the README).
 - `tools/to-blueprint.mjs` makes a file from a layout. The connectors are measured in blueprints from the game. If the connectors of a machine do not fit a layout, change the layout.
 - The intro has a download of all factory blueprints. The owner asked for it at the start of the guide. Each build makes the zip from `blueprints/factory`. When the files work in the game, take the warning away there.
+- A lift that goes through a floor needs a Conveyor Lift Floor Hole, in the models and in the files (the owner). It comes from the AWESOME Shop. In the game, a lift stops at the hole, in the middle of the floor, and a second lift goes on from there. (blueprints saved by the game) `addHoles` in `src/guide/js/2-viewer.js` draws the holes, and `problemsOf` in `tools/to-blueprint.mjs` finds a lift without one.
 - The Refinery: seen from its input side, the pipes are on the left and the belts on the right, thus on opposite sides of the back too. The guide had it as a mirror image before 2026-12-27.
 - A bend of a belt has a radius of at least 2 m, so two bends in a row need 4 m between them.
 - Two junctions need more than 2 m between them. The pipe that crosses a different one goes up 3 m.
@@ -303,7 +304,6 @@ The names of the sources are in brackets. The files are those of the public modd
 ## Not tested in the game
 
 - The files of the factory blueprints (`tools/blueprints.mjs`): if the game loads them, and if the belts, the pipes and the power work at once.
-- If a lift goes through the upper floor without a floor hole.
 - The height of the coal blueprint. It is exactly 32 m.
 - If a support snaps to a floor from below.
 - The Skyway Entry and the Skyway Exit: if three lifts fit side by side (six in the Double ones), and if Auto Connect joins them to the deck and to the aisle.

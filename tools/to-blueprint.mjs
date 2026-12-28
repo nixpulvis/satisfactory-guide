@@ -11,6 +11,7 @@ import { hasUpper, lanesOf, partsOf } from "../src/guide/data/4-lanes.js";
 import { saveAs } from "../src/guide/data/93-folders.js";
 
 const TILE = 8, // The width of a foundation.
+  FLOOR = 1, // The height of a foundation.
   BELT = 1, // The height of a belt above its floor, at a machine too.
   PIPE = 1.75, // The height of a pipe at a machine. All pipes on the floor have it, so that none has a slope.
   ARM = 1, // From the middle of a junction to its connectors.
@@ -31,6 +32,8 @@ const minus = (a, b) => a.map((v, i) => v - b[i]),
   turned = (rotation, p) => placed({ position: [0, 0, 0], rotation }, p),
   /** The quarter turn that points the direction a of a building to the direction b. */
   turnTo = (a, b) => QUARTERS.find((r) => same(turned(r, a), b));
+
+const isFloor = ({ type }) => type.startsWith("Foundation_");
 
 /** The connectors of a building in the blueprint. */
 export const connectors = (b) => connectorsOf(b.type).map((c) => ({ ...c, at: placed(b, c.at), way: turned(b.rotation, c.way) }));
@@ -67,10 +70,16 @@ export function toBlueprint(it) {
   };
 
   const floor = (from, to, y) => {
-    for (let x = 0; x < width; x += TILE) for (let z = Math.floor(from / TILE) * TILE; z < to; z += TILE) add("Foundation_8x1_01", [x + TILE / 2, y - 0.5, z + TILE / 2]);
+    for (let x = 0; x < width; x += TILE) for (let z = Math.floor(from / TILE) * TILE; z < to; z += TILE) add("Foundation_8x1_01", [x + TILE / 2, y - FLOOR / 2, z + TILE / 2]);
   };
   floor(0, depth, HIGH[0]);
   if (hasUpper(parts)) floor(...layout.deck, HIGH[1]);
+  /** The upper floor at a place, if a lift between these two heights goes through it. */
+  const floorIn = (x, z, [p, q]) =>
+    buildings.find((b) => {
+      const [bx, y, bz] = b.position;
+      return isFloor(b) && Math.max(Math.abs(bx - x), Math.abs(bz - z)) < TILE / 2 && Math.min(p, q) < y && Math.max(p, q) > y;
+    });
 
   // What a belt or a pipe can join. uses are the ends of the belts, the lifts and the pipes at it.
   const boxes = parts.m
@@ -203,8 +212,18 @@ export function toBlueprint(it) {
       }),
       rotation = turnTo([1, 0, 0], ways[0]),
       top = QUARTERS.findIndex((r) => same(turned(rotation, turned(r, [1, 0, 0])), ways[1]));
-    q.b = add(beltType(q.flow).replace("Belt", "Lift"), [q.x, y[0], q.z], { rotation, top: [0, y[1] - y[0], 0], ...(top && { topTurn: quarter(top) }), ends: [] });
-    q.ends.forEach((e, i) => ((e.b = q.b), (e.name = "ConveyorAny" + i)));
+    const type = beltType(q.flow).replace("Belt", "Lift"),
+      lift = (from, to, more) => add(type, [q.x, from, q.z], { rotation, top: [0, to - from, 0], ends: [], ...more }),
+      turn = top && { topTurn: quarter(top) },
+      through = floorIn(q.x, q.z, y);
+    if (through) {
+      // In the game, a lift stops at a floor hole, in the middle of the floor, and a second lift goes on from there.
+      const middle = through.position[1],
+        hole = add("FoundationPassthrough_Lift", [q.x, middle, q.z], { length: FLOOR });
+      q.b = [lift(y[0], middle, { holes: [undefined, hole.id] }), lift(middle, y[1], { holes: [hole.id], ...turn })];
+      link(q.b[0], "ConveyorAny1", q.b[1], "ConveyorAny0");
+    } else q.b = [lift(...y, turn)];
+    q.ends.forEach((e, i) => ((e.b = q.b.at(-i)), (e.name = "ConveyorAny" + i)));
   }
   for (const { flow, ends: two } of [...belts, ...lifts]) for (const e of two) if (e.joint && e.box.b.flows) e.box.b.flows[e.joint.name] = flow;
   for (const n of nodes) if (n.joint) n.box.b.flows[n.joint.name] = 1;
@@ -303,6 +322,14 @@ export function problemsOf({ buildings, designer }) {
       if (b.top) return { at: placed(b, i ? b.top : [0, 0, 0]), way: turned(b.rotation, turned((i && b.topTurn) || quarter(0), [1, 0, 0])), lift: true };
       return connectors(b).find((c) => c.name === name);
     };
+  const holeAt = (b, name) => b.holes?.[+name.at(-1)],
+    floors = buildings.filter(isFloor);
+  // A lift stops at each floor, and only a floor hole takes the items through it.
+  for (const b of buildings.filter((q) => q.top)) {
+    const [low, high] = [b.position[1], b.position[1] + b.top[1]].sort((p, q) => p - q);
+    if (floors.some(({ position: [x, y, z] }) => Math.max(Math.abs(x - b.position[0]), Math.abs(z - b.position[2])) < TILE / 2 && low < y - NEAR && high > y + NEAR))
+      found.push(`${b.id} goes through a floor without a floor hole`);
+  }
   for (const b of buildings) {
     const names = (b.ends ?? []).map((e) => e.name);
     if (new Set(names).size < names.length) found.push(`${b.id} has two things at one end`);
@@ -310,8 +337,15 @@ export function problemsOf({ buildings, designer }) {
       const one = at(b, name),
         two = at(byId.get(to[0]), to[1]),
         way = minus(two.at, one.at),
+        hole = holeAt(b, name),
         far = dot(way, one.way),
         reach = one.lift !== two.lift && !(b.path || byId.get(to[0]).path) ? REACH : 0;
+      if (hole) {
+        // The two lifts at a floor hole meet in its middle, and each can turn as it likes.
+        if (hole !== holeAt(byId.get(to[0]), to[1]) || size(way) > NEAR || size(minus(one.at, byId.get(hole).position)) > NEAR)
+          found.push(`${b.id} ${name} does not meet ${to.join(" ")} in a floor hole`);
+        continue;
+      }
       if (size(minus(way, times(one.way, far))) > NEAR || far < -NEAR || far > reach + NEAR)
         found.push(`${b.id} ${name} is not at ${to.join(" ")}: ${way.map((v) => +v.toFixed(2))}`);
       if (dot(one.way, two.way) > -0.999) found.push(`${b.id} ${name} does not face ${to.join(" ")}`);
