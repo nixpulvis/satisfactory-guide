@@ -15,7 +15,7 @@ const isHole = (b) => b.type === "FoundationPassthrough_Lift";
 
 /**
  * The file of an item: its buildings, and
- * - lanes: for each lane of the guide (L1 to L7 and O) its line in the file, with the places at and next, and the ids of its lines.
+ * - lanes: for each lane of the guide (L1 to L6 and O) its line in the file, with the places at and next, and the ids of its lines.
  * - flows: how much goes through each belt, lift and pipe.
  * - upper: if it has an upper floor. holes: if a lift goes through that.
  * All places are those of the file, where 0 is the middle of the designer. middleOf has that place in the guide.

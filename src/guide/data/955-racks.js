@@ -2,12 +2,12 @@ import { tiles } from "./7-hypertubes.js";
 import { TOP, TOPT } from "./9-trains.js";
 import { blueprintName } from "./93-folders.js";
 import { itemOf } from "./35-alternates.js";
-import { flow, laneMap, lanesOf } from "./4-lanes.js";
+import { flow, isFront, isRaised, laneMap, lanesOf } from "./4-lanes.js";
 import { HIGH, deepOf, wide } from "./1-blueprints.js";
 import { GENERAL } from "./92-general.js";
 
 // The Logistics chapter: the belt racks and the Belt Bridge. A rack carries one belt, and racks stack. The pieces are a part of GENERAL, thus they use the same format.
-// A rack is 6 m higher than the one below it, because the lanes of a factory blueprint have the same steps: lanes 3 and 4 are at the height of the first rack, and lane 6, which only the largest blueprints have, is at the height of the second one.
+// A rack is 6 m higher than the one below it, because the lanes of a factory blueprint have the same steps: lanes 4 and 5 are at the height of the first rack, and lane 6, which only the largest blueprints have, is at the height of the second one.
 // The belt and the splitters are 4 m wide, in the middle (x = 2 to 6). There is a free strip of 2 m on both sides, and a lift fits in it. The posts are in the middle of each foundation (z = 4), thus the places in front of the lanes (z = 2 and z = 6) are always free.
 // All pieces but the corner are the same if you turn them by half. Thus one blueprint is enough for a belt in either direction.
 // rack() makes the parts of one piece of the first rack with the real flow. d is the direction of the belt: 1 is toward +z, and -1 is toward -z. For the corner, 1 is Right and -1 is Left. A flow of 0 has no belt.
@@ -101,8 +101,8 @@ const bridge = (v) =>
     },
     lift = (x, z, a, b, v) => ["lift", x, z, a, b, v],
     straight = (d, v, ...p) => ["belt", d, p, v];
-  // One row with all its lanes. The items for lanes 1 and 3 are on the lower racks, because those lanes are at the far end. The other racks stop at the near end, thus nothing leads nowhere.
-  // Lanes 3 and 4 get a lift on the side of the row. If one of them is above lane 1 or 2, the lift for that lane goes on the other side, and its belt goes below the racks.
+  // One row with all its lanes. The items for lanes 1 and 4 are on the lower racks, because those lanes are at the far end. The other racks stop at the near end, thus nothing leads nowhere.
+  // Lanes 4 and 5 get a lift on the side of the row. If one of them is above lane 1 or 3, the lift for that lane goes on the other side, and its belt goes below the racks.
   const ROWOF = { 1: "iron-rod", 2: "versatile-framework", 3: "computer", 4: "heavy-modular-frame" },
     fullRow = (N) => {
       const it = itemOf(ROWOF[N]),
@@ -114,20 +114,20 @@ const bridge = (v) =>
         ground = [...tiles(-8, 0, 0, Q, 1), ...tiles(W, 0, W + 8, Q, 1)],
         // Belt Racks from z to the end of the row. A short one goes at the end if a whole one does not fit.
         racks = (k, x, z, v) => Array.from({ length: Math.ceil((Q - z) / 16) }, (_, i) => z + 16 * i).map((a) => onRack(k, x, a, Q - a < 16 ? "short" : "rack", -1, v)),
-        far = (n) => lanes.some((q) => q.n === n + 2),
+        far = (n) => lanes.some((q) => isRaised(q.n) && !isRaised(n) && isFront(q.n) === isFront(n)),
         // The rack that has the item for lane n.
-        on = (n) => [3, 1, 2, 4].filter((q) => lanes.some((l) => l.n === q)).indexOf(n) + 1,
-        // Rack 1 is at the height of lane 3, thus Auto Connect can join the two with a belt.
-        level = (n) => n > 2 && on(n) === 1,
+        on = (n) => [4, 1, 3, 5].filter((q) => lanes.some((l) => l.n === q)).indexOf(n) + 1,
+        // Rack 1 is at the height of lane 4, thus Auto Connect can join the two with a belt.
+        level = (n) => isRaised(n) && on(n) === 1,
         p = [
           ["blueprint", it.id, 0, 0, laneMap(lanesOf(it)), 14],
           ...ground,
           ...lanes.flatMap(({ n, v }) => {
-            const first = n % 2 > 0,
+            const first = isFront(n),
               z = first ? 2 : back,
               k = on(n),
               y = RACKY[k - 1],
-              to = n > 2 ? 2 : 0;
+              to = isRaised(n) ? 2 : 0;
             return [
               ...(first ? [...racks(k, -8, 8, v), onRack(k, -8, 0, "split", -1)] : [onRack(k, -8, Q - 8, "split", -1)]),
               ...(level(n) ? [straight(to, v, [-2, z], [0, z])] : far(n) ? [lift(-7, z, y, to, v), straight(to, v, [-6, z], [0, z])] : [lift(-1, z, y, to, v)]),
@@ -153,26 +153,26 @@ const bridge = (v) =>
         use: "Every lane of a row, connected. Each item has a rack, and the racks are stacked, so four belts take no more ground than one.",
         uses: count(p),
         hand: [
-          ...lanes.filter(({ n }) => !level(n)).map(({ n }) => [1, `Conveyor lift, ${HIGH[RACKY[on(n) - 1]] - (n > 2 ? 6 : 1)} m, from rack ${on(n)} to lane ${n}`]),
+          ...lanes.filter(({ n }) => !level(n)).map(({ n }) => [1, `Conveyor lift, ${HIGH[RACKY[on(n) - 1]] - (isRaised(n) ? 6 : 1)} m, from rack ${on(n)} to lane ${n}`]),
           ...(lanes.some(({ n }) => far(n)) ? [[lanes.filter(({ n }) => far(n)).length, "Conveyor belt, 6 m, under the racks"]] : []),
-          [1, made === 6 ? "Conveyor lift, 6 m, from lane 6 down to a rack" : "Conveyor lift, 5 m, from lane 2 up to a rack"],
+          [1, made === 6 ? "Conveyor lift, 6 m, from lane 6 down to a rack" : "Conveyor lift, 5 m, from lane 3 up to a rack"],
           [ground.length, "Foundation, 1 m, under the racks"],
         ],
         facts: [...[...lanes].sort((a, b) => on(a.n) - on(b.n)).map(({ n, item }) => [`Rack ${on(n)}`, `Lane ${n}: ${item}`]), ["Unlocks at", N > 2 ? it.u : "Tier 4"]],
         steps: [
           "Stack one rack for each item along the start of the row." +
-            (N > 2 ? " Put the items for lanes 1 and 3 at the bottom, because those lanes are at the far end. The other racks can stop at the near end." : ""),
-          "Where a lane begins, use a Rack Splitter on the rack with its item. Lanes 1 and 3 are at the first foundation of the row, and lanes 2 and 4 are at the last one.",
+            (N > 2 ? " Put the items for lanes 1 and 4 at the bottom, because those lanes are at the far end. The other racks can stop at the near end." : ""),
+          "Where a lane begins, use a Rack Splitter on the rack with its item. Lanes 1 and 4 are at the first foundation of the row, and lanes 3 and 5 are at the last one.",
           "Pull a lift from the splitter to the lane, on the side of the row." +
-            (N > 1 ? " If lane 3 or 4 is in the way, use the other side, and run a belt back under the racks." : ""),
+            (N > 1 ? " If lane 4 or 5 is in the way, use the other side, and run a belt back under the racks." : ""),
           `At the end of the row, take the product ${made === 6 ? "down" : "up"} to a rack with a lift, into a Rack Merger.`,
         ],
-        how: "Any rack can feed any lane, so the order is up to you. Rack 1 is level with lanes 3 and 4, so give it one of those and Auto Connect does the job of the lift. To feed more rows, run the racks on past this one.",
+        how: "Any rack can feed any lane, so the order is up to you. Rack 1 is level with lanes 4 and 5, so give it one of those and Auto Connect does the job of the lift. To feed more rows, run the racks on past this one.",
         p,
         l: [],
         t: [
           ...lanes.map(({ n, item }) => [`${item} In`, -4, HIGH[RACKY[on(n) - 1]] + 1, Q]),
-          ...lanes.map(({ n }) => [`Lane ${n}`, 0, n > 2 ? 7.6 : 2.6, n % 2 ? 2 : back]),
+          ...lanes.map(({ n }) => [`Lane ${n}`, 0, isRaised(n) ? 7.6 : 2.6, isFront(n) ? 2 : back]),
           [`${it.n} Out`, W + 4, 7, 0],
         ],
       };
@@ -274,7 +274,7 @@ const bridge = (v) =>
       use: "Three rows with a rack at each end. One brings iron ingots to every row, and the other collects what they make.",
       uses: count(p),
       hand: [
-        [5, "Conveyor lift, 5 m, from lane 2 up to a rack"],
+        [5, "Conveyor lift, 5 m, from lane 3 up to a rack"],
         [3, "Conveyor lift, 5 m, from a rack to lane 1"],
         [ground.length, "Foundation, 1 m, under the racks"],
       ],

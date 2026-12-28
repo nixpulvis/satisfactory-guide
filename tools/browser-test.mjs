@@ -99,7 +99,7 @@ await Promise.all([
     await page.evaluate(() => (location.hash = "stator"));
     await page.waitForTimeout(300);
     await add("floors").click();
-    check("guide: says how to build the lines in front", /Lines to build by hand[^]*Lane 2[^]*lifts? of 16 m from floor to floor/.test(await text()));
+    check("guide: says how to build the lines in front", /Lines to build by hand[^]*Lane 3[^]*lifts? of 16 m from floor to floor/.test(await text()));
     // The slowest items have the longest rows, and the camera is then very far away.
     await page.evaluate(() => (location.hash = "assembly-director-system"));
     await page.waitForTimeout(300);

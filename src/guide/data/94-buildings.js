@@ -143,7 +143,7 @@ const around = (W, D, y) => ({
         const it = byName(id);
         return [
           [`Lane 1: ${lanesOf(it)[0].item} In`, -7.5, 3, Q * r + 2],
-          [`Lane 2: ${it.n} Out`, W + 7.5, 3, Q * r + Q - 2],
+          [`Lane 3: ${it.n} Out`, W + 7.5, 3, Q * r + Q - 2],
         ];
       }),
     };
@@ -236,7 +236,7 @@ const around = (W, D, y) => ({
       size: "8 × 8 × 16 m",
       use: "The way through a wall, for you and the belts. Its sign says what the factory makes.",
       facts: [
-        ["Lanes that fit", "All of them: 1, 3 and 5 on one side of a row, 2, 4 and 6 on the other"],
+        ["Lanes that fit", "All of them: 1 and 4 on one side of a row, 2, 3, 5 and 6 on the other"],
         [SHOP, "Structural Beam Pack"],
         ["Unlocks at", "Tier 4"],
       ],
@@ -258,7 +258,7 @@ const around = (W, D, y) => ({
       l: [],
       t: [
         ["Belts and people", 4, 2.4, 0],
-        ["Lanes 5 and 6", 4, 13, 0],
+        ["Lane 6", 4, 13, 0],
       ],
     },
     froof: {

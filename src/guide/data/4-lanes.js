@@ -3,9 +3,9 @@ import { BLUEPRINTS, CARRY, HIGH, carried, deepOf, wide } from "./1-blueprints.j
 import { product } from "./35-alternates.js";
 import { RC, isFluid, makes } from "./2-recipes.js";
 
-// Lanes of a blueprint: which item is on which lane, how much, and which way. The product goes on lane 2, and on lane 6 if something else needs lane 2. key is the name of a lane in CARRY: O is a product on a belt.
+// Lanes of a blueprint: which item is on which lane, how much, and which way. The product goes on lane 3, and on lane 6 if something else needs lane 3. key is the name of a lane in CARRY: O is a product on a belt.
 function lanesOf(it) {
-  const L = { belt: [1, 2, 3, 4], pipe: [1], out: 2, made: 6, ...BLUEPRINTS[it.c].lanes },
+  const L = { belt: [1, 3, 4, 5], pipe: [1], out: 3, made: 6, ...BLUEPRINTS[it.c].lanes },
     n = { belt: 0, pipe: 0 },
     list = [];
   for (const [item, v] of Object.entries(flow(it).i)) {
@@ -109,7 +109,10 @@ const MOST = 100,
   FLOOR = 16,
   tallOf = (it) => Math.max(...BLUEPRINTS[it.c].m.map((m) => HIGH[m.d] + m.h));
 // The place where a lane goes in or out of a blueprint, and its deck.
-const LANE_AT = { 1: [0, 2], 2: [0, -2], 3: [2, 2], 4: [2, -2], 5: [1, 2], 6: [1, -2], 7: [0, -6] };
+// The numbers go from the front to the back, and then up.
+const LANE_AT = { 1: [0, 2], 2: [0, -6], 3: [0, -2], 4: [2, 2], 5: [2, -2], 6: [1, -2] },
+  isFront = (n) => LANE_AT[n][1] > 0,
+  isRaised = (n) => LANE_AT[n][0] === 2;
 const openingOf = (it, { n, item, way }) => {
   const { b } = BLUEPRINTS[it.c],
     size = deepOf(it.c),
@@ -135,4 +138,4 @@ const stackOf = (it, { n, rows = 1, floors = 1 }, ports = lanesOf(it).map((q) =>
   );
 };
 
-export { MOST, hasUpper, lanesOf, laneMap, flow, longest, middleOf, openingOf, partsOf, rowOf, stackOf };
+export { MOST, hasUpper, isFront, isRaised, lanesOf, laneMap, flow, longest, middleOf, openingOf, partsOf, rowOf, stackOf };

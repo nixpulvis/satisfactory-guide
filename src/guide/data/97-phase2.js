@@ -229,7 +229,7 @@ const PHASE2 = {};
     smeltFloor = fill(-HALF, 0, HALF, DEEP, [...area(rightP), ...area(leftP).map(([a, b, c, d]) => [-b, -a, DEEP - d, DEEP - c])]),
     oreP = [
       belt(0, COPPER, [10, BACK], [10, 66], [SX, 66]),
-      // The coal is 5 m up, the same as lane 3 of the foundries. Thus it goes over the iron ore.
+      // The coal is 5 m up, the same as lane 4 of the foundries. Thus it goes over the iron ore.
       belt(2, STEEL, [6, BACK], [6, 44]),
       split(6, 2, 42),
       belt(2, STEEL / 2, [8, 42], [FX, 42]),

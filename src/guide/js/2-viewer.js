@@ -8,7 +8,7 @@ import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js
 import { RC, isFluid, recipeOf } from "../data/2-recipes.js";
 import { sized } from "../data/3-items.js";
 import { product } from "../data/35-alternates.js";
-import { laneMap, lanesOf, middleOf, rowOf, stackOf } from "../data/4-lanes.js";
+import { isFront, isRaised, laneMap, lanesOf, middleOf, rowOf, stackOf } from "../data/4-lanes.js";
 import { besides, madeIn, rowsOf, stamped } from "../data/5-designs.js";
 import { STOPS } from "../data/7-hypertubes.js";
 import { POWER } from "../data/8-power.js";
@@ -74,12 +74,11 @@ const laneEnd = (it, { n, way }) => {
   const Q = deepOf(it.c);
   const [x, y, z, deck] = {
     1: [1, 3, 2, 0],
-    2: [1, 3, Q - 2, 0],
-    3: [1, 8.5, 2, 0],
-    4: [1, 8.5, Q - 2, 0],
-    5: [1, 14, 2, 1],
+    2: [1, 3, Q - 6, 0],
+    3: [1, 3, Q - 2, 0],
+    4: [1, 8.5, 2, 0],
+    5: [1, 8.5, Q - 2, 0],
     6: [wide(it.c) - 1, 14, Q - 2, 1],
-    7: [1, 3, Q - 6, 0],
   }[n];
   return [[way === "Out" ? wide(it.c) - 1 : x, y, z], deck];
 };
@@ -295,8 +294,10 @@ function drawDesign(model, id, l) {
     if (!["parts", "maker"].includes(t.c) && (!inputs[z] || x < inputs[z][0]))
       inputs[z] = [x, lanesOf(t).flatMap((q) => (q.way === "In" && !made.has(q.item) ? [{ ...q, back: deepOf(t.c) - 2 }] : []))];
   });
-  // A label for each lane that comes from outside the design. Odd lanes are at the front, and lanes 3 and 4 are 5 m higher.
-  Object.entries(inputs).forEach(([z, [x, list]]) => list.forEach((q) => lanePlate(model, lane(q.n, q.item, "In"), [x, q.n > 2 ? 8 : 3, +z + (q.n % 2 ? 2 : q.back)], 0)));
+  // A label for each lane that comes from outside the design. Lanes 4 and 5 are 5 m higher.
+  Object.entries(inputs).forEach(([z, [x, list]]) =>
+    list.forEach((q) => lanePlate(model, lane(q.n, q.item, "In"), [x, isRaised(q.n) ? 8 : 3, +z + (isFront(q.n) ? 2 : q.back)], 0)),
+  );
   const end = l.stamps.at(-1),
     plate = (at, it, q) => {
       const [[x, y, z], deck] = laneEnd(it, q);

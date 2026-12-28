@@ -108,7 +108,7 @@ for (const it of ITEMS) {
     }
   });
   const S = X.deepOf(it.c),
-    at = { 1: [0, 1.5], 2: [0, S - 2], 3: [2, 2], 4: [2, S - 2], 6: [1, S - 2], 7: [0, S - 6] };
+    at = { 1: [0, 1.5], 2: [0, S - 6], 3: [0, S - 2], 4: [2, 2], 5: [2, S - 2], 6: [1, S - 2] };
   for (const [n, [d, z]] of Object.entries(at)) {
     const has =
       b.some(([[e, ...q]]) => e === d && q.filter(Array.isArray).some((p) => (p[0] === 0 || p[0] === W) && Math.abs(p[1] - z) < 0.6)) ||
@@ -285,7 +285,7 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
       z = b[1][1];
     if (pipe !== (q.b[i] === "pipe")) say("PIPE", id, i);
     if (/^(L\d|O)$/.test(q.b[i])) {
-      const w = { L1: [0, 2], L2: [0, S - 2], L3: [2, 2], L4: [2, S - 2], O: c.lanes?.made === 2 ? [0, S - 2] : [1, S - 2] }[q.b[i]];
+      const w = { L1: [0, 2], L3: [0, S - 2], L4: [2, 2], L5: [2, S - 2], O: c.lanes?.made === 3 ? [0, S - 2] : [1, S - 2] }[q.b[i]];
       if (b[0] !== w[0] || z !== w[1]) say("WRONG LANE", id, i, q.b[i]);
     } else if (!pipe && (b[1][0] === 0 || b.at(-1)[0] === WD)) say("LANE", id, i, q.b[i]);
   });
@@ -362,7 +362,7 @@ for (const it of ITEMS) {
   for (const q of L)
     if (X.isFluid(q.item)) {
       const S = X.deepOf(it.c),
-        z = { 1: 2, 2: S - 2, 7: S - 6 }[q.n];
+        z = { 1: 2, 2: S - 6, 3: S - 2 }[q.n];
       if (!c.b.some((b) => b.at(-1) === "pipe" && b[0] === 0 && (q.way === "In" ? b[1][0] === 0 : b[2][0] === S) && Math.abs(b[1][1] - z) <= 1))
         say("NO PIPE ON LANE", it.id, q.n, q.item);
     }
@@ -987,7 +987,7 @@ if (
 }
 // The factory for Phase 2 and the Rack Line: each belt must join something at both ends, each lane that a blueprint uses must have a belt, and no belt is faster than Mk.3. The only open ends are the ores, the ingots of a single building, and the storage belt.
 const LINES = { ...X.PHASE2, rackline: X.GENERAL.rackline },
-  // The Full Row has one open end for each of the lanes 1 and 3, and one for the product. A splitter has no belt at its end.
+  // The Full Row has one open end for each of the lanes 1 and 4, and one for the product. A splitter has no belt at its end.
   ROWS = Object.fromEntries([1, 2, 3, 4].map((n) => ["fullrow " + n, Math.min(n, 2) + 1]));
 for (const k in ROWS) LINES[k] = { ...X.GENERAL.fullrow.make(k.at(-1)), make: 0 };
 for (const k in LINES)
@@ -1027,7 +1027,7 @@ for (const k in LINES)
               w = X.wide(it.c);
             for (const q of X.lanesOf(it)) {
               const back = X.deepOf(it.c) - 2,
-                [y, z] = { 1: [1, 2], 2: [1, back], 3: [6, 2], 4: [6, back], 6: [12, back] }[q.n];
+                [y, z] = { 1: [1, 2], 3: [1, back], 4: [6, 2], 5: [6, back], 6: [12, back] }[q.n];
               const p = [0, w].map((x) => at(a[1] + x, y, a[2] + z));
               ports.push(...p);
               // The start of an input and the end of an output.
