@@ -1310,8 +1310,8 @@ const RAILS = {
     t: [],
   },
 };
-// The order of the cars at a station, from the end where the trains come in. Each group of three has a deck. The utility line has the first three cars with items, the Belt Deck beside it has the other two, and the fluids come last. They can share a deck with belts.
-// Only the utility line can have belts in the two directions. The odd one is in the middle, because it is the middle belt of a Two-Way Utility Bridge.
+// The order of the cars at a station, from the end where the trains come in. Each group of three has a deck. The Utility Bridge has the first three cars with items, the Belt Deck beside it has the other two, and the fluids come last. They can share a deck with belts.
+// Only the Utility Bridge can have belts in the two directions. The odd one is in the middle, because it is the middle belt of a Two-Way Utility Bridge.
 const carOrder = (L, U, F) => {
   const n = Math.max(0, L + U - 3),
     rest = U >= n ? "Unload" : "Load",

@@ -385,7 +385,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
       ],
       make: (m, u, v) => longBridge(+m, u, v),
       chains: [C, ...D, ...E],
-      use: "Joins two places that are far apart. Start with one deck, and add another below it or beside it when you need more belts.",
+      use: "Joins two places that are far apart. Start with one deck, and add another below it or beside it when you need more belts or pipes.",
       uses: [...count([C, ...D, ...E].flatMap((c) => c.names)), [legs.length + longer.length, "Leg"], [2, "End Stop"]],
       hand: [
         [2, "Hypertube, from an End Stop up to the utility line"],

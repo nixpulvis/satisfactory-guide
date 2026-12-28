@@ -593,7 +593,7 @@ const PHASE2 = {};
         "Add the other buildings one at a time. None of them needs another one, only its ingots.",
         "Put up the walls and roofs last, or leave them off.",
       ],
-      how: 'Keep it after Phase 2: Phase 3 takes another 1,000 smart plating, 2,500 versatile frameworks and 500 automated wiring. The Storage Hub here has 16 bays, and the factory makes 14 items. To use the storage at your Hub Home instead, take the belt there over a <a href="#bridges" data-go="bridges ubridge 3,0,Off">Belt Deck</a>.',
+      how: 'Keep it after Phase 2: Phase 3 takes another 1,000 smart plating, 2,500 versatile frameworks and 500 automated wiring. The Storage Hub here has 16 bays, and the factory makes 14 items. To use the storage at your Hub Home instead, take the belt there over a <a href="#bridges" data-go="bridges ubridge 1,0,Off">Belt Deck</a>.',
       p: [...core, ...walls("seen")],
       l: [
         ["Smelting Hall", "", 0, 20, SMELT + DEEP / 2],

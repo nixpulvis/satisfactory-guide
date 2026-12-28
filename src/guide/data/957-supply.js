@@ -195,7 +195,7 @@ const SUPPLY = (() => {
         t: groups.map((g, c) => [both(g), E - 63, LEG + 3.5, 52 + 8 * c]),
       };
     },
-    // Beside a port: a utility line for each of the n lines. cars has the cargo of the three cars, the same for each line. The aisle behind the bays is at z = 48 to 56 and starts at x = 40. The track where the trains come in is at x = 0 to 8, and the belts go over it.
+    // Beside a port: a utility line for each of the n lines of the port. cars has the cargo of the three cars, the same for each line. The aisle behind the bays is at z = 48 to 56 and starts at x = 40. The track where the trains come in is at x = 0 to 8, and the belts go over it.
     // For fluids it has three pipes, and a tube too (the owner, 2026-12-28).
     // The Hypertube Stop of a line is in its aisle, PAST the first foundation of its Station Entrance.
     port(n, cars) {
