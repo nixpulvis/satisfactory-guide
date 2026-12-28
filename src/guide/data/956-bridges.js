@@ -6,14 +6,14 @@ import { pip } from "./8-power.js";
 // The Utility Bridges chapter: belts, pipes, a hypertube and a power line on Legs, for two places that are far apart. The pieces are a part of GENERAL, thus they use the same format. The design Far Mine is here too, because it uses the same functions, but it shows in the Mines chapter.
 // A deck is one foundation wide and carries three belts or three pipes, 2 m apart (LANE). Three is the most that fits between the posts, and a line of a port has three cars.
 // Each piece can have 0 to 3 belts and 0 to 3 pipes, three in all, with or without the hypertube and its power pole, and each belt has a direction (the owner, 2026-12-28). The object for this is c: { belts, pipes, tube, back }. back has the numbers of the belts that run the other way, such as "2" or "13".
-// The designs only need some of them, thus these have a short name: Full (Utility Bridge, belts with a tube), Two (the same with the second belt back), Belts (Belt Deck) and Pipes (Pipe Deck). Double is for the entry and the exit of a Utility Bridge on top of a Belt Deck: six belts and a tube.
+// The designs only need some of them, thus these have a short name: Full (Utility Bridge, belts with a tube), Two (the same with the second belt back), Belts (Belt Deck), Pipes (Pipe Deck) and Fluids (Utility Bridge, pipes with a tube). Double is for the entry and the exit of a Utility Bridge on top of a Belt Deck: six belts and a tube.
 // Decks stack DECKUP apart: the floor of the next deck is on the top beams, and half of the beam is in that floor. Four decks are one floor of 16 m. Decks also go side by side. The outer ones have no Legs.
 // The top beams, the tube and the pole have the same height above the deck as on a Pylon. Thus a tube can go on to a Pylon or a Junction on a Leg.
 // The belts go from edge to edge. The tube goes from support to support, at the most 4 m from the edges, and Auto Connect can close a gap of up to 16 m.
 // BRIDGE gives a piece as a list of parts: BRIDGE(shape, type, number of belts or pipes, back), or BRIDGE(shape, c). Its other values are for bridgeChain: from is the height of its start, exit is where the next piece starts (x, y, z, turn), and tube and pole are for the tube and the wires.
 const LANE = [2, 4, 6],
   DECKUP = 4,
-  TYPES = { Full: "Utility Bridge", Two: "Two-Way Utility Bridge", Belts: "Belt Deck", Pipes: "Pipe Deck" };
+  TYPES = { Full: "Utility Bridge", Two: "Two-Way Utility Bridge", Belts: "Belt Deck", Pipes: "Pipe Deck", Fluids: "Utility Bridge" };
 // The belts have the first lanes, as in an aisle and at a balancer, and the pipes next to them have the last ones.
 // Pipes alone have the same places from both sides, because the exit of a Pipe Deck is its entry too if you turn it by half: one is in the middle, and two are at the sides.
 // left is for a corner to the left, which is made as the reflection of one to the right: its lanes are in the reverse order, thus they are correct after the reflection.
@@ -213,9 +213,9 @@ let BRIDGE, bridgeChain, bridgeEnd;
     },
     // What a type of the designs carries.
     specOf = (type, n = 3, back = type === "Two" ? "2" : "") => ({
-      belts: type === "Pipes" ? 0 : type === "Double" ? 3 : n,
-      pipes: type === "Pipes" ? n : 0,
-      tube: type === "Full" || type === "Two" || type === "Double",
+      belts: type === "Pipes" || type === "Fluids" ? 0 : type === "Double" ? 3 : n,
+      pipes: type === "Pipes" || type === "Fluids" ? n : 0,
+      tube: type !== "Belts" && type !== "Pipes",
       back,
       double: type === "Double",
     });

@@ -35,7 +35,7 @@ const SUPPLY = (() => {
   const deck = (cars, E, z, main = true) => {
     const ins = cars.filter((k) => k !== "Unload").length,
       out = cars.length > 2 * ins || !ins,
-      type = cars[0] === "Fluid" ? "Pipes" : ins && ins < cars.length ? "Two" : main ? "Full" : "Belts",
+      type = cars[0] === "Fluid" ? (main ? "Fluids" : "Pipes") : ins && ins < cars.length ? "Two" : main ? "Full" : "Belts",
       n = cars.length,
       // Three lanes are the same from both sides, thus the pieces can be turned around. With one or two belts they can't, thus they are the pieces with all belts back.
       turned = out && n > 2,
@@ -130,7 +130,9 @@ const SUPPLY = (() => {
           ...(smelt ? [[L, blueprintName(itemOf(ORE))]] : []),
         ],
         hand: [
-          [smelt ? 2 * L : items.length, `Conveyor belt, one for each car${smelt ? ", before and after the smelters" : fluids.length ? " with items" : ""}`],
+          ...(items.length
+            ? [[smelt ? 2 * L : items.length, `Conveyor belt, one for each car${smelt ? ", before and after the smelters" : fluids.length ? " with items" : ""}`]]
+            : []),
           ...(fluids.length ? [[fluids.length, "Pipeline, one for each car with fluid"]] : []),
           [floor.length, "Foundation, 1 m, in the aisles"],
           [tube.length, "Hypertube, from the utility line down to the Hypertube Stop"],
@@ -173,7 +175,7 @@ const SUPPLY = (() => {
       };
     },
     // Beside a port: a utility line for each of the n lines. cars has the cargo of the three cars, the same for each line. The aisle behind the bays is at z = 48 to 56 and starts at x = 40. The track where the trains come in is at x = 0 to 8, and the belts go over it.
-    // Fluids have a Pipe Deck, without a tube.
+    // For fluids it has three pipes, and a tube too (the owner, 2026-12-28).
     // The Hypertube Stop of a line is along the front of its Station Entrance, the same as at a station.
     port(n, cars) {
       const fluid = cars[0] === "Fluid",
@@ -189,31 +191,25 @@ const SUPPLY = (() => {
             p: [
               ["use", "leg", -32, 0, z - 4],
               ...p,
-              ...(fluid
-                ? []
-                : [
-                    ["use", "platform", 88, 0, z - 4, 0, 1],
-                    ...ways([[[-32, LEG + TY, z], tube[0][0]], ...tube, noodle(tube.at(-1).at(-1), [1, 0, 0], [88, 2.3, z], [1, 0, 0], 0.4)]),
-                    ...wires([...poles, [102, 8, z - 7]]),
-                  ]),
+              ["use", "platform", 88, 0, z - 4, 0, 1],
+              ...ways([[[-32, LEG + TY, z], tube[0][0]], ...tube, noodle(tube.at(-1).at(-1), [1, 0, 0], [88, 2.3, z], [1, 0, 0], 0.4)]),
+              ...wires([...poles, [102, 8, z - 7]]),
             ],
           };
         }),
         { out, type, end } = decks[0];
       return {
-        tubes: fluid ? 0 : 2 * n,
+        tubes: 2 * n,
         p: decks.flatMap((w) => w.p),
-        hand: fluid
-          ? []
-          : [
-              [n, "Hypertube, from each utility line down to its Hypertube Stop"],
-              [decks.reduce((s, w) => s + w.poles.length, 0), "Power line, from each utility line to its Station Entrance"],
-            ],
-        facts: [["Each line", fluid ? "A Pipe Deck with 3 pipes" : `A ${TYPES[type]}, ${both(cars)}`]],
+        hand: [
+          [n, "Hypertube, from each utility line down to its Hypertube Stop"],
+          [decks.reduce((s, w) => s + w.poles.length, 0), "Power line, from each utility line to its Station Entrance"],
+        ],
+        facts: [["Each line", `A ${TYPES[type]}, ${fluid ? "3 pipes" : both(cars)}`]],
         steps: [
           `Run a ${TYPES[type]} over the track to each line. Its ${end} goes at the start of the aisle, in line with the three ${fluid ? "pipes" : "belts"}.` +
             (out ? " Turn it with its belts away from the port." : type === "Two" ? " Its outer belts come in, and the middle one goes out." : ""),
-          ...(fluid ? [] : ["Put a Hypertube Stop along the front of each Station Entrance, and draw the tube of its utility line down to it."]),
+          "Put a Hypertube Stop along the front of each Station Entrance, and draw the tube of its utility line down to it.",
         ],
         t: decks.map((w) => [fluid ? "3 pipes" : both(cars), -31, LEG + 3.5, w.z]),
       };

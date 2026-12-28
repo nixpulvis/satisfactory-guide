@@ -1273,7 +1273,7 @@ for (const [k, b] of Object.entries(X.PIECES))
     for (const K of X.RAIL.port.opts[1][1]) {
       const m = X.RAIL.port
         .make(n, K, "On")
-        .uses.filter((q) => /^((Two-Way )?Utility Bridge|Pipe Deck) (Entry|Exit) x\d( Back)?$/.test(q[1]))
+        .uses.filter((q) => /^(Two-Way )?Utility Bridge (Entry|Exit) (x\d( Back)?|\d Pipes?)$/.test(q[1]))
         .reduce((s, q) => s + q[0], 0);
       if (m !== n) say("A LINE OF THE PORT HAS NO UTILITY BRIDGE", n, K, m);
     }

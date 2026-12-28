@@ -55,14 +55,14 @@ Read this before you change the guide. These are the decisions that the owner of
 - The tube ends at its supports, 4 m before the edge, so that two supports are never in one place. Only the wire is by hand.
 - A Leg is below each second joint, 64 m apart, and below each corner. A slope is 8 m, thus two slopes are one Leg.
 - The name is Utility Bridge (the owner, 2026-12-28), because it must say that people, items and fluids move on it. The name was Skyway before, and Lines before that.
-- A utility line is the whole way between two places, such as from a miner to a factory (the owner, 2026-12-28). In general, each utility line has one hypertube. A line of a port with only fluids is the exception: it is a Pipe Deck, and the port already has a stop.
+- A utility line is the whole way between two places, such as from a miner to a factory (the owner, 2026-12-28). In general, each utility line has one hypertube. This is also true for a line of a port with only fluids: a Utility Bridge with three pipes (the owner, 2026-12-28).
 - Do not split a belt between the cars of a train. The owner wants one belt for each car. For uneven belts there are the Balancers, and they are a choice, not the standard.
 - In an aisle, the bay that is nearest to the exit takes the belt that is nearest to the bays, and so on. Thus no belt crosses a different one. The smelters at a station use the same order.
 - The Mines chapter only has what goes around a miner, and the design Far Mine, which shows the start of a utility line for one to three miners.
-- In a port, each line has a utility line of its own if utility lines are on (the owner asked for this). It goes over the tracks. Fluids have a Pipe Deck, without a tube.
+- In a port, each line has a utility line of its own if utility lines are on (the owner asked for this). It goes over the tracks.
 - A station and a port can use a utility line for cars that load, that unload, or both (the owner asked for this, and said that a utility line can reverse some belts). If all belts run away from the station, the Utility Bridge pieces are turned around, with a Utility Bridge Entry at the station.
 - The Two-Way Utility Bridge has two belts one way and the middle one back. It is the middle belt, because then one set of pieces is enough: turned around it has one belt out and two back, and Left is the reflection of Right. It has blueprints of its own, because no way to reverse a built belt was found.
-- Only the utility line of a station has belts in the two directions. The Belt Deck beside it has only one, thus it needs no Two-Way version. `carOrder` in `src/guide/data/9-trains.js` puts the cars in the correct order. Fluids get a Pipe Deck. A station with only fluids has no utility line, because the design would have no tube.
+- Only the utility line of a station has belts in the two directions. The Belt Deck beside it has only one, thus it needs no Two-Way version. `carOrder` in `src/guide/data/9-trains.js` puts the cars in the correct order. Beside belts, fluids get a Pipe Deck. With only fluids, the pipes are on the Utility Bridge itself, with its hypertube.
 - At a station and at each line of a port with utility lines, the Hypertube Stop is along the front of the entrance, in line with the utility line. The walkway goes over the tracks, so that nobody crosses a track on the ground.
 - `src/guide/data/956-bridges.js` has the pieces, and `src/guide/data/957-supply.js` has the parts behind a station and beside a port.
 
