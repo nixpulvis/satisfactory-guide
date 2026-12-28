@@ -78,7 +78,7 @@ const CHAPTERS = {
   bridges: {
     first: "longbridge",
     groups: [
-      ["Blueprints", ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit", "ubentry2", "ubexit2"]],
+      ["Blueprints", ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit"]],
       ["Designs", ["longbridge"]],
     ],
   },

@@ -1149,18 +1149,17 @@ for (const [k, b] of Object.entries(X.PIECES))
       ),
     far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   for (const shape of ["straight", "short", "up", "down", "corner", "entry", "exit"])
-    for (const type of ["Full", "Two", "Belts", "Pipes", ...(/entry|exit/.test(shape) ? ["Double"] : [])])
-      for (const n of type === "Double" ? [6] : type === "Two" ? [2, 3] : [1, 2, 3]) {
+    for (const type of ["Full", "Two", "Belts", "Pipes"])
+      for (const n of type === "Two" ? [2, 3] : [1, 2, 3]) {
         const L = X.BRIDGE(shape, type, n),
-          lanes = type === "Pipes" ? X.deckLanes(0, n) : X.deckLanes(type === "Double" ? 3 : n, 0),
+          lanes = type === "Pipes" ? X.deckLanes(0, n) : X.deckLanes(n, 0),
           E = flat(L.list),
-          two = type === "Double",
           // The heights of the belts at the ground side and at the deck side.
-          deck = two ? [16, 20] : [16],
-          ground = two ? [0, 5] : [0],
+          deck = [16],
+          ground = [0],
           [a, b] = shape === "entry" ? [ground, deck] : shape === "exit" ? [deck, ground] : [[L.from], [L.exit[1]]],
           want = [...a.flatMap((y) => lanes.map((z) => [0, y + 1, z])), ...b.flatMap((y) => lanes.map((z) => (L.exit[3] ? [16 - z, y + 1, 16] : [L.exit[0], y + 1, z])))];
-        if (E.length !== want.length && type !== "Double" && !/entry|exit/.test(shape)) say("A UTILITY BRIDGE HAS THE WRONG NUMBER OF BELTS", shape, type, n);
+        if (E.length !== want.length && !/entry|exit/.test(shape)) say("A UTILITY BRIDGE HAS THE WRONG NUMBER OF BELTS", shape, type, n);
         for (const w of want) if (!E.some((e) => far(e, w) < 0.01)) say("A LANE OF A UTILITY BRIDGE HAS NO BELT AT THE EDGE", shape, type, n, w);
       }
   // Pieces with the same load join, whatever their shapes and sides are: at both ends, each lane has the same kind of line in the same direction. In a corner, a pipe and a belt stay 2 m apart.
@@ -1219,6 +1218,15 @@ for (const [k, b] of Object.entries(X.PIECES))
             const g = q.L.tube && far(q.to(q.L.tube.at(-1)), next.to(next.L.tube[0]));
             if (g > 16) say("AUTO CONNECT CANNOT JOIN THE TUBE", n, u, v, q.k, next.k, g);
           });
+  // On a stack, each piece of the upper deck stands on the top beams of a piece of the lower one, at the same place.
+  for (const u of X.GENERAL.longbridge.opts[1][1].slice(1)) {
+    const [C, D] = X.GENERAL.longbridge.make(4, u, "Nothing").chains,
+      foot = (q, h) => q.to([0, h, 0]).join(" "),
+      high = (q) => (/entry|exit/.test(q.k[0]) ? 20 : 4),
+      tops = new Set(D.at.map((q) => foot(q, high(q))));
+    if (C.at.length !== D.at.length) say("A STACK HAS DIFFERENT ENDS", u);
+    for (const q of C.at) if (!tops.has(foot(q, 0))) say("A PIECE OF THE UPPER DECK STANDS ON NOTHING", u, q.k[0], foot(q, 0));
+  }
   // At a station and a port with utility bridges, each belt runs in one direction all the way: at each joint, one belt ends and the next one starts. Each car has a belt or a pipe that goes to the far end, and its direction there is correct.
   const ends = (list, x0, y0, z0, q) => {
     const [c, s] = [

@@ -96,8 +96,6 @@ const FOLDERS = [
         ubcorner: ["Hypertube Support", "Turns by 90°, with {n}."],
         ubentry: ["Conveyor Lift", "The start of a utility line. Carries {n}."],
         ubexit: ["Conveyor Lift", "The end of a utility line. Carries {n}."],
-        ubentry2: ["Conveyor Lift", "Takes 6 belts up to a Utility Bridge on top of a Belt Deck."],
-        ubexit2: ["Conveyor Lift", "Takes 6 belts down from a Utility Bridge on top of a Belt Deck."],
       },
       Track: {
         double: ["Railway", "Straight double track, 40 m, with the tube above it."],
