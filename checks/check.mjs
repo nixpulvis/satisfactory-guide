@@ -1,8 +1,8 @@
 // Checks the numbers and the layouts. It does not need a browser. Run it with: npm run check
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
-import { CHAINED, FACTORY } from "../tools/folders.mjs";
+import { CHAINED, FACTORY, GENERAL } from "../tools/folders.mjs";
 import { categoriesChanged, changed, makeAll } from "../tools/game-files.mjs";
-import { factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
+import { connectors, factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
 import * as m0 from "../src/guide/data/1-blueprints.js";
 import * as m1 from "../src/guide/data/2-recipes.js";
 import * as m2 from "../src/guide/data/3-items.js";
@@ -55,6 +55,39 @@ for (const it of factoryItems())
   } catch (e) {
     GAME_PROBLEMS.push(["NO MODEL FROM THE FILE", it.id, e.message]);
   }
+// Side by side, the lanes of two copies meet at exactly the same point, thus each open end has another one straight across the blueprint. No other belt
+// or pipe is open. The machines stand on a floor that is already there, so nothing in a file is below them. These are the files that a player downloads.
+for (const { name, title, dir, sbp } of GAME_FILES.filter((f) => f.dir !== GENERAL)) {
+  const { buildings } = readBlueprint(name, Uint8Array.from(sbp).buffer),
+    say = (...a) => GAME_PROBLEMS.push([...a, dir, title]),
+    taken = new Set(buildings.flatMap((b) => (b.ends ?? []).flatMap((e) => (e.to ? [e.to.join(), [b.id, e.name].join()] : [])))),
+    open = buildings
+      .filter((b) => b.path || b.top || b.type.startsWith("PipelineJunction"))
+      .flatMap((b) => {
+        const ends = b.type.startsWith("PipelineJunction")
+          ? connectors(b).map((c) => [c.name, c.at])
+          : [
+              [(b.type.startsWith("Pipe") ? "PipelineConnection" : "ConveyorAny") + 0, placed(b, b.path?.[0] ?? [0, 0, 0])],
+              [(b.type.startsWith("Pipe") ? "PipelineConnection" : "ConveyorAny") + 1, placed(b, b.path?.at(-1) ?? b.top)],
+            ];
+        return ends.filter(([end]) => !taken.has([b.id, end].join())).map(([, at]) => ({ at, arm: b.type.startsWith("PipelineJunction") }));
+      }),
+    // The free arms of a junction inside the blueprint lead nowhere, and they do not stick out.
+    W = Math.max(...open.map((e) => e.at[0])) - Math.min(...open.map((e) => e.at[0])),
+    lanes = open.filter((e) => !e.arm || Math.abs(Math.abs(e.at[0]) - W / 2) < 0.001);
+  if (!lanes.length || W % 8 > 0.001) say("NO WHOLE LANE", W);
+  for (const { at, arm } of lanes)
+    if (!arm && !lanes.some((o) => Math.abs(Math.abs(o.at[0] - at[0]) - W) < 0.001 && [1, 2].every((k) => Math.abs(o.at[k] - at[k]) < 0.001)))
+      say("A LANE DOES NOT MEET THE NEXT COPY", at.map((v) => +v.toFixed(2)).join());
+  if (buildings.some((b) => b.type.startsWith("Foundation") && b.position[1] < 6)) say("A FOUNDATION ON THE GROUND");
+  const low = Math.min(...buildings.filter((b) => b.type !== "PowerLine").map((b) => b.position[1]));
+  if (Math.abs(low) > 0.001) say("NOT ON THE FLOOR", low);
+}
+// The same for the lanes that each item uses.
+for (const it of factoryItems())
+  for (const [key, { at, next }] of Object.entries(fileOf(it).lanes))
+    if (!next || Math.abs(Math.abs(next[0] - at[0]) - m0.wide(it.c)) > 0.001 || [1, 2].some((k) => Math.abs(next[k] - at[k]) > 0.001))
+      GAME_PROBLEMS.push(["A LANE DOES NOT MEET THE NEXT COPY", it.id, key, at.join(), next?.join()]);
 const GUIDE = import.meta.dirname + "/../src/guide/";
 const X = Object.assign({}, m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15, m16, m17, m18, m19, m20, m21, m22);
 X.N = X.ITEMS.length;
@@ -69,13 +102,6 @@ const quiet = !process.argv.includes("-v"),
     console.error(...a);
     bad++;
   };
-// The belts between two copies: one for each lane that the item uses, and Auto Connect does those of 16 m or less.
-for (const id in X.DESIGNS)
-  X.stepsOf(id).forEach(({ stamps }, i) => {
-    const all = stamps.filter((q) => X.besides(stamps, q)[1]).reduce((n, q) => n + X.lanesOf(X.stamped(q)).length, 0),
-      l = X.joinsOf(stamps);
-    if (l.length !== all || l.some((d) => !(d > 0 && d <= 56))) say("JOINS BETWEEN COPIES", id, i, all, l);
-  });
 // Each item only has the parts that it uses, and no belt or pipe of those leads nowhere. Each lane that it uses gets to a machine or comes from one.
 for (const it of ITEMS) {
   const { b, l, m } = X.partsOf(it),
@@ -123,9 +149,7 @@ for (const it of ITEMS) {
 for (const it of ITEMS) {
   const { n } = X.longest(it),
     { b, m } = X.partsOf(it),
-    ends = [...b.map(([part]) => part), ...X.BLUEPRINTS[it.c].j.map((q) => q.part)].flatMap(([d, ...q]) =>
-      ((p) => [p[0], p.at(-1)].map(([x, z]) => [x, X.HIGH[d], z]))(q.filter(Array.isArray)),
-    );
+    ends = b.flatMap(([[d, ...q]]) => ((p) => [p[0], p.at(-1)].map(([x, z]) => [x, X.HIGH[d], z]))(q.filter(Array.isArray)));
   X.lanesOf(it).forEach((q) => {
     const { at, pipe } = X.openingOf(it, q),
       // A lane can also start at a splitter, or end at a merger.
@@ -192,7 +216,6 @@ for (const it of ITEMS) {
       if (next && (next.x - c.x !== X.wide(it.c) || Math.abs(way ? c.joins[k] - next.lanes[k] : c.lanes[k] - next.joins[k]) > 1e-6)) say("ROW JOIN", it.id, k, i);
     });
     if (Math.abs((way ? row[0] : row.at(-1)).lanes[k] - q.v * n) > 1e-6) say("ROW TOTAL", it.id, k);
-    if (!X.BLUEPRINTS[it.c].j.some((_, i) => X.CARRY[it.c].j[i] === k)) say("LANE DOES NOT GO ON", it.id, k);
   });
 }
 const hit = (a, b) => {
@@ -207,8 +230,10 @@ const tucked = (a, b) => {
     pair = [kind(a), kind(b)].sort().join(),
     lift = [a, b].some((q) => q[0].startsWith("lift")),
     deep = { "joint,machine": 2, "machine,way": lift ? 0 : 3, "joint,way": 1 }[pair] ?? 0;
-  return Math.min(a[6], b[6]) - Math.max(a[5], b[5]) <= deep + 1e-6;
+  return Math.min(Math.min(a[6], b[6]) - Math.max(a[5], b[5]), isEnd(a, b) ? Math.min(a[4], b[4]) - Math.max(a[3], b[3]) : Infinity) <= deep + 1e-6;
 };
+/** If the two are a belt and a splitter or a merger. In the game, a belt ends 1 m from the middle of those. */
+const isEnd = (a, b) => [a, b].some((q) => q[0].startsWith("belt")) && [a, b].some((q) => /^[sm]\d/.test(q[0]));
 function boxes(c) {
   const B = [];
   c.m.forEach((m, i) => B.push([m.id || m.k + i, HIGH[m.d], HIGH[m.d] + m.h, m.x - m.w / 2, m.x + m.w / 2, m.z - m.l / 2, m.z + m.l / 2]));
@@ -230,17 +255,6 @@ function boxes(c) {
   });
   return B;
 }
-// Check each blueprint with the parts that join two copies (j), because a row has them.
-for (const [id, c] of Object.entries(BLUEPRINTS)) {
-  // Without them, no belt that carries a lane has an end that leads nowhere: an input starts at the edge and an output ends at the edge.
-  c.b.forEach((q, i) => {
-    const p = q.filter(Array.isArray),
-      k = X.CARRY[id].b[i];
-    if ((/^L/.test(k) && p.at(-1)[0] === X.wide(id)) || (k === "O" && p[0][0] === 0)) say("LOOSE END", id, i);
-  });
-  c.b = [...c.b, ...c.j.map((q) => q.part)];
-  X.CARRY[id].b = [...X.CARRY[id].b, ...X.CARRY[id].j.map((k, i) => (c.j[i].part.at(-1) === "pipe" ? "pipe" : k))];
-}
 for (const [id, c] of Object.entries(BLUEPRINTS)) {
   const S = X.deepOf(id),
     WD = X.wide(id),
@@ -252,7 +266,8 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
     // A straight belt can go through the air from the top of a lift to the deck.
     const air = a[0].startsWith("belt") && c.l.some(([x, z]) => x === (a[3] + a[4]) / 2 && z + 1 === a[5]) && a[6] > z0;
     if (a[1] === 12 && a[5] < z0 - 1e-6 && a[0] !== "pipe" && !air) say("NOFLOOR", id, a);
-    for (const b of [...B.slice(i + 1), slab]) if (a[0] !== b[0] && !(b[0] === "slab" && a[0].startsWith("lift")) && hit(a, b) && !(c.carry && tucked(a, b))) say("HIT", id, a, b);
+    for (const b of [...B.slice(i + 1), slab])
+      if (a[0] !== b[0] && !(b[0] === "slab" && a[0].startsWith("lift")) && hit(a, b) && !((c.carry || isEnd(a, b)) && tucked(a, b))) say("HIT", id, a, b);
   });
   // A Mk.1 power pole has 4 connections. Each machine uses one, each link between two poles uses two, and the blueprint needs one in and one out.
   const poles = c.m.filter((m) => m.k === "p").length,
@@ -976,7 +991,9 @@ if (
       sg = J.filter((s) => s.path).length,
       // The mines of a Far Mine are lists without a name, and their foundations count too.
       conc = (p) => p.reduce((n, q) => n + (q[0] === "b" && q[7] === "conc") + (k.startsWith("farmine") && q[0] === "use" && Array.isArray(q[1]) && !q[1].nm ? conc(q[1]) : 0), 0),
-      F = conc(b.p);
+      // The factory blueprints have no floor of their own.
+      under = X.floorUnder(b.p.filter((q) => q[0] === "blueprint").map(([, id, x, z, , , n]) => [x, z, id, n]))[0],
+      F = conc(b.p) + under;
     if (
       h("Train station") !== P("station") ||
       h("Freight Platform") !== P("item") ||
@@ -1673,7 +1690,8 @@ for (const f of GAME_FILES.filter((q) => q.dir === CHAINED)) {
   for (const id of reached) wires.filter((w) => w.includes(id)).forEach((w) => w.forEach((q) => reached.add(q)));
   if (all.some((b) => b.type.startsWith("PowerPole"))) say("POLE WITH CHAINED POWER", f.name);
   if (rest(all) !== rest(read(GAME_FILES.find((q) => q.dir === FACTORY && q.name === f.name)))) say("CHAINED POWER CHANGES MORE THAN THE POLES", f.name);
-  if (wires.length !== machines.length - 1 || reached.size !== machines.length || machines.some((id) => wires.filter((w) => w.includes(id)).length > 2)) say("NOT ONE CHAIN", f.name);
+  if (wires.length !== machines.length - 1 || reached.size !== machines.length || machines.some((id) => wires.filter((w) => w.includes(id)).length > 2))
+    say("NOT ONE CHAIN", f.name);
 }
 console.log(COUNT + " items, " + X.ALTS.length + " alternates, " + Object.keys(BLUEPRINTS).length + " blueprints, problems " + bad);
 process.exit(bad ? 1 : 0);

@@ -4,7 +4,7 @@ import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
 import { MOST, flow, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
 import { BLUEPRINTS, CARRY, MW, SIZES, carried, deepOf, wide } from "../data/1-blueprints.js";
-import { DESIGNS, EXTRA, PLAN, demand, growth, joinCounts, joinsOf, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
+import { DESIGNS, EXTRA, PLAN, demand, floorTiles, growth, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
 import { POWER, mwText, net } from "../data/8-power.js";
 import { blueprintName, saveAs } from "../data/93-folders.js";
 import { isFluid, makes } from "../data/2-recipes.js";
@@ -231,12 +231,10 @@ function strip(l, now) {
 function rowBox(item) {
   const { n: N, all, lane: full } = longest(item),
     n = state.copies,
-    [auto, hand] = joinCounts(Array.from({ length: n }, (_, i) => [i * wide(item.c), 0, item.id, SIZES[byId(item.id).c] && slots(item)])),
-    fastest = isFluid(full.item) ? "Mk.2 pipe" : "Mk.6 belt",
-    joins = [auto && `Auto Connect makes ${auto}`, hand && `you pull ${hand} by hand`].filter(Boolean).join(", and ");
+    fastest = isFluid(full.item) ? "Mk.2 pipe" : "Mk.6 belt";
   if (N === 1) return `<h3>In a row</h3><p>Only one fits, because two are too much for a ${fastest} on lane ${full.n}. Give each copy its own.</p>${stackText(item)}`;
   return `<h3>${n > 1 ? n + " in a row" : "In a row"}</h3>
-<p>${n > 1 ? `Of the belts and pipes between the copies, ${joins}.` : "Use + above the model to add copies."} The strips show what each lane needs as the row grows.</p>
+<p>${n > 1 ? "The belts and pipes of each copy meet those of the next one." : "Use + above the model to add copies."} The strips show what each lane needs as the row grows.</p>
 <div class="grow" style="--n:${N}">${lanesOf(item)
     .map((l) => strip({ ...l, flow: Array.from({ length: N }, (_, i) => l.v * (i + 1)) }, n - 1))
     .join("")}</div>
@@ -409,14 +407,7 @@ function designInfo() {
 <h3>Blueprints to stamp</h3><ul class="stamp">${Object.values(by)
       .map((b) => `<li><b>${b.q}</b><span>${goItem(b.t.id, blueprintName(b.t))}${setting(b.t)}</span></li>`)
       .join("")}${s.spills ? `<li><b>${s.spills.length}</b><span>${late.blueprintLink("Overflow Splitter")}</span></li>` : ""}</ul>
-<ul>${
-      joinsOf(s.stamps).length
-        ? `<li><span>Belts between copies</span><span class="wrap">${joinCounts(s.stamps)
-            .map((n, i) => n && n + [" by Auto Connect", " by hand"][i])
-            .filter(Boolean)
-            .join(", ")}</span></li>`
-        : ""
-    }<li><span>Power</span><span class="wrap">${powerText(mw)}</span></li>${s.goal ? `<li><span>Time to make ${s.goal.toLocaleString("en-US")}</span><span>${time(s.goal / s.rate)}</span></li>` : ""}</ul>`;
+<ul><li><span>Floor to build first</span><span class="wrap">${floorTiles(s)} foundations, 1 m</span></li><li><span>Power</span><span class="wrap">${powerText(mw)}</span></li>${s.goal ? `<li><span>Time to make ${s.goal.toLocaleString("en-US")}</span><span>${time(s.goal / s.rate)}</span></li>` : ""}</ul>`;
   // The control above the model, and below it one strip for each lane. A strip shows the belt that the lane needs at each step.
   const N = DESIGNS[state.design].length,
     S = stepsOf(state.design, state.extra),

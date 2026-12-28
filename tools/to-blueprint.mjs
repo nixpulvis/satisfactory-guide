@@ -64,7 +64,7 @@ export function toBlueprint(it) {
     depth = deepOf(it.c),
     side = layout.size ?? 32,
     width = wide(it.c),
-    // The middle of the designer is at 0.
+    // The middle of the designer is at 0, and so is the floor that a player already has.
     move = times(middleOf(it), -1),
     slow = (list) => list.map((part) => [part, 1]),
     parts = it.general ? { b: slow(layout.b), l: slow(layout.l), m: layout.m } : partsOf(it),
@@ -87,7 +87,7 @@ export function toBlueprint(it) {
   const floor = (from, to, y) => {
     for (let x = 0; x < width; x += TILE) for (let z = Math.floor(from / TILE) * TILE; z < to; z += TILE) add("Foundation_8x1_01", [x + TILE / 2, y - FLOOR / 2, z + TILE / 2]);
   };
-  floor(0, depth, HIGH[0]);
+  // The floor below the machines is not in the blueprint (the owner), only the one for the machines above others.
   if (hasUpper(parts)) floor(...layout.deck, HIGH[1]);
   /** The upper floor at a place, if a lift between these two heights goes through it. A lift can stand where two foundations meet. */
   const floorIn = (x, z, [p, q]) =>
@@ -125,13 +125,14 @@ export function toBlueprint(it) {
     // A splitter or a merger can stand partly in the box of a machine, and an end there joins it and not the machine.
     boxAt = (e, is = () => true) => boxes.filter((s) => s.d === e.d && is(s) && gap(e, s) < NEAR).sort((a, b) => gap(e, a) - gap(e, b) || b.joint - a.joint)[0];
   for (const e of ends) {
-    if (e.mate || e.box) continue;
+    // At the side of the blueprint, a belt goes on to the next copy.
+    if (e.mate || e.box || (!e.lift && (e.x === 0 || e.x === width))) continue;
     e.mate = ends.find((o) => o !== e && !o.mate && !o.box && o.d === e.d && o.last !== e.last && Math.max(Math.abs(o.x - e.x), Math.abs(o.z - e.z)) < e.r + o.r + NEAR);
     if (e.mate) e.mate.mate = e;
     else {
       e.box = boxAt(e);
       e.box?.uses.push({ x: e.x, z: e.z, out: !e.last, e });
-      if (!e.box && e.x !== 0 && e.x !== width) fail("a belt or a lift ends at nothing", [e.x, e.z]);
+      if (!e.box) fail("a belt or a lift ends at nothing", [e.x, e.z]);
     }
   }
 

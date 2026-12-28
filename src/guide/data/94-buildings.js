@@ -3,7 +3,7 @@ import { FLOOR } from "./91-storage.js";
 import { ITEMS } from "./3-items.js";
 import { itemOf } from "./35-alternates.js";
 import { blueprintName } from "./93-folders.js";
-import { JOINT, joinCounts } from "./5-designs.js";
+import { floorUnder } from "./5-designs.js";
 import { laneMap, lanesOf } from "./4-lanes.js";
 import { GENERAL } from "./92-general.js";
 import { PAINTED, tiles } from "./7-hypertubes.js";
@@ -80,7 +80,7 @@ const around = (W, D, y) => ({
       ],
       hand: [
         [2 * R, "Conveyor belt, 8 m, through the gates"],
-        ...[[joinCounts(ids.flatMap((id, r) => Array.from({ length: N }, (_, i) => [32 * i, Q * r, id])))[1], JOINT]].filter(([n]) => n),
+        floorUnder(ids.flatMap((id) => Array(N).fill([0, 0, id]))),
         ...(F > 1 ? [[(W + D) / 2 + 8 * R, "Modern Railing, along the inner edge of the gallery and across the upper gates"]] : []),
       ],
       facts: [

@@ -102,44 +102,32 @@ const topOf = ({ type, position }) => {
 };
 // Draw a factory blueprint from its file. whole is true inside a design: then it has one plate with its name, and not a plate for each machine.
 // runs has the directions in its pipes, if they are not those of one blueprint alone.
-// near says if a copy of this blueprint touches it in its row: [before, after]. Only then is there a belt between the two, and joins has the flows of those belts.
+// near says if a copy of this blueprint touches it in its row: [before, after]. Only then is something on the part of a lane that goes on to it. joins has the flows there. back is a lane that sends its fluid out at the other end.
 /** How many factory blueprints were drawn. A viewer that draws one shows the power poles or the chained power. */
 let drawn = 0;
-function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), joins = lanes, tall = 0, near = [false, false], runs } = {}) {
+function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), joins, tall = 0, near = [false, false], back, runs } = {}) {
   drawn++;
-  const { blueprint, lanes: lines, flows } = fileOf(it),
+  const { blueprint, tails, flows } = fileOf(it),
     Q = deepOf(it.c),
     W = wide(it.c),
     g = turned(parent, { at: [ox, 0, oz] }),
     middle = middleOf(it),
-    { low, up } = drawCopy(model, g, blueprint, {
-      at: middle,
-      style: (b) => {
-        const { flow, mark } = beltIn(it, b, lanes);
-        return { mark, moving: flow > 0 };
-      },
-      against: (b) => flows.get(b.id) < 0,
-      runs: (b) => runs?.get(b.id),
-      nameOf: (b) => NAMES[b.type],
-    });
-  // A row goes along x. An input goes on to the next copy, and an output comes from the copy before.
-  const pipes = [];
-  for (const { n, key, item, way } of lanesOf(it)) {
-    const { at, next } = lines[key],
-      out = way === "Out",
-      flow = joins[key];
-    if (!next || !flow || !near[out ? 0 : 1]) continue;
-    const over = (p, x) => [p[0] + x, p[1], p[2]],
-      path = out ? [over(at, -W), next] : [next, over(at, W)];
-    if (isFluid(item)) pipes.push(path);
-    else
-      model.belt(
-        n === 5 || n === 6 ? up : low,
-        path.map(([x, y, z]) => [x, y + 0.1, z]),
-        belt(flow),
-      );
-  }
-  model.pipes(low, pipes, { arrows: true });
+    outs = new Set(lanesOf(it).flatMap((q) => (q.way === "Out" ? [q.key] : []))),
+    goesOn = ({ lane }) => lane === back || (joins ? joins[lane] : near[outs.has(lane) ? 0 : 1] && lanes[lane]) > 0;
+  drawCopy(model, g, blueprint, {
+    at: middle,
+    style: (b) => {
+      const { flow, mark } = beltIn(it, b, lanes),
+        tail = tails.get(b.id);
+      return { mark, moving: tail ? goesOn(tail) : flow > 0 };
+    },
+    against: (b) => flows.get(b.id) < 0,
+    runs(b) {
+      const tail = tails.get(b.id);
+      return runs?.get(b.id) ?? (tail && [{ path: tail.lane === back ? [...tail.path].reverse() : tail.path, moving: goesOn(tail) }]);
+    },
+    nameOf: (b) => NAMES[b.type],
+  });
   // The place of a building in this group.
   const machines = blueprint.buildings.filter((b) => b.recipeClass).map((b) => ({ b, shape: kindOf(b.type).shape })),
     inGroup = (b, p) => placed(b, p).map((v, i) => v + middle[i]);
@@ -157,8 +145,12 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
   }
   const height = tall || Q;
   if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...blueprint.buildings.filter((b) => !b.wire).map(topOf)), Q / 2], size: Math.min(W, Q) });
-  model.addFrame(frame(g, { size: [W, height, Q], at: [W / 2, height / 2, Q / 2] }));
+  // The box stands on the floor, as the machines do.
+  model.addFrame(frame(g, { size: [W, height - HIGH[0], Q], at: [W / 2, (height + HIGH[0]) / 2, Q / 2] }));
 }
+
+// The floor below a factory blueprint, which a person builds first. It is not in the blueprint, thus a blueprint alone has none.
+const floorBelow = (g, it, x, z) => box(g, { size: [wide(it.c), 1, deepOf(it.c)], at: [x + wide(it.c) / 2, 0.5, z + deepOf(it.c) / 2], material: MAT.slab, edges: true });
 
 // The kinds of parts that need the data of the guide. All others are in the library.
 const DRAW = {
@@ -172,7 +164,11 @@ const DRAW = {
     ),
   lift: (model, g, x, z, a, b, v) => addLift(model, g, x, z, a, b, v),
   // tall is the height of the thin box, for a blueprint inside a building. n is the number of machines, for a blueprint that comes in sizes.
-  blueprint: (model, g, id, x, z, lanes, tall, n, near) => addBlueprint(model, g, x, z, sized(byId(id), n), { whole: true, lanes: lanes || undefined, tall, near }),
+  blueprint(model, g, id, x, z, lanes, tall, n, near) {
+    const it = sized(byId(id), n);
+    floorBelow(g, it, x, z);
+    addBlueprint(model, g, x, z, it, { whole: true, lanes: lanes || undefined, tall, near });
+  },
   // A conveyor lift between two heights that are not belt levels. The items go from y0 to y1.
   riser(model, g, x, z, y0, y1) {
     const [low, high] = [y0, y1].sort((p, q) => p - q);
@@ -297,7 +293,7 @@ function drawDesign(model, id, l) {
   l.stamps.forEach((q) => {
     const [x, z, id] = q,
       t = byId(id);
-    addBlueprint(model, model.root, x, z, stamped(q), { whole: true, lanes: laneAt(z, id), near: besides(l.stamps, q) });
+    addBlueprint(model, model.root, x, z, stamped(q), { whole: true, lanes: laneAt(z, id), near: besides(l.stamps, q), back: l.back?.[id] });
     if (!["parts", "maker"].includes(t.c) && (!inputs[z] || x < inputs[z][0]))
       inputs[z] = [x, lanesOf(t).flatMap((q) => (q.way === "In" && !made.has(q.item) ? [{ ...q, back: deepOf(t.c) - 2 }] : []))];
   });
@@ -348,6 +344,7 @@ function drawDesign(model, id, l) {
     model.nameStamp(low, { name: "Overflow Splitter", at: [x + 4, 14.4, z + 4], size: 8 });
   });
   if (l.trunk) lanePlate(model, "To the storage", [l.trunk.at[0], 13.6, l.trunk.at[1]], 0);
+  l.stamps.forEach((q) => floorBelow(low, stamped(q), q[0], q[1]));
   l.floor.forEach(([x, a, b]) => box(low, { size: [8, 1, b - a], at: [x + 4, 0.5, (a + b) / 2], material: MAT.slab, edges: true }));
 }
 // Draw a row of n copies of a factory blueprint. The plates at its two ends have the flow of each lane for the whole row.
@@ -376,9 +373,10 @@ function drawStack(model, it, shape) {
   for (let f = 0; f < floors; f++) {
     const floor = turned(model.root, { at: [0, f * stack.floorHeight, 0] });
     for (let r = 0; r < rows; r++)
-      rowOf(it, n).forEach(({ x, ...row }, i) =>
-        addBlueprint(model, floor, x, r * deepOf(it.c), it, { whole: true, runs: runsOf(it, stack, (f * rows + r) * n + i), tall: floors > 1 ? stack.floorHeight : 0, ...row }),
-      );
+      rowOf(it, n).forEach(({ x, ...row }, i) => {
+        floorBelow(floor, it, x, r * deepOf(it.c));
+        addBlueprint(model, floor, x, r * deepOf(it.c), it, { whole: true, runs: runsOf(it, stack, (f * rows + r) * n + i), tall: floors > 1 ? stack.floorHeight : 0, ...row });
+      });
   }
   for (const { port, ...feed } of stack.feeds) {
     const { v } = laneOf(it, port),

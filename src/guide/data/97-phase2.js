@@ -3,7 +3,7 @@ import { BLUEPRINTS, HIGH, MW, SIZES, deepOf, wide } from "./1-blueprints.js";
 import { clock, sized } from "./3-items.js";
 import { itemOf, product } from "./35-alternates.js";
 import { flow, laneMap, lanesOf } from "./4-lanes.js";
-import { JOINT, SPILL, gather, joinCounts, rowsOf, stamped, withStorage } from "./5-designs.js";
+import { SPILL, floorUnder, gather, rowsOf, stamped, withStorage } from "./5-designs.js";
 import { around } from "./94-buildings.js";
 import { FLOOR, STORE, hub } from "./91-storage.js";
 import { blueprintName } from "./93-folders.js";
@@ -92,17 +92,12 @@ const PHASE2 = {};
     }
     return by;
   };
-  // The belts between the copies in all rows that are too long for Auto Connect.
-  const joints = (list) =>
-    list.reduce(
-      (n, q) => n + (q[0] === "use" && Array.isArray(q[1]) && !q[1].nm ? joints(q[1]) : 0),
-      joinCounts(list.filter((q) => q[0] === "blueprint").map(([, id, x, z, , , n]) => [x, z, id, n]))[1],
-    );
   // The parts to build by hand: all that is not in a blueprint. A row of foundations is one long box.
   const byHand = (list, by = { floor: 0, lift: 0, split4: 0, merge4: 0 }) => {
     for (const [t, ...a] of list) {
       if (t === "use" && Array.isArray(a[0]) && !a[0].nm) byHand(a[0], by);
       else if (t === "b") by.floor++;
+      else if (t === "blueprint") by.floor += floorUnder([[0, 0, a[0], a[5]]])[0];
       else if (t in by) by[t]++;
       else if (t === "riser") by.lift++;
     }
@@ -282,11 +277,10 @@ const PHASE2 = {};
     return {
       uses: Object.entries(by).map(([n, q]) => [q, n]),
       hand: [
-        [h.floor, "1 m foundation, for the rest of the floor"],
+        [h.floor, "1 m foundation, for the floor under the rows and between them"],
         [h.lift, "Conveyor lift"],
         [h.split4, "Splitter"],
         [h.merge4, "Merger"],
-        [joints(all), JOINT],
       ].filter(([n]) => n),
     };
   };
