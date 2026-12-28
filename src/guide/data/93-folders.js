@@ -1,13 +1,10 @@
 import { BLUEPRINTS, SIZES } from "./1-blueprints.js";
-import { isFluid } from "./2-recipes.js";
 import { late } from "../late.js";
-import { lanesOf } from "./4-lanes.js";
-import { product } from "./35-alternates.js";
 import VERSIONS from "./versions.json" with { type: "json" };
 
 // How to save each blueprint in the game: its folder, name, description, icon and color. The cards and the Folders chapter use this.
 // [category, icon color, color code, { subcategory: blueprints }]. The categories are the parts of the guide.
-// A list has keys of BLUEPRINTS. The name, the icon and the description come from the item.
+// A list has keys of BLUEPRINTS. The name and the description come from the layout, and the icon is its machine.
 // In the other ones, each blueprint has [icon, what it does]. The key is the key of the piece, and the name is n of the piece. check.js finds a blueprint that is not here.
 const FOLDERS = [
   [
@@ -197,14 +194,16 @@ const FOLDERS = [
     },
   ],
 ];
-// The name of a factory blueprint: the item, the machine that makes it, and the size. A second version for the Mk.2 designer has that in its name.
+// The name of a copy that makes an item: the item, the machine that makes it, and the size. A second version for the Mk.2 designer has that in its name.
 const blueprintName = (it) => {
   const c = BLUEPRINTS[it.c],
     machine = c.name.replace(/ x\d$/, "").split(" ").at(-1);
   return `${it.n} ${machine[0].toUpperCase()}${machine.slice(1)}${(c.name.match(/ x\d$/) || [""])[0]}${c.size === 40 ? " Mk.2" : ""}`;
 };
-// All that you fill in when you save. b is an item of a factory blueprint, or a piece. side is Left, Right or nothing.
-const rateOf = (n, v) => Math.round(v * 100) / 100 + (isFluid(n) ? " m³/min" : "/min");
+// The name of a factory blueprint in the game. One is for all of its items, because a player sets the recipes in the copy.
+const layoutName = (c) => BLUEPRINTS[c].name + (BLUEPRINTS[c].size === 40 ? " Mk.2" : "");
+const MACHINES = { e: "Smelter", f: "Foundry", c: "Constructor", a: "Assembler", n: "Manufacturer", r: "Refinery", b: "Blender" };
+// All that you fill in when you save. b is a piece, or has the layout of a factory blueprint in c, as an item does. side is Left, Right or nothing.
 const saveAs = (b, side) => {
   const made = b.c && BLUEPRINTS[b.c],
     base = made && (Object.keys(SIZES).find((k) => SIZES[k].includes(b.c)) || b.c);
@@ -215,18 +214,16 @@ const saveAs = (b, side) => {
         : !made && Object.keys(list).find((q) => late.PIECES[q].n === b.n || (b.of && late.PIECES[q].of === b.of));
       if (!k) continue;
       const mk = made ? (made.size === 40 ? 2 : 1) : Math.max(...b.size.match(/\d+/g)) > 32 ? 2 : 1,
-        lanes = made
-          ? lanesOf(b).map((q) => `Lane ${q.n}: ${q.item} ${q.way}, ${rateOf(q.item, q.v)}`)
-          : b.facts.filter((q) => q[0].startsWith("Lane ")).map(([lane, v]) => `${lane}, ${v.replace(/ ?<.*/, "")}`);
+        lanes = made ? [] : b.facts.filter((q) => q[0].startsWith("Lane ")).map(([lane, v]) => `${lane}, ${v.replace(/ ?<.*/, "")}`);
       return {
-        name: made ? blueprintName(b) : b.n + (side ? " " + side : ""),
-        text: [...(made ? [] : [list[k][1]]), ...lanes, `Designer: Mk.${mk}`, `Version: ${VERSIONS[made ? blueprintName(b) : b.n] || 1}`],
+        name: made ? layoutName(b.c) : b.n + (side ? " " + side : ""),
+        text: [made ? made.note : list[k][1], ...lanes, `Designer: Mk.${mk}`, `Version: ${VERSIONS[made ? layoutName(b.c) : b.n] || 1}`],
         folder: `${part} / ${sub}`,
-        icon: made ? product(b) : list[k][0],
+        icon: made ? MACHINES[made.m.filter((m) => m.id).at(-1).k] : list[k][0],
         color,
         code,
       };
     }
 };
 
-export { FOLDERS, blueprintName, saveAs };
+export { FOLDERS, blueprintName, layoutName, saveAs };

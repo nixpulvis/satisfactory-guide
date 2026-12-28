@@ -61,8 +61,8 @@ await Promise.all([
       "guide: each downloaded blueprint has exactly one category",
       names.every((name) => places(name.slice(0, -4)) === 1),
     );
-    const [, plates] = files.find(([name]) => name === "Iron Plate Constructor x4.sbp");
-    check("guide: the viewer reads a downloaded file", readBlueprint("x", plates.slice().buffer).buildings.filter((b) => b.recipe === "Iron Plate").length === 4);
+    const [, plates] = files.find(([name]) => name === "Constructor x4.sbp");
+    check("guide: the viewer reads a downloaded file", readBlueprint("x", plates.slice().buffer).buildings.filter((b) => b.type === "ConstructorMk1" && !b.recipe).length === 4);
 
     const more = page.locator('#copies [aria-label="In a row: more"]'),
       picture = () => page.locator("#blueprints-view canvas").evaluate((c) => c.toDataURL()),

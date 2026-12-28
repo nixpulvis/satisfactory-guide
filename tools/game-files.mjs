@@ -10,10 +10,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { readBlueprint, writeBlueprint } from "satisfactory-blueprint-viewer/blueprint";
 import { FOLDERS, saveAs } from "../src/guide/data/93-folders.js";
-import { FACTORY, GENERAL } from "./factory.mjs";
+import { FACTORY, GENERAL } from "./folders.mjs";
 import { generalBlueprints } from "./pieces.mjs";
-import { factoryItems, toBlueprint } from "./to-blueprint.mjs";
-import { machinesOf, missing, variant } from "./variant.mjs";
+import { factoryLayouts, toBlueprint } from "./to-blueprint.mjs";
+import { machinesOf, missing } from "./variant.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, ".."),
   DIR = path.join(ROOT, "blueprints"),
@@ -30,48 +30,26 @@ const bytes = (file) => new Uint8Array(fs.readFileSync(file)).buffer,
     fs.writeFileSync(file, JSON.stringify(value, null, indent) + "\n");
   };
 
-// The first download had this icon for all blueprints, a FICSMAS tree. Nobody chose it.
-const OLD_ICON = 14;
+export const readLog = () => (fs.existsSync(LOG) ? JSON.parse(fs.readFileSync(LOG, "utf8")) : { fixed: [], published: {} });
 
-const readLog = () => (fs.existsSync(LOG) ? JSON.parse(fs.readFileSync(LOG, "utf8")) : { fixed: [], published: {} });
-
-/** All blueprints that are files: from the layouts of the factory part, and from the pieces of the General part. dir is where the file goes, and it is the item. */
+/** All blueprints that are files: from the layouts of the factory part, and from the pieces of the General part. dir is where the file goes. */
 export const blueprints = () => [
-  ...factoryItems().map((it) => ({ it, plan: toBlueprint(it), dir: FACTORY, folder: saveAs(it).folder })),
+  ...factoryLayouts().map((it) => ({ plan: toBlueprint(it), dir: FACTORY, folder: saveAs(it).folder })),
   ...generalBlueprints().map(({ blueprint, folder }) => ({ plan: blueprint, dir: GENERAL, folder })),
 ];
 
-/** All files as they must be now. For each one: its name, its folder, its two contents, and from where it comes. Problems are texts for the person. */
+/** All files as they must be now. For each one: its name, its folder and its two contents. A fixed file wins over the code. */
 export function makeAll({ fixed } = readLog()) {
-  const all = blueprints(),
-    byName = new Map(all.map((q) => [q.plan.name, q])),
-    problems = [],
-    // The newest first.
-    sources = [...fixed].reverse().map((name) => ({ name, it: byName.get(name)?.it, content: bytes(path.join(FIXED, name + ".sbp")) }));
-  const files = all.map(({ it, plan, dir }) => {
+  return blueprints().map(({ plan, dir }) => {
     const about = { name: plan.name, dir };
-    const own = sources.find((s) => s.name === plan.name);
-    if (own) {
-      const config = path.join(FIXED, plan.name + ".sbpcfg"),
-        { icon, color } = readBlueprint(plan.name, own.content, fs.existsSync(config) ? bytes(config) : undefined),
-        before = readBlueprint(plan.name, own.content),
-        { sbpcfg } = writeBlueprint(
-          { ...before, icon: icon === undefined || icon === OLD_ICON ? plan.icon : icon, color: color ?? plan.color, description: plan.description },
-          own.content,
-        );
-      return { ...about, from: own.name, sbp: new Uint8Array(own.content), sbpcfg };
-    }
-    const why = new Set();
-    for (const s of sources.filter((q) => it && q.it?.c === it.c))
-      try {
-        return { ...about, from: s.name, ...variant(s.content, s.it, it) };
-      } catch (e) {
-        why.add(`${s.name}: ${e.message}`);
-      }
-    if (why.size) problems.push(`${plan.name}, because ${[...why].join(", and ")}`);
-    return { ...about, from: undefined, ...writeBlueprint(plan) };
+    if (!fixed.includes(plan.name)) return { ...about, ...writeBlueprint(plan) };
+    const file = path.join(FIXED, plan.name),
+      content = bytes(file + ".sbp"),
+      config = file + ".sbpcfg",
+      { icon, color } = readBlueprint(plan.name, content, fs.existsSync(config) ? bytes(config) : undefined),
+      { sbpcfg } = writeBlueprint({ ...readBlueprint(plan.name, content), icon: icon ?? plan.icon, color: color ?? plan.color, description: plan.description }, content);
+    return { ...about, sbp: new Uint8Array(content), sbpcfg };
   });
-  return { files, problems };
 }
 
 /**
@@ -104,7 +82,7 @@ export function publish() {
   const log = readLog(),
     result = makeAll(log),
     versions = {};
-  for (const f of result.files) {
+  for (const f of result) {
     const list = (log.published[f.name] ??= []),
       now = hash(f.sbp);
     if (list.at(-1) !== now) list.push(now);

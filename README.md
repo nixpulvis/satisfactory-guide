@@ -50,7 +50,7 @@ To try a change of the library that is not on GitHub, clone it next to this fold
 
 ## Files for the game
 
-`blueprints/factory` has all factory blueprints as files for the game, and `blueprints/general` has the foundations, walkways and lights. The download in the intro is a zip of both. No blueprint changes by itself: `npm test` fails if a change of the guide or the library would make a different file.
+`blueprints/factory` has the 16 factory blueprints as files for the game. Each one is for all items of its layout and has no recipes, unless a machine makes the same thing for all of them. `blueprints/general` has the foundations, walkways and lights. The download in the intro is a zip of both. No blueprint changes by itself: `npm test` fails if a change of the guide or the library would make a different file.
 
 To bring back blueprints that you fixed in the game, save them there with the same name. Then:
 
@@ -58,13 +58,13 @@ To bring back blueprints that you fixed in the game, save them there with the sa
 npm run blueprints -- "%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\YOUR SESSION"
 ```
 
-It takes only the files that are different from the download, keeps them in `blueprints/fixed`, and updates all other blueprints with the same layout: a fixed Iron Plate Constructor x4 also gives a new Wire Constructor x4. It lists what it changed, and what it could not change. The version in the description of each changed blueprint goes up. Look at the list, then commit and push.
+It takes only the files that are different from the download, and keeps them in `blueprints/fixed`. It lists what it changed. The version in the description of each changed blueprint goes up. Look at the list, then commit and push.
 
 A fixed file always wins over the layout in the code. To go back, remove its files from `blueprints/fixed` and its name from `fixed` in `blueprints/log.json`, and run `npm run blueprints`. After a change of a layout or the library, also run `npm run blueprints`.
 
 The game keeps the categories of blueprints only in the save file. `blueprints/categories.json` has the folders of the guide as rules for [satisfactory-tools](https://github.com/gudkovWay/satisfactory-tools), which writes them into a save. The intro says how. `npm run blueprints` makes this file too. The link to the tool names one commit that we read and tried, so read the changes before you move it to a newer one.
 
-The 3D models of the factory blueprints come from the same files (`src/guide/data/99-files.js`), so a fix from the game also changes the models, in the designs too. The layouts in `src/guide/data/1-blueprints.js` only make the files that nobody fixed yet. The General files come from `tools/pieces.mjs`, and their models are still drawn by code, so change both.
+The 3D models of the factory blueprints come from the same files (`src/guide/data/99-files.js`). `tools/variant.mjs` sets the recipes and the belts of each item, and takes away what the item does not use. So a fix from the game also changes the models, in the designs too. The layouts in `src/guide/data/1-blueprints.js` only make the files that nobody fixed yet. The General files come from `tools/pieces.mjs`, and their models are still drawn by code, so change both.
 
 ## Change the guide
 

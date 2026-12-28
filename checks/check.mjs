@@ -1,7 +1,7 @@
 // Checks the numbers and the layouts. It does not need a browser. Run it with: npm run check
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
 import { categoriesChanged, changed, makeAll } from "../tools/game-files.mjs";
-import { factoryItems, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
+import { factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
 import * as m0 from "../src/guide/data/1-blueprints.js";
 import * as m1 from "../src/guide/data/2-recipes.js";
 import * as m2 from "../src/guide/data/3-items.js";
@@ -31,10 +31,10 @@ import fs from "node:fs";
 import { BELTS, PIPES, markFor } from "satisfactory-blueprint-viewer/plan";
 
 // The checks below change the layouts, for example to look at rows, so these come first.
-const GAME_FILES = makeAll().files;
+const GAME_FILES = makeAll();
 // Each factory blueprint is also a file for the game: each belt and pipe ends at a real connector of its machine, and each item of a recipe has one.
 const GAME_PROBLEMS = [];
-for (const it of factoryItems())
+for (const it of [...factoryLayouts(), ...factoryItems()])
   try {
     problemsOf(toBlueprint(it)).forEach((p) => GAME_PROBLEMS.push(["NOT RIGHT IN THE GAME", it.id, p]));
   } catch (e) {
@@ -1445,8 +1445,7 @@ for (const all of [X.GENERAL, X.STORE, X.STOPS, X.RAIL])
     if (s.name.split(/[ -]/).some((w) => /^[a-z]/.test(w) && !/^(and|of|a|x\d)$/.test(w))) say("NOT IN TITLE CASE", s.name);
     if ([s.icon, s.color, ...s.text].some((q) => !q || /undefined|NaN/.test(q))) say("A DETAIL IS MISSING", s.name);
   };
-  // Each size is in the list with its size in its id. Thus leave out the entry without one.
-  ITEMS.filter((i) => !X.SIZES[i.c] || / x\d$/.test(i.id)).forEach((i) => look(i));
+  factoryLayouts().forEach((q) => look(q));
   for (const all of [X.GENERAL, X.STORE, X.POWER, X.STOPS, X.RAIL])
     for (const b of Object.values(all)) if (!b.ex) (b.flip ? ["Right", "Left"] : [""]).forEach((side) => look(b, side));
   const twice = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];

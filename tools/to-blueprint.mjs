@@ -9,7 +9,7 @@ import { ITEMS, clock, sized, slots } from "../src/guide/data/3-items.js";
 import { ALTS } from "../src/guide/data/35-alternates.js";
 import { UP } from "../src/guide/data/6-upgrades.js";
 import { hasUpper, lanesOf, middleOf, partsOf } from "../src/guide/data/4-lanes.js";
-import { saveAs } from "../src/guide/data/93-folders.js";
+import { blueprintName, saveAs } from "../src/guide/data/93-folders.js";
 
 const TILE = 8, // The width of a foundation.
   FLOOR = 1, // The height of a foundation.
@@ -39,12 +39,24 @@ const isFloor = ({ type }) => type.startsWith("Foundation_");
 /** The connectors of a building in the blueprint. */
 export const connectors = (b) => connectorsOf(b.type).map((c) => ({ ...c, at: placed(b, c.at), way: turned(b.rotation, c.way) }));
 
-/** Each factory blueprint of the guide as an item, with one for each size. */
+/** Each item of the guide that a factory blueprint makes, with one for each size. */
 const FACTORY_ITEMS = [...ITEMS, ...ALTS, ...UP].flatMap((it) => (SIZES[it.c] ? Array.from({ length: slots(it) }, (_, i) => sized(it, i + 1)) : [it]));
 export const factoryItems = () => FACTORY_ITEMS;
 
 /**
- * The blueprint of an item of the guide (an entry of ITEMS or ALTS, or one that sized made smaller).
+ * The factory blueprints, which are files. Each one is for all items of its layout, so it has all belts and pipes, and a player sets the
+ * recipes. Only a machine that does the same for all items has its recipe.
+ */
+const LAYOUTS = [...Map.groupBy(FACTORY_ITEMS, (it) => it.c)].map(([c, items]) => {
+  const [first] = items,
+    fixed = Object.entries(first.s).filter(([slot, made]) => items.every((it) => it.s[slot].join() === made.join()));
+  return { c, general: true, s: Object.fromEntries(fixed) };
+});
+export const factoryLayouts = () => LAYOUTS;
+
+/**
+ * The blueprint of an item of the guide (an entry of ITEMS or ALTS, or one that sized made smaller), or of a layout (an entry of factoryLayouts).
+ * A layout does not know its flows, so it has the slowest belts and pipes. A player upgrades those that need it.
  * Each machine also has its slot in the layout, and flows: how much goes through each of its connectors. For a pipe that is only 1.
  */
 export function toBlueprint(it) {
@@ -53,8 +65,9 @@ export function toBlueprint(it) {
     width = wide(it.c),
     // The middle of the designer is at 0.
     move = times(middleOf(it), -1),
-    parts = partsOf(it),
-    { name, text, code } = saveAs(it),
+    slow = (list) => list.map((part) => [part, 1]),
+    parts = it.general ? { b: slow(layout.b), l: slow(layout.l), m: layout.m } : partsOf(it),
+    { name, text, code } = { ...saveAs(it), ...(!it.general && { name: blueprintName(it) }) },
     buildings = [],
     fail = (what, ...at) => {
       throw new Error(`${name}: ${what}${at.length ? " at " + at.map((p) => `(${p.join(", ")})`).join(" and ") : ""}`);
@@ -89,7 +102,11 @@ export function toBlueprint(it) {
       const joint = m.k === "s" || m.k === "m",
         b = joint
           ? add(m.k === "s" ? "ConveyorAttachmentSplitter" : "ConveyorAttachmentMerger", [m.x, HIGH[m.d] + BELT, m.z])
-          : add(MACHINE[m.k], [m.x, HIGH[m.d], m.z], { recipeClass: recipeClass(it.s[m.id][0]), recipe: it.s[m.id][0], clock: clock(it.s[m.id]), slot: m.id, flows: {} });
+          : add(MACHINE[m.k], [m.x, HIGH[m.d], m.z], {
+              ...(it.s[m.id] && { recipeClass: recipeClass(it.s[m.id][0]), recipe: it.s[m.id][0], clock: clock(it.s[m.id]) }),
+              slot: m.id,
+              flows: {},
+            });
       return { b, joint, d: m.d, x: m.x, z: m.z, w: m.w / 2, l: m.l / 2, uses: [] };
     });
   const poles = parts.m.filter((m) => m.k === "p").map((m) => add("PowerPoleMk1", [m.x, HIGH[m.d], m.z]));
@@ -254,7 +271,7 @@ export function toBlueprint(it) {
     n.b = add("PipelineJunction_Cross", n.at, { rotation, ends: [] });
     n.arms = n.pieces.map((q, i) => connectors(n.b).find((c) => same(c.way, ways[i])) ?? fail("a pipe junction has no arm in this direction", n.at));
   }
-  const most = Math.max(0, ...lanesOf(it).flatMap((q) => (isFluid(q.item) ? [q.v] : []))),
+  const most = Math.max(0, ...(it.general ? [] : lanesOf(it)).flatMap((q) => (isFluid(q.item) ? [q.v] : []))),
     pipeType = most > PIPES[0] ? "PipelineMK2" : "Pipeline";
   for (const { nodes: two } of pipes) {
     const piece = pipes.find((q) => q.nodes === two),
@@ -274,7 +291,7 @@ export function toBlueprint(it) {
     name,
     description: text.join("\n"),
     color: code,
-    icon: iconOf(RECIPES[recipeClass(Object.values(it.s).at(-1)[0])].out[0][0]),
+    icon: iconOf("Build_" + MACHINE[layout.m.filter((m) => m.id).at(-1).k]),
     designer: [depth / TILE, depth / TILE, depth / TILE],
     cost: [],
     buildings,
