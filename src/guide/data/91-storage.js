@@ -215,7 +215,7 @@ const STORE = {
       ["Power", "None"],
       ["Unlocks at", "Tier 4, and caterium research in the MAM"],
     ],
-    how: "Stamp it where lane 6 comes out. Set the Smart Splitter: Any straight on, and Overflow to the side. The overflow drops to the storage belt, which runs along the aisle. You add two things by hand: the lift down to the next row, and the storage belt from one Overflow Splitter to the next.",
+    how: "Stamp it where lane 6 comes out. Set the Smart Splitter: Any straight on, and Overflow to the side. The overflow drops to the storage belt, which runs along the aisle. You add two things by hand: the lift down to the next row, through a Conveyor Lift Floor Hole, and the storage belt from one Overflow Splitter to the next.",
     parts: [
       "Smart Splitter",
       "Merger",

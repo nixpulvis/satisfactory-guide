@@ -257,12 +257,14 @@ const PHASE2 = {};
   }
   // The lists on a card. all has every part, also when the walls are hidden now.
   const lists = (all) => {
-    const h = byHand(all);
+    const h = byHand(all),
+      by = countOf(all);
     return {
-      uses: Object.entries(countOf(all)).map(([n, q]) => [q, n]),
+      uses: Object.entries(by).map(([n, q]) => [q, n]),
       hand: [
         [h.floor, "1 m foundation, for the rest of the floor"],
         [h.lift, "Conveyor lift"],
+        [by["Overflow Splitter"], "Conveyor Lift Floor Hole, for the lift down through each Overflow Splitter"],
         [h.split4, "Splitter"],
         [h.merge4, "Merger"],
         [joints(all), JOINT],

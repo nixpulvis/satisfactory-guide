@@ -1,7 +1,8 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-blueprint-viewer. This file turns the data of the guide into models.
-import { MAT, box, branches, createViewer, frame, machine, machineTip, powerPole, smooth, splitter, turned } from "satisfactory-blueprint-viewer/model";
+import { MAT, box, branches, createViewer, floorHole, frame, machine, machineTip, powerPole, smooth, splitter, turned } from "satisfactory-blueprint-viewer/model";
 import { markFor } from "satisfactory-blueprint-viewer/plan";
+import { Box3, Vector3 } from "three";
 import { BLUEPRINTS, CARRY, HIGH, wide } from "../data/1-blueprints.js";
 import { clock, sized } from "../data/3-items.js";
 import { product } from "../data/35-alternates.js";
@@ -21,6 +22,28 @@ import { drawPart } from "./15-parts.js";
 const sizeOf = (id) => BLUEPRINTS[id].size || 32;
 // The style of a belt from its flow, in items per minute. A belt without a flow has no items on it.
 const belt = (flow = 0) => ({ mark: markFor(Math.abs(flow)), moving: flow > 0 });
+// The floors and the lifts of each model. A lift that goes through a floor gets a floor hole there (addHoles).
+const crossings = new WeakMap();
+const crossingsOf = (model) => crossings.get(model) ?? crossings.set(model, { floors: [], lifts: [] }).get(model);
+// from and to are two corners of the floor.
+const noteFloor = (model, g, from, to) => crossingsOf(model).floors.push({ g, from, to });
+const noteLift = (model, g, x, z, low, high) => crossingsOf(model).lifts.push({ g, low: [x, low, z], high: [x, high, z] });
+const addHoles = (model) => {
+  const { floors, lifts } = crossingsOf(model);
+  model.root.updateMatrixWorld(true);
+  const inWorld = (g, p) => g.localToWorld(new Vector3(...p)),
+    boxes = floors.map(({ g, from, to }) => ({ g, box: new Box3().setFromPoints([inWorld(g, from), inWorld(g, to)]) }));
+  for (const l of lifts) {
+    const [low, high] = [l.low, l.high].map((p) => inWorld(l.g, p));
+    for (const { g, box } of boxes) {
+      if (low.x <= box.min.x || low.x >= box.max.x || low.z <= box.min.z || low.z >= box.max.z || low.y >= box.min.y || high.y <= box.max.y) continue;
+      // The hole is a part of the floor, so it moves with the upper deck.
+      const middle = new Vector3(low.x, (box.min.y + box.max.y) / 2, low.z);
+      model.note("hole", g);
+      floorHole(g, { at: g.worldToLocal(middle).toArray(), joins: "lift", thickness: box.max.y - box.min.y });
+    }
+  }
+};
 // A path of the data, on the level d. The points of a belt are on its top, and those of a pipe are in its middle.
 const addBelt = (model, g, d, p, flow) => {
   const path = smooth(p).map(([x, z]) => [x, HIGH[d] + 1.1, z]);
@@ -32,6 +55,7 @@ const pipeAt = (d, p) => p.map((q) => inPipe(d, q));
 // A lift from the level a to the level b. One that ends on the upper deck gets longer when the decks move apart.
 const addLift = (model, g, x, z, a, b, flow) => {
   const [low, high] = [a, b].map((d) => HIGH[d]).sort((p, q) => p - q);
+  noteLift(model, g, x, z, low, high + 1);
   if (high === HIGH[1]) model.deckLift(g, { at: [x, z], down: a === 1, bottom: low, ...belt(flow) });
   else model.lift(g, { at: [x, z], bottom: low + 0.6, top: high + 1.6, ...belt(flow) });
 };
@@ -78,7 +102,10 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
   model.lows.push(lo);
   model.ups.push(up);
   box(lo, { size: [W, 1, Q], at: [W / 2, 0.5, Q / 2], material: MAT.slab, edges: true });
-  if (hasUpper(parts)) box(up, { size: [W, 1, z1 - z0], at: [W / 2, 11.5, (z0 + z1) / 2], material: MAT.slabUpper, edges: true });
+  if (hasUpper(parts)) {
+    box(up, { size: [W, 1, z1 - z0], at: [W / 2, 11.5, (z0 + z1) / 2], material: MAT.slabUpper, edges: true });
+    noteFloor(model, up, [0, 11, z0], [W, 12, z1]);
+  }
   parts.m.forEach((m) => {
     const t = deck(m.d),
       y = HIGH[m.d];
@@ -116,11 +143,16 @@ const DRAW = {
   // tall is the height of the thin box, for a blueprint inside a building. n is the number of machines, for a blueprint that comes in sizes.
   blueprint: (model, g, id, x, z, lanes, tall, n, near) => addBlueprint(model, g, x, z, sized(byId(id), n), { whole: true, lanes: lanes || undefined, tall, near }),
   // A conveyor lift between two heights that are not belt levels.
-  riser: (model, g, x, z, y0, y1) => model.lift(g, { at: [x, z], bottom: y0, top: y1, mark: markFor(TOP), moving: true }),
+  riser(model, g, x, z, y0, y1) {
+    noteLift(model, g, x, z, y0, y1);
+    model.lift(g, { at: [x, z], bottom: y0, top: y1, mark: markFor(TOP), moving: true });
+  },
   ride: (model, g, p, once) => model.rider(g, p, once),
 };
 // The kinds of pipes, with the points in the middle of the pipe. pipe is on one level. pipeup has points with a height, x, y, z, and y is the floor below the pipe.
 const PIPE = { pipe: pipeAt, pipeup: (p) => p.map(([x, y, z]) => [x, y + 1, z]) };
+// The materials of foundations.
+const FLOORS = new Set(["conc", "light", "glassf"]);
 // The name in the legend (PARTS in 0-panel.js) of each part that has one. The belts, the pipes and the factory blueprints do this when they are drawn.
 const PART = {
   path: "tube",
@@ -151,6 +183,7 @@ function drawParts(model, g, list) {
         const at = ([, id, x, z, , , n]) => [x, z, id, n];
         a[6] = besides(list.filter((q) => q[0] === k).map(at), at([k, ...a]));
       }
+      if (k === "b" && FLOORS.has(a[6])) noteFloor(model, g, a.slice(0, 3), a.slice(3, 6));
       return DRAW[k] ? DRAW[k](model, g, ...a) : drawPart(g, k, ...a);
     }
     const [piece, x, y, z, turns, bare] = a;
@@ -267,6 +300,7 @@ function drawDesign(model, id, l) {
   // An Overflow Splitter: its half foundation on the upper deck, and the box around the blueprint.
   (l.spills || []).forEach(([x, z]) => {
     box(high, { size: [8, 1, 4], at: [x + 4, 11.5, z + 6], material: MAT.slabUpper, edges: true });
+    noteFloor(model, high, [x, 11, z + 4], [x + 8, 12, z + 8]);
     model.addFrame(frame(low, { size: [8, 14, 8], at: [x + 4, 7, z + 4] }));
     model.nameStamp(low, { name: "Overflow Splitter", at: [x + 4, 14.4, z + 4], size: 8 });
   });
@@ -399,7 +433,11 @@ function viewer(view, controls) {
     });
   return (s) => {
     const scene = sceneOf(s);
-    v.show({ ...scene, key: s.key, view: s.view, label: "3D model of the " + s.name.toLowerCase() + scene.label, guide: s });
+    const build = (model) => {
+      scene.build(model);
+      addHoles(model);
+    };
+    v.show({ ...scene, build, key: s.key, view: s.view, label: "3D model of the " + s.name.toLowerCase() + scene.label, guide: s });
   };
 }
 info();

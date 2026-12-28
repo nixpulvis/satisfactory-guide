@@ -54,6 +54,7 @@ import { TOP } from "./9-trains.js";
       ...[[joinCounts(s.stamps)[1], JOINT]].filter(([n]) => n),
       [aisle.length, "Foundation, 1 m, for the rest of the aisle"],
       [s.spills.length, "Conveyor lift, from an Overflow Splitter to the next row"],
+      [s.spills.length, "Conveyor Lift Floor Hole, for that lift"],
       [2, "Conveyor lift, up to the bridge and down from it"],
       [1, "Merger, where the smart plating joins the storage belt"],
     ],
