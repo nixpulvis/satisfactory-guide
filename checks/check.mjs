@@ -1274,6 +1274,29 @@ for (const [k, b] of Object.entries(X.PIECES))
         joints("station " + [a, b, c], X.RAIL.station.make(a, b, c, "Utility Line").p, 48, o.length > 1 ? -56 : -72, o);
       }
   for (const K of X.RAIL.port.opts[1][1]) joints("port " + K, X.RAIL.port.make(1, K, "On").p, 48, -32, X.TRIO[K]);
+  // No tube goes through a belt or a pipe in the aisle. A tube has a radius of 1 m. A belt with its items is 1.5 m high, and the junction of a pipe goes up to 2.9 m, both on a floor of 1 m.
+  const tubeClear = (name, { p }) => {
+    const lines = p.filter(([t]) => t === "belt" || t === "pipe").map(([t, , l]) => [t === "belt" ? 3.5 : 4.9, l]),
+      off = (v, a, b) => Math.max(Math.min(a, b) - v, v - Math.max(a, b), 0);
+    for (const [t, tube] of p)
+      if (t === "path")
+        for (let i = 1; i < tube.length; i++)
+          for (let k = 0; k <= 8; k++) {
+            const [x, y, z] = tube[i].map((v, j) => tube[i - 1][j] + ((v - tube[i - 1][j]) * k) / 8);
+            if (lines.some(([low, l]) => y < low && l.slice(1).some((b, j) => Math.hypot(off(x, l[j][0], b[0]), off(z, l[j][1], b[1])) < 2)))
+              return say("A TUBE GOES THROUGH A BELT OR A PIPE", name, x, y, z);
+          }
+  };
+  for (const n of X.RAIL.port.opts[0][1]) for (const K of X.RAIL.port.opts[1][1]) tubeClear("port " + [n, K], X.RAIL.port.make(n, K, "On"));
+  for (let a = 0; a < 6; a++)
+    for (let b = 0; a + b < 6; b++) for (let c = 0; a + b + c < 6; c++) if (a + b + c) tubeClear("station " + [a, b, c], X.RAIL.station.make(a, b, c, "Utility Line"));
+  for (const n of [1, 2, 3, 4])
+    for (const [way, even] of [
+      ["Smelters", "Off"],
+      ["Utility Line", "On"],
+    ])
+      tubeClear(`station ${n} ${way}`, X.RAIL.station.make(n, 0, 0, way, even));
+  for (const n of [1, 2, 3]) tubeClear("farmine " + n, X.GENERAL.farmine.make(n));
   // In a port with utility bridges, each line has one utility bridge of its own.
   for (const n of X.RAIL.port.opts[0][1])
     for (const K of X.RAIL.port.opts[1][1]) {

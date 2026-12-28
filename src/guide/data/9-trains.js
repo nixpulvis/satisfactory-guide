@@ -1382,7 +1382,7 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
       ["Cars", `${n} of ${CARS}`],
       ["Length", `${48 + 16 * n} m`],
       ["Power", `50 MW, and ${50 * n} more while a train loads`],
-      ["Hypertube Stop", sup.tubes ? "Along the front of the entrance" : "In the middle of the entrance"],
+      ["Hypertube Stop", sup.tubes ? "Across the aisle from the entrance" : "In the middle of the entrance"],
       ...(L + U ? [["Each belt", TOPT]] : []),
       ...(F ? [["Each pipe", pip]] : []),
       ...sup.facts,
@@ -1393,7 +1393,7 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
       (n > 1 ? ", then a Freight Platform against its open end for each other car" : "") +
       ". Then stamp the Station Entrance beside the train station and " +
       (n > 1 ? `a bay beside each platform. ${sup.tubes ? "" : "The cars can be in any order. "}` : "the bay beside the platform. ") +
-      `A <a href="#hypertubes" data-go="hypertubes platform ">Hypertube Stop</a> goes in front of the entrance, ${sup.tubes ? "turned so that its tube comes from the utility line" : "in the middle"}. ` +
+      `A <a href="#hypertubes" data-go="hypertubes platform ">Hypertube Stop</a> goes ${sup.tubes ? "across the aisle from the entrance, turned so that its tube comes from the utility line" : "in front of the entrance, in the middle"}. ` +
       `The station grows at the end where the train comes in, so leave room there, and leave room behind the bays for the ${plain.toLowerCase()}.`,
     p: [
       ["use", first, x(0), 0, -16],
@@ -1403,7 +1403,7 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
       ...kinds.map((k, i) => ["use", BAY[k][1], x(i), 0, 24]),
       ["use", "hall", S, 0, 24],
       // The stop is 8 m wide and the entrance is 16 m wide. Thus the stop is half a foundation to the side, in the middle of the entrance.
-      sup.tubes ? ["use", "platform", S, 0, 48, 0, 1] : ["use", "platform", S + 4, 0, 64, 1],
+      sup.tubes ? ["use", "platform", S, 0, sup.stop, 0, 1] : ["use", "platform", S + 4, 0, 64, 1],
       ...(sup.tubes
         ? []
         : [
@@ -1472,11 +1472,11 @@ const TRIO = {
   Mixed: ["Load", "Unload", "Fluid"],
 };
 // Behind the bays there is an aisle of 8 m for the belts or pipes, one for each car. They are 2 m apart, the same as at a Utility Bridge Exit. The belt of the bay that is nearest to the end is the nearest to the bays. Thus no belt crosses a different one.
-// With a utility line, the Hypertube Stop of the line takes the last 16 m of the aisle, in front of the entrance.
+// With a utility line, the Hypertube Stop of the line starts in the middle of the entrance, and it ends at the foot of the Port Stairs.
 const portLine = (z, K, stop) => [
   // The first car of TRIO is the last one of the train.
   ...TRIO[K].map((k, i) => ["use", (i > 1 ? "start" : "extra") + (k === "Fluid" ? "f" : ""), 40 + 16 * i, 0, z - 20]),
-  ...tiles(40, z + 44, stop ? 88 : 104, z + 52, 1),
+  ...tiles(40, z + 44, stop ? 96 : 104, z + 52, 1),
   ["use", "straight", 24, 0, z - 4],
   ["use", "straight", 104, 0, z - 4],
   ...TRIO[K].flatMap((k, i) => {

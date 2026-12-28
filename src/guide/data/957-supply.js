@@ -23,6 +23,9 @@ const SUPPLY = (() => {
     ways = (tubes) => [...tubes.map((t) => ["path", t]), ["ride", tubes.flatMap((t, i) => (i ? t.slice(1) : t))]],
     wires = (l) => l.slice(1).map((w, i) => ["wire", l[i], w]),
     count = (names) => Object.entries(names.reduce((o, n) => ({ ...o, [n]: (o[n] || 0) + 1 }), {})).map(([n, q]) => [q, n]);
+  // A tube comes down slowly to its stop, thus right behind the last bay it would go through the belt or the pipe that crosses the aisle there (the owner found this, 2026-12-28).
+  // At a station, the stop is behind the aisles, and the tube goes to the side before it is low. A port has no room there, thus the stop is 8 m further along the aisle, past the first foundation of the entrance.
+  const PAST = 8;
   // The cargo of the cars in words, for a label.
   const both = (l) => {
     const [a, b, c] = ["Load", "Unload", "Fluid"].map((K) => l.filter((k) => k === K).length),
@@ -82,15 +85,17 @@ const SUPPLY = (() => {
         // The lane of car k in the aisle, counted from the exit, and the place of its bay.
         lane = (k) => 48 + (B ? B.side.Out[k] : lanes[k]),
         bay = (k) => 16 + 16 * k + OUT[cars[k]],
-        door = [S, 2.3, 52],
+        door = [S, 2.3, 52 + 8 * cols],
         last = C.tube.at(-1).at(-1),
-        // The Hypertube Stop is along the front of the Station Entrance, in line with the utility line. A tube is 100 m at the most, thus with smelters it needs a Pylon on a Leg on the way.
+        // The Hypertube Stop is across the aisle from the Station Entrance. A tube is 100 m at the most, thus with smelters it needs a Pylon on a Leg on the way.
         mast = smelt ? [12, 44] : 0,
         hook = (p) => noodle(p, [1, 0, 0], door, [1, 0, 0], 0.4),
         top = mast && [mast[0], LEG + TY, mast[1]],
         tube = mast ? [noodle(last, [1, 0, 0], top, [1, 0, 0], 0.4), hook(top)] : [hook(last)],
         floor = [
           ...tiles(balance ? 16 : Math.min(16, E + 8), 48, S, 48 + 8 * cols, 1),
+          // From the entrance to the stop.
+          ...tiles(S, 48, S + 16, 48 + 8 * cols, 1),
           ...(smelt ? [...tiles(SMELT[0] - 8, 48, SMELT[0], 48 + ROW * L, 1), ...tiles(SMELT[1], 48, 16, 48 + ROW * L, 1)] : []),
         ],
         // With smelters, each belt has a row of its own. The rows touch, and the belts go to them and come back in the same order.
@@ -119,6 +124,8 @@ const SUPPLY = (() => {
         news = [...new Set(ends)].map((n) => ({ n, q: ends.filter((e) => e === n).length }));
       return {
         tubes: 2,
+        // Where the stop starts, across.
+        stop: 48 + 8 * cols,
         wide: smelt ? 100 : balance ? 30 : 10 * (cols - 1),
         p: [
           ["use", "leg", E - 64, 0, 48],
@@ -182,14 +189,15 @@ const SUPPLY = (() => {
               : []),
           ...(balance ? ["Put a Balancer between the exit and the aisle. All cars then fill up at the same speed, even if the miners don't make the same amount."] : []),
           `Run ${fluids.length ? "a belt or a pipe" : "a belt"} along the aisle for each bay. The bay nearest to the utility line takes the lane nearest to the bays, so nothing crosses.`,
-          "Draw the tube from the utility line down to the Hypertube Stop." + (mast ? " It's more than 100 m, so it needs a Pylon on the way." : ""),
+          "Put the Hypertube Stop on the far side of the aisle, and draw the tube from the utility line down to it. In line with the aisle, the tube would go through the last bay's line." +
+            (mast ? " It's more than 100 m, so it needs a Pylon on the way." : ""),
         ],
         t: groups.map((g, c) => [both(g), E - 63, LEG + 3.5, 52 + 8 * c]),
       };
     },
     // Beside a port: a utility line for each of the n lines. cars has the cargo of the three cars, the same for each line. The aisle behind the bays is at z = 48 to 56 and starts at x = 40. The track where the trains come in is at x = 0 to 8, and the belts go over it.
     // For fluids it has three pipes, and a tube too (the owner, 2026-12-28).
-    // The Hypertube Stop of a line is along the front of its Station Entrance, the same as at a station.
+    // The Hypertube Stop of a line is in its aisle, PAST the first foundation of its Station Entrance.
     port(n, cars) {
       const fluids = cars.filter((k) => k === "Fluid").length,
         lines = !fluids ? "belts" : fluids === 3 ? "pipes" : "belts and pipes",
@@ -205,8 +213,8 @@ const SUPPLY = (() => {
             p: [
               ["use", "leg", -32, 0, z - 4],
               ...p,
-              ["use", "platform", 88, 0, z - 4, 0, 1],
-              ...ways([[[-32, LEG + TY, z], tube[0][0]], ...tube, noodle(tube.at(-1).at(-1), [1, 0, 0], [88, 2.3, z], [1, 0, 0], 0.4)]),
+              ["use", "platform", 88 + PAST, 0, z - 4, 0, 1],
+              ...ways([[[-32, LEG + TY, z], tube[0][0]], ...tube, noodle(tube.at(-1).at(-1), [1, 0, 0], [88 + PAST, 2.3, z], [1, 0, 0], 0.3)]),
               ...wires([...poles, [102, 8, z - 7]]),
             ],
           };
@@ -223,7 +231,7 @@ const SUPPLY = (() => {
         steps: [
           `Run a ${TYPES[type]} over the track to each line. Its ${end} goes at the start of the aisle, in line with the three ${lines}.` +
             (out ? " Turn it with its belts away from the port." : type === "Two" && !fluids ? " Its outer belts come in, and the middle one goes out." : ""),
-          "Put a Hypertube Stop along the front of each Station Entrance, and draw the tube of its utility line down to it.",
+          "Put a Hypertube Stop in the aisle of each line, 8 m past the last bay, so its front meets the foot of the Port Stairs. Then draw the tube of the utility line down to it. Any closer, and the tube goes through the last bay's line.",
         ],
         t: decks.map((w) => [both(cars), -31, LEG + 3.5, w.z]),
       };
