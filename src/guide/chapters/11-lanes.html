@@ -2,34 +2,30 @@
 .std .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,5vw,64px);align-items:center}
 .std svg{width:100%;height:auto;display:block}
 .std p{margin-top:10px}
-.std h3{margin-top:20px}
-.std h3+p{margin-top:6px}
-.std table{margin-top:14px}
+.std dl{margin:16px 0 0}
+.std dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 16px;padding:10px 0;border-top:1px solid var(--line)}
+.std dt{font-weight:600}
+.std dd{margin:0}
 @media(max-width:800px){.std .in{grid-template-columns:minmax(0,1fr)}.std svg{max-width:400px}}
+@media(max-width:480px){.std dl div{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band std" id="lanes"><div class="in"><div>
 <h2>Lanes</h2>
-<p>Belts and pipes go in and out at numbered lanes. A number is a place, and it's the same on every factory blueprint, so copies line up when you stamp them side by side. Lanes 1, 3 and 5 are 2 m from the front, and lanes 2, 4 and 6 are 2 m from the back. Lanes 3 and 4 are 5 m above lanes 1 and 2, and lanes 5 and 6 are on the upper deck. Lane 7 is on the floor, 4 m in front of lane 2.</p>
-<p>What a lane carries depends on the machine:</p>
-<table>
-<tr><th>Machine</th><th>In</th><th>Solid out</th><th>Fluid out</th></tr>
-<tr><td>Smelter, constructor</td><td>1</td><td>2</td><td></td></tr>
-<tr><td>Foundry, assembler</td><td>1 and 3</td><td>2</td><td></td></tr>
-<tr><td>Manufacturer</td><td>1, 2, 3 and 4</td><td>6</td><td></td></tr>
-<tr><td>Refinery</td><td>Fluid 1, solid 3</td><td>6</td><td>2</td></tr>
-<tr><td>Blender</td><td>Fluids 1 and 2, solids 3 and 4</td><td>6</td><td>7</td></tr>
-</table>
-<h3>Two outputs</h3>
-<p>Some refinery and blender recipes make a solid and a fluid. Each has its own lane, whichever one you're after. A refinery that makes plastic sends the plastic out on lane 6 and the heavy oil residue on lane 2. One that makes fuel sends the fuel out on lane 2 and the polymer resin on lane 6. Never let either back up, because the machine stops.</p>
-<h3>Size</h3>
-<p>Most blueprints have one deck and are only as deep as their machines need: 16 m for smelters and constructors, and 24 m for foundries and assemblers. The bigger ones are 32 m on each side, with a lower and an upper deck.</p>
-</div>
+<p>Every factory blueprint has its belts and pipes in the same numbered places, called lanes. So when you stamp copies side by side, each lane meets the same lane of the next copy, and the whole row joins up.</p>
+<p>Odd lanes are at the front and even lanes at the back. Higher numbers are higher up, except lane 7.</p>
+<dl>
+<div><dt>Lane 1</dt><dd>In, on the floor.</dd></div>
+<div><dt>Lane 2</dt><dd>Out, on the floor. A refinery sends its fluid out here. Blenders and manufacturers use it as one more way in.</dd></div>
+<div><dt>Lanes 3 and 4</dt><dd>More ways in, 5 m above lanes 1 and 2.</dd></div>
+<div><dt>Lane 6</dt><dd>Out, on the upper deck. Refineries, blenders and manufacturers send their solid items out here.</dd></div>
+<div><dt>Lane 7</dt><dd>The fluid out of a blender, on the floor.</dd></div>
+</dl></div>
 <svg viewBox="0 0 430 400" role="img" aria-label="Side view of a blueprint. Lanes 1 and 3 are at the front of the lower deck, one above the other. Lanes 2 and 4 are at the back in the same way. Lane 2 is an output, but an input for blenders and manufacturers. Lane 6, an output, is at the back of the upper deck. Lane 5, at the front of the upper deck, is not used. Lane 7, an output, is on the floor in front of lane 2.">
 <rect x="35" y="25" width="360" height="330" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/>
 <rect x="35" y="343" width="360" height="12" fill="currentColor"/><rect x="35" y="208" width="360" height="12" fill="currentColor" opacity=".55"/>
 <g fill="#5f668c"><rect x="148" y="250" width="134" height="93" rx="3"/><rect x="148" y="98" width="134" height="110" rx="3"/></g>
 <g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="#fff" text-anchor="middle"><text x="215" y="302">Machines</text><text x="215" y="158">Machines</text></g>
-<g stroke="currentColor" stroke-width="2"><circle cx="66" cy="321" r="17" fill="var(--bg)"/><circle cx="364" cy="321" r="17" fill="var(--bg)"/><path d="M349 328.5a17 17 0 0 0 30 0z" fill="currentColor"/><circle cx="318" cy="321" r="17" fill="currentColor"/><circle cx="66" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="185" r="17" fill="currentColor"/><circle cx="66" cy="185" r="17" fill="none" stroke-dasharray="4 4"/></g>
-<g font-family="Barlow,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor"><text x="66" y="327">1</text><text x="364" y="323" font-size="16">2</text><text x="318" y="327" fill="var(--bg)">7</text><text x="66" y="266">3</text><text x="364" y="266">4</text><text x="66" y="191">5</text><text x="364" y="191" fill="var(--bg)">6</text></g>
-<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor"><text x="364" y="158" text-anchor="middle">Out</text><text x="215" y="380" text-anchor="middle">Filled: out. Part: in or out</text><text x="45" y="158">Not used</text><text x="35" y="380">Front</text><text x="395" y="380" text-anchor="end">Back</text></g>
+<g stroke="currentColor" stroke-width="2"><circle cx="66" cy="321" r="17" fill="var(--bg)"/><circle cx="364" cy="321" r="17" fill="currentColor"/><circle cx="318" cy="321" r="17" fill="currentColor"/><circle cx="66" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="185" r="17" fill="currentColor"/><circle cx="66" cy="185" r="17" fill="none" stroke-dasharray="4 4"/></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor"><text x="66" y="327">1</text><text x="364" y="327" fill="var(--bg)">2</text><text x="318" y="327" fill="var(--bg)">7</text><text x="66" y="266">3</text><text x="364" y="266">4</text><text x="66" y="191">5</text><text x="364" y="191" fill="var(--bg)">6</text></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor"><text x="364" y="158" text-anchor="middle">Out</text><text x="215" y="380" text-anchor="middle">Filled circles: out</text><text x="45" y="158">Not used</text><text x="35" y="380">Front</text><text x="395" y="380" text-anchor="end">Back</text></g>
 </svg></div></section>
