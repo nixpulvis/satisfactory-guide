@@ -118,6 +118,9 @@ export function buildingsOf(list, pieceOf) {
           middle = [x0 + x1, y0 + y1, z0 + z1].map((v) => v / 2),
           thin = sides.filter((v) => Math.abs(v - 1) < NEAR).length;
         if (["conc", "path"].includes(m) && sides.join() === "8,1,8") return add("Foundation_8x1_01", at(middle), quarter(turns), m === "path" ? { paint: "Concrete" } : {});
+        // A half foundation is 4 m along its x and 8 m along its z.
+        const half = m === "conc" ? ["4,1,8", "8,1,4"].indexOf(sides.join()) : -1;
+        if (half >= 0) return add("QuarterPipeMiddle_Ficsit_8x1", at(middle), quarter(turns + half));
         if (!["or", "slate"].includes(m) || thin < 2) return false;
         // A beam: its line goes through its middle, from end to end.
         const axis = Math.max(

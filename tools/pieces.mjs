@@ -260,7 +260,7 @@ const elevator = (n) => ({
  * The pieces that have a file from their model. A Utility Bridge has a file with 1, 2 and 3 belts. The card in the guide has many more versions of it, and a menu with
  * a file for each of them would be too long.
  */
-const BRIDGES = ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner"],
+const BRIDGES = ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit"],
   MODELS = BRIDGES.flatMap((key) => [1, 2, 3].map((belts) => PIECES[key].make(belts)));
 
 /** A file for each piece, and for both sides of a piece that a player can't flip. */

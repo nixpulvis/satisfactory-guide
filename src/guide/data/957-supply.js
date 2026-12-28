@@ -11,7 +11,7 @@ import { late } from "../late.js";
 
 // How a utility line connects to the bays: the parts that go behind a station or beside a port. The functions station and port in 9-trains.js use them.
 // Each car has a belt of its own, all the way. The owner does not want to split one belt between cars.
-// The lifts at the end of a deck are at 2, 4 and 6 m in an aisle of 8 m, the same as the belts on it. In the aisle, the bay that is nearest to the lifts takes the belt that is nearest to the bays, and so on. Thus no belt crosses a different one.
+// A Utility Bridge Exit has its three belts at 2, 4 and 6 m in an aisle of 8 m. In the aisle, the bay that is nearest to the exit takes the belt that is nearest to the bays, and so on. Thus no belt crosses a different one.
 // Each function gives the parts (p), the open ends of the tube (tubes), and the lines for the card.
 const SUPPLY = (() => {
   const ORE = "iron-ingot",
@@ -39,8 +39,8 @@ const SUPPLY = (() => {
     const pipes = cars.filter((k) => k === "Fluid").length;
     return deckLanes(cars.length - pipes, pipes);
   };
-  // The last part of a utility line, 64 m, and the lifts at its end, from x = E to E + 8. cars has the cargo of the one to three cars that it is for, and the first one takes the first lane. z is the middle of the deck.
-  // The utility line runs in the direction of most of its belts. If they bring something in, its lifts go down. If they take something away, the lifts go up, and all its pieces are turned around.
+  // The last part of a utility line, 64 m, and the piece with the lifts at x = E. cars has the cargo of the one to three cars that it is for, and the first one takes the first lane. z is the middle of the deck.
+  // The utility line runs in the direction of most of its belts. If they bring something in, it ends with an exit. If they take something away, it starts with an entry, and all its pieces are turned around.
   // main is false for a deck beside the first one, which has no tube.
   const deck = (cars, E, z, main = true) => {
     const items = cars.filter((k) => k !== "Fluid"),
@@ -76,20 +76,20 @@ const SUPPLY = (() => {
         // Three cars for each deck. Belts and pipes can share one.
         groups = Array.from({ length: Math.ceil(L / 3) }, (_, c) => cars.slice(3 * c, 3 * c + 3)),
         cols = groups.length,
-        // The place of the lifts. The smelters or the balancer go between it and the bays.
+        // The place of the piece with the lifts. The smelters or the balancer go between it and the bays.
         // With one car, it is further away, because the tube needs 30 m to come down.
         B = balance && BALANCERS[`${L}-${L}`],
         E = smelt ? SMELT[0] - 16 : balance ? 8 - B.long : L > 1 ? 8 : -8,
         decks = groups.map((g, c) => deck(g, E, 52 + 8 * c, !c)),
         C = decks[0],
         lanes = groups.flatMap((g, c) => lanesFor(g).map((z) => 8 * c + z)),
-        // The lane of car k in the aisle, counted from the lifts, and the place of its bay.
+        // The lane of car k in the aisle, counted from the exit, and the place of its bay.
         lane = (k) => 48 + (B ? B.side.Out[k] : lanes[k]),
         bay = (k) => 16 + 16 * k + OUT[cars[k]],
         door = [S, 2.3, 52 + 8 * cols],
         last = C.tube.at(-1).at(-1),
-        // The Hypertube Stop is across the aisle from the Station Entrance. A tube is 100 m at the most, thus with smelters or the largest balancer it needs a Pylon on a Leg on the way.
-        mast = smelt || (balance && L === 4) ? [12, 44] : 0,
+        // The Hypertube Stop is across the aisle from the Station Entrance. A tube is 100 m at the most, thus with smelters it needs a Pylon on a Leg on the way.
+        mast = smelt ? [12, 44] : 0,
         hook = (p) => noodle(p, [1, 0, 0], door, [1, 0, 0], 0.4),
         top = mast && [mast[0], LEG + TY, mast[1]],
         tube = mast ? [noodle(last, [1, 0, 0], top, [1, 0, 0], 0.4), hook(top)] : [hook(last)],
@@ -121,8 +121,8 @@ const SUPPLY = (() => {
               ];
               return K === "Fluid" ? ["pipe", 0, way] : ["belt", 0, K === "Load" ? way : way.reverse(), TOP];
             });
-      // The pieces of the decks beside the first one.
-      const more = count(decks.slice(1).map((d) => d.names[0])).map(([q, n]) => (q > 1 ? `${q} rows of ${n}` : `a row of ${n}`));
+      const ends = decks.map((d) => d.names.find((n) => /Entry|Exit/.test(n))),
+        news = [...new Set(ends)].map((n) => ({ n, q: ends.filter((e) => e === n).length }));
       return {
         tubes: 2,
         // Where the stop starts, across.
@@ -130,7 +130,6 @@ const SUPPLY = (() => {
         wide: smelt ? 100 : balance ? 30 : 10 * (cols - 1),
         p: [
           ["use", "leg", E - 64, 0, 48],
-          ["use", "leg", E - 8, 0, 48],
           ...decks.flatMap((d) => d.p),
           ...floor,
           ...rows,
@@ -146,7 +145,7 @@ const SUPPLY = (() => {
         ],
         uses: [
           ...count(decks.flatMap((d) => d.names)),
-          [2 + !!mast, "Leg"],
+          [1 + !!mast, "Leg"],
           ...(mast ? [[1, "Pylon"]] : []),
           ...(balance ? [[1, `Balancer ${L}-${L}`]] : []),
           ...(smelt ? [[L, blueprintName(itemOf(ORE))]] : []),
@@ -160,7 +159,7 @@ const SUPPLY = (() => {
             decks.map((d) => d.load),
             1,
           ),
-          [floor.length + cols, "Foundation, 1 m, in the aisles and under the lifts"],
+          [floor.length, "Foundation, 1 m, in the aisles"],
           ...(smelt ? [floorUnder(Array(L).fill([0, 0, ORE]))] : []),
           [tube.length, "Hypertube, from the utility line down to the Hypertube Stop"],
           [C.poles.length + !!mast, "Power line, from the utility line to the Station Entrance"],
@@ -170,8 +169,16 @@ const SUPPLY = (() => {
           "Build the station first, with a bay for each car.",
           smelt
             ? "Stamp a row of smelters for each belt, next to each other. This shows one blueprint in each row. For more ore, make the rows longer."
-            : `Build the utility line up to the start of the aisle behind the bays, with a Leg under its end.${more.length ? ` Beside it, snap ${more.join(" and ")}.` : ""}`,
-          `<a href="#bridges" data-go="bridges ubend ${C.out ? "Up" : "Down"},16,${C.load.belts},${C.load.pipes}">Take each belt or pipe down</a> to the ground at the end of the deck. The utility line can be at any height.`,
+            : `Put a ${ends[0]} at the start of the aisle behind the bays, and build the utility line out from there.${
+                cols > 1
+                  ? ` Beside it, stamp ${news
+                      .map(({ n, q }) => [n, q - (n === ends[0])])
+                      .filter((v) => v[1])
+                      .map(([n, q]) => (q > 1 ? `${q} × ${n}` : `a ${n}`))
+                      .join(" and ")}.`
+                  : ""
+              }`,
+          `<a href="#bridges" data-go="bridges ubend ${C.out ? "Up" : "Down"},16,${C.load.belts},${C.load.pipes}">Bring each belt or pipe ${C.out ? "up" : "down"}</a> inside the ${ends[0].match(/Entry|Exit/)[0]}. The utility line can be at any height.`,
           ...(C.type === "Two"
             ? [
                 C.out
@@ -187,7 +194,7 @@ const SUPPLY = (() => {
                     : "All belts run back here, away from the station, so use the versions with Back in their name.",
                 ]
               : []),
-          ...(balance ? ["Put a Balancer between the lifts and the aisle. All cars then fill up at the same speed, even if the miners don't make the same amount."] : []),
+          ...(balance ? ["Put a Balancer between the exit and the aisle. All cars then fill up at the same speed, even if the miners don't make the same amount."] : []),
           `Run ${fluids.length ? "a belt or a pipe" : "a belt"} along the aisle for each bay. The bay nearest to the utility line takes the lane nearest to the bays, so nothing crosses.`,
           "Put the Hypertube Stop on the far side of the aisle, and draw the tube from the utility line down to it. In line with the aisle, the tube would go through the last bay's line." +
             (mast ? " It's more than 100 m, so it needs a Pylon on the way." : ""),
@@ -203,24 +210,24 @@ const SUPPLY = (() => {
         lines = !fluids ? "belts" : fluids === 3 ? "pipes" : "belts and pipes",
         decks = Array.from({ length: n }, (_, i) => {
           const z = 52 + 72 * i,
-            { p, tube, poles, out, type, load } = deck(cars, 32, z);
+            { p, tube, poles, out, type, names, load } = deck(cars, 32, z);
           return {
             z,
             poles,
             out,
             type,
             load,
+            end: names.find((n) => /Entry|Exit/.test(n)),
             p: [
               ["use", "leg", -32, 0, z - 4],
-              ["use", "leg", 24, 0, z - 4],
               ...p,
               ["use", "platform", 88 + PAST, 0, z - 4, 0, 1],
-              ...ways([[[-32, LEG + TY, z], tube[0][0]], ...tube, noodle(tube.at(-1).at(-1), [1, 0, 0], [88 + PAST, 2.3, z], [1, 0, 0], 0.25)]),
+              ...ways([[[-32, LEG + TY, z], tube[0][0]], ...tube, noodle(tube.at(-1).at(-1), [1, 0, 0], [88 + PAST, 2.3, z], [1, 0, 0], 0.3)]),
               ...wires([...poles, [102, 8, z - 7]]),
             ],
           };
         }),
-        { out, type, load } = decks[0];
+        { out, type, end, load } = decks[0];
       return {
         tubes: 2 * n,
         p: decks.flatMap((w) => w.p),
@@ -231,11 +238,10 @@ const SUPPLY = (() => {
             decks.map((w) => w.load),
             1,
           ),
-          [n, "Foundation, 1 m, under the lifts"],
         ],
         facts: [["Each line", `A ${TYPES[type]}, ${both(cars)}`]],
         steps: [
-          `Run a ${TYPES[type]} over the track to each line. It stops at the start of the aisle, in line with the three ${lines}, and <a href="#bridges" data-go="bridges ubend ${out ? "Up" : "Down"},16,${load.belts},${load.pipes}">you take each one down</a> there.` +
+          `Run a ${TYPES[type]} over the track to each line. Its ${end} goes at the start of the aisle, in line with the three ${lines}, and <a href="#bridges" data-go="bridges ubend ${out ? "Up" : "Down"},16,${load.belts},${load.pipes}">you bring each one ${out ? "up" : "down"}</a> inside it.` +
             (out ? " Turn it with its belts away from the port." : type === "Two" && !fluids ? " Its outer belts come in, and the middle one goes out." : ""),
           "Put a Hypertube Stop in the aisle of each line, 8 m past the last bay, so its front meets the foot of the Port Stairs. Then draw the tube of the utility line down to it. Any closer, and the tube goes through the last bay's line.",
         ],

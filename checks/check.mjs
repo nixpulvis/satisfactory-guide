@@ -1168,15 +1168,16 @@ for (const [k, b] of Object.entries(X.PIECES))
                 : [],
       ),
     far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-  for (const shape of ["straight", "short", "up", "down", "corner"])
+  for (const shape of ["straight", "short", "up", "down", "corner", "entry", "exit"])
     for (const type of ["Full", "Two", "Belts", "Pipes"])
       for (const n of type === "Two" ? [2, 3] : [1, 2, 3]) {
         const L = X.BRIDGE(shape, type, n),
           lanes = type === "Pipes" ? X.deckLanes(0, n) : X.deckLanes(n, 0),
-          E = flat(L.list),
+          // The Entry and the Exit with the lifts that a person builds in them.
+          E = flat([...L.list, ...(L.hand ?? [])]),
           [a, b] = [[L.from], [L.exit[1]]],
           want = [...a.flatMap((y) => lanes.map((z) => [0, y + 1, z])), ...b.flatMap((y) => lanes.map((z) => (L.exit[3] ? [16 - z, y + 1, 16] : [L.exit[0], y + 1, z])))];
-        if (E.length !== want.length) say("A UTILITY BRIDGE HAS THE WRONG NUMBER OF BELTS", shape, type, n);
+        if (E.length !== want.length && !L.hand) say("A UTILITY BRIDGE HAS THE WRONG NUMBER OF BELTS", shape, type, n);
         for (const w of want) if (!E.some((e) => far(e, w) < 0.01)) say("A LANE OF A UTILITY BRIDGE HAS NO BELT AT THE EDGE", shape, type, n, w);
       }
   // Pieces with the same load join, whatever their shapes and sides are: at both ends, each lane has the same kind of line in the same direction. In a corner, a pipe and a belt stay 2 m apart.
@@ -1196,9 +1197,11 @@ for (const [k, b] of Object.entries(X.PIECES))
       sides = {
         ubcorner: [([x, , z]) => (x === 0 ? ["start", z] : z === 16 ? ["end", 16 - x] : 0), ([x, , z]) => (x === 0 ? ["start", z - 8] : z === 0 ? ["end", x - 8] : 0)],
       },
-      far = { ubshort: 8 },
+      far = { ubshort: 8, ubentry: 8, ubexit: 8 },
+      // In these, a person builds the lines on the ground.
+      only = { ubentry: "end", ubexit: "start" },
       seen = {};
-    for (const k of ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner"])
+    for (const k of ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit"])
       for (const v of X.versionsOf(X.GENERAL[k]))
         (sides[k] || [([x, , z]) => (x === 0 ? ["start", z] : x === (far[k] || 32) ? ["end", z] : 0)]).forEach((place, i) => {
           const { p } = i ? X.flip(v) : v,
@@ -1211,8 +1214,9 @@ for (const [k, b] of Object.entries(X.PIECES))
               .join();
           const load = v.version.join();
           seen[load] ??= got;
-          if (got !== seen[load]) say("PIECES WITH THE SAME LOAD DO NOT JOIN", v.n, i, got, seen[load]);
-          if (got.split(",").filter(Boolean).length !== 2 * (v.version[0] + v.version[1])) say("A PIECE HAS THE WRONG NUMBER OF LINES", v.n, i, got);
+          const want = seen[load].split(",").filter((l) => !only[k] || l.startsWith(only[k])).join();
+          if (got !== want) say("PIECES WITH THE SAME LOAD DO NOT JOIN", v.n, i, got, want);
+          if (got.split(",").filter(Boolean).length !== (only[k] ? 1 : 2) * (v.version[0] + v.version[1])) say("A PIECE HAS THE WRONG NUMBER OF LINES", v.n, i, got);
           if (k === "ubcorner") {
             const on = (kind) => p.filter(([t]) => t === kind).map((q) => q[2]);
             for (const b of on("belt"))
@@ -1225,7 +1229,7 @@ for (const [k, b] of Object.entries(X.PIECES))
           }
         });
   }
-  // The end of a utility line works at any height: a lift hangs 1 m in front of the end of each belt, and it has a length that the game permits.
+  // The end of a utility line works at any height: a lift hangs in the frame, 1 m in front of the end of each belt, and it has a length that the game permits.
   {
     const { opts, make } = X.GENERAL.ubend;
     for (const way of opts[0][1])
@@ -1241,7 +1245,7 @@ for (const [k, b] of Object.entries(X.PIECES))
             lifts = all.filter(([, [t]]) => t === "riser").map(([x, [, a, z, y0, y1]]) => [way === "Down" ? x + a : -x - a, z, Math.abs(y1 - y0)]);
           if (lifts.length !== belts) say("A BELT HAS NO LIFT AT THE END OF A UTILITY LINE", way, high, belts);
           for (const [x, z, long] of lifts)
-            if (x !== 1 || !X.deckLanes(belts, pipes).includes(z) || Math.abs(long - high - 1) > 0.01 || high < 4 || high > 48) say("A LIFT DOES NOT FIT AT THE END OF A UTILITY LINE", way, high, x, z, long);
+            if (x !== 5 || !X.deckLanes(belts, pipes).includes(z) || Math.abs(long - high - 1) > 0.01 || high < 4 || high > 48) say("A LIFT DOES NOT FIT AT THE END OF A UTILITY LINE", way, high, x, z, long);
         }
   }
   for (const n of X.GENERAL.longbridge.opts[0][1])
@@ -1254,7 +1258,7 @@ for (const [k, b] of Object.entries(X.PIECES))
             const g = q.L.tube && next.L.tube && far(q.to(q.L.tube.at(-1)), next.to(next.L.tube[0]));
             if (g > 16) say("AUTO CONNECT CANNOT JOIN THE TUBE", n, u, v, q.k, next.k, g);
           });
-  // On a stack, each piece of the upper deck stands on the top beams of a piece of the lower one, or goes over its lifts, at the same place.
+  // On a stack, each piece of the upper deck stands on the top beams of a piece of the lower one, at the same place.
   for (const u of X.GENERAL.longbridge.opts[1][1].slice(1)) {
     const [C, D] = X.GENERAL.longbridge.make(4, u, "Nothing").chains,
       foot = (q, h) => q.to([0, h, 0]).join(" "),
@@ -1346,10 +1350,9 @@ for (const [k, b] of Object.entries(X.PIECES))
     for (const K of X.RAIL.port.opts[1][1]) {
       const m = X.RAIL.port
         .make(n, K, "On")
-        .uses.filter((q) => /^(Two-Way )?Utility Bridge (x\d( Back)?|(\d Belts? )?\d Pipes?)$/.test(q[1]))
+        .uses.filter((q) => /^(Two-Way )?Utility Bridge (Entry|Exit) (x\d( Back)?|(\d Belts? )?\d Pipes?)$/.test(q[1]))
         .reduce((s, q) => s + q[0], 0);
-      // The last 64 m of each line are two pieces.
-      if (m !== 2 * n) say("A LINE OF THE PORT HAS NO UTILITY BRIDGE", n, K, m);
+      if (m !== n) say("A LINE OF THE PORT HAS NO UTILITY BRIDGE", n, K, m);
     }
   // Decks next to each other end at the same place.
   const [C, E] = X.GENERAL.longbridge.make(4, "Nothing", "Belt Deck").chains;
@@ -1701,17 +1704,19 @@ for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utili
   const { buildings, designer } = readBlueprint(name, sbp.slice().buffer),
     n = +name.match(/ x(\d)/)[1],
     lines = linesIn(buildings),
-    wrong = problemsOf({ designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) }, { corner: true }),
+    // In the Entry and the Exit, the belts stop on the half foundation at the top, where the lifts go.
+    frame = /Entry|Exit/.test(name),
+    wrong = problemsOf({ designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) }, { corner: true, grid: frame ? 4 : 8 }),
     free = buildings.flatMap((b) =>
       b.type.startsWith("ConveyorBelt") ? [0, 1].flatMap((i) => (b.ends?.some((e) => e.to && e.name === "ConveyorAny" + i) ? [] : [placed(b, b.path.at(-i))])) : [],
     ),
     lane = (v) => ((v % 8) + 8) % 8,
-    ups = new Set([2, 2 + (/Slope/.test(name) ? 8 : /Entry|Exit/.test(name) ? 16 : 0)]);
+    ups = new Set([2, 2 + (/Slope/.test(name) ? 8 : 0)].map((v) => v + (frame ? 16 : 0)));
   if (wrong.length) say("NOT RIGHT IN THE GAME", name, wrong.join("; "));
   clashes(lines).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
   if (free.length !== 2 * n) say("A BRIDGE HAS THE WRONG NUMBER OF ENDS", name, free.length);
   for (const [x, y, z] of free) {
-    const at = [x, z].map(lane).filter((v) => Math.min(v, 8 - v) > 0.01);
+    const at = (frame ? [0, z] : [x, z]).map(lane).filter((v) => Math.min(v, 8 - v) > 0.01);
     if (at.length !== 1 || !X.deckLanes(n, 0).some((l) => Math.abs(l - at[0]) < 0.01)) say("NOT IN A LANE", name, x, z);
     if (![...ups].some((v) => Math.abs(v - y) < 0.01)) say("NOT AT THE HEIGHT OF A DECK", name, y);
   }

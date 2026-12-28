@@ -339,7 +339,7 @@ function wires(poles, machines, fail) {
  * What is wrong with the connections of a blueprint. Both ends of each one must be at the same place and face each other. corner is for a piece
  * that a belt or a pipe can leave at each of its four sides, and not only at the two along x.
  */
-export function problemsOf({ buildings, designer }, { corner = false } = {}) {
+export function problemsOf({ buildings, designer }, { corner = false, grid = TILE } = {}) {
   const byId = new Map(buildings.map((b) => [b.id, b])),
     found = [],
     side = designer[0] * (TILE / 2),
@@ -387,7 +387,7 @@ export function problemsOf({ buildings, designer }, { corner = false } = {}) {
     if ((b.path || b.top) && b.type !== "PipeHyper")
       for (const name of (b.path && /Pipe/.test(b.type) ? ["PipelineConnection0", "PipelineConnection1"] : ["ConveyorAny0", "ConveyorAny1"]).filter((n) => !names.includes(n))) {
         const { at: place, way } = at(b, name),
-          atSide = (v) => Math.abs((v + side) % TILE) < NEAR && Math.abs(v) < side + NEAR;
+          atSide = (v) => Math.abs((v + side) % grid) < NEAR && Math.abs(v) < side + NEAR;
         if (!atSide(place[corner && Math.abs(way[2]) > 0.9 ? 2 : 0])) found.push(`${b.id} ${name} is open`);
       }
   }
