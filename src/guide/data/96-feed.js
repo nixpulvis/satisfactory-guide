@@ -1,6 +1,6 @@
 import { JOINT, joinCounts, rowsOf, stamped, stepsOf } from "./5-designs.js";
 import { FLOOR, STORE, hub } from "./91-storage.js";
-import { HIGH, SIZES, wide } from "./1-blueprints.js";
+import { HIGH, SIZES, deepOf, wide } from "./1-blueprints.js";
 import { tiles } from "./7-hypertubes.js";
 import { blueprintName } from "./93-folders.js";
 import { itemOf } from "./35-alternates.js";
@@ -15,11 +15,14 @@ import { TOP } from "./9-trains.js";
     lanes = rowsOf("smart-plating", s),
     end = s.stamps.at(-1),
     ex = end[0] + wide(stamped(end).c),
+    // The place of the lane where the end product leaves.
+    ez = end[1] + deepOf(stamped(end).c) - 2,
     [tx, tz] = s.trunk.at,
     made = s.rate,
     BR = 104,
     BX = BR + 40,
     // The foundations in the aisle that are not in an Overflow Splitter.
+    belt = (d, v, ...path) => ["belt", d, path, v],
     aisle = s.floor.flatMap(([x, a, b]) => tiles(x, a, x + 8, b, 1)).filter((q) => !s.spills.some(([x, z]) => q[1] === x && q[3] === z)),
     count = {};
   for (const u of s.stamps) {
@@ -53,8 +56,8 @@ import { TOP } from "./9-trains.js";
     hand: [
       ...[[joinCounts(s.stamps)[1], JOINT]].filter(([n]) => n),
       [aisle.length, "Foundation, 1 m, for the rest of the aisle"],
-      [s.spills.length, "Conveyor lift, from an Overflow Splitter to the next row"],
-      [s.spills.length, "Conveyor Lift Floor Hole, for that lift"],
+      [s.links.filter((q) => q.level).length, "Conveyor lift, 5 m, from an Overflow Splitter to lane 3 of the next row"],
+      [1, "Conveyor lift, 11 m, for the smart plating"],
       [2, "Conveyor lift, up to the bridge and down from it"],
       [1, "Merger, where the smart plating joins the storage belt"],
     ],
@@ -73,102 +76,30 @@ import { TOP } from "./9-trains.js";
         return ["blueprint", u[2], u[0], u[1], r.lanes, 0, SIZES[itemOf(u[2]).c] ? u[3] : undefined];
       }),
       // The Overflow Splitters with their floors, and the rest of the floor in the aisle.
-      ...s.spills.map(([x, z]) => ["use", Object.assign([...tiles(0, 0, 8, 8, 1), ["b", 0, 11, 4, 8, 12, 8, "conc"]], { nm: "Overflow Splitter", box: [8, 14, 8] }), x, 0, z]),
+      ...s.spills.map(([x, z]) => ["use", Object.assign(tiles(0, 0, 8, 8, 1), { nm: "Overflow Splitter", box: [8, 14, 8] }), x, 0, z]),
       ...aisle,
       // The storage belt of the design, but its trunk goes on to the merger of the end product.
       ...s.more.b.map(([d, ...q]) => ["belt", d, q.slice(0, -1), q.at(-1)]),
       ...s.more.s.map(([d, x, z, kind]) => (kind === "smart" ? ["split4", x, HIGH[d], z, 1] : ["merge4", x, HIGH[d], z])),
       ...s.more.l.map(([x, z, a, b, v]) => ["lift", x, z, a, b, v]),
-      [
-        "belt",
-        2,
-        [
-          [tx, tz],
-          [ex + 1, tz],
-        ],
-        s.trunk.v,
-      ],
-      [
-        "belt",
-        1,
-        [
-          [ex, end[1] + 30],
-          [ex + 2, end[1] + 30],
-        ],
-        made,
-      ],
-      ["lift", ex + 3, end[1] + 30, 1, 2, made],
-      [
-        "belt",
-        2,
-        [
-          [ex + 3, end[1] + 29],
-          [ex + 3, tz + 2],
-        ],
-        made,
-      ],
-      ["merge4", ex + 3, HIGH[2], tz],
-      [
-        "belt",
-        2,
-        [
-          [ex + 5, tz],
-          [BR - 6, tz],
-        ],
-        s.trunk.v + made,
-      ],
+      belt(1, s.trunk.v, [tx, tz], [ex + 1, tz]),
+      belt(0, made, [ex, ez], [ex + 2, ez]),
+      ["lift", ex + 3, ez, 0, 1, made],
+      belt(1, made, [ex + 3, ez - 1], [ex + 3, tz + 2]),
+      ["merge4", ex + 3, HIGH[1], tz],
+      belt(1, s.trunk.v + made, [ex + 5, tz], [BR - 6, tz]),
       // Up to the bridge, over it, and down to the start of the storage hub.
-      ["riser", BR - 5, tz, 6.6, FLOOR + 2.6],
-      [
-        "use",
-        [
-          [
-            "belt",
-            0,
-            [
-              [BR - 4, tz],
-              [BR, tz],
-            ],
-            TOP,
-          ],
-        ],
-        0,
-        FLOOR,
-        0,
-      ],
+      ["riser", BR - 5, tz, 12.6, FLOOR + 2.6],
+      ["use", [belt(0, TOP, [BR - 4, tz], [BR, tz])], 0, FLOOR, 0],
       ["use", "leg", BR, 0, tz - 4],
       ["use", "leg", BR + 24, 0, tz - 4],
       ["use", "bridge", BR, FLOOR, tz - 4],
-      [
-        "use",
-        [
-          [
-            "belt",
-            0,
-            [
-              [BR + 32, tz],
-              [BR + 34, tz],
-            ],
-            TOP,
-          ],
-        ],
-        0,
-        FLOOR,
-        0,
-      ],
+      ["use", [belt(0, TOP, [BR + 32, tz], [BR + 34, tz])], 0, FLOOR, 0],
       ["riser", BR + 35, tz, 1.6, FLOOR + 2.6],
-      [
-        "belt",
-        0,
-        [
-          [BR + 36, tz],
-          [BX, tz],
-        ],
-        TOP,
-      ],
+      belt(0, TOP, [BR + 36, tz], [BX, tz]),
       ["use", h.p, BX, 0, tz + 28],
     ],
     l: [["Storage Hub", "", BX + 16, 21, tz + 28]],
-    t: [["The storage belt", tx + 3, 7.6, tz]],
+    t: [["The storage belt", tx + 3, 13.6, tz]],
   };
 }

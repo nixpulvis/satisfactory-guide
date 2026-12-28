@@ -11,8 +11,7 @@ import { blueprintName } from "./93-folders.js";
 const all = packed.buildings.map((b) => ({ rotation: [0, 0, 0, 1], scale: [1, 1, 1], ...b })),
   known = {};
 
-const keyOf = (n) => (n === 6 ? "O" : "L" + n),
-  isHole = (b) => b.type === "FoundationPassthrough_Lift";
+const isHole = (b) => b.type === "FoundationPassthrough_Lift";
 
 /**
  * The file of an item: its buildings, and
@@ -38,7 +37,7 @@ function fileOf(it) {
       far = (l) => Math.hypot(...l.at.map((v, i) => v + middle[i] - at[i])),
       [lane] = free.filter((l) => l.port.out === out && l.port.pipe === pipe && !Object.values(lanes).includes(l)).sort((a, b) => far(a) - far(b));
     if (!lane) throw new Error(`${name} has no opening for lane ${q.n}, ${q.item} ${q.way}`);
-    lanes[keyOf(q.n)] = lane;
+    lanes[q.key] = lane;
     items.set(lane.port.id, itemClass(q.item));
   }
   const flows = flowsOf(blueprint, (port) => items.get(port.id));
@@ -65,7 +64,7 @@ const portsOf = (it) => {
     )),
     moved = (p) => p.map((v, i) => v + middle[i]);
   return lanesOf(it).map((q) => {
-    const { at, port: opening } = lanes[keyOf(q.n)],
+    const { at, port: opening } = lanes[q.key],
       port = openingOf(it, q),
       { row, floor } = ways.get(opening.id) ?? {},
       through = { row: row && { from: moved(row.from), to: moved(row.to) }, floor: floor && { ...floor, at: moved(floor.at) } };
@@ -74,4 +73,4 @@ const portsOf = (it) => {
   });
 };
 
-export { beltIn, fileOf, keyOf, portsOf };
+export { beltIn, fileOf, portsOf };

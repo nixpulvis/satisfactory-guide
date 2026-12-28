@@ -3,11 +3,11 @@ import { TOP, TOPT } from "./9-trains.js";
 import { blueprintName } from "./93-folders.js";
 import { itemOf } from "./35-alternates.js";
 import { flow, laneMap, lanesOf } from "./4-lanes.js";
-import { HIGH } from "./1-blueprints.js";
+import { HIGH, deepOf, wide } from "./1-blueprints.js";
 import { GENERAL } from "./92-general.js";
 
 // The Logistics chapter: the belt racks and the Belt Bridge. A rack carries one belt, and racks stack. The pieces are a part of GENERAL, thus they use the same format.
-// A rack is 6 m higher than the one below it, because the lanes of a factory blueprint have the same steps: lanes 3 and 4 are at the height of the first rack, and lane 6 is at the height of the second one.
+// A rack is 6 m higher than the one below it, because the lanes of a factory blueprint have the same steps: lanes 3 and 4 are at the height of the first rack, and lane 6, which only the largest blueprints have, is at the height of the second one.
 // The belt and the splitters are 4 m wide, in the middle (x = 2 to 6). There is a free strip of 2 m on both sides, and a lift fits in it. The posts are in the middle of each foundation (z = 4), thus the places in front of the lanes (z = 2 and z = 6) are always free.
 // All pieces but the corner are the same if you turn them by half. Thus one blueprint is enough for a belt in either direction.
 // rack() makes the parts of one piece of the first rack with the real flow. d is the direction of the belt: 1 is toward +z, and -1 is toward -z. For the corner, 1 is Right and -1 is Left. A flow of 0 has no belt.
@@ -106,11 +106,18 @@ const bridge = (v) =>
   const ROWOF = { 1: "iron-rod", 2: "versatile-framework", 3: "computer", 4: "heavy-modular-frame" },
     fullRow = (N) => {
       const it = itemOf(ROWOF[N]),
+        [W, Q] = [wide(it.c), deepOf(it.c)],
         lanes = lanesOf(it).filter((q) => q.way === "In"),
-        ground = [...tiles(-8, 0, 0, 32, 1), ...tiles(32, 0, 40, 32, 1)],
-        far = (n) => n < 3 && N >= n + 2,
+        // The product leaves on the floor, or on the upper deck from the largest blueprints.
+        made = lanesOf(it).find((q) => q.way === "Out").n,
+        back = Q - 2,
+        ground = [...tiles(-8, 0, 0, Q, 1), ...tiles(W, 0, W + 8, Q, 1)],
+        // Belt Racks from z to the end of the row. A short one goes at the end if a whole one does not fit.
+        racks = (k, x, z, v) =>
+          Array.from({ length: Math.ceil((Q - z) / 16) }, (_, i) => z + 16 * i).map((a) => onRack(k, x, a, Q - a < 16 ? "short" : "rack", -1, v)),
+        far = (n) => lanes.some((q) => q.n === n + 2),
         // The rack that has the item for lane n.
-        on = (n) => [3, 1, 2, 4].filter((q) => q <= N).indexOf(n) + 1,
+        on = (n) => [3, 1, 2, 4].filter((q) => lanes.some((l) => l.n === q)).indexOf(n) + 1,
         // Rack 1 is at the height of lane 3, thus Auto Connect can join the two with a belt.
         level = (n) => n > 2 && on(n) === 1,
         p = [
@@ -118,19 +125,18 @@ const bridge = (v) =>
           ...ground,
           ...lanes.flatMap(({ n, v }) => {
             const first = n % 2 > 0,
-              z = first ? 2 : 30,
+              z = first ? 2 : back,
               k = on(n),
               y = RACKY[k - 1],
               to = n > 2 ? 2 : 0;
             return [
-              ...(first ? [onRack(k, -8, 24, "short", -1, v), onRack(k, -8, 8, "rack", -1, v), onRack(k, -8, 0, "split", -1)] : [onRack(k, -8, 24, "split", -1)]),
+              ...(first ? [...racks(k, -8, 8, v), onRack(k, -8, 0, "split", -1)] : [onRack(k, -8, Q - 8, "split", -1)]),
               ...(level(n) ? [straight(to, v, [-2, z], [0, z])] : far(n) ? [lift(-7, z, y, to, v), straight(to, v, [-6, z], [0, z])] : [lift(-1, z, y, to, v)]),
             ];
           }),
-          onRack(1, 32, 24, "merge", -1),
-          onRack(1, 32, 8, "rack", -1, it.o),
-          onRack(1, 32, 0, "short", -1, it.o),
-          lift(33, 30, 1, 2, it.o),
+          onRack(1, W, Q - 8, "merge", -1),
+          ...(Q === 16 ? ["short"] : Q === 24 ? ["rack"] : ["short", "rack"]).map((kind, i) => onRack(1, W, 8 * i, kind, -1, it.o)),
+          lift(W + 1, back, made === 6 ? 1 : 0, 2, it.o),
         ];
       return {
         n: "Full Row",
@@ -139,10 +145,10 @@ const bridge = (v) =>
         routes: 0,
         az: -2.2,
         el: 0.3,
-        dist: 92 + 9 * N,
-        cx: 12,
+        dist: 60 + Q + 9 * N,
+        cx: W / 2 - 4,
         cy: 5 + 2 * N,
-        cz: 16,
+        cz: Q / 2,
         opts: [["Lanes in", [1, 2, 3, 4], N, 1]],
         make: (n) => fullRow(+n),
         use: "Every lane of a row, connected. Each item has a rack, and the racks are stacked, so four belts take no more ground than one.",
@@ -150,25 +156,25 @@ const bridge = (v) =>
         hand: [
           ...lanes.filter(({ n }) => !level(n)).map(({ n }) => [1, `Conveyor lift, ${HIGH[RACKY[on(n) - 1]] - (n > 2 ? 6 : 1)} m, from rack ${on(n)} to lane ${n}`]),
           ...(lanes.some(({ n }) => far(n)) ? [[lanes.filter(({ n }) => far(n)).length, "Conveyor belt, 6 m, under the racks"]] : []),
-          [1, "Conveyor lift, 6 m, from lane 6 down to a rack"],
+          [1, made === 6 ? "Conveyor lift, 6 m, from lane 6 down to a rack" : "Conveyor lift, 5 m, from lane 2 up to a rack"],
           [ground.length, "Foundation, 1 m, under the racks"],
         ],
         facts: [...[...lanes].sort((a, b) => on(a.n) - on(b.n)).map(({ n, item }) => [`Rack ${on(n)}`, `Lane ${n}: ${item}`]), ["Unlocks at", N > 2 ? it.u : "Tier 4"]],
         steps: [
           "Stack one rack for each item along the start of the row." +
-            (N > 1 ? " Put the items for lanes 1 and 3 at the bottom, because those lanes are at the far end. The other racks can stop at the near end." : ""),
+            (N > 2 ? " Put the items for lanes 1 and 3 at the bottom, because those lanes are at the far end. The other racks can stop at the near end." : ""),
           "Where a lane begins, use a Rack Splitter on the rack with its item. Lanes 1 and 3 are at the first foundation of the row, and lanes 2 and 4 are at the last one.",
           "Pull a lift from the splitter to the lane, on the side of the row." +
-            (N > 2 ? " If lane 3 or 4 is in the way, use the other side, and run a belt back under the racks." : ""),
-          "At the end of the row, take lane 6 down to a rack with a lift, into a Rack Merger.",
+            (N > 1 ? " If lane 3 or 4 is in the way, use the other side, and run a belt back under the racks." : ""),
+          `At the end of the row, take the product ${made === 6 ? "down" : "up"} to a rack with a lift, into a Rack Merger.`,
         ],
         how: "Any rack can feed any lane, so the order is up to you. Rack 1 is level with lanes 3 and 4, so give it one of those and Auto Connect does the job of the lift. To feed more rows, run the racks on past this one.",
         p,
         l: [],
         t: [
-          ...lanes.map(({ n, item }) => [`${item} In`, -4, HIGH[RACKY[on(n) - 1]] + 1, 32]),
-          ...lanes.map(({ n }) => [`Lane ${n}`, 0, n > 2 ? 7.6 : 2.6, n % 2 ? 2 : 30]),
-          [`${it.n} Out`, 36, 7, 0],
+          ...lanes.map(({ n, item }) => [`${item} In`, -4, HIGH[RACKY[on(n) - 1]] + 1, Q]),
+          ...lanes.map(({ n }) => [`Lane ${n}`, 0, n > 2 ? 7.6 : 2.6, n % 2 ? 2 : back]),
+          [`${it.n} Out`, W + 4, 7, 0],
         ],
       };
     },
@@ -214,34 +220,46 @@ const bridge = (v) =>
       all = IN.reduce((a, b) => a + b, 0),
       // The first smelter runs at full speed, and the second one makes the rest.
       SM = [120, all - 120],
-      smelt = (z, v) => ["blueprint", "iron-ingot", -32, z, Object.fromEntries(Object.entries(laneMap(lanesOf(itemOf("iron-ingot")))).map(([k, q]) => [k, (q * v) / 120])), 14],
+      deep = (id) => deepOf(itemOf(id).c),
+      // The place of each row, and of its product.
+      Z = ROWS.map((_, i) => ROWS.slice(0, i).reduce((a, id) => a + deep(id), 0)),
+      END = Z.at(-1) + deep(ROWS.at(-1)),
+      outOf = (i) => Z[i] + deep(ROWS[i]) - 2,
+      // The smelters are behind the first two rows, thus all their ingots are on the belt before the first splitter.
+      SZ = [32, 48],
+      sw = wide(itemOf("iron-ingot").c),
+      smelt = (z, v) => ["blueprint", "iron-ingot", -sw, z, Object.fromEntries(Object.entries(laneMap(lanesOf(itemOf("iron-ingot")))).map(([k, q]) => [k, (q * v) / 120])), 14],
       X = 40,
       at = (x, z, kind, v) => onRack(1, x, z, kind, -1, v),
-      ground = [...tiles(0, 0, 8, 96, 1), ...tiles(X, -8, X + 8, 96, 1)],
+      ground = [...tiles(0, 0, 8, END, 1), ...tiles(X, -8, X + 8, END, 1)],
       sum = (k) => OUT.slice(k).reduce((a, b) => a + b, 0),
       p = [
-        smelt(32, SM[0]),
-        smelt(64, SM[1]),
-        ...ROWS.map((id, i) => ["blueprint", id, 8, 32 * i, laneMap(lanesOf(itemOf(id))), 14]),
+        ...SM.map((v, i) => smelt(SZ[i], v)),
+        ...ROWS.map((id, i) => ["blueprint", id, 8, Z[i], laneMap(lanesOf(itemOf(id))), 14]),
         ...ground,
-        ...SM.map((v, i) => straight(0, v, [-40, 34 + 32 * i], [-32, 34 + 32 * i])),
+        ...SM.map((v, i) => straight(0, v, [-sw - 8, SZ[i] + 2], [-sw, SZ[i] + 2])),
         // The ingots.
-        ...SM.map((v, i) => lift(1, 62 + 32 * i, 1, 2, v)),
-        at(0, 88, "merge"),
-        at(0, 72, "rack", SM[1]),
-        at(0, 64, "split"),
+        ...SM.map((v, i) => lift(1, SZ[i] + 14, 0, 2, v)),
         at(0, 56, "merge"),
-        at(0, 40, "rack", IN[0] + IN[1]),
+        at(0, 48, "short", SM[1]),
+        at(0, 40, "merge"),
         at(0, 32, "split"),
-        at(0, 24, "short", IN[0]),
-        at(0, 8, "rack", IN[0]),
+        at(0, 24, "short", IN[0] + IN[1]),
+        at(0, 16, "split"),
+        at(0, 8, "short", IN[0]),
         at(0, 0, "split"),
-        ...IN.map((v, i) => lift(7, 32 * i + 2, 2, 0, v)),
+        ...IN.map((v, i) => lift(7, Z[i] + 2, 2, 0, v)),
         // The products.
-        ...OUT.map((v, i) => lift(X + 1, 32 * i + 30, 1, 2, v)),
-        ...[2, 1, 0].flatMap((i) => [at(X, 32 * i + 24, "merge"), at(X, 32 * i + 8, "rack", sum(i)), at(X, 32 * i, "short", sum(i))]),
+        ...OUT.map((v, i) => lift(X + 1, outOf(i), 0, 2, v)),
+        at(X, 56, "merge"),
+        at(X, 40, "rack", sum(2)),
+        at(X, 32, "short", sum(2)),
+        at(X, 24, "merge"),
+        at(X, 16, "short", sum(1)),
+        at(X, 8, "merge"),
+        at(X, 0, "short", sum(0)),
         ["use", rack("turn", 1, sum(0)), X + 8, 0, 0, 2],
-        ["man", 4, 1, 50],
+        ["man", 4, 1, 26],
       ];
     return {
       n: "Rack Line",
@@ -250,14 +268,14 @@ const bridge = (v) =>
       routes: 0,
       az: -0.62,
       el: 0.55,
-      dist: 176,
-      cx: 9,
+      dist: 140,
+      cx: 12,
       cy: 4,
-      cz: 42,
+      cz: 30,
       use: "Three rows with a rack at each end. One brings iron ingots to every row, and the other collects what they make.",
       uses: count(p),
       hand: [
-        [5, "Conveyor lift, 6 m, from lane 6 down to a rack"],
+        [5, "Conveyor lift, 5 m, from lane 2 up to a rack"],
         [3, "Conveyor lift, 5 m, from a rack to lane 1"],
         [ground.length, "Foundation, 1 m, under the racks"],
       ],
@@ -273,10 +291,10 @@ const bridge = (v) =>
         "Fill the gaps with Belt Racks, and with a short one where a row neither starts nor ends.",
         "On the other side, put a Rack Merger at the end of each row, and turn the belt at the corner.",
       ],
-      how: "To add a row, make both racks 32 m longer. If the rows need a second item, stack another rack on the first one.",
+      how: "To add a row, make both racks longer by the depth of its blueprint. If the rows need a second item, stack another rack on the first one.",
       p,
       l: [],
-      t: [...SM.map((_, i) => ["Iron Ore In", -40, 3, 34 + 32 * i]), ["To your storage, or to the next rows", X + 8, 7, -4]],
+      t: [...SM.map((_, i) => ["Iron Ore In", -sw - 8, 3, SZ[i] + 2]), ["To your storage, or to the next rows", X + 8, 7, -4]],
     };
   };
   Object.assign(GENERAL, {
@@ -304,7 +322,7 @@ const bridge = (v) =>
     bmerge: piece("merge", {
       use: "Lets you put items onto a belt, on either side.",
       facts: [["Goes in front of", "The end of a row"]],
-      how: "Bring lane 6 in from the side: straight onto rack 2, or with a lift onto any other. Different rows mix their items on the belt. That's fine on the way to storage, but a belt that feeds machines should only carry one item.",
+      how: "Bring the product in from the side with a lift. If it leaves on lane 6, it can also go straight onto rack 2. Different rows mix their items on the belt. That's fine on the way to storage, but a belt that feeds machines should only carry one item.",
       parts: ["2 mergers, one behind the other", "2 half foundations of 1 m"],
     }),
     bturn: piece("turn", {

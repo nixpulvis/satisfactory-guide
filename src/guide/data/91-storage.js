@@ -2,7 +2,7 @@ import { PAINTED, tiles } from "./7-hypertubes.js";
 import { TOP, TOPT, named, straightBelt } from "./9-trains.js";
 import { BELTS } from "satisfactory-blueprint-viewer/plan";
 import { HIGH } from "./1-blueprints.js";
-import { spillAt } from "./5-designs.js";
+import { SPILL, spillAt } from "./5-designs.js";
 
 // Storage blueprints. They use the same format as 7-hypertubes.js. This file is after 9-trains.js, because it uses parts from that file.
 // An industrial storage container is 5 m wide, 11 m long and 8 m high. Its openings are 1 m and 5 m above its floor. A Dimensional Depot Uploader is 5 m wide, 9 m long and 4.5 m high.
@@ -198,12 +198,12 @@ const STORE = {
       ["Items Out", 15.5, 2.5, 4],
     ],
   },
-  // It goes on the foundation at the end of a row, where lane 6 comes out. Its middle is 6 m from its front, the same as lane 6 on that foundation.
+  // It goes on the foundation at the end of a row, where the product comes out. Its middle is 6 m from its front, the same as lane 2 on that foundation.
   spill: {
     n: "Overflow Splitter",
     az: -2.4,
     el: 0.3,
-    dist: 34,
+    dist: 38,
     cx: 4,
     cy: 6.5,
     cz: 4,
@@ -211,47 +211,32 @@ const STORE = {
     use: "Goes at the end of a row. The next row is fed first, and the rest goes to storage.",
     facts: [
       ["The belts", TOPT],
-      ["Room under the storage belt", "5 m"],
+      ["Room under the storage belt", "11 m"],
       ["Power", "None"],
       ["Unlocks at", "Tier 4, and caterium research in the MAM"],
     ],
-    how: "Stamp it where lane 6 comes out. Set the Smart Splitter: Any straight on, and Overflow to the side. The overflow drops to the storage belt, which runs along the aisle. You add two things by hand: the lift down to the next row, through a Conveyor Lift Floor Hole, and the storage belt from one Overflow Splitter to the next.",
-    parts: [
-      "Smart Splitter",
-      "Merger",
-      "Conveyor lift, 6 m",
-      `3 conveyor belts, Mk.${BELTS.length} in the end`,
-      "1 foundation of 1 m",
-      "Half foundation of 1 m, level with the upper deck of the row",
-    ],
+    how: "Stamp it where the product comes out. Set the Smart Splitter: Any straight on, and Overflow to the side with the lift. The overflow goes up to the storage belt, which runs over the aisle. You add two things by hand: the belt to the next row, and the storage belt from one Overflow Splitter to the next.",
+    parts: ["Smart Splitter", "Merger", "Conveyor lift, 11 m", `Conveyor belt, Mk.${BELTS.length} in the end`, "1 foundation of 1 m"],
     p: [
       ...tiles(0, 0, 8, 8, 1),
-      ["b", 0, 11, 4, 8, 12, 8, "conc"],
-      ...(({ b, s, l }) => [
-        ...b.map(([d, ...q]) => ["belt", d, q.slice(0, -1), q.at(-1)]),
+      ...(({ s, l }) => [
         ...s.map(([d, x, z, kind]) => (kind === "smart" ? ["split4", x, HIGH[d], z, 1] : ["merge4", x, HIGH[d], z])),
-        ["b", 2, 14, 5, 4, 14.4, 7, "dark"],
+        ["b", 1, 3, 5, 3, 3.4, 7, "dark"],
         ...l.map(([x, z, a, b, v]) => ["lift", x, z, a, b, v]),
       ])(spillAt(0, 6, TOP, TOP)),
-      [
-        "belt",
-        2,
-        [
-          [3, 8],
-          [3, 4],
-        ],
-        TOP,
-      ],
+      ["belt", 0, [[4, 6], [8, 6]], TOP], // prettier-ignore
+      ["belt", 1, [[SPILL, 8], [SPILL, 5]], TOP], // prettier-ignore
+      ["belt", 1, [[SPILL, 1], [SPILL, 0]], TOP], // prettier-ignore
     ],
     l: [
-      ["Smart Splitter", "Any straight on, Overflow to the side", 3, 14.4, 6],
-      ["Merger", "onto the storage belt", 3, 8, 2],
+      ["Smart Splitter", "Any straight on, Overflow to the side", 2, 3.4, 6],
+      ["Merger", "onto the storage belt", SPILL, 14, 3],
     ],
     t: [
-      ["Lane 6 In", 0.3, 13.4, 6],
-      ["To the next row", 5, 13, 6.5],
-      ["Storage belt In", 3, 7, 7.8],
-      ["Storage belt Out", 3, 7, 0.2],
+      ["Product In", 0.3, 2.6, 6],
+      ["To the next row", 7.7, 2.6, 6],
+      ["Storage belt In", SPILL, 13, 7.8],
+      ["Storage belt Out", SPILL, 13, 0.2],
     ],
   },
   roof: {

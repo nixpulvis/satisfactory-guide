@@ -1,7 +1,7 @@
 import { machinePower } from "satisfactory-blueprint-viewer/plan";
 import { RC, isFluid, makes } from "./2-recipes.js";
 
-// Units are meters. x runs along the belts, z runs front to back.
+// Units are meters. x runs along the belts, z runs front to back. deep is the depth of a blueprint that is not a square.
 // Level 0 is the lower deck (y=1). Level 1 is the upper deck (y=12). Level 2 is a belt level between them (y=6). Level 7 (y=4) is only for a pipe that goes over a different pipe: two junctions need 2 m, and the pipe between them 1 m. Level 4 (y=5) is only for the upper openings of a train platform.
 // Fluids always go on the floor, because each meter up costs head lift. The openings of the machines are the real ones, from the public modding project.
 // The name of a blueprint is the machine that makes the product. If there is more than one version, put a word before it.
@@ -17,147 +17,93 @@ const spl = (d, x, z) => ({ k: "s", d, x, z, w: 4, l: 4, h: 2 }),
   mer = (d, x, z) => ({ k: "m", d, x, z, w: 4, l: 4, h: 2 }),
   pole = (d, x, z) => ({ k: "p", d, x, z, w: 1, l: 1, h: 7 });
 const row4 = [4, 12, 20, 28];
-const front4 = [[0, [0, 2], [2, 2]], [0, [6, 2], [10, 2]], [0, [14, 2], [18, 2]], [0, [22, 2], [26, 2]], [0, [30, 2], [32, 2]], ...row4.map((x) => [0, [x, 4], [x, 10]])];
-// The Constructor and the Assembler come in sizes. n is the number of machines, and each machine has a strip of the same width.
-// The product goes up in the last strip. Thus a smaller size is a larger one without its first strips, and the lanes stay at the same places.
-const upto = (n, k, f) => Array.from({ length: n }, (_, i) => f(k * i, i)),
-  all = (k, n) => "out " + upto(n, 1, (i) => k + (i + 1)).join("+");
+// A lane from one side of a blueprint to the other, through a splitter or a merger at each x.
+const lane = (d, z, xs, W) => {
+  const ends = [0, ...xs.flatMap((x) => [x - 2, x + 2]), W];
+  return [...xs, W].map((_, i) => [d, [ends[2 * i], z], [ends[2 * i + 1], z]]).filter(([, [x0], [x1]]) => x1 > x0);
+};
+const upto = (n, k, f) => Array.from({ length: n }, (_, i) => f(k * i, i));
+// The smallest layouts have one floor. The splitters and the mergers are as near to the machines as players put them in the game, and the product
+// leaves on the floor at the back (lane 2). A second input comes in 5 m above the first one (lane 3), with a lift right on each machine.
+// xs are the places of the machines. Each of the parts in b and l has what it carries, which goes to CARRY below.
+const compact = ({ of, note, k, box, xs, W, deep, z, ends: [front, back], two, out = 0, poles }) => {
+  const ids = xs.map((_, i) => k + (i + 1)),
+    one = two ? -2 : 0,
+    far = deep - 2,
+    lanes = [
+      ...lane(0, 2, xs.map((x) => x + one), W).map((q) => [q, "L1"]), // prettier-ignore
+      ...(two ? lane(2, 2, xs.map((x) => x + 2), W).map((q) => [q, "L3"]) : []), // prettier-ignore
+      ...lane(0, far, xs.map((x) => x + out), W).map((q) => [q, "O"]), // prettier-ignore
+    ],
+    parts = xs.flatMap((x, i) => [
+      [[0, [x + one, 3], [x + one, z - front]], `in ${ids[i]}${two ? " 0" : ""}`],
+      [[0, [x + out, z + back], [x + out, far - 1]], "out " + ids[i]],
+    ]);
+  return {
+    name: of,
+    note,
+    w: W,
+    deep,
+    lanes: { belt: [1, 3], made: 2 },
+    m: [
+      ...xs.map((x, i) => ({ id: ids[i], k, d: 0, x, z, ...box })),
+      ...xs.map((x) => spl(0, x + one, 2)),
+      ...(two ? xs.map((x) => spl(2, x + 2, 2)) : []),
+      ...xs.map((x) => mer(0, x + out, far)),
+      ...poles.map((p) => pole(0, ...p)),
+    ],
+    b: [...lanes, ...parts].map(([q]) => q),
+    l: two ? xs.map((x) => [x + 2, 5, 2, 0]) : [],
+    carry: { b: [...lanes, ...parts].map(([, flow]) => flow), l: two ? ids.map((id) => `in ${id} 1`) : [] },
+  };
+};
+// The Constructor and the Assembler come in sizes. n is the number of machines.
 const conRow = (n) => ({
-  name: "Constructor x" + n,
+  ...compact({
+    of: "Constructor x" + n,
+    note: n > 1 ? n + " constructors side by side, between the lane that feeds them and the lane that takes the product." : "One constructor on a strip 8 m wide.",
+    ...{ k: "c", box: { w: 8, l: 10, h: 8.5 }, xs: row4.slice(0, n), W: 8 * n, deep: 16, z: 8, ends: [3, 3] },
+    // In front of the lane, in the gap between two splitters.
+    poles: n > 1 ? upto(Math.ceil(n / 2), 16, (x) => [Math.min(x + 8, 8 * n - 0.5), 0.5]) : [[0.5, 0.5]],
+  }),
   of: "Constructor",
-  w: 8 * n,
-  deck: [24, 32],
-  note: n > 1 ? n + " constructors side by side. The splitters sit right on the ingot lane." : "One constructor on a strip 8 m wide.",
-  m: [
-    ...upto(n, 8, (x, i) => con("c" + (i + 1), 0, x + 4, 15)),
-    ...upto(n, 8, (x) => spl(0, x + 4, 2)),
-    ...upto(n, 8, (x) => mer(0, x + 4, 24)),
-    mer(1, 8 * n - 4, 30),
-    ...upto(Math.ceil(n / 2), 16, (x) => pole(0, 8 * n - 7.4 - x, 7)),
-  ],
-  b: [
-    [0, [0, 2], [2, 2]],
-    ...upto(n, 8, (x) => [0, [x + 6, 2], [x + 8 + (x + 8 < 8 * n ? 2 : 0), 2]]),
-    ...upto(n, 8, (x) => [0, [x + 4, 4], [x + 4, 10]]),
-    ...upto(n, 8, (x) => [0, [x + 4, 20], [x + 4, 22]]),
-    ...upto(n - 1, 8, (x) => [0, [x + 6, 24], [x + 10, 24]]),
-    [1, [0, 30], [8 * n - 6, 30]],
-    [1, [8 * n - 2, 30], [8 * n, 30]],
-  ],
-  l: [[8 * n - 4, 27]],
-});
-const conCarry = (n) => ({
-  b: [...upto(n + 1, 1, () => "L1"), ...upto(n, 1, (i) => "in c" + (i + 1)), ...upto(n, 1, (i) => "out c" + (i + 1)), ...upto(n - 1, 1, (i) => all("c", i + 1)), "O", "O"],
-  l: [all("c", n)],
 });
 const asmRow = (n) => ({
-  name: "Assembler x" + n,
+  ...compact({
+    of: "Assembler x" + n,
+    note: (n > 1 ? "Two assemblers" : "One assembler") + " with a lane for each part. The second lane is 5 m above the first one, with a lift right on each machine.",
+    ...{ k: "a", box: { w: 9, l: 16, h: 11 }, xs: n > 1 ? [6, 18] : [8], W: 8 * n + 8, deep: 24, z: 12, ends: [6, 5], two: true },
+    poles: [n > 1 ? [12, 12] : [1.5, 12]],
+  }),
   of: "Assembler",
-  w: 16 * n,
-  deck: [24, 32],
-  note: (n > 1 ? "Two assemblers" : "One assembler") + " with a lane for each part. The upper deck is only one foundation deep, because an assembler is too tall to fit under it.",
-  m: upto(n, 16, (x, i) => [asm("a" + (i + 1), 0, x + 7.5, 16), spl(0, x + 5.5, 2), spl(0, x + 13.5, 30), mer(1, x + 7.5, 30), pole(0, x + 1.5, 16)]).flat(),
-  b: [
-    [0, [0, 2], [3.5, 2]],
-    ...upto(n, 16, (x) => [0, [x + 7.5, 2], [x + 16 + (x + 16 < 16 * n ? 3.5 : 0), 2]]),
-    [0, [0, 30], [11.5, 30]],
-    ...upto(n, 16, (x) => [0, [x + 15.5, 30], [x + 16 + (x + 16 < 16 * n ? 11.5 : 0), 30]]),
-    [1, [0, 30], [5.5, 30]],
-    ...upto(n, 16, (x) => [1, [x + 9.5, 30], [x + 16 + (x + 16 < 16 * n ? 5.5 : 0), 30]]),
-    ...upto(n, 16, (x) => [
-      [0, [x + 5.5, 4], [x + 5.5, 8]],
-      [0, [x + 13.5, 28], [x + 13.5, 5], [x + 9.5, 5], [x + 9.5, 8]],
-      [1, [x + 7.5, 26], [x + 7.5, 28]],
-    ]).flat(),
-  ],
-  l: upto(n, 16, (x) => [x + 7.5, 25]),
-});
-const asmCarry = (n) => ({
-  b: [...["L1", "L2", "O"].flatMap((k) => upto(n + 1, 1, () => k)), ...upto(n, 1, (i) => ["in a" + (i + 1) + " 0", "in a" + (i + 1) + " 1", "out a" + (i + 1)]).flat()],
-  l: upto(n, 1, (i) => "out a" + (i + 1)),
 });
 const BLUEPRINTS = {
-  smelt: {
-    name: "Smelter",
-    deck: [24, 32],
-    note: "Four smelters side by side. It has the same layout as the Constructor x4.",
-    m: [
-      ...row4.map((x, i) => ({ id: "e" + (i + 1), k: "e", d: 0, x, z: 15, w: 5, l: 10, h: 8.5 })),
-      ...row4.map((x) => spl(0, x, 2)),
-      ...row4.map((x) => mer(0, x, 24)),
-      mer(1, 28, 30),
-      pole(0, 8, 7),
-      pole(0, 24, 7),
+  smelt: compact({
+    of: "Smelter",
+    note: "Four smelters side by side, between the lane that feeds them and the lane that takes the ingots.",
+    ...{ k: "e", box: { w: 5, l: 10, h: 8.5 }, xs: [3, 9, 15, 21], W: 24, deep: 16, z: 8, ends: [3, 2] },
+    poles: [
+      [6, 0.5],
+      [18, 0.5],
     ],
-    b: [
-      ...front4,
-      ...row4.map((x) => [0, [x, 20], [x, 22]]),
-      [0, [6, 24], [10, 24]],
-      [0, [14, 24], [18, 24]],
-      [0, [22, 24], [26, 24]],
-      [1, [0, 30], [26, 30]],
-      [1, [30, 30], [32, 30]],
+  }),
+  found: compact({
+    of: "Foundry",
+    note: "Three foundries with a lane for each input. The second lane is 5 m above the first one, with a lift right on each machine.",
+    ...{ k: "f", box: { w: 10, l: 10, h: 9 }, xs: [6, 16, 26], W: 32, deep: 24, z: 11, ends: [3, 2], two: true, out: -2 },
+    poles: [
+      [11, 18.5],
+      [21, 18.5],
     ],
-    l: [[28, 27]],
-  },
-  found: {
-    name: "Foundry",
-    deck: [0, 32],
-    note: "Three foundries. The second input goes over the top of them on the upper deck and comes down at the front.",
-    m: [
-      ...[5, 15, 25].map((x, i) => ({ id: "f" + (i + 1), k: "f", d: 0, x, z: 19, w: 10, l: 10, h: 9 })),
-      spl(0, 3, 2),
-      spl(0, 13, 2),
-      spl(0, 23, 2),
-      spl(0, 17, 30),
-      spl(1, 17, 8),
-      mer(1, 3, 30),
-      mer(1, 13, 30),
-      mer(1, 23, 30),
-      pole(0, 31, 12),
-      pole(0, 31, 20),
-    ],
-    b: [
-      [0, [0, 2], [1, 2]],
-      [0, [5, 2], [11, 2]],
-      [0, [15, 2], [21, 2]],
-      [0, [25, 2], [32, 2]],
-      [0, [3, 4], [3, 14]],
-      [0, [13, 4], [13, 14]],
-      [0, [23, 4], [23, 14]],
-      [0, [0, 30], [15, 30]],
-      [0, [19, 30], [32, 30]],
-      [1, [17, 26], [17, 10]],
-      [1, [15, 8], [7, 8], [7, 10]],
-      [1, [19, 8], [27, 8], [27, 10]],
-      [0, [7, 12], [7, 14]],
-      [0, [27, 12], [27, 14]],
-      [0, [17, 6], [17, 14]],
-      [1, [3, 26], [3, 28]],
-      [1, [13, 26], [13, 28]],
-      [1, [23, 26], [23, 28]],
-      [1, [0, 30], [1, 30]],
-      [1, [5, 30], [11, 30]],
-      [1, [15, 30], [21, 30]],
-      [1, [25, 30], [32, 30]],
-    ],
-    l: [
-      [17, 27],
-      [7, 11, 1, 0],
-      [27, 11, 1, 0],
-      [17, 5, 1, 0],
-      [3, 25],
-      [13, 25],
-      [23, 25],
-    ],
-  },
+  }),
   one: conRow(4),
   one1: conRow(1),
   one2: conRow(2),
   one3: conRow(3),
   two: {
     name: "Screw and Cable Constructor",
-    deck: [0, 32],
+    lanes: { made: 2 },
+    deck: [8, 32],
     note: "Each pair of lower machines feeds one machine above it.",
     m: [
       ...row4.map((x, i) => con("c" + (i + 1), 0, x, 15)),
@@ -167,30 +113,33 @@ const BLUEPRINTS = {
       mer(0, 8, 24),
       mer(0, 24, 24),
       mer(1, 16, 11),
-      mer(1, 16, 30),
+      mer(0, 16, 30),
       pole(0, 8, 7),
       pole(0, 24, 7),
       pole(1, 13.4, 20),
     ],
     b: [
-      ...front4,
+      ...lane(0, 2, row4, 32),
+      ...row4.map((x) => [0, [x, 4], [x, 10]]),
       [0, [4, 20], [4, 24], [6, 24]],
       [0, [12, 20], [12, 24], [10, 24]],
       [0, [20, 20], [20, 24], [22, 24]],
       [0, [28, 20], [28, 24], [26, 24]],
       [1, [8, 16], [8, 11], [14, 11]],
       [1, [24, 16], [24, 11], [18, 11]],
-      [1, [16, 13], [16, 28]],
-      [1, [0, 30], [14, 30]],
-      [1, [18, 30], [32, 30]],
+      [1, [16, 13], [16, 26]],
+      [0, [0, 30], [14, 30]],
+      [0, [18, 30], [32, 30]],
     ],
     l: [
       [8, 27],
       [24, 27],
+      [16, 27, 1, 0],
     ],
   },
   screw: {
     name: "Plate and Rotor Assembler",
+    lanes: { made: 2 },
     deck: [0, 32],
     note: "Two screw constructors upstairs share one rod constructor, next to the assembler.",
     m: [
@@ -205,7 +154,7 @@ const BLUEPRINTS = {
       mer(0, 6.5, 24),
       spl(1, 23, 8),
       mer(1, 17, 26),
-      mer(1, 3, 30),
+      mer(0, 3, 30),
       pole(0, 1.2, 15),
       pole(0, 29, 15),
       pole(1, 14.5, 5.5),
@@ -226,29 +175,31 @@ const BLUEPRINTS = {
       [1, [17, 23], [17, 24]],
       [1, [28, 23], [28, 26], [19, 26]],
       [1, [15, 26], [10.5, 26], [10.5, 24]],
-      [1, [8.5, 8], [8.5, 4.5], [3, 4.5], [3, 28]],
-      [1, [0, 30], [1, 30]],
-      [1, [5, 30], [32, 30]],
+      [1, [8.5, 8], [8.5, 4.5], [3, 4.5], [3, 26]],
+      [0, [0, 30], [1, 30]],
+      [0, [5, 30], [32, 30]],
     ],
     l: [
       [6.5, 27],
       [23, 21],
+      [3, 27, 1, 0],
     ],
   },
   frame: {
     name: "Modular Frame Assembler",
+    lanes: { made: 2 },
     deck: [0, 32],
     note: "The whole chain from ingots, on two decks. This is the only blueprint that makes just one thing.",
     m: [
-      con("c1", 0, 6, 15),
+      con("c1", 0, 5.5, 15),
       con("c2", 0, 16, 15),
       con("c3", 0, 26, 15),
-      { ...con("c4", 0, 19, 27), w: 10, l: 8 },
-      asm("a1", 1, 8, 12),
-      asm("a2", 1, 23.5, 16),
+      { ...con("c4", 1, 16.5, 28), w: 10, l: 8 },
+      asm("a1", 1, 7.5, 12),
+      asm("a2", 1, 23, 16),
       spl(0, 16, 2),
       spl(0, 16, 7),
-      mer(1, 23.5, 30),
+      mer(0, 23, 30),
       pole(0, 11, 15),
       pole(0, 21, 15),
       pole(1, 29.8, 16),
@@ -258,21 +209,22 @@ const BLUEPRINTS = {
       [0, [18, 2], [32, 2]],
       [0, [16, 4], [16, 5]],
       [0, [16, 9], [16, 10]],
-      [0, [14, 7], [6, 7], [6, 10]],
+      [0, [14, 7], [5.5, 7], [5.5, 10]],
       [0, [18, 7], [26, 7], [26, 10]],
-      [0, [26, 20], [26, 27], [24, 27]],
-      [0, [14, 27], [11, 27]],
-      [1, [10, 26], [10, 20]],
-      [1, [16, 20], [16, 4], [21.5, 4], [21.5, 8]],
-      [1, [8, 4], [8, 1.2], [25.5, 1.2], [25.5, 8]],
-      [1, [23.5, 24], [23.5, 28]],
-      [1, [0, 30], [21.5, 30]],
-      [1, [25.5, 30], [32, 30]],
+      [0, [26, 20], [26, 27]],
+      [1, [25, 28], [21.5, 28]],
+      [1, [11.5, 28], [9.5, 28], [9.5, 20]],
+      [1, [16, 20], [16, 4], [21, 4], [21, 8]],
+      [1, [7.5, 4], [7.5, 1.2], [25, 1.2], [25, 8]],
+      [0, [23, 26], [23, 28]],
+      [0, [0, 30], [21, 30]],
+      [0, [25, 30], [32, 30]],
     ],
     l: [
-      [6, 21],
+      [5.5, 21],
       [16, 21],
-      [10, 27],
+      [26, 28],
+      [23, 25, 1, 0],
     ],
   },
   parts: asmRow(2),
@@ -405,6 +357,7 @@ const BLUEPRINTS = {
   rotor2: {
     name: "Rotor Assembler",
     size: 40,
+    lanes: { made: 2 },
     deck: [0, 40],
     note: "Three rod constructors below feed three screw constructors and an assembler above.",
     m: [
@@ -425,7 +378,7 @@ const BLUEPRINTS = {
       spl(1, 18, 30),
       mer(1, 27, 6),
       mer(1, 18, 6),
-      mer(1, 6.5, 38),
+      mer(0, 6.5, 38),
       pole(0, 15, 15),
       pole(0, 25, 15),
       pole(1, 22.5, 11),
@@ -456,66 +409,39 @@ const BLUEPRINTS = {
       [1, [25, 6], [20, 6]],
       [1, [18, 16], [18, 8]],
       [1, [16, 6], [4.5, 6], [4.5, 12]],
-      [1, [6.5, 28], [6.5, 36]],
-      [1, [0, 38], [4.5, 38]],
-      [1, [8.5, 38], [40, 38]],
+      [1, [6.5, 28], [6.5, 34]],
+      [0, [0, 38], [4.5, 38]],
+      [0, [8.5, 38], [40, 38]],
     ],
-    l: [[36, 35]],
+    l: [
+      [36, 35],
+      [6.5, 35, 1, 0],
+    ],
   },
 };
 // The sizes of a blueprint, from one machine to the full number. An item in ITEMS always has the full size.
 const SIZES = { one: ["one1", "one2", "one3", "one"], parts: ["parts1", "parts"] },
-  wide = (c) => BLUEPRINTS[c].w || BLUEPRINTS[c].size || 32;
+  wide = (c) => BLUEPRINTS[c].w || BLUEPRINTS[c].size || 32,
+  // From the front to the back. size is the side of the designer, and a compact layout does not fill it.
+  deepOf = (c) => BLUEPRINTS[c].deep || BLUEPRINTS[c].size || 32;
 // What each belt and lift carries, in the same order as b and l above. L1 to L4 are the input lanes and O is the output lane.
 // 'in c1+c2' is what those machines take in. 'in a1 1' is only the second ingredient. 'out c1+c2' is what those machines make.
 const CARRY = {
-  one: conCarry(4),
-  one1: conCarry(1),
-  one2: conCarry(2),
-  one3: conCarry(3),
+  // The compact layouts have it with their parts.
+  ...Object.fromEntries(Object.entries(BLUEPRINTS).flatMap(([id, { carry }]) => (carry ? [[id, carry]] : []))),
   two: {
     b: ["L1", "L1", "L1", "L1", "L1", "in c1", "in c2", "in c3", "in c4", "out c1", "out c2", "out c3", "out c4", "out u1", "out u2", "out u1+u2", "O", "O"],
-    l: ["in u1", "in u2"],
+    l: ["in u1", "in u2", "out u1+u2"],
   },
   screw: {
     b: ["L1", "L1", "in c1+c2+c3", "in c2", "in c1", "in c3", "out c1", "out c2", "out c1+c2", "out c3", "in u1", "in u2", "out u1", "out u2", "out u1+u2", "out a1", "O", "O"],
-    l: ["out c1+c2", "out c3"],
+    l: ["out c1+c2", "out c3", "out a1"],
   },
-  frame: { b: ["L1", "L1", "in c1+c2+c3", "in c2", "in c1", "in c3", "out c3", "out c4", "out c4", "out c2", "out a1", "out a2", "O", "O"], l: ["out c1", "out c2", "out c4"] },
-  parts: asmCarry(2),
-  parts1: asmCarry(1),
+  frame: {
+    b: ["L1", "L1", "in c1+c2+c3", "in c2", "in c1", "in c3", "out c3", "out c3", "out c4", "out c2", "out a1", "out a2", "O", "O"],
+    l: ["out c1", "out c2", "out c3", "out a2"],
+  },
   oil: { b: ["pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "out r1", "out r2", "out r3", "O", "O", "O", "O"], l: ["out r1", "out r2", "out r3"] },
-  smelt: {
-    b: ["L1", "L1", "L1", "L1", "L1", "in e1", "in e2", "in e3", "in e4", "out e1", "out e2", "out e3", "out e4", "out e1", "out e1+e2", "out e1+e2+e3", "O", "O"],
-    l: ["out e1+e2+e3+e4"],
-  },
-  found: {
-    b: [
-      "L1",
-      "L1",
-      "L1",
-      "L1",
-      "in f1 0",
-      "in f2 0",
-      "in f3 0",
-      "L2",
-      "L2",
-      "in f1+f2+f3 1",
-      "in f1 1",
-      "in f3 1",
-      "in f1 1",
-      "in f3 1",
-      "in f2 1",
-      "out f1",
-      "out f2",
-      "out f3",
-      "O",
-      "O",
-      "O",
-      "O",
-    ],
-    l: ["in f1+f2+f3 1", "in f1 1", "in f3 1", "in f2 1", "out f1", "out f2", "out f3"],
-  },
   mixed: {
     b: ["L3", "in r1+r2 0", "in r2 0", "pipe", "pipe", "pipe", "out r1", "out r2", "out r2", "pipe", "pipe", "pipe", "O", "O", "O"],
     l: ["in r1 0", "in r2 0", "out r1", "out r2", "out r2"],
@@ -558,7 +484,7 @@ const CARRY = {
       "O",
       "O",
     ],
-    l: ["out c1+c2+c3"],
+    l: ["out c1+c2+c3", "out a1"],
   },
 };
 function carried(spec, it, lanes) {
@@ -583,7 +509,7 @@ function carried(spec, it, lanes) {
 for (const [id, c] of Object.entries(BLUEPRINTS)) {
   const K = CARRY[id],
     W = wide(id),
-    Q = c.size || 32,
+    Q = deepOf(id),
     ways = { belt: [1, 2, 3, 4], pipe: [1], out: 2, ...c.lanes },
     b = [],
     k = [],
@@ -621,4 +547,4 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
   K.b = k;
 }
 
-export { MACHINE, MW, HIGH, BLUEPRINTS, SIZES, wide, CARRY, carried };
+export { MACHINE, MW, HIGH, BLUEPRINTS, SIZES, wide, deepOf, CARRY, carried };

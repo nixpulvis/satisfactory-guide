@@ -107,7 +107,7 @@ for (const it of ITEMS) {
       if (free) say("LEADS NOWHERE", it.id, it.c, d, x, z);
     }
   });
-  const S = X.BLUEPRINTS[it.c].size || 32,
+  const S = X.deepOf(it.c),
     at = { 1: [0, 1.5], 2: [0, S - 2], 3: [2, 2], 4: [2, S - 2], 6: [1, S - 2], 7: [0, S - 6] };
   for (const [n, [d, z]] of Object.entries(at)) {
     const has =
@@ -155,7 +155,7 @@ for (const it of ITEMS) {
   if (!(n >= 1) || lanes.some((q) => q.v * all > limit(q) + 1e-6) || lane.v * (all + 1) <= limit(lane)) say("LONGEST ROW", it.id, n, all);
   const row = X.rowOf(it, n);
   lanes.forEach((q) => {
-    const k = q.n === 6 ? "O" : "L" + q.n,
+    const k = q.key,
       way = q.way === "In";
     row.forEach((c, i) => {
       // What a copy takes or adds is the difference between its lane and the belt that goes on.
@@ -170,6 +170,15 @@ for (const it of ITEMS) {
 const hit = (a, b) => {
   const o = (p, q) => Math.min(a[q], b[q]) - Math.max(a[p], b[p]) > 1e-6;
   return o(1, 2) && o(3, 4) && o(5, 6);
+};
+// In a compact layout, the belts go from connector to connector, inside the boxes of the machines and the splitters. A splitter, a merger or a lift is
+// up to 2 m inside the box of its machine, at the opening. Players build it like this: in 30 blueprints from the game, the middle of a splitter is 6 m
+// from the middle of a constructor or a smelter, and 10 m from that of an assembler.
+const tucked = (a, b) => {
+  const kind = (q) => (/^(belt|lift)/.test(q[0]) ? "way" : /^[sm]\d/.test(q[0]) ? "joint" : /^[a-z]\d+$/.test(q[0]) ? "machine" : ""),
+    pair = [kind(a), kind(b)].sort().join(),
+    deep = { "joint,machine": 2, "machine,way": 3, "joint,way": 1 }[pair] ?? 0;
+  return Math.min(a[6], b[6]) - Math.max(a[5], b[5]) <= deep + 1e-6;
 };
 function boxes(c) {
   const B = [];
@@ -204,17 +213,17 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
   X.CARRY[id].b = [...X.CARRY[id].b, ...X.CARRY[id].j.map((k, i) => (c.j[i].part.at(-1) === "pipe" ? "pipe" : k))];
 }
 for (const [id, c] of Object.entries(BLUEPRINTS)) {
-  const S = c.size || 32,
+  const S = X.deepOf(id),
     WD = X.wide(id),
     B = boxes(c),
-    [z0, z1] = c.deck,
+    [z0, z1] = c.deck ?? [S, S],
     slab = ["slab", 11, 12, 0, WD, z0, z1];
   B.forEach((a, i) => {
-    if (a[3] < -1e-6 || a[4] > WD + 1e-6 || a[5] < -1e-6 || a[6] > S + 1e-6 || a[2] > S) say("OUT", id, a);
+    if (a[3] < -1e-6 || a[4] > WD + 1e-6 || a[5] < -1e-6 || a[6] > S + 1e-6 || a[2] > (c.size || 32)) say("OUT", id, a);
     // A straight belt can go through the air from the top of a lift to the deck.
     const air = a[0].startsWith("belt") && c.l.some(([x, z]) => x === (a[3] + a[4]) / 2 && z + 1 === a[5]) && a[6] > z0;
     if (a[1] === 12 && a[5] < z0 - 1e-6 && a[0] !== "pipe" && !air) say("NOFLOOR", id, a);
-    for (const b of [...B.slice(i + 1), slab]) if (a[0] !== b[0] && !(b[0] === "slab" && a[0].startsWith("lift")) && hit(a, b)) say("HIT", id, a, b);
+    for (const b of [...B.slice(i + 1), slab]) if (a[0] !== b[0] && !(b[0] === "slab" && a[0].startsWith("lift")) && hit(a, b) && !(c.carry && tucked(a, b))) say("HIT", id, a, b);
   });
   // A Mk.1 power pole has 4 connections. Each machine uses one, each link between two poles uses two, and the blueprint needs one in and one out.
   const poles = c.m.filter((m) => m.k === "p").length,
@@ -251,7 +260,7 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
       z = b[1][1];
     if (pipe !== (q.b[i] === "pipe")) say("PIPE", id, i);
     if (/^(L\d|O)$/.test(q.b[i])) {
-      const w = { L1: [0, 2], L2: [0, S - 2], L3: [2, 2], L4: [2, S - 2], O: [1, S - 2] }[q.b[i]];
+      const w = { L1: [0, 2], L2: [0, S - 2], L3: [2, 2], L4: [2, S - 2], O: c.lanes?.made === 2 ? [0, S - 2] : [1, S - 2] }[q.b[i]];
       if (b[0] !== w[0] || z !== w[1]) say("WRONG LANE", id, i, q.b[i]);
     } else if (!pipe && (b[1][0] === 0 || b.at(-1)[0] === WD)) say("LANE", id, i, q.b[i]);
   });
@@ -274,7 +283,8 @@ const TURN = [
 ];
 for (const [id, c] of Object.entries(BLUEPRINTS))
   for (const m of c.m) {
-    if (!PORT[m.k]) continue;
+    // The files have the real connectors, and a compact layout has no other ends (GAME_PROBLEMS).
+    if (!PORT[m.k] || c.carry) continue;
     const T = [],
       x0 = m.x - m.w / 2,
       x1 = m.x + m.w / 2,
@@ -326,7 +336,7 @@ for (const it of ITEMS) {
     n = L.map((q) => q.n);
   for (const q of L)
     if (X.isFluid(q.item)) {
-      const S = c.size || 32,
+      const S = X.deepOf(it.c),
         z = { 1: 2, 2: S - 2, 7: S - 6 }[q.n];
       if (!c.b.some((b) => b.at(-1) === "pipe" && b[0] === 0 && (q.way === "In" ? b[1][0] === 0 : b[2][0] === S) && Math.abs(b[1][1] - z) <= 1))
         say("NO PIPE ON LANE", it.id, q.n, q.item);
@@ -353,7 +363,7 @@ for (const [id, steps] of Object.keys(DESIGNS).flatMap((k) => (X.PLAN[k].even ? 
         c = BLUEPRINTS[sub.c];
       cap[i] = (cap[i] || 0) + flow(sub).out;
       for (const k of Object.keys(sub.s)) mw += MW[c.m.find((m) => m.id === k).k];
-      W.push([x, x + X.wide(sub.c), z, z + 32]);
+      W.push([x, x + X.wide(sub.c), z, z + X.deepOf(sub.c)]);
       boxes(c).forEach((b) => B.push([i + n + ":" + b[0], b[1], b[2], b[3] + x, b[4] + x, b[5] + z, b[6] + z]));
     });
     W.forEach((a, i) =>
@@ -369,30 +379,6 @@ for (const [id, steps] of Object.keys(DESIGNS).flatMap((k) => (X.PLAN[k].even ? 
         b: s.more.b,
         l: s.more.l.map((l) => (l[4] === "pipe" ? l : l.slice(0, 4))),
       }).forEach((b) => x.push(["m " + b[0], ...b.slice(1)]));
-    s.links.forEach((l, i) => {
-      const same = l.to === l.z;
-      boxes({
-        m: [],
-        l: [[l.x + 3, l.z, 1, 0]],
-        b: [
-          [1, [l.x, l.z], [l.x + 2, l.z]],
-          [
-            0,
-            ...(same
-              ? [
-                  [l.x + 4, l.z],
-                  [l.x + 8, l.z],
-                ]
-              : [
-                  [l.x + 4, l.z],
-                  [l.x + 6, l.z],
-                  [l.x + 6, l.to],
-                  [l.x + 8, l.to],
-                ]),
-          ],
-        ],
-      }).forEach((b) => x.push(["k" + i + " " + b[0], ...b.slice(1)]));
-    });
     // A pipe by hand can use the room for the pipe between two copies, on the same line.
     const onLine = (a, b) => a[0] === "m pipe" && /:pipe$/.test(b[0]) && [1, 2, 5, 6].every((k) => a[k] === b[k]);
     x.forEach((a, i) =>
@@ -407,7 +393,7 @@ for (const [id, steps] of Object.keys(DESIGNS).flatMap((k) => (X.PLAN[k].even ? 
         const sub = X.stamped(u),
           [mx, , mz] = m4.middleOf(sub),
           [dx, dz] = [px - u[0], pz - u[1]];
-        if (dx < 0 || dx > X.wide(sub.c) || dz < 0 || dz > 32) continue;
+        if (dx < 0 || dx > X.wide(sub.c) || dz < 0 || dz > X.deepOf(sub.c)) continue;
         const ends = Object.values(fileOf(sub).lanes).flatMap((l) => (l.port.pipe ? [l.at, l.next] : []));
         if (!ends.some((e) => e && Math.hypot(e[0] + mx - dx, e[2] + mz - dz) < 0.1)) say("A PIPE ENDS AT NOTHING", id, s.n, u[2], px, pz);
       }
@@ -626,7 +612,7 @@ if (
           c = BLUEPRINTS[it.c],
           n = X.blueprintName(X.sized(it, a[5]));
         W.U[n] = (W.U[n] || 0) + 1;
-        add("factory", a[1], a[1] + X.wide(X.sized(it, a[5]).c), 0, Math.max(...c.m.map((m) => X.HIGH[m.d] + m.h)), a[2], a[2] + 32);
+        add("factory", a[1], a[1] + X.wide(X.sized(it, a[5]).c), 0, Math.max(...c.m.map((m) => X.HIGH[m.d] + m.h)), a[2], a[2] + X.deepOf(it.c));
       } else if (t === "plat") {
         const [x, y, z, d] = a;
         add("plat", x - 8, x + 8, y, y + 20, z - 17, z + 17);
@@ -976,7 +962,7 @@ if (
 // The factory for Phase 2 and the Rack Line: each belt must join something at both ends, each lane that a blueprint uses must have a belt, and no belt is faster than Mk.3. The only open ends are the ores, the ingots of a single building, and the storage belt.
 const LINES = { ...X.PHASE2, rackline: X.GENERAL.rackline },
   // The Full Row has one open end for each of the lanes 1 and 3, and one for the product. A splitter has no belt at its end.
-  ROWS = Object.fromEntries([1, 2, 3, 4].map((n) => ["fullrow " + n, Math.ceil(n / 2) + 1]));
+  ROWS = Object.fromEntries([1, 2, 3, 4].map((n) => ["fullrow " + n, Math.min(n, 2) + 1]));
 for (const k in ROWS) LINES[k] = { ...X.GENERAL.fullrow.make(k.at(-1)), make: 0 };
 for (const k in LINES)
   for (const show of k === "phase2" ? ["Machines", "Roofs"] : ["Machines"]) {
@@ -1014,7 +1000,8 @@ for (const k in LINES)
             const it = X.sized(X.itemOf(a[0]), a[5]),
               w = X.wide(it.c);
             for (const q of X.lanesOf(it)) {
-              const [y, z] = { 1: [1, 2], 2: [1, 30], 3: [6, 2], 4: [6, 30], 6: [12, 30] }[q.n];
+              const back = X.deepOf(it.c) - 2,
+                [y, z] = { 1: [1, 2], 2: [1, back], 3: [6, 2], 4: [6, back], 6: [12, back] }[q.n];
               const p = [0, w].map((x) => at(a[1] + x, y, a[2] + z));
               ports.push(...p);
               // The start of an input and the end of an output.
@@ -1062,7 +1049,7 @@ for (const all of [X.RAIL, X.STORE, X.GENERAL, X.STOPS])
 // In each recipe, a pipe starts and ends at the side of the blueprint, at a machine or exactly on a different pipe. If not, the model has no junction there.
 for (const it of X.ITEMS) {
   const { b, l, m } = X.partsOf(it),
-    S = BLUEPRINTS[it.c].size || 32,
+    S = X.deepOf(it.c),
     W = X.wide(it.c),
     pipes = [
       ...b.filter(([q]) => q.at(-1) === "pipe").map(([[d, ...p]]) => p.slice(0, -1).map(([x, z]) => [x, HIGH[d], z])),

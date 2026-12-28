@@ -1,22 +1,23 @@
 import { BELTS, PIPES, Stack } from "satisfactory-blueprint-viewer/plan";
-import { BLUEPRINTS, CARRY, HIGH, carried, wide } from "./1-blueprints.js";
+import { BLUEPRINTS, CARRY, HIGH, carried, deepOf, wide } from "./1-blueprints.js";
 import { product } from "./35-alternates.js";
 import { RC, isFluid, makes } from "./2-recipes.js";
 
-// Lanes of a blueprint: which item is on which lane, how much, and which way. The product goes on lane 6, unless it is a fluid.
+// Lanes of a blueprint: which item is on which lane, how much, and which way. The product goes on lane 2, and on lane 6 if something else needs lane 2. key is the name of a lane in CARRY: O is a product on a belt.
 function lanesOf(it) {
-  const L = { belt: [1, 2, 3, 4], pipe: [1], out: 2, ...BLUEPRINTS[it.c].lanes },
+  const L = { belt: [1, 2, 3, 4], pipe: [1], out: 2, made: 6, ...BLUEPRINTS[it.c].lanes },
     n = { belt: 0, pipe: 0 },
     list = [];
   for (const [item, v] of Object.entries(flow(it).i)) {
     const k = isFluid(item) ? "pipe" : "belt";
-    list.push({ n: L[k][n[k]++], item, v, way: "In" });
+    const lane = L[k][n[k]++];
+    list.push({ n: lane, key: "L" + lane, item, v, way: "In" });
   }
   for (const [item, v] of [[product(it), flow(it).out], ...(it.by ? [[it.by[0], (it.by[1] * flow(it).out) / it.o]] : [])])
-    list.push({ n: isFluid(item) ? L.out : 6, item, v, way: "Out" });
+    list.push({ n: isFluid(item) ? L.out : L.made, key: isFluid(item) ? "L" + L.out : "O", item, v, way: "Out" });
   return list.sort((a, b) => a.n - b.n);
 }
-const laneMap = (l) => Object.fromEntries(l.map((q) => [q.n === 6 ? "O" : "L" + q.n, q.v]));
+const laneMap = (l) => Object.fromEntries(l.map((q) => [q.key, q.v]));
 // Net flow: what a blueprint takes in and what it sends out.
 function flow(it) {
   const net = {};
@@ -98,8 +99,9 @@ const rowOf = (it, n) =>
 // is in the middle, moved by whole foundations to stay on the grid.
 const TILE = 8,
   middleOf = (it) => {
-    const { size = 32 } = BLUEPRINTS[it.c];
-    return [size / 2 - TILE * Math.floor((size - wide(it.c)) / TILE / 2), 0, size / 2];
+    const { size = 32 } = BLUEPRINTS[it.c],
+      middle = (side) => size / 2 - TILE * Math.floor((size - side) / TILE / 2);
+    return [middle(wide(it.c)), 0, middle(deepOf(it.c))];
   };
 // Rows next to each other and floors on top of each other. The library has the places of the copies, and the lines that take the items to all rows.
 // MOST is the largest number of copies that the guide draws. A floor is 16 m, as in the rest of the guide.
@@ -109,7 +111,8 @@ const MOST = 100,
 // The place where a lane goes in or out of a blueprint, and its deck.
 const LANE_AT = { 1: [0, 2], 2: [0, -2], 3: [2, 2], 4: [2, -2], 5: [1, 2], 6: [1, -2], 7: [0, -6] };
 const openingOf = (it, { n, item, way }) => {
-  const { b, size = 32 } = BLUEPRINTS[it.c],
+  const { b } = BLUEPRINTS[it.c],
+    size = deepOf(it.c),
     [d, side] = LANE_AT[n],
     pipe = isFluid(item),
     x = way === "Out" ? wide(it.c) : 0,
@@ -122,7 +125,7 @@ const openingOf = (it, { n, item, way }) => {
 // ports are the openings in its file (portsOf in 99-files.js), which the model needs. The numbers on the card do not.
 const stackOf = (it, { n, rows = 1, floors = 1 }, ports = lanesOf(it).map((q) => openingOf(it, q))) => {
   const lanes = lanesOf(it),
-    [W, Q, all] = [wide(it.c), BLUEPRINTS[it.c].size || 32, n * rows * floors];
+    [W, Q, all] = [wide(it.c), deepOf(it.c), n * rows * floors];
   return new Stack(
     { min: [0, 0, 0], max: [W, tallOf(it), Q], ports },
     {
