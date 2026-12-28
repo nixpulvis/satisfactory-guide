@@ -82,10 +82,12 @@
    "de0c35cdab64860c"
   ],
   "Screws Constructor": [
-   "dc9e620b05a8ebfe"
+   "dc9e620b05a8ebfe",
+   "b1ce57a9d734a730"
   ],
   "Cable Constructor": [
-   "5aa6729b73c578c8"
+   "5aa6729b73c578c8",
+   "0ee0b3ef6414eb19"
   ],
   "Reinforced Plate Assembler": [
    "10982fb84149f2ef",
@@ -97,7 +99,8 @@
   ],
   "Modular Frame Assembler": [
    "54b8374fccd49bcc",
-   "905653297d7e333c"
+   "905653297d7e333c",
+   "dafb3a108cd10c12"
   ],
   "Smart Plating Assembler x1": [
    "6636c3cf08316728",
@@ -503,43 +506,53 @@
    "86dc5104705b1bd1"
   ],
   "Residual Plastic Refinery": [
-   "218de1d5bebbf602"
+   "218de1d5bebbf602",
+   "c9f14e9cb5b7cc9f"
   ],
   "Residual Rubber Refinery": [
-   "b62bec859f28c464"
+   "b62bec859f28c464",
+   "1f584285c0ad8601"
   ],
   "Turbofuel Refinery": [
    "2129c975be1271fd"
   ],
   "Alumina Solution Refinery": [
-   "89bfb1ba69f48134"
+   "89bfb1ba69f48134",
+   "d93845b20dc51034"
   ],
   "Aluminum Scrap Refinery": [
-   "eef73bd0c7ef8bf4"
+   "eef73bd0c7ef8bf4",
+   "daebfb9e78ea0b44"
   ],
   "Sulfuric Acid Refinery": [
    "d95e42e73bfe8f45"
   ],
   "Battery Blender": [
-   "ec096be28eb72ade"
+   "ec096be28eb72ade",
+   "0643c9a559132a16"
   ],
   "Cooling System Blender": [
-   "052e4ff29d672edb"
+   "052e4ff29d672edb",
+   "1bd17e1eaba84038"
   ],
   "Fused Modular Frame Blender": [
-   "7ffe9a2c893c4244"
+   "7ffe9a2c893c4244",
+   "e387efd9765a70d0"
   ],
   "Encased Uranium Cell Blender": [
-   "cc932ff7f2e1a584"
+   "cc932ff7f2e1a584",
+   "52f570f169c70df8"
   ],
   "Nitric Acid Blender": [
    "6e9b4863ebaec626"
   ],
   "Non-Fissile Uranium Blender": [
-   "6e4ac212ca8e801f"
+   "6e4ac212ca8e801f",
+   "482abeb896cdde0b"
   ],
   "Biochemical Sculptor Blender": [
-   "a552cf0a6d30d27a"
+   "a552cf0a6d30d27a",
+   "1a59185cdcb1b8c9"
   ],
   "Pure Aluminum Ingot Smelter": [
    "c341596d9b4afc90",
@@ -1026,55 +1039,70 @@
    "e017d33f71bc59ac"
   ],
   "Coated Cable Refinery": [
-   "7080b2fd5e18feac"
+   "7080b2fd5e18feac",
+   "05f7ee94be9de4d4"
   ],
   "Electrode Aluminum Scrap Refinery": [
-   "54654891170945ce"
+   "54654891170945ce",
+   "8e426e93e4e5bf06"
   ],
   "Leached Caterium Ingot Refinery": [
-   "62e02ac8966e13ae"
+   "62e02ac8966e13ae",
+   "70ce2b256f3af0f5"
   ],
   "Leached Copper Ingot Refinery": [
-   "6d99b5cec461e48d"
+   "6d99b5cec461e48d",
+   "0e34db6dfa4ae740"
   ],
   "Leached Iron Ingot Refinery": [
-   "9a640d1810d7e0fe"
+   "9a640d1810d7e0fe",
+   "8049f24c7f0196ee"
   ],
   "Polyester Fabric Refinery": [
-   "c894fe4d54090ccc"
+   "c894fe4d54090ccc",
+   "6c9fcfe1bf1da8e7"
   ],
   "Pure Caterium Ingot Refinery": [
-   "ace5bf0a88a755e3"
+   "ace5bf0a88a755e3",
+   "d30060bcce3bc4dc"
   ],
   "Pure Copper Ingot Refinery": [
-   "af434c79852183fe"
+   "af434c79852183fe",
+   "672b7689b1f0ccd9"
   ],
   "Pure Iron Ingot Refinery": [
-   "beb590dc8d2cb7d3"
+   "beb590dc8d2cb7d3",
+   "9d868ff7bd3e382f"
   ],
   "Pure Quartz Crystal Refinery": [
-   "d7582fd607d3db78"
+   "d7582fd607d3db78",
+   "1fb0659b50d04a2f"
   ],
   "Quartz Purification Refinery": [
-   "9b21ba8118d71013"
+   "9b21ba8118d71013",
+   "03d74fd8f155b69f"
   ],
   "Recycled Plastic Refinery": [
-   "69ae0ac69957d783"
+   "69ae0ac69957d783",
+   "775a14899f6b3d97"
   ],
   "Recycled Rubber Refinery": [
-   "03db47d7bc2cf771"
+   "03db47d7bc2cf771",
+   "575ea76a10ca36fb"
   ],
   "Sloppy Alumina Refinery": [
    "ca1246d72aae195b"
   ],
   "Steamed Copper Sheet Refinery": [
-   "f3977f986d94221e"
+   "f3977f986d94221e",
+   "4c026ba3abfc6bf9"
   ],
   "Turbo Heavy Fuel Refinery": [
    "3f4afc6035bac213"
   ],
   "Wet Concrete Refinery": [
-   "749a7a459f4df0ae"
+   "749a7a459f4df0ae",
+   "f2d9065771fb5ae6"
   ],
   "Automated Speed Wiring Manufacturer": [
    "9d3b5f64f4dc0ea8",
@@ -1141,28 +1169,37 @@
    "2dc613581c18c10b"
   ],
   "Cooling Device Blender": [
-   "5278c493dc6efd5d"
+   "5278c493dc6efd5d",
+   "06120ceb8733bed7"
   ],
   "Diluted Fuel Blender": [
    "fa0e79b72fc5a618"
   ],
   "Distilled Silica Blender": [
-   "64e1d99d3025d279"
+   "64e1d99d3025d279",
+   "c906e99d35ba18aa"
   ],
   "Fertile Uranium Blender": [
-   "60adc6a6b1b5ced6"
+   "60adc6a6b1b5ced6",
+   "77ba0909361b55e2"
   ],
   "Heat-Fused Frame Blender": [
-   "2df579cb6516e159"
+   "2df579cb6516e159",
+   "960fa3b94bcc3763"
   ],
   "Instant Scrap Blender": [
-   "2fa5458c3c54ba39"
+   "2fa5458c3c54ba39",
+   "94567c62c3c86976"
   ],
   "Nitro Rocket Fuel Blender": [
-   "9e154d7cb81c7376"
+   "9e154d7cb81c7376",
+   "de5bc454035d4a8e"
   ],
   "Turbo Blend Fuel Blender": [
    "52d1a2da4ee6b3b8"
+  ],
+  "Rotor Assembler Mk.2": [
+   "e86f042871ae95a8"
   ]
  }
 }

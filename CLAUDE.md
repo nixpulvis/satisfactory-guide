@@ -9,6 +9,7 @@ Two other repositories belong to it:
 ## Before you change something
 
 - **The guide's content or models:** read `docs/guide-rules.md` first. It has the owner's decisions and the facts about the game. Add new decisions there.
+- **A factory blueprint:** its model and its download are the same file in `blueprints/factory`. The README says how to change one.
 - **Drawing, recipes, belt speeds, power, colors, reading files:** these belong in the library, so that all apps share them. Do not copy them into this repository.
 
 ## The rules that matter most

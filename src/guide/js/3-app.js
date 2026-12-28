@@ -2,13 +2,14 @@ import { viewer } from "./2-viewer.js";
 import { $, DESIGN_TAG, PACES, byId, card, designInfo, drawPhase, drawPick, dz, follow, goLink, info, metersUp, plural, press, saveBox, viewOf } from "./1-ui.js";
 import { UP } from "../data/6-upgrades.js";
 import { ITEMS, sized, slots } from "../data/3-items.js";
-import { MOST, longest, hasUpper, partsOf } from "../data/4-lanes.js";
+import { MOST, longest } from "../data/4-lanes.js";
 import { state } from "../state.js";
 import { DESIGNS, stepsOf } from "../data/5-designs.js";
 import { CHAPTERS, PIECES, groupsOf } from "../data/98-chapters.js";
 import { ALTS } from "../data/35-alternates.js";
 import { SIZES } from "../data/1-blueprints.js";
 import { FOLDERS, blueprintName, saveAs } from "../data/93-folders.js";
+import { fileOf } from "../data/99-files.js";
 import { flip } from "../data/9-trains.js";
 import { late } from "../late.js";
 
@@ -31,7 +32,7 @@ const drawBlueprint = () => {
     info();
     const it = sized(state.item, state.howMany),
       // Without an upper deck, there are no decks to choose from.
-      upper = hasUpper(partsOf(it));
+      { upper } = fileOf(it);
     $("blueprints-decks").hidden = !upper;
     show.blueprints({ key: state.item.id, view: upper ? viewOf() : "built", item: it, copies: state.copies, rows: state.rows, floors: state.floors, name: it.n });
   },

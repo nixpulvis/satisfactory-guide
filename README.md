@@ -62,7 +62,7 @@ It takes only the files that are different from the download, keeps them in `blu
 
 A fixed file always wins over the layout in the code. To go back, remove its files from `blueprints/fixed` and its name from `fixed` in `blueprints/log.json`, and run `npm run blueprints`. After a change of a layout or the library, also run `npm run blueprints`.
 
-The 3D models of the guide still come from the layouts in the code, so change those too when a fix moves something.
+The 3D models of the factory blueprints come from the same files (`src/guide/data/99-files.js`), so a fix from the game also changes the models, in the designs too. The layouts in `src/guide/data/1-blueprints.js` only make the files that nobody fixed yet.
 
 ## Change the guide
 

@@ -25,6 +25,7 @@ import * as m19 from "../src/guide/data/957-supply.js";
 import * as m20 from "../src/guide/data/96-feed.js";
 import * as m21 from "../src/guide/data/97-phase2.js";
 import * as m22 from "../src/guide/data/98-chapters.js";
+import { beltIn, fileOf } from "../src/guide/data/99-files.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
 import { BELTS, PIPES, markFor } from "satisfactory-blueprint-viewer/plan";
@@ -38,6 +39,18 @@ for (const it of factoryItems())
     problemsOf(toBlueprint(it)).forEach((p) => GAME_PROBLEMS.push(["NOT RIGHT IN THE GAME", it.id, p]));
   } catch (e) {
     GAME_PROBLEMS.push(["CAN'T BE BUILT IN THE GAME", it.id, it.c, e.message]);
+  }
+// The models come from the files. Each lane of the guide has its line in the file, and each belt can carry what is on it.
+for (const it of factoryItems())
+  try {
+    const { blueprint, flows } = fileOf(it),
+      used = m4.laneMap(m4.lanesOf(it));
+    for (const b of blueprint.buildings) {
+      if (/^(Conveyor(Belt|Lift)Mk|Pipeline(MK2)?$)/.test(b.type) && !flows.has(b.id)) GAME_PROBLEMS.push(["THE FLOW IS NOT KNOWN", it.id, b.id]);
+      if (/^Conveyor(Belt|Lift)Mk/.test(b.type) && beltIn(it, b, used).mark > +b.type.at(-1)) GAME_PROBLEMS.push(["BELT IS TOO SLOW", it.id, b.id]);
+    }
+  } catch (e) {
+    GAME_PROBLEMS.push(["NO MODEL FROM THE FILE", it.id, e.message]);
   }
 const GUIDE = import.meta.dirname + "/../src/guide/";
 const X = Object.assign({}, m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15, m16, m17, m18, m19, m20, m21, m22);

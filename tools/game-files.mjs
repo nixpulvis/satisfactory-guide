@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { readBlueprint, writeBlueprint } from "satisfactory-blueprint-viewer/blueprint";
+import { FACTORY } from "./factory.mjs";
 import { factoryItems, toBlueprint } from "./to-blueprint.mjs";
 import { machinesOf, missing, variant } from "./variant.mjs";
 
@@ -14,8 +15,7 @@ const ROOT = path.resolve(import.meta.dirname, ".."),
   DIR = path.join(ROOT, "blueprints"),
   LOG = path.join(DIR, "log.json"),
   VERSIONS = path.join(ROOT, "src/guide/data/versions.json");
-export const FACTORY = path.join(DIR, "factory"),
-  FIXED = path.join(DIR, "fixed");
+export const FIXED = path.join(DIR, "fixed");
 
 const bytes = (file) => new Uint8Array(fs.readFileSync(file)).buffer,
   hash = (content) => crypto.createHash("sha256").update(new Uint8Array(content)).digest("hex").slice(0, 16),

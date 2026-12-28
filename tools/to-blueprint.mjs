@@ -7,7 +7,8 @@ import { BLUEPRINTS, HIGH, MACHINE, SIZES, wide } from "../src/guide/data/1-blue
 import { isFluid, recipeClass } from "../src/guide/data/2-recipes.js";
 import { ITEMS, clock, sized, slots } from "../src/guide/data/3-items.js";
 import { ALTS } from "../src/guide/data/35-alternates.js";
-import { hasUpper, lanesOf, partsOf } from "../src/guide/data/4-lanes.js";
+import { UP } from "../src/guide/data/6-upgrades.js";
+import { hasUpper, lanesOf, middleOf, partsOf } from "../src/guide/data/4-lanes.js";
 import { saveAs } from "../src/guide/data/93-folders.js";
 
 const TILE = 8, // The width of a foundation.
@@ -39,7 +40,7 @@ const isFloor = ({ type }) => type.startsWith("Foundation_");
 export const connectors = (b) => connectorsOf(b.type).map((c) => ({ ...c, at: placed(b, c.at), way: turned(b.rotation, c.way) }));
 
 /** Each factory blueprint of the guide as an item, with one for each size. */
-const FACTORY_ITEMS = [...ITEMS, ...ALTS].flatMap((it) => (SIZES[it.c] ? Array.from({ length: slots(it) }, (_, i) => sized(it, i + 1)) : [it]));
+const FACTORY_ITEMS = [...ITEMS, ...ALTS, ...UP].flatMap((it) => (SIZES[it.c] ? Array.from({ length: slots(it) }, (_, i) => sized(it, i + 1)) : [it]));
 export const factoryItems = () => FACTORY_ITEMS;
 
 /**
@@ -50,8 +51,8 @@ export function toBlueprint(it) {
   const layout = BLUEPRINTS[it.c],
     depth = layout.size ?? 32,
     width = wide(it.c),
-    // The middle of the designer is at 0. A move by whole foundations keeps them on its grid.
-    move = [TILE * Math.floor((depth - width) / TILE / 2) - depth / 2, 0, -depth / 2],
+    // The middle of the designer is at 0.
+    move = times(middleOf(it), -1),
     parts = partsOf(it),
     { name, text, code } = saveAs(it),
     buildings = [],
@@ -74,11 +75,11 @@ export function toBlueprint(it) {
   };
   floor(0, depth, HIGH[0]);
   if (hasUpper(parts)) floor(...layout.deck, HIGH[1]);
-  /** The upper floor at a place, if a lift between these two heights goes through it. */
+  /** The upper floor at a place, if a lift between these two heights goes through it. A lift can stand where two foundations meet. */
   const floorIn = (x, z, [p, q]) =>
     buildings.find((b) => {
       const [bx, y, bz] = b.position;
-      return isFloor(b) && Math.max(Math.abs(bx - x), Math.abs(bz - z)) < TILE / 2 && Math.min(p, q) < y && Math.max(p, q) > y;
+      return isFloor(b) && Math.max(Math.abs(bx - x), Math.abs(bz - z)) < TILE / 2 + NEAR && Math.min(p, q) < y && Math.max(p, q) > y;
     });
 
   // What a belt or a pipe can join. uses are the ends of the belts, the lifts and the pipes at it.
@@ -336,7 +337,7 @@ export function problemsOf({ buildings, designer }) {
   // A lift stops at each floor, and only a floor hole takes the items through it.
   for (const b of buildings.filter((q) => q.top)) {
     const [low, high] = [b.position[1], b.position[1] + b.top[1]].sort((p, q) => p - q);
-    if (floors.some(({ position: [x, y, z] }) => Math.max(Math.abs(x - b.position[0]), Math.abs(z - b.position[2])) < TILE / 2 && low < y - NEAR && high > y + NEAR))
+    if (floors.some(({ position: [x, y, z] }) => Math.max(Math.abs(x - b.position[0]), Math.abs(z - b.position[2])) < TILE / 2 + NEAR && low < y - NEAR && high > y + NEAR))
       found.push(`${b.id} goes through a floor without a floor hole`);
   }
   for (const b of buildings) {
