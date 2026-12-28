@@ -20,7 +20,7 @@ import * as m14 from "../src/guide/data/945-foundations.js";
 import * as m15 from "../src/guide/data/95-mines.js";
 import * as m16 from "../src/guide/data/952-balancers.js";
 import * as m17 from "../src/guide/data/955-racks.js";
-import * as m18 from "../src/guide/data/956-skyways.js";
+import * as m18 from "../src/guide/data/956-bridges.js";
 import * as m19 from "../src/guide/data/957-supply.js";
 import * as m20 from "../src/guide/data/96-feed.js";
 import * as m21 from "../src/guide/data/97-phase2.js";
@@ -558,7 +558,7 @@ if (
 {
   // A piece is found by its key, thus two data files must not use the same key.
   // The designs that have a whole hypertube.
-  const TUBED = new Set([...X.CHAPTERS.track.tabs.Junctions[1][1], ...X.groupsOf("elevation").flatMap((q) => q[1]), "entrance", "longsky", "farmine"]);
+  const TUBED = new Set([...X.CHAPTERS.track.tabs.Junctions[1][1], ...X.groupsOf("elevation").flatMap((q) => q[1]), "entrance", "longbridge", "farmine"]);
   const keys = [X.GENERAL, X.STORE, X.STOPS, X.POWER, X.RAIL, X.PHASE2].flatMap(Object.keys);
   keys.forEach((k, i) => keys.indexOf(k) !== i && say("SAME KEY TWICE", k));
   const R = { ...X.RAIL, ...X.STORE, ...X.GENERAL, ...X.PHASE2 };
@@ -570,12 +570,12 @@ if (
   for (const [a, b, c] of [0, 1, 2, 3, 4, 5].flatMap((a) => [0, 1, 2, 3, 4, 5].flatMap((b) => [0, 1, 2, 3, 4, 5].map((c) => [a, b, c]))))
     if (a + b + c > 0 && a + b + c < 6) R["station " + [a, b, c]] = R.station.make(a, b, c);
   // The same for each way to bring in the ore.
-  for (let a = 0; a < 6; a++) for (let b = 0; a + b < 6; b++) for (let c = 0; a + b + c < 6; c++) if (a + b) R["station " + [a, b, c] + " sky"] = R.station.make(a, b, c, "Skyway");
+  for (let a = 0; a < 6; a++) for (let b = 0; a + b < 6; b++) for (let c = 0; a + b + c < 6; c++) if (a + b) R["station " + [a, b, c] + " sky"] = R.station.make(a, b, c, "Utility Line");
   for (const n of [1, 2, 3]) R["station " + n + " smelt"] = R.station.make(n, 0, 0, "Smelters");
-  for (const n of [2, 3, 4]) R["station " + n + " even"] = R.station.make(n, 0, 0, "Skyway", "On");
+  for (const n of [2, 3, 4]) R["station " + n + " even"] = R.station.make(n, 0, 0, "Utility Line", "On");
   for (const L of R.port.opts[0][1]) for (const K of R.port.opts[1][1]) R[["port", L, K, "sky"].join(" ")] = R.port.make(L, K, "On");
-  // Each layout of a skyway, and each number of miners.
-  for (const u of R.longsky.opts[1][1]) for (const v of R.longsky.opts[2][1]) for (const n of [3, 6]) R[["longsky", n, u, v].join(" ")] = R.longsky.make(n, u, v);
+  // Each layout of a utility bridge, and each number of miners.
+  for (const u of R.longbridge.opts[1][1]) for (const v of R.longbridge.opts[2][1]) for (const n of [3, 6]) R[["longbridge", n, u, v].join(" ")] = R.longbridge.make(n, u, v);
   for (const n of [1, 2, 3]) R["farmine " + n] = R.farmine.make(n);
   // The same for the spacer. Also check its blueprint alone.
   for (const step of R.spacer.opts[0][1]) R["spacer " + step] = R.spacer.make(step);
@@ -788,7 +788,7 @@ if (
           if (x ? !mid(e[1]) : y ? !mid(e[0]) : alone && !b.off && !(mid(e[0]) && mid(e[1]))) say("TRACK ENDS OFF THE GRID", k, e);
         });
       }
-      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, skycorner: 1, twcorner: 1, bdcorner: 1, pdcorner: 1 })
+      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, ubcorner: 1, twcorner: 1, bdcorner: 1, pdcorner: 1 })
         say("LEFT AND RIGHT", k);
       continue;
     }
@@ -1114,7 +1114,7 @@ for (const it of X.ITEMS) {
 }
 // A piece with a number of belts or pipes is a blueprint of its own for each number.
 const versionsOf = (b) => (b.count ? b.opts[0][1].map((n) => b.make(n)) : [b]);
-// The skyways: Auto Connect must be able to join the pieces. Each belt has an end at both edges of its piece, at the place where the next piece starts, and the gap in the tube is 16 m at the most.
+// The utility bridges: Auto Connect must be able to join the pieces. Each belt has an end at both edges of its piece, at the place where the next piece starts, and the gap in the tube is 16 m at the most.
 {
   const flat = (p, y = 0) =>
       p.flatMap(([t, ...a]) =>
@@ -1130,9 +1130,9 @@ const versionsOf = (b) => (b.count ? b.opts[0][1].map((n) => b.make(n)) : [b]);
       ),
     far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   for (const shape of ["straight", "short", "up", "down", "corner", "entry", "exit"])
-    for (const type of ["Skyway", "Two", "Belts", "Pipes", ...(/entry|exit/.test(shape) ? ["Double"] : [])])
+    for (const type of ["Full", "Two", "Belts", "Pipes", ...(/entry|exit/.test(shape) ? ["Double"] : [])])
     for (const n of type === "Double" ? [6] : type === "Two" ? [2, 3] : [1, 2, 3]) {
-      const L = X.SKY(shape, type, n),
+      const L = X.BRIDGE(shape, type, n),
         lanes = type === "Pipes" ? X.PIPED[n] : X.LANE.slice(0, n),
         E = flat(L.list),
         two = type === "Double",
@@ -1141,20 +1141,20 @@ const versionsOf = (b) => (b.count ? b.opts[0][1].map((n) => b.make(n)) : [b]);
         ground = two ? [0, 5] : [0],
         [a, b] = shape === "entry" ? [ground, deck] : shape === "exit" ? [deck, ground] : [[L.from], [L.exit[1]]],
         want = [...a.flatMap((y) => lanes.map((z) => [0, y + 1, z])), ...b.flatMap((y) => lanes.map((z) => (L.exit[3] ? [16 - z, y + 1, 16] : [L.exit[0], y + 1, z])))];
-      if (E.length !== want.length && type !== "Double" && !/entry|exit/.test(shape)) say("A SKYWAY HAS THE WRONG NUMBER OF BELTS", shape, type, n);
-      for (const w of want) if (!E.some((e) => far(e, w) < 0.01)) say("A LANE OF A SKYWAY HAS NO BELT AT THE EDGE", shape, type, n, w);
+      if (E.length !== want.length && type !== "Double" && !/entry|exit/.test(shape)) say("A UTILITY BRIDGE HAS THE WRONG NUMBER OF BELTS", shape, type, n);
+      for (const w of want) if (!E.some((e) => far(e, w) < 0.01)) say("A LANE OF A UTILITY BRIDGE HAS NO BELT AT THE EDGE", shape, type, n, w);
     }
-  for (const n of X.GENERAL.longsky.opts[0][1])
-    for (const u of X.GENERAL.longsky.opts[1][1])
-      for (const v of X.GENERAL.longsky.opts[2][1])
-        for (const C of X.GENERAL.longsky.make(n, u, v).chains)
+  for (const n of X.GENERAL.longbridge.opts[0][1])
+    for (const u of X.GENERAL.longbridge.opts[1][1])
+      for (const v of X.GENERAL.longbridge.opts[2][1])
+        for (const C of X.GENERAL.longbridge.make(n, u, v).chains)
           C.at.forEach((q, i) => {
             const next = C.at[i + 1];
             if (!next) return;
             const g = q.L.tube && far(q.to(q.L.tube.at(-1)), next.to(next.L.tube[0]));
             if (g > 16) say("AUTO CONNECT CANNOT JOIN THE TUBE", n, u, v, q.k, next.k, g);
           });
-  // At a station and a port with skyways, each belt runs in one direction all the way: at each joint, one belt ends and the next one starts. Each car has a belt or a pipe that goes to the far end, and its direction there is correct.
+  // At a station and a port with utility bridges, each belt runs in one direction all the way: at each joint, one belt ends and the next one starts. Each car has a belt or a pipe that goes to the far end, and its direction there is correct.
   const ends = (list, x0, y0, z0, q) => {
     const [c, s] = [
       [1, 0],
@@ -1200,20 +1200,20 @@ const versionsOf = (b) => (b.count ? b.opts[0][1].map((n) => b.make(n)) : [b]);
           // The fluids start at a new deck.
           places = [...items, ...Array((3 - (items.length % 3)) % 3).fill(0), ...o.slice(items.length)];
         if (count("Load") !== a || count("Unload") !== b || count("Fluid") !== c) say("THE CARS ARE WRONG", a, b, c, o);
-        joints("station " + [a, b, c], X.RAIL.station.make(a, b, c, "Skyway").p, 48, o.length > 1 ? -56 : -72, places);
+        joints("station " + [a, b, c], X.RAIL.station.make(a, b, c, "Utility Line").p, 48, o.length > 1 ? -56 : -72, places);
       }
   for (const K of X.RAIL.port.opts[1][1]) joints("port " + K, X.RAIL.port.make(1, K, "On").p, 48, -32, X.TRIO[K]);
-  // In a port with skyways, each line has one skyway of its own.
+  // In a port with utility bridges, each line has one utility bridge of its own.
   for (const n of X.RAIL.port.opts[0][1])
     for (const K of X.RAIL.port.opts[1][1]) {
       const m = X.RAIL.port
         .make(n, K, "On")
-        .uses.filter((q) => /^((Two-Way )?Skyway|Pipe Deck) (Entry|Exit) x\d$/.test(q[1]))
+        .uses.filter((q) => /^((Two-Way )?Utility Bridge|Pipe Deck) (Entry|Exit) x\d$/.test(q[1]))
         .reduce((s, q) => s + q[0], 0);
-      if (m !== n) say("A LINE OF THE PORT HAS NO SKYWAY", n, K, m);
+      if (m !== n) say("A LINE OF THE PORT HAS NO UTILITY BRIDGE", n, K, m);
     }
   // Decks next to each other end at the same place.
-  const [C, E] = X.GENERAL.longsky.make(4, "Nothing", "Belt Deck").chains;
+  const [C, E] = X.GENERAL.longbridge.make(4, "Nothing", "Belt Deck").chains;
   if (far(C.end, E.end) !== 8) say("THE DECKS DO NOT STAY SIDE BY SIDE", C.end, E.end);
 }
 // The balancers. No part touches a different one, and each part is above the floor and below the next floor. Each link starts and ends at a free side of a splitter or a merger, and a lift is 4 m at the least.
@@ -1328,7 +1328,7 @@ for (const L of [2, 3, 4]) {
               ],
         ),
     ];
-  for (const [t, tube] of X.RAIL.station.make(L, 0, 0, "Skyway", "On").p)
+  for (const [t, tube] of X.RAIL.station.make(L, 0, 0, "Utility Line", "On").p)
     if (t === "path")
       tube.slice(1).forEach((e, i) => {
         for (let k = 0; k <= 10; k++) {
@@ -1411,7 +1411,7 @@ for (const L of [2, 3, 4]) {
       balancer: "balancers",
       pylon: "hypertubes",
       hypertube: "hypertubes",
-      skyway: "skyways",
+      "utility (bridge|line)": "bridges",
       railway: "track",
       "phase \\d": "phases",
     },

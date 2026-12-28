@@ -1,6 +1,6 @@
 import { deepOf, wide } from "./1-blueprints.js";
 import { itemOf } from "./35-alternates.js";
-import { LANE, PIPED, TYPES, skyChain } from "./956-skyways.js";
+import { LANE, PIPED, TYPES, bridgeChain } from "./956-bridges.js";
 import { BALANCERS } from "./952-balancers.js";
 import { OUT, RAIL, TOP, port, station } from "./9-trains.js";
 import { noodle, tiles } from "./7-hypertubes.js";
@@ -8,9 +8,9 @@ import { laneMap, lanesOf } from "./4-lanes.js";
 import { blueprintName } from "./93-folders.js";
 import { late } from "../late.js";
 
-// How a skyway connects to the bays: the parts that go behind a station or beside a port. The functions station and port in 9-trains.js use them.
+// How a utility line connects to the bays: the parts that go behind a station or beside a port. The functions station and port in 9-trains.js use them.
 // Each car has a belt of its own, all the way. The owner does not want to split one belt between cars.
-// A Skyway Exit has its three belts at 2, 4 and 6 m in an aisle of 8 m. In the aisle, the bay that is nearest to the exit takes the belt that is nearest to the bays, and so on. Thus no belt crosses a different one.
+// A Utility Bridge Exit has its three belts at 2, 4 and 6 m in an aisle of 8 m. In the aisle, the bay that is nearest to the exit takes the belt that is nearest to the bays, and so on. Thus no belt crosses a different one.
 // Each function gives the parts (p), the open ends of the tube (tubes), and the lines for the card.
 const SUPPLY = (() => {
   const ORE = "iron-ingot",
@@ -29,25 +29,25 @@ const SUPPLY = (() => {
       belts = (n) => `${n} belt${n > 1 ? "s" : ""}`;
     return a && b ? `${belts(a)} in, ${b} out` : belts(a || b) + (a ? " in" : " out");
   };
-  // The last part of a skyway, 64 m, and the piece with the lifts at x = E. cars has the cargo of the one to three cars that it is for, and the first one takes the first lane. z is the middle of the deck.
-  // The skyway runs in the direction of most of its belts. If they bring something in, it ends with an exit. If they take something away, it starts with an entry, and all its pieces are turned around.
+  // The last part of a utility line, 64 m, and the piece with the lifts at x = E. cars has the cargo of the one to three cars that it is for, and the first one takes the first lane. z is the middle of the deck.
+  // The utility line runs in the direction of most of its belts. If they bring something in, it ends with an exit. If they take something away, it starts with an entry, and all its pieces are turned around.
   // main is false for a deck beside the first one, which has no tube.
   const deck = (cars, E, z, main = true) => {
     const ins = cars.filter((k) => k !== "Unload").length,
       out = cars.length > 2 * ins || !ins,
-      type = cars[0] === "Fluid" ? "Pipes" : ins && ins < cars.length ? "Two" : main ? "Skyway" : "Belts",
+      type = cars[0] === "Fluid" ? "Pipes" : ins && ins < cars.length ? "Two" : main ? "Full" : "Belts",
       n = out ? -cars.length : cars.length,
       two = [
         ["straight", type, n],
         ["straight", type, n],
       ],
-      C = out ? skyChain([["entry", type, n], ...two], [E + 8, 0, z], 2) : skyChain([...two, ["exit", type, n]], [E - 64, LEG, z], 0);
+      C = out ? bridgeChain([["entry", type, n], ...two], [E + 8, 0, z], 2) : bridgeChain([...two, ["exit", type, n]], [E - 64, LEG, z], 0);
     // The tube and the wires, from the far end.
     return { ...C, type, out, tube: out ? C.tube.map((t) => [...t].reverse()).reverse() : C.tube, poles: out ? [...C.poles].reverse() : C.poles };
   };
   return {
     // Behind a station. cars has the cargo of each car, in the order of carOrder (9-trains.js). S is the place of the train station. The bays are from x = 16 to S, and the aisle behind them starts at z = 48.
-    // The skyway is in line with the aisle. For more cars there are decks beside it, each with an aisle of its own.
+    // The utility line is in line with the aisle. For more cars there are decks beside it, each with an aisle of its own.
     station(S, cars, from, even) {
       const smelt = from === "Smelters",
         balance = even === "On",
@@ -68,7 +68,7 @@ const SUPPLY = (() => {
         bay = (k) => 16 + 16 * k + OUT[cars[k]],
         door = [S, 2.3, 52],
         last = C.tube.at(-1).at(-1),
-        // The Hypertube Stop is along the front of the Station Entrance, in line with the skyway. A tube is 100 m at the most, thus with smelters it needs a Pylon on a Leg on the way.
+        // The Hypertube Stop is along the front of the Station Entrance, in line with the utility line. A tube is 100 m at the most, thus with smelters it needs a Pylon on a Leg on the way.
         mast = smelt ? [12, 44] : 0,
         hook = (p) => noodle(p, [1, 0, 0], door, [1, 0, 0], 0.4),
         top = mast && [mast[0], LEG + TY, mast[1]],
@@ -130,15 +130,15 @@ const SUPPLY = (() => {
           [smelt ? 2 * L : items.length, `Conveyor belt, one for each car${smelt ? ", before and after the smelters" : fluids.length ? " with items" : ""}`],
           ...(fluids.length ? [[fluids.length, "Pipeline, one for each car with fluid"]] : []),
           [floor.length, "Foundation, 1 m, in the aisles"],
-          [tube.length, "Hypertube, from the skyway down to the Hypertube Stop"],
-          [C.poles.length + !!mast, "Power line, from the skyway to the Station Entrance"],
+          [tube.length, "Hypertube, from the utility line down to the Hypertube Stop"],
+          [C.poles.length + !!mast, "Power line, from the utility line to the Station Entrance"],
         ],
         facts: smelt ? [["Smelted here", `${V()} iron ore/min for each car`]] : [],
         steps: [
           "Build the station first, with a bay for each car.",
           smelt
             ? "Stamp a row of smelters for each belt, next to each other. This shows one blueprint in each row. For more ore, make the rows longer."
-            : `Put a ${ends[0]} at the start of the aisle behind the bays, and build the skyway out from there.${
+            : `Put a ${ends[0]} at the start of the aisle behind the bays, and build the utility line out from there.${
                 cols > 1
                   ? ` Beside it, stamp ${news
                       .map(({ n, q }) => [n, q - (n === ends[0])])
@@ -150,22 +150,22 @@ const SUPPLY = (() => {
           ...(C.type === "Two"
             ? [
                 C.out
-                  ? "Two belts go out and one comes in, so turn every Two-Way Skyway with its outer belts away from the station."
+                  ? "Two belts go out and one comes in, so turn every Two-Way Utility Bridge with its outer belts away from the station."
                   : items.length > 2
-                    ? "Turn every Two-Way Skyway with its outer belts toward the station. The middle one goes back."
+                    ? "Turn every Two-Way Utility Bridge with its outer belts toward the station. The middle one goes back."
                     : "One belt comes in, and the other one goes out.",
               ]
             : C.out
-              ? ["Turn every Skyway with its belts away from the station."]
+              ? ["Turn every Utility Bridge with its belts away from the station."]
               : []),
           ...(balance ? ["Put a Balancer between the exit and the aisle. All cars then fill up at the same speed, even if the miners don't make the same amount."] : []),
-          `Run ${fluids.length ? "a belt or a pipe" : "a belt"} along the aisle for each bay. The bay nearest to the skyway takes the lane nearest to the bays, so nothing crosses.`,
-          "Draw the tube from the skyway down to the Hypertube Stop." + (mast ? " It's more than 100 m, so it needs a Pylon on the way." : ""),
+          `Run ${fluids.length ? "a belt or a pipe" : "a belt"} along the aisle for each bay. The bay nearest to the utility line takes the lane nearest to the bays, so nothing crosses.`,
+          "Draw the tube from the utility line down to the Hypertube Stop." + (mast ? " It's more than 100 m, so it needs a Pylon on the way." : ""),
         ],
         t: groups.map((g, c) => [g[0] === "Fluid" ? `${g.length} pipe${g.length > 1 ? "s" : ""}` : both(g), E - 63, LEG + 3.5, 52 + 8 * c]),
       };
     },
-    // Beside a port: a skyway for each of the n lines. cars has the cargo of the three cars, the same for each line. The aisle behind the bays is at z = 48 to 56 and starts at x = 40. The track where the trains come in is at x = 0 to 8, and the belts go over it.
+    // Beside a port: a utility line for each of the n lines. cars has the cargo of the three cars, the same for each line. The aisle behind the bays is at z = 48 to 56 and starts at x = 40. The track where the trains come in is at x = 0 to 8, and the belts go over it.
     // Fluids have a Pipe Deck, without a tube.
     // The Hypertube Stop of a line is along the front of its Station Entrance, the same as at a station.
     port(n, cars) {
@@ -199,14 +199,14 @@ const SUPPLY = (() => {
         hand: fluid
           ? []
           : [
-              [n, "Hypertube, from each skyway down to its Hypertube Stop"],
-              [decks.reduce((s, w) => s + w.poles.length, 0), "Power line, from each skyway to its Station Entrance"],
+              [n, "Hypertube, from each utility line down to its Hypertube Stop"],
+              [decks.reduce((s, w) => s + w.poles.length, 0), "Power line, from each utility line to its Station Entrance"],
             ],
         facts: [["Each line", fluid ? "A Pipe Deck with 3 pipes" : `A ${TYPES[type]}, ${both(cars)}`]],
         steps: [
           `Run a ${TYPES[type]} over the track to each line. Its ${end} goes at the start of the aisle, in line with the three ${fluid ? "pipes" : "belts"}.` +
             (out ? " Turn it with its belts away from the port." : type === "Two" ? " Its outer belts come in, and the middle one goes out." : ""),
-          ...(fluid ? [] : ["Put a Hypertube Stop along the front of each Station Entrance, and draw the tube of its skyway down to it."]),
+          ...(fluid ? [] : ["Put a Hypertube Stop along the front of each Station Entrance, and draw the tube of its utility line down to it."]),
         ],
         t: decks.map((w) => [fluid ? "3 pipes" : both(cars), -31, LEG + 3.5, w.z]),
       };
@@ -214,6 +214,6 @@ const SUPPLY = (() => {
   };
 })();
 late.SUPPLY = SUPPLY;
-// The two designs open with a skyway, because most stations at a mine load ore.
-RAIL.station = station(3, 0, 0, "Skyway", "Off");
+// The two designs open with a utility line, because most stations at a mine load ore.
+RAIL.station = station(3, 0, 0, "Utility Line", "Off");
 RAIL.port = port(2, "Both", "On");

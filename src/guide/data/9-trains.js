@@ -99,7 +99,7 @@ const bayFloor = (x) => [0, 8].flatMap((a) => tiles(a, 0, a + 8, 24, 1, a === x 
 const TOP = BELTS.at(-1),
   TOPT = `<span class="mk mk4">Mk.${BELTS.length}</span> ${TOP.toLocaleString("en-US")}/min`;
 // Each bay has its own belt or pipe, straight out of the back. Thus each car can have a different item, and each platform can have a full belt.
-// OUT is the place of that belt or pipe along the bay. A belt leaves in the middle of a foundation, thus it is in line with a skyway and a rack. The container is 1 m to the side, because it is in line with the openings of the platform.
+// OUT is the place of that belt or pipe along the bay. A belt leaves in the middle of a foundation, thus it is in line with a utility line and a rack. The container is 1 m to the side, because it is in line with the openings of the platform.
 const OUT = { Load: 4, Unload: 12, Fluid: 8 };
 const straightBelt = (d, x, a, b) => [
   "belt",
@@ -474,7 +474,7 @@ const RAILS = {
       ["Power", "None"],
       ["Unlocks at", "Tier 6"],
     ],
-    how: 'Two straight belts join the container to the platform. Your own belt goes in at the back, in the middle of a foundation, so a <a href="#skyways">skyway</a> or a rack lines up with it. There\'s a second opening above it if you ever want two belts for one car.',
+    how: 'Two straight belts join the container to the platform. Your own belt goes in at the back, in the middle of a foundation, so a <a href="#bridges">utility line</a> or a rack lines up with it. There\'s a second opening above it if you ever want two belts for one car.',
     heights: canopyH,
     parts: [
       "Industrial storage container",
@@ -1275,8 +1275,8 @@ const RAILS = {
     t: [],
   },
 };
-// The order of the cars at a station, from the end where the trains come in. Each group of three has a deck. The skyway has the first three cars with items, the Belt Deck beside it has the other two, and the fluids come last, on Pipe Decks.
-// Only the skyway can have belts in the two directions. The odd one is in the middle, because it is the middle belt of a Two-Way Skyway.
+// The order of the cars at a station, from the end where the trains come in. Each group of three has a deck. The utility line has the first three cars with items, the Belt Deck beside it has the other two, and the fluids come last, on Pipe Decks.
+// Only the utility line can have belts in the two directions. The odd one is in the middle, because it is the middle belt of a Two-Way Utility Bridge.
 const carOrder = (L, U, F) => {
   const n = Math.max(0, L + U - 3),
     rest = U >= n ? "Unload" : "Load",
@@ -1286,11 +1286,11 @@ const carOrder = (L, U, F) => {
   return [...first, ...Array(n).fill(rest), ...Array(F).fill("Fluid")];
 };
 // The station. L, U and F are the numbers of cars to load, to unload and for fluid, 5 cars together at most.
-// Car 1 is next to the engine. carOrder gives the order, from the other end. The owner can use any order if there is no skyway, because each bay has its own belt.
+// Car 1 is next to the engine. carOrder gives the order, from the other end. The owner can use any order if there is no utility line, because each bay has its own belt.
 const CARS = 5;
 const BAY = { Load: ["load", loadP, "Item In"], Unload: ["unload", unloadP, "Item Out"], Fluid: ["fluid", "fluid", "Fluid In or Out"] };
-// way says what is behind the bays: belts, a skyway, or smelters on the way from a skyway. even is On if a Balancer goes in between. SUPPLY makes the parts for it (957-supply.js).
-// A skyway needs one car with items at the least, because it has belts. The smelters and the balancer are only for a station where all cars load. The smelters have room for three belts, and a balancer for four.
+// way says what is behind the bays: belts, a utility line, or smelters on the way from a utility line. even is On if a Balancer goes in between. SUPPLY makes the parts for it (957-supply.js).
+// A utility line needs one car with items at the least, because it has belts. The smelters and the balancer are only for a station where all cars load. The smelters have room for three belts, and a balancer for four.
 const station = (L, U, F, way = "Belts", even = "Off") => {
   const order = carOrder(L, U, F),
     kinds = [...order].reverse(),
@@ -1304,8 +1304,8 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
     items = L + U - (first === "start" ? 1 : 0),
     fluids = F - (first === "startf" ? 1 : 0),
     loads = !U && !F,
-    from = !(L + U) ? "Belts" : way === "Smelters" && !(loads && L < 4) ? "Skyway" : way,
-    evens = loads && from === "Skyway" && L > 1 && L < 5,
+    from = !(L + U) ? "Belts" : way === "Smelters" && !(loads && L < 4) ? "Utility Line" : way,
+    evens = loads && from === "Utility Line" && L > 1 && L < 5,
     sup = from !== "Belts" ? late.SUPPLY.station(S, order, from, evens ? even : "Off") : { p: [], uses: [], hand: [], facts: [], t: [] };
   return {
     n: "Station",
@@ -1322,7 +1322,7 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
       ["Load", can(U + F), L, "+"],
       ["Unload", can(L + F), U, "+"],
       ["Fluid", can(L + U), F, "+"],
-      ...(L + U ? [["Connected by", loads && L < 4 ? ["Belts", "Skyway", "Smelters"] : ["Belts", "Skyway"], from]] : []),
+      ...(L + U ? [["Connected by", loads && L < 4 ? ["Belts", "Utility Line", "Smelters"] : ["Belts", "Utility Line"], from]] : []),
       ...(evens ? [["Balancer", ["Off", "On"], even]] : []),
     ],
     ...(sup.tubes ? { tubes: sup.tubes, dist: 205 + 14 * n + sup.wide, cx: S / 2 - 12 - sup.wide / 3, cz: 34 + sup.wide / 4, cy: 4, az: -0.45, el: 0.6 } : {}),
@@ -1356,7 +1356,7 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
       (n > 1 ? ", then a Freight Platform against its open end for each other car" : "") +
       ". Then stamp the Station Entrance beside the train station and " +
       (n > 1 ? `a bay beside each platform. ${sup.tubes ? "" : "The cars can be in any order. "}` : "the bay beside the platform. ") +
-      `A <a href="#hypertubes" data-go="hypertubes platform ">Hypertube Stop</a> goes in front of the entrance, ${sup.tubes ? "turned so that its tube comes from the skyway" : "in the middle"}. ` +
+      `A <a href="#hypertubes" data-go="hypertubes platform ">Hypertube Stop</a> goes in front of the entrance, ${sup.tubes ? "turned so that its tube comes from the utility line" : "in the middle"}. ` +
       "The station grows at the end where the train comes in, so leave room there, and leave room behind the bays for the belts.",
     p: [
       ["use", first, x(0), 0, -16],
@@ -1428,8 +1428,8 @@ const portWalk = (L) => [
 ];
 // The three bays of a line, from the end where the train comes in, for each cargo.
 const TRIO = { Both: ["Load", "Unload", "Load"], Load: ["Load", "Load", "Load"], Unload: ["Unload", "Unload", "Unload"], Fluid: ["Fluid", "Fluid", "Fluid"] };
-// Behind the bays there is an aisle of 8 m for the belts or pipes, one for each car. They are 2 m apart, the same as at a Skyway Exit. The belt of the bay that is nearest to the end is the nearest to the bays. Thus no belt crosses a different one.
-// With a skyway, the Hypertube Stop of the line takes the last 16 m of the aisle, in front of the entrance.
+// Behind the bays there is an aisle of 8 m for the belts or pipes, one for each car. They are 2 m apart, the same as at a Utility Bridge Exit. The belt of the bay that is nearest to the end is the nearest to the bays. Thus no belt crosses a different one.
+// With a utility line, the Hypertube Stop of the line takes the last 16 m of the aisle, in front of the entrance.
 const portLine = (z, K, stop) => [
   ["use", K === "Fluid" ? "startf" : "start", 72, 0, z - 20],
   ...[56, 40].map((x) => ["use", K === "Fluid" ? "extraf" : "extra", x, 0, z - 20]),
@@ -1498,7 +1498,7 @@ const stock = (p) => {
   });
   return [N, H].map((o) => Object.entries(o).map(([k, n]) => [n, k]));
 };
-// If sky is On, each line has a skyway of its own. For fluids, that is a Pipe Deck.
+// If sky is On, each line has a utility line of its own. For fluids, that is a Pipe Deck.
 const port = (L = 2, K = "Both", sky = "Off") => {
   const on = sky === "On",
     sup = on ? late.SUPPLY.port(L, TRIO[K]) : { p: [], hand: [], facts: [], t: [], tubes: 0 },
@@ -1520,7 +1520,7 @@ const port = (L = 2, K = "Both", sky = "Off") => {
     opts: [
       ["Lines", [1, 2, 3, 4], L, "+"],
       ["Cargo", CARGO, K],
-      ["Skyways", ["Off", "On"], sky],
+      ["Utility Lines", ["Off", "On"], sky],
     ],
     make: port,
     p,
@@ -1537,7 +1537,7 @@ const port = (L = 2, K = "Both", sky = "Off") => {
       ["Flat ground you need", `152 × ${T + 32} m`],
       ...(K === "Fluid" ? [] : [["Each belt", TOPT]]),
       ["Trains at once", L === 1 ? "1" : `${L}, one on each line`],
-      ["Hypertube Stops", sup.tubes ? `${1 + L}, one for the port and one for each skyway` : L === 1 ? "1" : "1, with a walkway to every line"],
+      ["Hypertube Stops", sup.tubes ? `${1 + L}, one for the port and one for each utility line` : L === 1 ? "1" : "1, with a walkway to every line"],
       ["Power", `${50 * L} MW, ${sup.tubes ? `${30 * (1 + L)} for the stops` : "30 for the stop"}, and up to ${150 * L} more for trains`],
       ...sup.facts,
     ],

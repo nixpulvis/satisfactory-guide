@@ -11,7 +11,7 @@ import "./94-buildings.js";
 import "./945-foundations.js";
 import "./95-mines.js";
 import "./955-racks.js";
-import "./956-skyways.js";
+import "./956-bridges.js";
 import "./957-supply.js";
 import "./96-feed.js";
 import { late } from "../late.js";
@@ -75,14 +75,14 @@ const CHAPTERS = {
       ["Designs", ["ground", "upper", "outpost"]],
     ],
   },
-  skyways: {
-    first: "longsky",
+  bridges: {
+    first: "longbridge",
     groups: [
-      ["Skyway blueprints", ["skyway", "skyshort", "skyup", "skydown", "skycorner", "skyentry", "skyexit", "skyentry2", "skyexit2"]],
-      ["Two-Way blueprints", ["twsky", "twshort", "twup", "twdown", "twcorner", "twentry", "twexit"]],
+      ["Utility Bridge blueprints", ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit", "ubentry2", "ubexit2"]],
+      ["Two-Way blueprints", ["twbridge", "twshort", "twup", "twdown", "twcorner", "twentry", "twexit"]],
       ["Belt Deck blueprints", ["bdeck", "bdshort", "bdup", "bddown", "bdcorner", "bdentry", "bdexit"]],
       ["Pipe Deck blueprints", ["pdeck", "pdshort", "pdup", "pdcorner", "pdexit"]],
-      ["Designs", ["longsky"]],
+      ["Designs", ["longbridge"]],
     ],
   },
   track: {

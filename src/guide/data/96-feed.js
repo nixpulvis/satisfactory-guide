@@ -5,7 +5,7 @@ import { tiles } from "./7-hypertubes.js";
 import { blueprintName } from "./93-folders.js";
 import { itemOf } from "./35-alternates.js";
 import { TOP } from "./9-trains.js";
-import { LANE, SKY } from "./956-skyways.js";
+import { LANE, BRIDGE } from "./956-bridges.js";
 
 // This file is after 93-folders.js, because it uses the names of the factory blueprints.
 // A factory that sends its extra parts to the storage: a small design from 5-designs.js, a deck, and a storage hub with one floor.
@@ -66,7 +66,7 @@ import { LANE, SKY } from "./956-skyways.js";
       'Pick a <a href="#designs">factory design</a> and set Extra for storage, so its rows make more than the next row takes.',
       "Stamp an Overflow Splitter at the end of every row, and join them with one belt along the aisle. That's the storage belt.",
       "Run the storage belt along the front of the factory. Each aisle joins it with a merger. The end product goes on it too, unless you need it somewhere else.",
-      'Take it up with a lift, over your paths on a <a href="#skyways" data-go="skyways bdeck ">Belt Deck</a>, and down again at the start of the Storage Hub.',
+      'Take it up with a lift, over your paths on a <a href="#bridges" data-go="bridges bdeck ">Belt Deck</a>, and down again at the start of the Storage Hub.',
       "Give every item its own Storage Bay, and finish the belt in a Sink.",
     ],
     how: "For another factory, join its storage belt with a merger. This belt carries the extra from every row, so upgrade it first. The Sink keeps the rows running once storage is full, so they always need their full input.",
@@ -94,7 +94,7 @@ import { LANE, SKY } from "./956-skyways.js";
       ["use", [belt(0, TOP, [BR - 4, tz], [BR, tz])], 0, FLOOR, 0],
       ["use", "leg", BR, 0, tz - LANE[0]],
       ["use", "leg", BR + 24, 0, tz - LANE[0]],
-      ["use", SKY("straight", "Belts", 1).list, BR, FLOOR, tz - LANE[0]],
+      ["use", BRIDGE("straight", "Belts", 1).list, BR, FLOOR, tz - LANE[0]],
       ["use", [belt(0, TOP, [BR + 32, tz], [BR + 34, tz])], 0, FLOOR, 0],
       ["riser", BR + 35, tz, 1.6, FLOOR + 2.6],
       belt(0, TOP, [BR + 36, tz], [BX, tz]),
