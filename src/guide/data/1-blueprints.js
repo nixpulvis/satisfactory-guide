@@ -312,8 +312,9 @@ const BLUEPRINTS = {
       spl(2, 2, 11),
       mer(1, 24, 30),
       mer(1, 29, 30),
-      pole(0, 31, 4.6),
-      pole(0, 1, 24),
+      // Not in line with a pipe, which goes on to the next row between the poles.
+      pole(0, 29.5, 4.6),
+      pole(0, 4, 25),
     ],
     b: [
       [2, [4, 2], [32, 2]],

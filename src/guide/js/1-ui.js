@@ -9,7 +9,7 @@ import { POWER, mwText, net } from "../data/8-power.js";
 import { blueprintName, saveAs } from "../data/93-folders.js";
 import { isFluid, makes } from "../data/2-recipes.js";
 import { late } from "../late.js";
-import { fileOf } from "../data/99-files.js";
+import { fileOf, portsOf } from "../data/99-files.js";
 import { state } from "../state.js";
 
 // Each machine type has one color and one shape. The model, the labels and the key all use this list.
@@ -249,17 +249,37 @@ function stackText(item) {
   const { copies: n, rows, floors } = state,
     all = n * rows * floors;
   if (rows * floors === 1) return "";
-  const stack = stackOf(item, { n, rows, floors }),
-    // The lanes with one belt or pipe for all, those with one for each row, and those between.
-    counted = lanesOf(item).map((q) => ({ q, lines: stack.gates(stack.piece.ports.find((p) => p.id === "L" + q.n)).length })),
+  const stack = stackOf(item, { n, rows, floors }, portsOf(item)),
+    each = rows > 1 ? "row" : "floor",
+    // Per lane: how many belts or pipes it has, and the ways of its pipe through the blueprints.
+    counted = lanesOf(item).map((q) => {
+      const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
+        lines = stack.gates(port).length,
+        { row, floor } = port.through ?? {},
+        joins = stack.lines > lines;
+      return { q, lines, row: joins && rows > 1 && row, hole: joins && floors > 1 && floor };
+    }),
     names = (of) => list(counted.filter(of).map(({ q }) => lane(q.n, q.item, q.way))),
-    one = names((o) => o.lines === 1),
-    own = names((o) => o.lines === stack.lines),
+    say = (of, text) => {
+      const l = names(of);
+      return l && " " + text(l);
+    },
     some = counted.filter((o) => o.lines > 1 && o.lines < stack.lines),
-    made = product(item),
-    each = rows > 1 ? "row" : "floor";
+    made = product(item);
   return `<h3>${[rows > 1 && rows + " rows", floors > 1 && floors + " floors"].filter(Boolean).join(", ")}</h3>
-<p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}.${one ? ` In front, one line joins every ${each} for ${one}.` : ""}${some.map(({ q, lines }) => ` ${lane(q.n, q.item, q.way)} needs ${lines} ${isFluid(q.item) ? "pipes" : "belts"}, each for some of the ${each}s.`).join("")}${one || some.length ? " You build these lines by hand." : ""}${own ? ` Every ${each} has its own ${own}, because one line can't carry more.` : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>`;
+<p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}.${say(
+    (o) => o.lines === 1,
+    (l) => `One line serves every ${each} for ${l}.`,
+  )}${some.map(({ q, lines }) => ` ${lane(q.n, q.item, q.way)} needs ${lines} ${isFluid(q.item) ? "pipes" : "belts"}, each for some of the ${each}s.`).join("")}${say(
+    (o) => o.lines === stack.lines,
+    (l) => `Every ${each} has its own ${l}, because one line can't carry more.`,
+  )}${say(
+    (o) => o.row,
+    (l) => `From row to row, join the free ends of the junctions inside the blueprints for ${l}.`,
+  )}${say(
+    (o) => o.hole,
+    (l) => `From floor to floor, a pipe goes up through a Pipeline Floor Hole for ${l}.`,
+  )}${stack.feeds.length ? " You build these lines by hand." : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>`;
 }
 // A number with a - and a + button, for the state with the same name.
 const stepper = (name, label, most) => {

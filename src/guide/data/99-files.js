@@ -1,6 +1,6 @@
 import packed from "#factory";
 import { upperFloor } from "satisfactory-blueprint-viewer/blueprint";
-import { flowsOf, lanesOf as lanesIn, markFor, pieceOf } from "satisfactory-blueprint-viewer/plan";
+import { flowsOf, lanesOf as lanesIn, markFor, pieceOf, throughOf } from "satisfactory-blueprint-viewer/plan";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { laneMap, lanesOf, middleOf, openingOf } from "./4-lanes.js";
@@ -56,12 +56,21 @@ function beltIn(it, b, lanes) {
 /** The openings of an item for a Stack, in the places of the guide. */
 const portsOf = (it) => {
   const middle = middleOf(it),
-    { lanes } = fileOf(it);
+    file = fileOf(it),
+    { lanes } = file,
+    // The ways of the pipes to the next row and the next floor, inside the blueprint.
+    ways = (file.ways ??= throughOf(
+      file.blueprint,
+      Object.values(lanes).map((l) => l.port),
+    )),
+    moved = (p) => p.map((v, i) => v + middle[i]);
   return lanesOf(it).map((q) => {
-    const { at } = lanes[keyOf(q.n)],
-      port = openingOf(it, q);
+    const { at, port: opening } = lanes[keyOf(q.n)],
+      port = openingOf(it, q),
+      { row, floor } = ways.get(opening.id) ?? {},
+      through = { row: row && { from: moved(row.from), to: moved(row.to) }, floor: floor && { ...floor, at: moved(floor.at) } };
     // The points of a belt are on its top. A splitter at the side of the blueprint has its opening a little inside it.
-    return { ...port, at: [port.at[0], at[1] + middle[1] + (port.pipe ? 0 : 0.1), at[2] + middle[2]] };
+    return { ...port, at: [port.at[0], at[1] + middle[1] + (port.pipe ? 0 : 0.1), at[2] + middle[2]], through };
   });
 };
 
