@@ -82,7 +82,7 @@ const CHAPTERS = {
       ["Two-Way blueprints", ["twsky", "twshort", "twup", "twdown", "twcorner", "twentry", "twexit"]],
       ["Belt Deck blueprints", ["bdeck", "bdshort", "bdup", "bddown", "bdcorner", "bdentry", "bdexit"]],
       ["Pipe Deck blueprints", ["pdeck", "pdshort", "pdup", "pdcorner", "pdexit"]],
-      ["Designs", ["skygap", "longsky"]],
+      ["Designs", ["longsky"]],
     ],
   },
   track: {

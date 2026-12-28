@@ -554,8 +554,6 @@ if (
   )
     say("DILUTED FUEL BALANCE");
 }
-// Each version of the Gap Crossing: what it carries, how many on a deck, and how many decks long.
-const CROSSINGS = X.GENERAL.skygap.opts.reduce((l, [, values]) => l.flatMap((q) => values.map((v) => [...q, v])), [[]]);
 // Trains: each blueprint must fit in the 32 m designer, solid parts must not overlap, and each end of a track must meet a different end.
 {
   // A piece is found by its key, thus two data files must not use the same key.
@@ -585,8 +583,6 @@ const CROSSINGS = X.GENERAL.skygap.opts.reduce((l, [, values]) => l.flatMap((q) 
   delete R.spacer;
   // Each number of lanes and belts in the designs of the racks.
   for (const n of [1, 2, 3, 4]) R["fullrow " + n] = R.fullrow.make(n);
-  // Each version of the Gap Crossing.
-  for (const [t, n, m] of CROSSINGS) R[["skygap", t, n, m].join(" ")] = R.skygap.make(t, n, m);
   // One floor has the same height everywhere: a leg, the stairs and the storage hub.
   {
     const up = (l) => Math.max(...l.filter((q) => q[0] === "b").map((q) => q[5]));
@@ -989,17 +985,11 @@ const CROSSINGS = X.GENERAL.skygap.opts.reduce((l, [, values]) => l.flatMap((q) 
       say("WRONG COUNT BY HAND", k, P("station"), P("item"), P("fluid"), sg, J.length - sg, F);
   }
 }
-// The factory for Phase 2, the Rack Line, the Full Row and the Gap Crossing: each belt must join something at both ends, each lane that a blueprint uses must have a belt, and no belt is faster than Mk.3. The only open ends are the ores, the ingots of a single building, and the storage belt.
+// The factory for Phase 2, the Rack Line and the Full Row: each belt must join something at both ends, each lane that a blueprint uses must have a belt, and no belt is faster than Mk.3. The only open ends are the ores, the ingots of a single building, and the storage belt.
 const LINES = { ...X.PHASE2, rackline: X.GENERAL.rackline },
   // The Full Row has one open end for each of the lanes 1 and 4, and one for the product. A splitter has no belt at its end.
   ROWS = Object.fromEntries([1, 2, 3, 4].map((n) => ["fullrow " + n, Math.min(n, 2) + 1]));
 for (const k in ROWS) LINES[k] = { ...X.GENERAL.fullrow.make(k.at(-1)), make: 0 };
-// Each belt of a Gap Crossing has two open ends, on the ground at both sides.
-for (const [t, n, m] of CROSSINGS) {
-  const k = ["skygap", t, n, m].join(" ");
-  LINES[k] = { ...X.GENERAL.skygap.make(t, n, m), make: 0 };
-  ROWS[k] = t === "Pipes" ? 0 : 2 * n;
-}
 for (const k in LINES)
   for (const show of k === "phase2" ? ["Machines", "Roofs"] : ["Machines"]) {
     const b = LINES[k].make ? LINES[k].make(show) : LINES[k],
@@ -1049,7 +1039,7 @@ for (const k in LINES)
     walk(b.p, (p) => p);
     const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.05,
       // The belts inside the storage hub show the fastest belt (1200). They are not a part of this check.
-      open = ends.filter(([p, v], i) => (v !== 1200 || k.startsWith("skygap")) && !ports.some((q) => near(p, q)) && !ends.some(([q], j) => i !== j && near(p, q))),
+      open = ends.filter(([p, v], i) => v !== 1200 && !ports.some((q) => near(p, q)) && !ends.some(([q], j) => i !== j && near(p, q))),
       dry = need.filter(([p], i) => !ends.some(([q]) => near(p, q)) && ports.filter((q) => near(p, q)).length < 2);
     // The open ends that must be there.
     const want = { phase2: 5, smeltb: 11, platingb: 3, frameworkb: 3, wiringb: 4, basicb: 4, rackline: 3, ...ROWS }[k];
@@ -1122,6 +1112,8 @@ for (const it of X.ITEMS) {
   const other = Object.keys(made).filter((k) => k !== n && !X.flow(it).i[k]);
   if (other.length || (n && !(Math.abs(made[n] - v) < 0.01))) say("SECOND OUTPUT", it.id, JSON.stringify(made), JSON.stringify(it.by));
 }
+// A piece with a number of belts or pipes is a blueprint of its own for each number.
+const versionsOf = (b) => (b.count ? b.opts[0][1].map((n) => b.make(n)) : [b]);
 // The skyways: Auto Connect must be able to join the pieces. Each belt has an end at both edges of its piece, at the place where the next piece starts, and the gap in the tube is 16 m at the most.
 {
   const flat = (p, y = 0) =>
@@ -1138,16 +1130,19 @@ for (const it of X.ITEMS) {
       ),
     far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   for (const shape of ["straight", "short", "up", "down", "corner", "entry", "exit"])
-    for (const type of ["Skyway", "Two", "Belts", "Pipes", ...(/entry|exit/.test(shape) ? ["Double"] : [])]) {
-      const L = X.SKY(shape, type),
+    for (const type of ["Skyway", "Two", "Belts", "Pipes", ...(/entry|exit/.test(shape) ? ["Double"] : [])])
+    for (const n of type === "Double" ? [6] : type === "Two" ? [2, 3] : [1, 2, 3]) {
+      const L = X.SKY(shape, type, n),
+        lanes = type === "Pipes" ? X.PIPED[n] : X.LANE.slice(0, n),
         E = flat(L.list),
         two = type === "Double",
         // The heights of the belts at the ground side and at the deck side.
         deck = two ? [16, 20] : [16],
         ground = two ? [0, 5] : [0],
         [a, b] = shape === "entry" ? [ground, deck] : shape === "exit" ? [deck, ground] : [[L.from], [L.exit[1]]],
-        want = [...a.flatMap((y) => X.LANE.map((z) => [0, y + 1, z])), ...b.flatMap((y) => X.LANE.map((z) => (L.exit[3] ? [16 - z, y + 1, 16] : [L.exit[0], y + 1, z])))];
-      for (const w of want) if (!E.some((e) => far(e, w) < 0.01)) say("A LANE OF A SKYWAY HAS NO BELT AT THE EDGE", shape, type, w);
+        want = [...a.flatMap((y) => lanes.map((z) => [0, y + 1, z])), ...b.flatMap((y) => lanes.map((z) => (L.exit[3] ? [16 - z, y + 1, 16] : [L.exit[0], y + 1, z])))];
+      if (E.length !== want.length && type !== "Double" && !/entry|exit/.test(shape)) say("A SKYWAY HAS THE WRONG NUMBER OF BELTS", shape, type, n);
+      for (const w of want) if (!E.some((e) => far(e, w) < 0.01)) say("A LANE OF A SKYWAY HAS NO BELT AT THE EDGE", shape, type, n, w);
     }
   for (const n of X.GENERAL.longsky.opts[0][1])
     for (const u of X.GENERAL.longsky.opts[1][1])
@@ -1184,7 +1179,7 @@ for (const it of X.ITEMS) {
       stops = new Map(all.map(([[, b], t]) => [b, t]));
     if (starts.size !== all.length || stops.size !== all.length) say("TWO BELTS MEET HEAD ON", name);
     cars.forEach((K, k) => {
-      const e = `${far} 16 ${z0 + 8 * Math.floor(k / 3) + X.LANE[k % 3]}`;
+      const e = `${far} 16 ${z0 + 8 * Math.floor(k / 3) + (K === "Fluid" ? X.PIPED[cars.slice(k - (k % 3), k - (k % 3) + 3).filter(Boolean).length] : X.LANE)[k % 3]}`;
       // k is -1 for a place that no car uses.
       if (!K) return starts.has(e) || stops.has(e) ? say("A BELT WITHOUT A CAR", name, k) : 0;
       const [l, t] = K === "Unload" ? [stops, "belt"] : [starts, K === "Fluid" ? "pipe" : "belt"];
@@ -1213,7 +1208,7 @@ for (const it of X.ITEMS) {
     for (const K of X.RAIL.port.opts[1][1]) {
       const m = X.RAIL.port
         .make(n, K, "On")
-        .uses.filter((q) => /^((Two-Way )?Skyway|Pipe Deck) (Entry|Exit)$/.test(q[1]))
+        .uses.filter((q) => /^((Two-Way )?Skyway|Pipe Deck) (Entry|Exit) x\d$/.test(q[1]))
         .reduce((s, q) => s + q[0], 0);
       if (m !== n) say("A LINE OF THE PORT HAS NO SKYWAY", n, K, m);
     }
@@ -1363,7 +1358,7 @@ for (const L of [2, 3, 4]) {
     byName = Object.fromEntries(
       Object.entries(X.PIECES)
         .filter(([, b]) => !b.ex)
-        .map(([k, b]) => [b.n, k]),
+        .flatMap(([k, b]) => versionsOf(b).map((v) => [v.n, k])),
     ),
     // The same piece for fluid shares the button of the normal one.
     chapterOf = (k) => home[k] || (/f$/.test(k) && home[k.slice(0, -1)]);
@@ -1420,7 +1415,7 @@ for (const L of [2, 3, 4]) {
       railway: "track",
       "phase \\d": "phases",
     },
-    names = Object.keys(X.CHAPTERS).flatMap((c) => X.groupsOf(c).flatMap((q) => q[1].map((k) => [X.PIECES[k].n, c]))),
+    names = Object.keys(X.CHAPTERS).flatMap((c) => X.groupsOf(c).flatMap((q) => q[1].map((k) => [X.PIECES[k].of || X.PIECES[k].n, c]))),
     // The longest names first, so that Port Walkway does not count as Walkway.
     known = names.sort((a, b) => b[0].length - a[0].length),
     look = (c, where, text) => {
@@ -1488,7 +1483,7 @@ for (const all of [X.GENERAL, X.STORE, X.STOPS, X.RAIL])
   };
   factoryLayouts().forEach((q) => look(q));
   for (const all of [X.GENERAL, X.STORE, X.POWER, X.STOPS, X.RAIL])
-    for (const b of Object.values(all)) if (!b.ex) (b.flip ? ["Right", "Left"] : [""]).forEach((side) => look(b, side));
+    for (const b of Object.values(all).flatMap(versionsOf)) if (!b.ex) (b.flip ? ["Right", "Left"] : [""]).forEach((side) => look(b, side));
   const twice = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
   if (twice.length) say("SAME NAME TWICE", twice);
 }

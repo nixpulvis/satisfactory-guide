@@ -162,14 +162,19 @@ const go = {
 const designerOf = (b) => (Math.max(...b.size.match(/\d+/g)) > 32 ? 40 : 32);
 // Where each blueprint is introduced, by its name: the chapter, its key and its version.
 const HOME = {};
+const versionsOf = (b) => (b.count ? b.opts[0][1].map((n) => b.make(n)) : [b]);
 Object.keys(CHAPTERS).forEach((chapter) =>
   groupsOf(chapter)
     .flatMap((q) => q[1])
     .forEach((k) => {
       const b = PIECES[k];
       if (b.ex) return;
-      HOME[b.n] = [chapter, k];
-      if (b.flip) ["Right", "Left"].forEach((side) => (HOME[`${b.n} ${side}`] = [chapter, k, side]));
+      // A piece with a number of belts or pipes has a blueprint for each number.
+      for (const v of versionsOf(b)) {
+        const n = v === b ? [] : [v.opts[0][2]];
+        HOME[v.n] = [chapter, k, ...n];
+        if (v.flip) ["Right", "Left"].forEach((side) => (HOME[`${v.n} ${side}`] = [chapter, k, [...n, side].join("-")]));
+      }
       // The same piece for fluid shares the button.
       if (PIECES[k + "f"]) HOME[PIECES[k + "f"].n] = [chapter, k, "Fluid"];
     }),
@@ -277,7 +282,10 @@ const pieces = (id) => {
     (pages.length > 1 ? `<div class="tabs">${pages.map(([name], i) => `<button data-tab="${i}">${name}</button>`).join("")}</div>` : "") +
     pages
       .flatMap(([, l], i) =>
-        l.map(([title, keys]) => `<div class="tg" data-g="${i}"><span>${title}</span>${keys.map((k) => `<button data-t="${k}">${PIECES[k].n}</button>`).join("")}</div>`),
+        l.map(
+          ([title, keys]) =>
+            `<div class="tg" data-g="${i}"><span>${title}</span>${keys.map((k) => `<button data-t="${k}">${PIECES[k].of || PIECES[k].n}</button>`).join("")}</div>`,
+        ),
       )
       .join("");
   pressed(list, (d) => open(d.tab ? pages[d.tab][1][0][1][0] : d.t));
@@ -317,7 +325,9 @@ const inFolder = (list) =>
         const first = [...ITEMS, ...ALTS, ...UP].find((i) => i.c === c);
         return (SIZES[c] ?? [c]).map((q, i) => blueprintLink(blueprintName(sized(first, SIZES[c] && i + 1)), layoutName(q)));
       })
-    : Object.keys(list).flatMap((k) => (PIECES[k].flip ? ["Right", "Left"].map((q) => blueprintLink(`${PIECES[k].n} ${q}`)) : [blueprintLink(PIECES[k].n)]));
+    : Object.keys(list)
+        .flatMap((k) => versionsOf(PIECES[k]))
+        .flatMap((b) => (b.flip ? ["Right", "Left"].map((q) => blueprintLink(`${b.n} ${q}`)) : [blueprintLink(b.n)]));
 $("folder-list").innerHTML = FOLDERS.map(
   ([part, color, code, subs]) =>
     `<h3><i style="background:${code}"></i>${part}<small>${color} icons</small></h3>${Object.entries(subs)

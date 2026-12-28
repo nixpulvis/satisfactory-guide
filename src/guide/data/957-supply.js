@@ -1,6 +1,6 @@
 import { deepOf, wide } from "./1-blueprints.js";
 import { itemOf } from "./35-alternates.js";
-import { LANE, TYPES, skyChain } from "./956-skyways.js";
+import { LANE, PIPED, TYPES, skyChain } from "./956-skyways.js";
 import { BALANCERS } from "./952-balancers.js";
 import { OUT, RAIL, TOP, port, station } from "./9-trains.js";
 import { noodle, tiles } from "./7-hypertubes.js";
@@ -62,7 +62,7 @@ const SUPPLY = (() => {
         E = smelt ? SMELT[0] - 16 : balance ? 8 - B.long : L > 1 ? 8 : -8,
         decks = groups.map((g, c) => deck(g, E, 52 + 8 * c, !c)),
         C = decks[0],
-        lanes = groups.flatMap((g, c) => g.map((_, i) => 8 * c + LANE[i])),
+        lanes = groups.flatMap((g, c) => g.map((_, i) => 8 * c + (g[0] === "Fluid" ? PIPED[g.length] : LANE)[i])),
         // The lane of car k in the aisle, counted from the exit, and the place of its bay.
         lane = (k) => 48 + (B ? B.side.Out[k] : lanes[k]),
         bay = (k) => 16 + 16 * k + OUT[cars[k]],
@@ -151,7 +151,9 @@ const SUPPLY = (() => {
             ? [
                 C.out
                   ? "Two belts go out and one comes in, so turn every Two-Way Skyway with its outer belts away from the station."
-                  : "Turn every Two-Way Skyway with its outer belts toward the station. The middle one goes back.",
+                  : items.length > 2
+                    ? "Turn every Two-Way Skyway with its outer belts toward the station. The middle one goes back."
+                    : "One belt comes in, and the other one goes out.",
               ]
             : C.out
               ? ["Turn every Skyway with its belts away from the station."]
