@@ -226,7 +226,7 @@ const BALANCERS = {
 {
   const at = (l) => 1 + 2 * l,
     belt = ([l, p]) => ["use", [["belt", 0, p, TOP]], 0, at(l) - 1, 0],
-    lift = ([x, z, a, b]) => ["riser", x, z, at(Math.min(a, b)) + 0.6, at(Math.max(a, b)) + 1.6],
+    lift = ([x, z, a, b]) => ["riser", x, z, at(a) + (a < b ? 0.6 : 1.6), at(b) + (a < b ? 1.6 : 0.6)],
     isLift = (q) => q.length === 4,
     // What to say about a link: a belt, a turn, or a lift with its height.
     says = (parts) =>

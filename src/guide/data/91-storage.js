@@ -37,8 +37,7 @@ const bayP = (dir) => [
       TOP,
     ];
   }),
-  ["split4", 4, 1, 4, 1],
-  ["b", 3, 3, 3, 5, 3.4, 5, "dark"],
+  ["split4", 4, 1, 4, "on"],
   straightBelt(0, 4, 6, 13),
   ["cont", 4, 1, 18.5],
   ["signz", 4, 4, 24.1, 4.4, 1.3, "ITEM NAME"],
@@ -181,8 +180,7 @@ const STORE = {
         ],
         TOP,
       ],
-      ["split4", 10, 1, 4, 1],
-      ["b", 9, 3, 3, 11, 3.4, 5, "dark"],
+      ["split4", 10, 1, 4, "side"],
       straightBelt(0, 10, 6, 10),
       ...[1, 6].map((x) => ["b", x, 1, 7, x + 1, 6, 8, "slate"]),
       ["use", [["signz", 0, 0, 0, 5, 1.4, "SINK"]], 4, 4.8, 6.9, 2],
@@ -220,8 +218,7 @@ const STORE = {
     p: [
       ...tiles(0, 0, 8, 8, 1),
       ...(({ s, l }) => [
-        ...s.map(([d, x, z, kind]) => (kind === "smart" ? ["split4", x, HIGH[d], z, 1] : ["merge4", x, HIGH[d], z])),
-        ["b", 1, 3, 5, 3, 3.4, 7, "dark"],
+        ...s.map(([d, x, z, kind]) => (kind === "smart" ? ["split4", x, HIGH[d], z, "side"] : ["merge4", x, HIGH[d], z])),
         ...l.map(([x, z, a, b, v]) => ["lift", x, z, a, b, v]),
       ])(spillAt(0, 6, TOP, TOP)),
       ["belt", 0, [[4, 6], [8, 6]], TOP], // prettier-ignore

@@ -21,6 +21,7 @@ import { beltIn, fileOf, portsOf, runsOf } from "../data/99-files.js";
 import { legend } from "./0-panel.js";
 import { KIND, atSpeed, byId, designInfo, icon, info, kinds, lane, metersUp, num, plural, speedOf, unit } from "./1-ui.js";
 import { drawPart } from "./15-parts.js";
+import { linesOf, splitterPorts } from "./16-ports.js";
 
 // The style of a belt from its flow, in items per minute. A belt without a flow has no items on it.
 const belt = (flow = 0) => ({ mark: markFor(Math.abs(flow)), moving: flow > 0 });
@@ -60,7 +61,7 @@ const addLift = (model, g, x, z, a, b, flow) => {
   const [low, high] = [a, b].map((d) => HIGH[d]).sort((p, q) => p - q);
   noteLift(model, g, x, z, low, high + 1);
   if (high === HIGH[1]) model.deckLift(g, { at: [x, z], down: a === 1, bottom: low, ...belt(flow) });
-  else model.lift(g, { at: [x, z], bottom: low + 0.6, top: high + 1.6, ...belt(flow) });
+  else model.lift(g, { at: [x, z], bottom: low + 0.6, top: high + 1.6, down: HIGH[a] > HIGH[b], ...belt(flow) });
 };
 // A pipe that goes up or down, from the level a to the level b.
 const riseAt = (x, z, a, b) => [a, b].map((d) => inPipe(d, [x, z]));
@@ -172,10 +173,11 @@ const DRAW = {
   lift: (model, g, x, z, a, b, v) => addLift(model, g, x, z, a, b, v),
   // tall is the height of the thin box, for a blueprint inside a building. n is the number of machines, for a blueprint that comes in sizes.
   blueprint: (model, g, id, x, z, lanes, tall, n, near) => addBlueprint(model, g, x, z, sized(byId(id), n), { whole: true, lanes: lanes || undefined, tall, near }),
-  // A conveyor lift between two heights that are not belt levels.
+  // A conveyor lift between two heights that are not belt levels. The items go from y0 to y1.
   riser(model, g, x, z, y0, y1) {
-    noteLift(model, g, x, z, y0, y1);
-    model.lift(g, { at: [x, z], bottom: y0, top: y1, mark: markFor(TOP), moving: true });
+    const [low, high] = [y0, y1].sort((p, q) => p - q);
+    noteLift(model, g, x, z, low, high);
+    model.lift(g, { at: [x, z], bottom: low, top: high, down: y0 > y1, mark: markFor(TOP), moving: true });
   },
   ride: (model, g, p, once) => model.rider(g, p, once),
 };
@@ -201,6 +203,7 @@ const pieceOf = (k) => [GENERAL, STOPS, POWER, RAIL, STORE, PHASE2].find((all) =
 // Draw a list of parts. ['use', piece, x, y, z, turns] draws a different piece at that place. The rides of that piece are left out.
 // The piece is a name from one of the data files, or a list of parts.
 function drawParts(model, g, list) {
+  const lines = list.some(([k]) => k === "split4" || k === "merge4") ? linesOf(list) : [];
   model.pipes(
     g,
     list.filter(([k]) => PIPE[k]).map(([k, ...a]) => PIPE[k](...a)),
@@ -214,6 +217,7 @@ function drawParts(model, g, list) {
         a[6] = besides(list.filter((q) => q[0] === k).map(at), at([k, ...a]));
       }
       if (k === "b" && FLOORS.has(a[6])) noteFloor(model, g, a.slice(0, 3), a.slice(3, 6));
+      if (k === "split4" || k === "merge4") return splitter(g, { at: a.slice(0, 3), ports: splitterPorts(a.slice(0, 3), lines, a[3]) });
       return DRAW[k] ? DRAW[k](model, g, ...a) : drawPart(g, k, ...a);
     }
     const [piece, x, y, z, turns, bare] = a;
@@ -325,11 +329,15 @@ function drawDesign(model, id, l) {
       const [path, last] = [q.slice(0, -1), q.at(-1)];
       last === "pipe" ? pipes.push(pipeAt(d, path)) : addBelt(model, deck(d), d, path, last);
     });
+    const lines = linesOf([
+      ...l.more.b.filter((q) => q.at(-1) !== "pipe").map(([d, ...q]) => ["belt", d, q.slice(0, -1)]),
+      ...l.more.l.filter((q) => q.at(-1) !== "pipe").map((q) => ["lift", ...q]),
+    ]);
     l.more.s.forEach(([d, x, z, kind = "splitter"]) => {
-      const g = deck(d);
+      const g = deck(d),
+        at = [x, HIGH[d], z];
       model.note(kind, g);
-      splitter(g, { at: [x, HIGH[d], z] });
-      if (kind === "smart") box(g, { size: [2, 0.4, 2], at: [x, HIGH[d] + 2.2, z], material: MAT.dark });
+      splitter(g, { at, ports: splitterPorts(at, lines, kind === "smart" && "side") });
     });
     l.more.l.forEach(([x, z, a, b, v]) => (v === "pipe" ? pipes.push(riseAt(x, z, a, b)) : addLift(model, low, x, z, a, b, v)));
     model.pipes(low, pipes);

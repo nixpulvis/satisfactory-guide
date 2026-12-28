@@ -1,4 +1,4 @@
-import { RECIPES, isFluid as isFluidItem, itemName } from "satisfactory-blueprint-viewer/plan";
+import { RECIPES, isGenerator, isFluid as isFluidItem, itemName } from "satisfactory-blueprint-viewer/plan";
 
 // The recipes come from the data of the game in the library. This file only gives them the shape and the names that the guide uses.
 // The guide has shorter names for three items.
@@ -14,8 +14,8 @@ const recipeName = (name) => {
 // For each recipe: [the inputs, the output, the item that it makes, the second product as [item, rate] if there is one, the key in the library]. All rates are for one machine at 100%, for each minute.
 const RC = {};
 for (const [id, r] of Object.entries(RECIPES)) {
-  // A miner and a pump have no inputs, and they are not recipes here.
-  if (!r.in.length) continue;
+  // What miners and pumps bring up and what generators burn are not recipes here.
+  if (!r.in.length || isGenerator(r.machine)) continue;
   const name = recipeName(r.name),
     [made, by] = r.out.map(([item, n]) => [short(itemName(item)), (n * 60) / r.time]),
     inputs = r.in.map(([item, n]) => [short(itemName(item)), (n * 60) / r.time]),

@@ -82,7 +82,7 @@ import { BRIDGE, deckLanes } from "./956-bridges.js";
       ...aisle,
       // The storage belt of the design, but its trunk goes on to the merger of the end product.
       ...s.more.b.map(([d, ...q]) => ["belt", d, q.slice(0, -1), q.at(-1)]),
-      ...s.more.s.map(([d, x, z, kind]) => (kind === "smart" ? ["split4", x, HIGH[d], z, 1] : ["merge4", x, HIGH[d], z])),
+      ...s.more.s.map(([d, x, z, kind]) => (kind === "smart" ? ["split4", x, HIGH[d], z, "side"] : ["merge4", x, HIGH[d], z])),
       ...s.more.l.map(([x, z, a, b, v]) => ["lift", x, z, a, b, v]),
       belt(1, s.trunk.v, [tx, tz], [ex + 1, tz]),
       belt(0, made, [ex, ez], [ex + 2, ez]),

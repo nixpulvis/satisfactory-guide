@@ -27,6 +27,7 @@ import * as m20 from "../src/guide/data/96-feed.js";
 import * as m21 from "../src/guide/data/97-phase2.js";
 import * as m22 from "../src/guide/data/98-chapters.js";
 import { beltIn, fileOf, portsOf } from "../src/guide/data/99-files.js";
+import { linesOf, splitterPorts } from "../src/guide/js/16-ports.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
 import { readBlueprint } from "satisfactory-blueprint-viewer/blueprint";
@@ -659,7 +660,7 @@ if (
           ).map((e) => at(...e)),
         });
       } else if (t === "depot") add("depot", a[0] - 2.5, a[0] + 2.5, a[1], a[1] + 4.5, a[2] - 4.5, a[2] + 4.5);
-      else if (t === "riser") add("riser", a[0] - 1, a[0] + 1, a[2], a[3], a[1] - 0.9, a[1] + 0.9);
+      else if (t === "riser") add("riser", a[0] - 1, a[0] + 1, Math.min(a[2], a[3]), Math.max(a[2], a[3]), a[1] - 0.9, a[1] + 0.9);
       else if (t === "sink") add("sink", a[0] - 10, a[0] + 6, a[1], a[1] + 24, a[2] - 4.9, a[2] + 7);
       else if (t === "hq") {
         // The low part of the HUB, its platform, and the shuttle with its arms. All of them are from the solid boxes in the game file.
@@ -1606,6 +1607,20 @@ GAME_PROBLEMS.forEach((p) => say(...p));
       list.slice(0, 10).join(", "),
     );
   if (categoriesChanged()) say("CATEGORIES CHANGED", "blueprints/categories.json is not right for the folders of the guide. Run npm run blueprints.");
+}
+// The arrows on the splitters and the mergers: a splitter has one belt in, and a merger has one belt out. Those of the racks have no belts yet.
+{
+  const walk = (list, name) => {
+    const lines = linesOf(list);
+    for (const [k, ...a] of list) {
+      if (k === "use" && Array.isArray(a[0])) walk(a[0], a[0].nm ?? name);
+      if (k !== "split4" && k !== "merge4") continue;
+      const ports = splitterPorts(a.slice(0, 3), lines, a[3]),
+        single = ports.filter((p) => p.out === (k === "merge4")).length;
+      if (ports.length && (single !== 1 || ports.length < 2)) say("WRONG ARROWS", name, k, a);
+    }
+  };
+  for (const all of [X.STORE, X.GENERAL, X.POWER, X.PHASE2]) for (const [name, { p }] of Object.entries(all)) if (p) walk(p, name);
 }
 // With chained power, a blueprint is the same but for its poles, and one line goes through all of its machines, with a free connection at both ends.
 for (const f of GAME_FILES.filter((q) => q.dir === CHAINED)) {
