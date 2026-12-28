@@ -62,6 +62,8 @@ It takes only the files that are different from the download, keeps them in `blu
 
 A fixed file always wins over the layout in the code. To go back, remove its files from `blueprints/fixed` and its name from `fixed` in `blueprints/log.json`, and run `npm run blueprints`. After a change of a layout or the library, also run `npm run blueprints`.
 
+The game keeps the categories of blueprints only in the save file. `blueprints/categories.json` has the folders of the guide as rules for [satisfactory-tools](https://github.com/gudkovWay/satisfactory-tools), which writes them into a save. The intro says how. `npm run blueprints` makes this file too. The link to the tool names one commit that we read and tried, so read the changes before you move it to a newer one.
+
 The 3D models of the guide still come from the layouts in the code, so change those too when a fix moves something.
 
 ## Change the guide

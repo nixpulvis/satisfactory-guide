@@ -43,18 +43,22 @@ function guide() {
   };
 }
 
-/** The download in the intro: the files in blueprints/factory, side by side as in the folder of the game. */
+/** The downloads in the intro: the files in blueprints/factory, side by side as in the folder of the game, and the categories for them. */
 function download() {
   const NAME = "factory-blueprints.zip",
     DIR = path.join(import.meta.dirname, "blueprints/factory"),
+    CATEGORIES = "categories.json",
+    categories = () => fs.readFileSync(path.join(import.meta.dirname, "blueprints", CATEGORIES)),
     zip = () => zipSync(Object.fromEntries(fs.readdirSync(DIR).map((f) => [f, new Uint8Array(fs.readFileSync(path.join(DIR, f)))])));
   return {
     name: "download",
     configureServer(server) {
       server.middlewares.use("/" + NAME, (_, response) => response.end(zip()));
+      server.middlewares.use("/" + CATEGORIES, (_, response) => response.end(categories()));
     },
     generateBundle() {
       this.emitFile({ type: "asset", fileName: NAME, source: zip() });
+      this.emitFile({ type: "asset", fileName: CATEGORIES, source: categories() });
     },
   };
 }

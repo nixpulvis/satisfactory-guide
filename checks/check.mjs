@@ -1,6 +1,6 @@
 // Checks the numbers and the layouts. It does not need a browser. Run it with: npm run check
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
-import { changed, makeAll } from "../tools/game-files.mjs";
+import { categoriesChanged, changed, makeAll } from "../tools/game-files.mjs";
 import { factoryItems, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
 import * as m0 from "../src/guide/data/1-blueprints.js";
 import * as m1 from "../src/guide/data/2-recipes.js";
@@ -1444,6 +1444,7 @@ GAME_PROBLEMS.forEach((p) => say(...p));
 {
   const list = changed(GAME_FILES);
   if (list.length) say("BLUEPRINT FILES CHANGED", `${list.length} files are not as in blueprints/factory. If that is right, run npm run blueprints:`, list.slice(0, 10).join(", "));
+  if (categoriesChanged()) say("CATEGORIES CHANGED", "blueprints/categories.json is not right for the folders of the guide. Run npm run blueprints.");
 }
 console.log(COUNT + " items, " + X.ALTS.length + " alternates, " + Object.keys(BLUEPRINTS).length + " blueprints, problems " + bad);
 process.exit(bad ? 1 : 0);

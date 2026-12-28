@@ -1,12 +1,14 @@
 // The files in blueprints/: what a player downloads, and the blueprints that somebody fixed in the game.
 //
 //   blueprints/factory  one .sbp and one .sbpcfg file for each factory blueprint. This is the download of the guide.
+//   blueprints/categories.json  the category of each blueprint, as rules for https://github.com/gudkovWay/satisfactory-tools
 //   blueprints/fixed    files that the game saved. They always win over the layouts of the guide.
 //   blueprints/log.json the names of the fixed files, the newest last, and a hash of each version of each file that was in the download.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { readBlueprint, writeBlueprint } from "satisfactory-blueprint-viewer/blueprint";
+import { FOLDERS, saveAs } from "../src/guide/data/93-folders.js";
 import { factoryItems, toBlueprint } from "./to-blueprint.mjs";
 import { machinesOf, missing, variant } from "./variant.mjs";
 
@@ -15,7 +17,8 @@ const ROOT = path.resolve(import.meta.dirname, ".."),
   LOG = path.join(DIR, "log.json"),
   VERSIONS = path.join(ROOT, "src/guide/data/versions.json");
 export const FACTORY = path.join(DIR, "factory"),
-  FIXED = path.join(DIR, "fixed");
+  FIXED = path.join(DIR, "fixed"),
+  CATEGORIES = path.join(DIR, "categories.json");
 
 const bytes = (file) => new Uint8Array(fs.readFileSync(file)).buffer,
   hash = (content) => crypto.createHash("sha256").update(new Uint8Array(content)).digest("hex").slice(0, 16),
@@ -62,6 +65,28 @@ export function makeAll({ fixed } = readLog()) {
   return { files, problems };
 }
 
+/**
+ * The rules that sort the blueprints into the folders of the guide. The game keeps categories only in the save file, so satisfactory-tools
+ * writes them there. Each rule has the exact names, because a player can have other blueprints with similar names.
+ */
+export function categories() {
+  const folders = new Map();
+  for (const { folder, name } of factoryItems().map((it) => saveAs(it))) folders.set(folder, [...(folders.get(folder) ?? []), name]);
+  const exactly = (names) => [`re:^(${names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$`],
+    rules = { categories: [], subcategories: [], order: [], sub_order: {} };
+  for (const [category, , , subs] of FOLDERS) {
+    const used = Object.keys(subs).filter((sub) => folders.has(`${category} / ${sub}`)),
+      names = (sub) => folders.get(`${category} / ${sub}`);
+    if (!used.length) continue;
+    rules.categories.push({ name: category, any: used.flatMap((sub) => exactly(names(sub))) });
+    rules.subcategories.push(...used.map((sub) => ({ name: sub, cat: category, any: exactly(names(sub)) })));
+    rules.order.push(category);
+    rules.sub_order[category] = used;
+  }
+  return JSON.stringify(rules, null, 1) + "\n";
+}
+export const categoriesChanged = () => !same(CATEGORIES, categories());
+
 /** The names of the files that are not in blueprints/factory as they must be. */
 export const changed = (files) =>
   files.filter((f) => !same(path.join(FACTORY, f.name + ".sbp"), f.sbp) || !same(path.join(FACTORY, f.name + ".sbpcfg"), f.sbpcfg)).map((f) => f.name);
@@ -86,6 +111,7 @@ export function write(files) {
   const list = changed(files),
     names = new Set(files.map((f) => f.name));
   fs.mkdirSync(FACTORY, { recursive: true });
+  fs.writeFileSync(CATEGORIES, categories());
   for (const f of files.filter((q) => list.includes(q.name))) {
     fs.writeFileSync(path.join(FACTORY, f.name + ".sbp"), f.sbp);
     fs.writeFileSync(path.join(FACTORY, f.name + ".sbpcfg"), f.sbpcfg);
