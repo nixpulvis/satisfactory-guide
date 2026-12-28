@@ -390,9 +390,8 @@ function drawStack(model, it, shape) {
     if (!port.pipe) model.note(port.out ? "merger" : "splitter", g);
   }
   for (const port of stack.piece.ports) {
-    const q = laneOf(it, port),
-      gates = stack.gates(port);
-    for (const { at } of gates) lanePlate(model, lane(q.n, q.item, q.way), [at[0], at[1] + 1, at[2]], +(port.upper && split), flowOf(q, all / gates.length));
+    const q = laneOf(it, port);
+    for (const { at, copies } of stack.gates(port)) lanePlate(model, lane(q.n, q.item, q.way), [at[0], at[1] + 1, at[2]], +(port.upper && split), flowOf(q, copies));
   }
 }
 const laneOf = (it, port) => lanesOf(it).find((q) => "L" + q.n === port.id);

@@ -139,8 +139,11 @@ for (const it of ITEMS) {
     if (stack.floorHeight % 16) say("STACK FLOOR", it.id, stack.floorHeight);
     X.lanesOf(it).forEach((q) => {
       const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
-        lines = stack.gates(port).length;
-      if ((q.v * c * rows * floors) / lines > (port.pipe ? PIPES : BELTS).at(-1) + 1e-6) say("STACK LINE TOO SLOW", it.id, q.n);
+        gates = stack.gates(port),
+        most = (port.pipe ? PIPES : BELTS).at(-1);
+      if (gates.reduce((sum, g) => sum + g.copies, 0) !== c * rows * floors) say("STACK COPIES", it.id, q.n);
+      if (gates.length > 1 && q.v * c * rows * floors <= most) say("STACK SPLITS TOO EARLY", it.id, q.n);
+      if (gates.some((g) => q.v * g.copies > most + 1e-6)) say("STACK LINE TOO SLOW", it.id, q.n);
     });
   }
 }

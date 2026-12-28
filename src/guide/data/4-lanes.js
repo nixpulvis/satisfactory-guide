@@ -118,7 +118,7 @@ const openingOf = (it, { n, item, way }) => {
     ends = b.filter((q) => q[0] === d && (q.at(-1) === "pipe") === pipe).flatMap((q) => q.filter((p) => p[0] === x && Math.abs(p[1] - z) < 2));
   return { id: "L" + n, out: way === "Out", pipe, upper: d === 1, at: [x, HIGH[d] + (pipe ? 1 : 1.1), ends[0]?.[1] ?? z] };
 };
-// The copies of a blueprint: n in a row, in rows and on floors. If one belt or pipe cannot carry a lane for all of them, each row has its own.
+// The copies of a blueprint: n in a row, in rows and on floors. If one belt or pipe cannot carry a lane for all of them, the lane has as many as it needs.
 // ports are the openings in its file (portsOf in 99-files.js), which the model needs. The numbers on the card do not.
 const stackOf = (it, { n, rows = 1, floors = 1 }, ports = lanesOf(it).map((q) => openingOf(it, q))) => {
   const lanes = lanesOf(it),
@@ -127,7 +127,7 @@ const stackOf = (it, { n, rows = 1, floors = 1 }, ports = lanesOf(it).map((q) =>
     { min: [0, 0, 0], max: [W, tallOf(it), Q], ports },
     {
       ...{ copies: all, rows, floors, at: [W / 2 + (1 - n) * W, 0, Q / 2], floorHeight: Math.ceil(tallOf(it) / FLOOR) * FLOOR },
-      apart: lanes.filter((q) => fits(q) < all).map((q) => "L" + q.n),
+      most: Object.fromEntries(lanes.map((q) => ["L" + q.n, fits(q)])),
     },
   );
 };

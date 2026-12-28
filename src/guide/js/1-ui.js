@@ -250,12 +250,16 @@ function stackText(item) {
     all = n * rows * floors;
   if (rows * floors === 1) return "";
   const stack = stackOf(item, { n, rows, floors }),
-    shared = new Set(stack.feeds.map((f) => f.port.id)),
-    names = (on) => list(lanesOf(item).filter((q) => shared.has("L" + q.n) === on).map((q) => lane(q.n, q.item, q.way))), // prettier-ignore
+    // The lanes with one belt or pipe for all, those with one for each row, and those between.
+    counted = lanesOf(item).map((q) => ({ q, lines: stack.gates(stack.piece.ports.find((p) => p.id === "L" + q.n)).length })),
+    names = (of) => list(counted.filter(of).map(({ q }) => lane(q.n, q.item, q.way))),
+    one = names((o) => o.lines === 1),
+    own = names((o) => o.lines === stack.lines),
+    some = counted.filter((o) => o.lines > 1 && o.lines < stack.lines),
     made = product(item),
     each = rows > 1 ? "row" : "floor";
   return `<h3>${[rows > 1 && rows + " rows", floors > 1 && floors + " floors"].filter(Boolean).join(", ")}</h3>
-<p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}.${shared.size ? ` In front, one line joins every ${each} for ${names(true)}. You build it by hand.` : ""}${shared.size < stack.piece.ports.length ? ` Every ${each} has its own ${names(false)}, because all together are too much for one line.` : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>`;
+<p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}.${one ? ` In front, one line joins every ${each} for ${one}.` : ""}${some.map(({ q, lines }) => ` ${lane(q.n, q.item, q.way)} needs ${lines} ${isFluid(q.item) ? "pipes" : "belts"}, each for some of the ${each}s.`).join("")}${one || some.length ? " You build these lines by hand." : ""}${own ? ` Every ${each} has its own ${own}, because one line can't carry more.` : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>`;
 }
 // A number with a - and a + button, for the state with the same name.
 const stepper = (name, label, most) => {
