@@ -95,6 +95,11 @@ await Promise.all([
     check("guide: + adds a floor", (await text()).includes("80 blueprints make 400/min"));
     check("guide: the decks stay together with two floors", await page.locator('#blueprints-decks [data-v="split"]').isDisabled());
     check("guide: no more copies than the model can draw", (await add("rows").isDisabled()) && (await add("floors").isDisabled()));
+    // Each choice starts again with one copy.
+    await page.evaluate(() => (location.hash = "stator"));
+    await page.waitForTimeout(300);
+    await add("floors").click();
+    check("guide: says how to build the lines in front", /Lines to build by hand[^]*Lane 2[^]*lifts? of 16 m from floor to floor/.test(await text()));
     // The slowest items have the longest rows, and the camera is then very far away.
     await page.evaluate(() => (location.hash = "assembly-director-system"));
     await page.waitForTimeout(300);
