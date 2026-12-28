@@ -1471,7 +1471,7 @@ const TRIO = {
   Fluid: ["Fluid", "Fluid", "Fluid"],
   Mixed: ["Load", "Unload", "Fluid"],
 };
-// Behind the bays there is an aisle of 8 m for the belts or pipes, one for each car. They are 2 m apart, the same as at a Utility Bridge Exit. The belt of the bay that is nearest to the end is the nearest to the bays. Thus no belt crosses a different one.
+// Behind the bays there is an aisle of 8 m for the belts or pipes, one for each car. They are 2 m apart, the same as on a Utility Bridge. The belt of the bay that is nearest to the end is the nearest to the bays. Thus no belt crosses a different one.
 // With a utility line, the Hypertube Stop of the line starts in the middle of the entrance, and it ends at the foot of the Port Stairs.
 const portLine = (z, K, stop) => [
   // The first car of TRIO is the last one of the train.

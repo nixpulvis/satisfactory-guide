@@ -989,8 +989,8 @@ if (
       h = (m) => (b.hand || []).filter((q) => q[1].startsWith(m)).reduce((a, q) => a + q[0], 0) + inside(m),
       P = (t) => b.p.filter((q) => q[0] === "plat" && q[5] === t).length,
       sg = J.filter((s) => s.path).length,
-      // The mines of a Far Mine are lists without a name, and their foundations count too.
-      conc = (p) => p.reduce((n, q) => n + (q[0] === "b" && q[7] === "conc") + (k.startsWith("farmine") && q[0] === "use" && Array.isArray(q[1]) && !q[1].nm ? conc(q[1]) : 0), 0),
+      // The mines of a Far Mine and the ends of a utility line are lists without a name, and their foundations count too.
+      conc = (p) => p.reduce((n, q) => n + (q[0] === "b" && q[7] === "conc") + (!k.startsWith("phase2") && q[0] === "use" && Array.isArray(q[1]) && !q[1].nm ? conc(q[1]) : 0), 0),
       // The factory blueprints have no floor of their own.
       under = X.floorUnder(b.p.filter((q) => q[0] === "blueprint").map(([, id, x, z, , , n]) => [x, z, id, n]))[0],
       F = conc(b.p) + under;
@@ -1168,18 +1168,15 @@ for (const [k, b] of Object.entries(X.PIECES))
                 : [],
       ),
     far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-  for (const shape of ["straight", "short", "up", "down", "corner", "entry", "exit"])
+  for (const shape of ["straight", "short", "up", "down", "corner"])
     for (const type of ["Full", "Two", "Belts", "Pipes"])
       for (const n of type === "Two" ? [2, 3] : [1, 2, 3]) {
         const L = X.BRIDGE(shape, type, n),
           lanes = type === "Pipes" ? X.deckLanes(0, n) : X.deckLanes(n, 0),
           E = flat(L.list),
-          // The heights of the belts at the ground side and at the deck side.
-          deck = [16],
-          ground = [0],
-          [a, b] = shape === "entry" ? [ground, deck] : shape === "exit" ? [deck, ground] : [[L.from], [L.exit[1]]],
+          [a, b] = [[L.from], [L.exit[1]]],
           want = [...a.flatMap((y) => lanes.map((z) => [0, y + 1, z])), ...b.flatMap((y) => lanes.map((z) => (L.exit[3] ? [16 - z, y + 1, 16] : [L.exit[0], y + 1, z])))];
-        if (E.length !== want.length && !/entry|exit/.test(shape)) say("A UTILITY BRIDGE HAS THE WRONG NUMBER OF BELTS", shape, type, n);
+        if (E.length !== want.length) say("A UTILITY BRIDGE HAS THE WRONG NUMBER OF BELTS", shape, type, n);
         for (const w of want) if (!E.some((e) => far(e, w) < 0.01)) say("A LANE OF A UTILITY BRIDGE HAS NO BELT AT THE EDGE", shape, type, n, w);
       }
   // Pieces with the same load join, whatever their shapes and sides are: at both ends, each lane has the same kind of line in the same direction. In a corner, a pipe and a belt stay 2 m apart.
@@ -1199,9 +1196,9 @@ for (const [k, b] of Object.entries(X.PIECES))
       sides = {
         ubcorner: [([x, , z]) => (x === 0 ? ["start", z] : z === 16 ? ["end", 16 - x] : 0), ([x, , z]) => (x === 0 ? ["start", z - 8] : z === 0 ? ["end", x - 8] : 0)],
       },
-      far = { ubshort: 8, ubentry: 8, ubexit: 8 },
+      far = { ubshort: 8 },
       seen = {};
-    for (const k of ["ubridge", "ubshort", "ubup", "ubdown", "ubentry", "ubexit", "ubcorner"])
+    for (const k of ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner"])
       for (const v of X.versionsOf(X.GENERAL[k]))
         (sides[k] || [([x, , z]) => (x === 0 ? ["start", z] : x === (far[k] || 32) ? ["end", z] : 0)]).forEach((place, i) => {
           const { p } = i ? X.flip(v) : v,
@@ -1228,6 +1225,25 @@ for (const [k, b] of Object.entries(X.PIECES))
           }
         });
   }
+  // The end of a utility line works at any height: a lift hangs 1 m in front of the end of each belt, and it has a length that the game permits.
+  {
+    const { opts, make } = X.GENERAL.ubend;
+    for (const way of opts[0][1])
+      for (const high of opts[1][1])
+        for (const [belts, pipes] of [
+          [1, 0],
+          [2, 1],
+          [3, 0],
+          [0, 3],
+        ]) {
+          const all = make(way, high, belts, pipes).p.flatMap(([t, l, x]) => (t === "use" && Array.isArray(l) ? l.map((q) => [x, q]) : [])),
+            // The place of the edge of the deck is x = 0.
+            lifts = all.filter(([, [t]]) => t === "riser").map(([x, [, a, z, y0, y1]]) => [way === "Down" ? x + a : -x - a, z, Math.abs(y1 - y0)]);
+          if (lifts.length !== belts) say("A BELT HAS NO LIFT AT THE END OF A UTILITY LINE", way, high, belts);
+          for (const [x, z, long] of lifts)
+            if (x !== 1 || !X.deckLanes(belts, pipes).includes(z) || Math.abs(long - high - 1) > 0.01 || high < 4 || high > 48) say("A LIFT DOES NOT FIT AT THE END OF A UTILITY LINE", way, high, x, z, long);
+        }
+  }
   for (const n of X.GENERAL.longbridge.opts[0][1])
     for (const u of X.GENERAL.longbridge.opts[1][1])
       for (const v of X.GENERAL.longbridge.opts[2][1])
@@ -1235,10 +1251,10 @@ for (const [k, b] of Object.entries(X.PIECES))
           C.at.forEach((q, i) => {
             const next = C.at[i + 1];
             if (!next) return;
-            const g = q.L.tube && far(q.to(q.L.tube.at(-1)), next.to(next.L.tube[0]));
+            const g = q.L.tube && next.L.tube && far(q.to(q.L.tube.at(-1)), next.to(next.L.tube[0]));
             if (g > 16) say("AUTO CONNECT CANNOT JOIN THE TUBE", n, u, v, q.k, next.k, g);
           });
-  // On a stack, each piece of the upper deck stands on the top beams of a piece of the lower one, at the same place.
+  // On a stack, each piece of the upper deck stands on the top beams of a piece of the lower one, or goes over its lifts, at the same place.
   for (const u of X.GENERAL.longbridge.opts[1][1].slice(1)) {
     const [C, D] = X.GENERAL.longbridge.make(4, u, "Nothing").chains,
       foot = (q, h) => q.to([0, h, 0]).join(" "),
@@ -1267,7 +1283,7 @@ for (const [k, b] of Object.entries(X.PIECES))
     );
   };
   const joints = (name, p, z0, far, cars) => {
-    const all = p.flatMap((v) => (v[0] === "use" && v[1].nm ? ends(v[1], ...v.slice(2, 6)) : ends([v], 0, 0, 0, 0))).filter(([e]) => e.every((q) => +q.split(" ")[2] >= z0)),
+    const all = p.flatMap((v) => (v[0] === "use" && Array.isArray(v[1]) ? ends(v[1], ...v.slice(2, 6)) : ends([v], 0, 0, 0, 0))).filter(([e]) => e.every((q) => +q.split(" ")[2] >= z0)),
       starts = new Map(all.map(([[a], t]) => [a, t])),
       stops = new Map(all.map(([[, b], t]) => [b, t]));
     if (starts.size !== all.length || stops.size !== all.length) say("TWO BELTS MEET HEAD ON", name);
@@ -1330,9 +1346,10 @@ for (const [k, b] of Object.entries(X.PIECES))
     for (const K of X.RAIL.port.opts[1][1]) {
       const m = X.RAIL.port
         .make(n, K, "On")
-        .uses.filter((q) => /^(Two-Way )?Utility Bridge (Entry|Exit) (x\d( Back)?|(\d Belts? )?\d Pipes?)$/.test(q[1]))
+        .uses.filter((q) => /^(Two-Way )?Utility Bridge (x\d( Back)?|(\d Belts? )?\d Pipes?)$/.test(q[1]))
         .reduce((s, q) => s + q[0], 0);
-      if (m !== n) say("A LINE OF THE PORT HAS NO UTILITY BRIDGE", n, K, m);
+      // The last 64 m of each line are two pieces.
+      if (m !== 2 * n) say("A LINE OF THE PORT HAS NO UTILITY BRIDGE", n, K, m);
     }
   // Decks next to each other end at the same place.
   const [C, E] = X.GENERAL.longbridge.make(4, "Nothing", "Belt Deck").chains;
@@ -1508,6 +1525,10 @@ for (const L of [2, 3, 4]) {
   for (const f of ["chapters", "data"].flatMap((d) => fs.readdirSync(GUIDE + d).map((n) => `${d}/${n}`)))
     for (const m of fs.readFileSync(GUIDE + f, "utf8").matchAll(/href="#([\w-]+)"[^>]*?data-go="(\w+) (\w+)/g))
       if (m[2] !== "phases" && m[2] !== "blueprints" && (home[m[3]] !== m[2] || m[1] !== m[2])) say("WRONG LINK", f, m[0]);
+  // A link with a version names every choice that has no default.
+  for (const f of fs.readdirSync(GUIDE + "data"))
+    for (const [link, k, version] of fs.readFileSync(GUIDE + "data/" + f, "utf8").matchAll(/data-go="\w+ (\w+) ((?:\$\{[^}]*\}|[^"$])+)"/g))
+      if (X.PIECES[k]?.make && version.split(",").length < X.PIECES[k].make.length) say("A LINK DOES NOT NAME EVERY CHOICE", f, link);
 }
 // No chapter uses something that comes later. Only the intro (summary) looks ahead. The first band of a part can name the chapters of that part.
 // This looks at the links, at the names of the pieces and at the subjects below, in the text of each chapter and on each card with each choice.
