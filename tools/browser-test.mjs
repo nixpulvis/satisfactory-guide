@@ -54,6 +54,13 @@ await Promise.all([
       files = Object.entries(unzipSync(fs.readFileSync(path.join(ROOT, "dist", zip)))),
       names = files.map(([name]) => name).filter((name) => name.endsWith(".sbp"));
     check("guide: the download has each factory blueprint", names.length === factoryItems().length && files.length === 2 * names.length);
+    // The tool that sorts them reads these rules in Python, but the patterns mean the same here.
+    const { subcategories } = JSON.parse(fs.readFileSync(path.join(ROOT, "dist", await page.locator('#summary a[href$="categories.json"]').getAttribute("href")), "utf8")),
+      places = (name) => subcategories.filter((s) => s.any.some((p) => new RegExp(p.replace("re:", ""), "i").test(name))).length;
+    check(
+      "guide: each downloaded blueprint has exactly one category",
+      names.every((name) => places(name.slice(0, -4)) === 1),
+    );
     const [, plates] = files.find(([name]) => name === "Iron Plate Constructor x4.sbp");
     check("guide: the viewer reads a downloaded file", readBlueprint("x", plates.slice().buffer).buildings.filter((b) => b.recipe === "Iron Plate").length === 4);
 
