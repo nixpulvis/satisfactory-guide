@@ -1639,6 +1639,41 @@ GAME_PROBLEMS.forEach((p) => say(...p));
   };
   for (const all of [X.STORE, X.GENERAL, X.POWER, X.PHASE2]) for (const [name, { p }] of Object.entries(all)) if (p) walk(p, name);
 }
+// The files of the Belt Elevators: all is joined inside, and in a stack each way out looks at the way in of the next one, with room for a belt between them.
+for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
+  const file = GAME_FILES.find((f) => f.name === name);
+  if (!file) {
+    say("NO FILE", name);
+    continue;
+  }
+  const { sbp } = file,
+    { buildings: all, designer } = readBlueprint(name, sbp.slice().buffer),
+    // A file also lists the ends that join nothing.
+    buildings = all.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })),
+    lifts = buildings.filter((b) => b.top),
+    // The two ends of a lift: the place, and the direction in which it is open.
+    endOf = (b, i) => {
+      const at = i ? b.top : [0, 0, 0],
+        turn = (i && b.topTurn) || [0, 0, 0, 1],
+        way = placed({ position: at, rotation: turn }, [1, 0, 0]);
+      return { at: placed(b, at), way: placed(b, way).map((v, k) => v - placed(b, at)[k]) };
+    },
+    open = (i) => lifts.filter((b) => !b.ends?.some((e) => e.name === "ConveyorAny" + i)).map((b) => endOf(b, i)).sort((a, b) => a.at[2] - b.at[2]), // prettier-ignore
+    [ins, outs] = [open(0), open(1)],
+    whole = problemsOf({ buildings, designer }).filter((p) => !/ConveyorAny\d is open$/.test(p)),
+    two = [0, X.FLOOR].flatMap((up) => linesIn(buildings).belts.map((path) => path.map(([x, y, z]) => [x, y + up, z])));
+  if (whole.length) say("NOT RIGHT IN THE GAME", name, whole.join("; "));
+  if (ins.length !== version[0] || outs.length !== version[0]) say("AN ELEVATOR HAS THE WRONG NUMBER OF ENDS", name, ins.length, outs.length);
+  outs.forEach((out, i) => {
+    const way = ins[i].at.map((v, k) => v + (k === 1 ? X.FLOOR : 0) - out.at[k]),
+      far = Math.hypot(...way),
+      dot = (a, b) => a.reduce((sum, v, k) => sum + v * b[k], 0);
+    // In line, level, and between 1 m and the 16 m of Auto Connect.
+    if (far < 1 || far > 16 || dot(way, out.way) < far - 0.01 || dot(out.way, ins[i].way) > -0.999) say("ELEVATORS DO NOT JOIN", name, JSON.stringify([out, ins[i]]));
+    two.push([out.at, ins[i].at.map((v, k) => v + (k === 1 ? X.FLOOR : 0))]);
+  });
+  clashes({ belts: two }).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
+}
 // With chained power, a blueprint is the same but for its poles, and one line goes through all of its machines, with a free connection at both ends.
 for (const f of GAME_FILES.filter((q) => q.dir === CHAINED)) {
   const read = ({ name, sbp }) => readBlueprint(name, sbp.slice().buffer).buildings,

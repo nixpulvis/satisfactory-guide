@@ -53,6 +53,7 @@ const FOLDERS = [
         bsplit: ["Conveyor Splitter", "Takes items off the belt of a rack, on either side."],
         bmerge: ["Conveyor Merger", "Puts items onto the belt of a rack, on either side."],
         bturn: ["Conveyor Belt", "Takes the belt of a rack around a corner."],
+        elevator: ["Conveyor Lift", "Takes {n} up one floor, 16 m. Stacks."],
         spill: ["Smart Splitter", "Feeds the next row first and sends the rest to storage."],
         sink: ["AWESOME Sink", "Sits in a belt line and sinks what backs up."],
       },

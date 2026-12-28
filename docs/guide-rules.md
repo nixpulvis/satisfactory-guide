@@ -143,6 +143,12 @@ Read this before you change the guide. These are the decisions that the owner of
 - There is no Belt Bridge. It did the same job as a Belt Deck, and the owner took one for the other (2026-12-28). Racks are for belts along rows and buildings, and the decks of the Utility Bridges chapter go over a gap.
 - `checks/check.mjs` follows the belts of the Rack Line, of the Full Row with 1 to 4 lanes, and of the Phase 2 factory from end to end.
 
+### Belt Elevators
+- The owner asked for a blueprint that stacks and takes belts up, for 1, 2 and 3 belts (2026-12-28). It is one card with a choice, and each choice is a file. The belts have the same places as on a Utility Bridge.
+- One elevator is one floor, 16 m. It has no foundation at the bottom, because the floor is already there. The foundation on top is the floor of the next one, and a place where it can snap.
+- All elevators in a stack are the same and none turns. Each belt changes its column on the way, thus the way out is level with the next way in and looks at it, 4 m apart. Auto Connect can put a belt there. Do not make one straight lift through the joint: Auto Connect does not join lifts (see below).
+- `ELEVATOR` in `src/guide/data/958-elevator.js` has the places for the model and for the files. `checks/check.mjs` stacks two of each file and looks at the ends.
+
 ### Phase 2 factory
 - One hall for the smelters and one for each part, plus one for the basic parts (iron plates, rods and screws), because those never leave the other blueprints. All parts go to one Storage Hub.
 - All rows run at 100%, and the overflow is what is left. Only the steel beams and the steel pipes have one machine more, because a person builds with them. Thus the factory is small: 22 factory blueprints and 80 machines.
@@ -204,6 +210,8 @@ The names of the sources are in brackets. The files are those of the public modd
 ### Auto Connect
 - It is a build mode for a blueprint (R), from version 1.1. It joins belts, pipes and tracks to free ends up to 16 m away, and shows them first. It prefers the end that is in line, not the nearest one. (wiki) The game director said that it also joins hypertubes. (questions.satisfactorygame.com)
 - It looks for connections that have nothing on them, on each building of the blueprint, not only on belts. If two ends are at the same place, it joins them directly. If not, it builds a belt, a pipe or a track, and only if the game permits that piece. It does not build lifts. One end joins only one other end. (files: `FGBlueprintOpenConnectionManager.h`)
+- It does not join a lift to a lift or to a floor hole above it. Players say so (Steam, 2025), and there are mods for only this, for version 1.2 (ConveyorLiftAutoConnect, VerticalConveyorAutoConnect).
+- The build mode Blueprint snaps a blueprint to a different blueprint, by the middle of all its buildings. The default mode snaps to foundations. (wiki)
 - It does not join power lines. (questions.satisfactorygame.com, and there is nothing for them in the files)
 - A belt can be 56 m long and as steep as 35 degrees. (wiki) Thus Auto Connect cannot join lanes at different heights across an aisle of 8 m.
 
@@ -330,6 +338,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - If a support snaps to a floor from below.
 - The Utility Bridge Entry and the Utility Bridge Exit: if three lifts fit side by side, and if Auto Connect joins them to the deck and to the aisle.
 - The bend of 1 m in the Load Bay and the Unload Bay.
+- The Belt Elevator: if the next one snaps to the foundation on top, exactly 16 m up, if Auto Connect puts a belt between two lifts that look at each other, and if three floor holes fit side by side.
 - If a rack stands on the posts of the rack below it.
 - Auto Connect: if the free side of a splitter or a merger counts as an end, which mark of belt it uses, and if it joins the tubes and the tracks of two blueprints. Also how frequently it joins a wrong side. In the Belt and Pipe Refinery (1 m) and the Blender (9 m), a free arm of a junction of the pipe that goes out faces one of the pipe that comes in, in the next copy.
 - The Leg: if a second one snaps below the first one.
