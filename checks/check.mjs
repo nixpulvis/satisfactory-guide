@@ -172,6 +172,13 @@ for (const it of ITEMS) {
       if (gates.reduce((sum, g) => sum + g.copies, 0) !== c * rows * floors) say("STACK COPIES", it.id, q.n);
       if (gates.length > 1 && q.v * c * rows * floors <= most) say("STACK SPLITS TOO EARLY", it.id, q.n);
       if (gates.some((g) => q.v * g.copies > most + 1e-6)) say("STACK LINE TOO SLOW", it.id, q.n);
+      // The strips on the card show what the lines in the model carry.
+      const feeds = stack.feeds.filter((f) => f.port === port);
+      feeds.forEach((f) => {
+        const flows = X.lineFlows(stack, q, f);
+        if (!gates.some((g) => Math.abs(q.v * g.copies - flows[0]) < 1e-3)) say("STRIP STARTS WRONG", it.id, q.n, flows);
+        if (f.line && flows.length !== f.line.rows) say("STRIP LENGTH", it.id, q.n, flows.length, f.line);
+      });
     });
   }
 }

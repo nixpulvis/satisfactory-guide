@@ -97,7 +97,7 @@ $("blueprints-set").addEventListener("click", (e) => {
   focusStep($(id), up);
 });
 $("blueprints-info").addEventListener("click", (e) => {
-  const bar = e.target.closest(".bar");
+  const bar = e.target.closest(".grow:not(.lines) .bar");
   if (!bar) return;
   state.copies = atBar(e, bar, longest(sized(state.item, state.howMany)).n) + 1;
   // Fewer floors and rows, if there are too many copies to draw.

@@ -139,5 +139,10 @@ const stackOf = (it, { n, rows = 1, floors = 1 }, ports = lanesOf(it).map((q) =>
     },
   );
 };
+// What a line that joins rows and floors carries: at its outer end first, and then after each row that it serves. The model draws its belts from the same shares.
+const lineFlows = (stack, q, feed) => {
+  const all = q.v * stack.columns * stack.lines;
+  return [...new Set(feed.parts.map((p) => +(p.share * all).toFixed(6)))].sort((a, b) => b - a);
+};
 
-export { MOST, hasUpper, isFront, isRaised, lanesOf, laneMap, flow, longest, middleOf, openingOf, partsOf, rowOf, stackOf };
+export { MOST, hasUpper, isFront, isRaised, lanesOf, lineFlows, laneMap, flow, longest, middleOf, openingOf, partsOf, rowOf, stackOf };

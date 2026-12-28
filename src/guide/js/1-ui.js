@@ -2,7 +2,7 @@ import { MACHINE_COLORS, cssColor } from "satisfactory-blueprint-viewer/model";
 import { BELTS, PIPES, markFor, powerAt, wiringOf, wiringSteps } from "satisfactory-blueprint-viewer/plan";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
-import { MOST, flow, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
+import { MOST, flow, lanesOf, lineFlows, longest, partsOf, stackOf } from "../data/4-lanes.js";
 import { BLUEPRINTS, CARRY, MW, SIZES, carried, deepOf, wide } from "../data/1-blueprints.js";
 import { DESIGNS, EXTRA, PLAN, demand, floorTiles, growth, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
 import { POWER, mwText, net } from "../data/8-power.js";
@@ -206,7 +206,7 @@ document.addEventListener("click", async (e) => {
   b.textContent = "Copied";
   setTimeout(() => (b.textContent = "Copy"), 1500);
 });
-// One strip for a lane: the belt that it needs at each step. l.flow has the flow at each step, and now is the step that shows.
+// One strip for a lane: the belt that it needs at each step. l.flow has the flow at each step, and now is the step that shows. Without now, no step is marked, and the rate is the first one.
 function strip(l, now) {
   const runs = [],
     N = l.flow.length;
@@ -225,7 +225,7 @@ function strip(l, now) {
     if (runs.at(-1)?.b === b) runs.at(-1).n++;
     else runs.push({ b, n: 1, v });
   });
-  return `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now])}${unit(l.item)}</span><div class="bar">${runs.map((u) => `<i class="mk mk${isFluid(l.item) ? "p" : markFor(u.v)}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("")}<u style="left:${(100 * now) / N}%;width:${100 / N}%"></u></div></div>`;
+  return `<div class="fr"><span>${l.lines > 1 ? l.lines + " × " : ""}${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now ?? 0])}${unit(l.item)}</span><div class="bar">${runs.map((u) => `<i class="mk mk${isFluid(l.item) ? "p" : markFor(u.v)}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("")}${now === undefined ? "" : `<u style="left:${(100 * now) / N}%;width:${100 / N}%"></u>`}</div></div>`;
 }
 // The part of a card about a row of copies: the belt that each lane needs, and why the row ends.
 function rowBox(item) {
@@ -234,7 +234,7 @@ function rowBox(item) {
     fastest = isFluid(full.item) ? "Mk.2 pipe" : "Mk.6 belt";
   if (N === 1) return `<h3>In a row</h3><p>Only one fits, because two are too much for a ${fastest} on lane ${full.n}. Give each copy its own.</p>${stackText(item)}`;
   return `<h3>${n > 1 ? n + " in a row" : "In a row"}</h3>
-<p>${n > 1 ? "The belts and pipes of each copy meet those of the next one." : "Use + above the model to add copies."} The strips show what each lane needs as the row grows.</p>
+<p>${n > 1 ? "The belts and pipes of each copy meet those of the next one." : "Use + above the model to add copies."} The strips show what each lane needs as ${state.rows * state.floors > 1 ? "one" : "the"} row grows.</p>
 <div class="grow" style="--n:${N}">${lanesOf(item)
     .map((l) => strip({ ...l, flow: Array.from({ length: N }, (_, i) => l.v * (i + 1)) }, n - 1))
     .join("")}</div>
@@ -268,6 +268,12 @@ function stackText(item) {
         kinds = [...new Set(each.filter(Boolean))];
       return kinds.map((text) => [q, (each.length > 1 ? `${each.filter((t) => t === text).length} × ` : "") + text]);
     }),
+    // The belts of each line that joins rows or floors. Lines of a lane with the same belts are one strip.
+    strips = lanesOf(item).flatMap((q) => {
+      const flows = stack.feeds.filter((f) => f.port.id === "L" + q.n).map((f) => lineFlows(stack, q, f)),
+        kinds = new Map(flows.map((flow) => [flow.join(), flow]));
+      return [...kinds].filter(([, flow]) => flow.length > 1).map(([key, flow]) => ({ ...q, flow, lines: flows.filter((o) => o.join() === key).length }));
+    }),
     some = counted.filter((o) => o.lines > 1 && o.lines < stack.lines),
     made = product(item);
   return `<h3>${[rows > 1 && rows + " rows", floors > 1 && floors + " floors"].filter(Boolean).join(", ")}</h3>
@@ -284,6 +290,10 @@ function stackText(item) {
     (o) => o.hole,
     (l) => `From floor to floor, a pipe goes up through a Pipeline Floor Hole for ${l}.`,
   )}${stack.feeds.length && !lines.length ? " You build these pipes by hand." : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>${
+    strips.length
+      ? `<p>A line that joins ${each}s carries more than one ${each}. These strips show what it needs, from its outer end to the last ${each}.</p>${strips.map((l) => `<div class="grow lines" style="--n:${l.flow.length}">${strip(l)}</div>`).join("")}`
+      : ""
+  }${
     lines.length
       ? `<h3>Lines to build by hand</h3><ol>${wiringSteps(stack)
           .map((step) => `<li>${step}</li>`)

@@ -134,6 +134,15 @@ await Promise.all([
     await page.waitForTimeout(300);
     await add("floors").click();
     check("guide: says how to build the lines in front", /Lines to build by hand[^]*Lane 3[^]*lifts? of 16 m from floor to floor/.test(await text()));
+    // The lines in front carry more than one row, so they need faster belts than the row.
+    await page.evaluate(() => (location.hash = "screws"));
+    await page.waitForTimeout(300);
+    for (const [what, times] of Object.entries({ rows: 4, floors: 3 })) for (let i = 0; i < times; i++) await add(what).click();
+    for (let i = 0; i < 4; i++) await more.click();
+    const lines = page.locator("#blueprints-info .lines");
+    check("guide: the card shows the belts of the lines in front", /2 × Lane 1: Iron Ingot In\s*1000\/min\s*Mk\.6\s*Mk\.5/.test(await lines.first().innerText()));
+    await lines.first().locator(".bar").click();
+    check("guide: a click on these belts changes nothing", (await text()).includes("5 in a row"));
     // The slowest items have the longest rows, and the camera is then very far away.
     await page.evaluate(() => (location.hash = "assembly-director-system"));
     await page.waitForTimeout(300);
