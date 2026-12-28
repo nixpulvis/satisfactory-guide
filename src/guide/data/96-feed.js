@@ -56,7 +56,7 @@ import { TOP } from "./9-trains.js";
     hand: [
       ...[[joinCounts(s.stamps)[1], JOINT]].filter(([n]) => n),
       [aisle.length, "Foundation, 1 m, for the rest of the aisle"],
-      [s.links.filter((q) => q.level).length, "Conveyor lift, 5 m, from an Overflow Splitter to lane 3 of the next row"],
+      [s.links.filter((q) => q.level).length, "Conveyor lift, 5 m, from an Overflow Splitter to lane 4 of the next row"],
       [1, "Conveyor lift, 11 m, for the smart plating"],
       [2, "Conveyor lift, up to the bridge and down from it"],
       [1, "Merger, where the smart plating joins the storage belt"],

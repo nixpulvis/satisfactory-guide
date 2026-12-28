@@ -60,7 +60,7 @@ const powerText = (l) => {
 };
 const power = (c, k) => MW[BLUEPRINTS[c].m.find((m) => m.id === k).k],
   press = (sel, key, val) => document.querySelectorAll(sel).forEach((b) => b.setAttribute("aria-pressed", b.dataset[key] === String(val)));
-// Lanes are numbered by place. Odd lanes are at the front and even lanes are at the back. The numbers go up with height. A solid goes out on lane 2, or on lane 6 of a refinery, a blender or a manufacturer. A fluid goes out on lane 2 of a refinery and lane 7 of a blender.
+// Lanes are numbered by place: 1 to 3 on the floor from the front to the back, then 4 and 5 above those, and 6 on the upper deck. A solid goes out on lane 3, or on lane 6 of a refinery, a blender or a manufacturer. A fluid goes out on lane 3 of a refinery and lane 2 of a blender.
 const lane = (n, item, way) => `Lane ${n}: ${item} ${way}`;
 // The blueprint designers: size, name and unlock tier. A blueprint with no size is 32 m.
 const DZ = { 32: [1, "Tier 4"], 40: [2, "Tier 6"], 48: [3, "Tier 9"] },

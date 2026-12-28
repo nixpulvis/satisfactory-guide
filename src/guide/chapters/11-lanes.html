@@ -14,17 +14,18 @@
 <p>Every factory blueprint has its belts and pipes in the same numbered places, called lanes. So when you stamp copies side by side, each lane meets the same lane of the next copy, and the whole row joins up.</p>
 <dl>
 <div><dt>Lane 1</dt><dd>In, on the floor.</dd></div>
-<div><dt>Lane 2</dt><dd>In or out, on the floor, depending on the machine. It is in for blenders and manufacturers, and out for all others.</dd></div>
-<div><dt>Lanes 3 and 4</dt><dd>More ways in, 5 m above lanes 1 and 2.</dd></div>
+<div><dt>Lane 2</dt><dd>Out, on the floor. Only for blender recipes that send out a fluid, such as the water from a battery. Everything else leaves it empty.</dd></div>
+<div><dt>Lane 3</dt><dd>In or out, on the floor, depending on the machine. It is in for blenders and manufacturers, and out for all others.</dd></div>
+<div><dt>Lanes 4 and 5</dt><dd>More ways in, 5 m above lanes 1 and 3.</dd></div>
 <div><dt>Lane 6</dt><dd>Out, on the upper deck. Refineries, blenders and manufacturers send their solid items out here.</dd></div>
-<div><dt>Lane 7</dt><dd>Out, on the floor next to lane 2. Only for blender recipes that send out a fluid, such as the water from a battery. Other recipes leave it empty.</dd></div>
 </dl></div>
-<svg viewBox="0 0 430 400" role="img" aria-label="Side view of a blueprint. Lanes 1 and 3 are at the front of the lower deck, one above the other. Lanes 2 and 4 are at the back in the same way. Lane 2 is an output, but an input for blenders and manufacturers. Lane 6, an output, is at the back of the upper deck. Lane 5, at the front of the upper deck, is not used. Lane 7, an output, is on the floor in front of lane 2.">
+<svg viewBox="0 0 430 400" role="img" aria-label="Side view of a blueprint. Lanes 1, 2 and 3 are on the floor, from the front to the back. Lane 4 is above lane 1, and lane 5 is above lane 3. Lane 6, an output, is at the back of the upper deck. Lane 2 is an output. Lane 3 is an output for most machines, but an input for blenders and manufacturers.">
+<defs><clipPath id="half"><rect x="347" y="321" width="34" height="17"/></clipPath></defs>
 <rect x="35" y="25" width="360" height="330" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/>
 <rect x="35" y="343" width="360" height="12" fill="currentColor"/><rect x="35" y="208" width="360" height="12" fill="currentColor" opacity=".55"/>
 <g fill="#5f668c"><rect x="148" y="250" width="134" height="93" rx="3"/><rect x="148" y="98" width="134" height="110" rx="3"/></g>
 <g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="#fff" text-anchor="middle"><text x="215" y="302">Machines</text><text x="215" y="158">Machines</text></g>
-<g stroke="currentColor" stroke-width="2"><circle cx="66" cy="321" r="17" fill="var(--bg)"/><circle cx="364" cy="321" r="17" fill="currentColor"/><circle cx="318" cy="321" r="17" fill="currentColor"/><circle cx="66" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="185" r="17" fill="currentColor"/><circle cx="66" cy="185" r="17" fill="none" stroke-dasharray="4 4"/></g>
-<g font-family="Barlow,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor"><text x="66" y="327">1</text><text x="364" y="327" fill="var(--bg)">2</text><text x="318" y="327" fill="var(--bg)">7</text><text x="66" y="266">3</text><text x="364" y="266">4</text><text x="66" y="191">5</text><text x="364" y="191" fill="var(--bg)">6</text></g>
-<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor"><text x="364" y="158" text-anchor="middle">Out</text><text x="215" y="380" text-anchor="middle">Filled circles: usually out</text><text x="45" y="158">Not used</text><text x="35" y="380">Front</text><text x="395" y="380" text-anchor="end">Back</text></g>
+<g stroke="currentColor" stroke-width="2"><circle cx="66" cy="321" r="17" fill="var(--bg)"/><circle cx="364" cy="321" r="17" fill="var(--bg)"/><path d="M347 321a17 17 0 0 0 34 0z" fill="currentColor"/><circle cx="318" cy="321" r="17" fill="currentColor"/><circle cx="66" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="185" r="17" fill="currentColor"/></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor"><text x="66" y="327">1</text><text x="364" y="327">3</text><text x="364" y="327" fill="var(--bg)" clip-path="url(#half)">3</text><text x="318" y="327" fill="var(--bg)">2</text><text x="66" y="266">4</text><text x="364" y="266">5</text><text x="364" y="191" fill="var(--bg)">6</text></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor"><text x="364" y="158" text-anchor="middle">Out</text><text x="215" y="380" text-anchor="middle">Filled: out. Half: in or out</text><text x="35" y="380">Front</text><text x="395" y="380" text-anchor="end">Back</text></g>
 </svg></div></section>

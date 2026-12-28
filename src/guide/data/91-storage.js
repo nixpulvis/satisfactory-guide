@@ -198,7 +198,7 @@ const STORE = {
       ["Items Out", 15.5, 2.5, 4],
     ],
   },
-  // It goes on the foundation at the end of a row, where the product comes out. Its middle is 6 m from its front, the same as lane 2 on that foundation.
+  // It goes on the foundation at the end of a row, where the product comes out. Its middle is 6 m from its front, the same as lane 3 on that foundation.
   spill: {
     n: "Overflow Splitter",
     az: -2.4,

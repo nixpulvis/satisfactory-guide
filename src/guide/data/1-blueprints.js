@@ -24,7 +24,7 @@ const lane = (d, z, xs, W) => {
 };
 const upto = (n, k, f) => Array.from({ length: n }, (_, i) => f(k * i, i));
 // The smallest layouts have one floor. The splitters and the mergers are as near to the machines as players put them in the game, and the product
-// leaves on the floor at the back (lane 2). A second input comes in 5 m above the first one (lane 3), with a lift right on each machine.
+// leaves on the floor at the back (lane 3). A second input comes in 5 m above the first one (lane 4), with a lift right on each machine.
 // xs are the places of the machines. Each of the parts in b and l has what it carries, which goes to CARRY below.
 const compact = ({ of, note, k, box, xs, W, deep, z, ends: [front, back], two, out = 0, poles }) => {
   const ids = xs.map((_, i) => k + (i + 1)),
@@ -32,7 +32,7 @@ const compact = ({ of, note, k, box, xs, W, deep, z, ends: [front, back], two, o
     far = deep - 2,
     lanes = [
       ...lane(0, 2, xs.map((x) => x + one), W).map((q) => [q, "L1"]), // prettier-ignore
-      ...(two ? lane(2, 2, xs.map((x) => x + 2), W).map((q) => [q, "L3"]) : []), // prettier-ignore
+      ...(two ? lane(2, 2, xs.map((x) => x + 2), W).map((q) => [q, "L4"]) : []), // prettier-ignore
       ...lane(0, far, xs.map((x) => x + out), W).map((q) => [q, "O"]), // prettier-ignore
     ],
     parts = xs.flatMap((x, i) => [
@@ -44,7 +44,7 @@ const compact = ({ of, note, k, box, xs, W, deep, z, ends: [front, back], two, o
     note,
     w: W,
     deep,
-    lanes: { belt: [1, 3], made: 2 },
+    lanes: { belt: [1, 4], made: 3 },
     m: [
       ...xs.map((x, i) => ({ id: ids[i], k, d: 0, x, z, ...box })),
       ...xs.map((x) => spl(0, x + one, 2)),
@@ -102,7 +102,7 @@ const BLUEPRINTS = {
   one3: conRow(3),
   two: {
     name: "Screw and Cable Constructor",
-    lanes: { made: 2 },
+    lanes: { made: 3 },
     deck: [8, 32],
     note: "Each pair of lower machines feeds one machine above it.",
     m: [
@@ -139,7 +139,7 @@ const BLUEPRINTS = {
   },
   screw: {
     name: "Plate and Rotor Assembler",
-    lanes: { made: 2 },
+    lanes: { made: 3 },
     deck: [0, 32],
     note: "Two screw constructors upstairs share one rod constructor, next to the assembler.",
     m: [
@@ -187,7 +187,7 @@ const BLUEPRINTS = {
   },
   frame: {
     name: "Modular Frame Assembler",
-    lanes: { made: 2 },
+    lanes: { made: 3 },
     deck: [0, 32],
     note: "The whole chain from ingots, on two decks. This is the only blueprint that makes just one thing.",
     m: [
@@ -231,7 +231,7 @@ const BLUEPRINTS = {
   parts1: asmRow(1),
   oil: {
     name: "Refinery",
-    lanes: { pipe: [1], out: 2 },
+    lanes: { pipe: [1], out: 3 },
     deck: [24, 32],
     note: "Three refineries on one crude oil pipe. The residue goes out through a pipe at the back.",
     m: [
@@ -255,7 +255,7 @@ const BLUEPRINTS = {
   },
   mixed: {
     name: "Belt and Pipe Refinery",
-    lanes: { belt: [3], pipe: [1], out: 2 },
+    lanes: { belt: [4], pipe: [1], out: 3 },
     deck: [25, 32],
     note: "Two refineries lying sideways, for recipes that need a belt and a pipe. The pipes stay on the floor, and the belts come in above them, with a lift right on each machine.",
     m: [
@@ -296,7 +296,7 @@ const BLUEPRINTS = {
   maker: {
     name: "Manufacturer",
     deck: [24, 32],
-    note: "One manufacturer turned sideways, so all four input lanes reach its front. Lanes 3 and 4 sit 5 m above lanes 1 and 2.",
+    note: "One manufacturer turned sideways, so all four input lanes reach its front. Lanes 4 and 5 sit 5 m above lanes 1 and 3.",
     m: [{ id: "n1", k: "n", d: 0, x: 18, z: 14, w: 20, l: 18, h: 12 }, spl(0, 6, 2), spl(2, 2, 2), spl(0, 6, 30), spl(2, 2, 30), mer(1, 30, 30), pole(0, 30, 6), pole(0, 4, 25)],
     b: [
       [0, [0, 2], [4, 2]],
@@ -323,7 +323,7 @@ const BLUEPRINTS = {
   },
   blend: {
     name: "Blender",
-    lanes: { belt: [3, 4], pipe: [1, 2], out: 7 },
+    lanes: { belt: [4, 5], pipe: [1, 3], out: 2 },
     deck: [24, 32],
     note: "One blender. The pipes run along the floor, and the belts come in above them, with a lift right on the machine. One pipe rises 3 m, only to cross the pipe that goes out.",
     m: [{ id: "b1", k: "b", d: 0, x: 16, z: 14, w: 16, l: 18, h: 15 }, spl(2, 7, 2), spl(2, 2, 30), mer(1, 30, 30), pole(0, 30, 6), pole(0, 12, 28)],
@@ -357,7 +357,7 @@ const BLUEPRINTS = {
   rotor2: {
     name: "Rotor Assembler",
     size: 40,
-    lanes: { made: 2 },
+    lanes: { made: 3 },
     deck: [0, 40],
     note: "Three rod constructors below feed three screw constructors and an assembler above.",
     m: [
@@ -424,7 +424,7 @@ const SIZES = { one: ["one1", "one2", "one3", "one"], parts: ["parts1", "parts"]
   wide = (c) => BLUEPRINTS[c].w || BLUEPRINTS[c].size || 32,
   // From the front to the back. size is the side of the designer, and a compact layout does not fill it.
   deepOf = (c) => BLUEPRINTS[c].deep || BLUEPRINTS[c].size || 32;
-// What each belt and lift carries, in the same order as b and l above. L1 to L4 are the input lanes and O is the output lane.
+// What each belt and lift carries, in the same order as b and l above. L1 to L5 are the input lanes and O is the output lane.
 // 'in c1+c2' is what those machines take in. 'in a1 1' is only the second ingredient. 'out c1+c2' is what those machines make.
 const CARRY = {
   // The compact layouts have it with their parts.
@@ -443,15 +443,15 @@ const CARRY = {
   },
   oil: { b: ["pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "out r1", "out r2", "out r3", "O", "O", "O", "O"], l: ["out r1", "out r2", "out r3"] },
   mixed: {
-    b: ["L3", "in r1+r2 0", "in r2 0", "pipe", "pipe", "pipe", "out r1", "out r2", "out r2", "pipe", "pipe", "pipe", "O", "O", "O"],
+    b: ["L4", "in r1+r2 0", "in r2 0", "pipe", "pipe", "pipe", "out r1", "out r2", "out r2", "pipe", "pipe", "pipe", "O", "O", "O"],
     l: ["in r1 0", "in r2 0", "out r1", "out r2", "out r2"],
   },
   maker: {
-    b: ["L1", "L1", "L3", "in n1 0", "in n1 2", "in n1 2", "in n1 3", "in n1 3", "in n1 1", "L2", "L4", "L2", "out n1", "out n1", "O"],
+    b: ["L1", "L1", "L4", "in n1 0", "in n1 2", "in n1 2", "in n1 3", "in n1 3", "in n1 1", "L3", "L5", "L3", "out n1", "out n1", "O"],
     l: ["in n1 2", "in n1 3", "out n1"],
   },
   blend: {
-    b: ["L3", "L3", "in b1 0", "L4", "in b1 1", "pipe", "pipe", "pipe", "pipe", "pipe", "out b1", "out b1", "O", "pipe", "pipe"],
+    b: ["L4", "L4", "in b1 0", "L5", "in b1 1", "pipe", "pipe", "pipe", "pipe", "pipe", "out b1", "out b1", "O", "pipe", "pipe"],
     l: ["in b1 0", "in b1 1", "pipe", "pipe", "out b1", "out b1"],
   },
   rotor2: {
@@ -510,7 +510,7 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
   const K = CARRY[id],
     W = wide(id),
     Q = deepOf(id),
-    ways = { belt: [1, 2, 3, 4], pipe: [1], out: 2, ...c.lanes },
+    ways = { belt: [1, 3, 4, 5], pipe: [1], out: 3, ...c.lanes },
     b = [],
     k = [],
     // A pipe that goes up has an end on both of its levels.
@@ -529,7 +529,7 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
     if (pipe && x0 === 0 && x1 === W) {
       // The places where the pipe has a branch.
       const tees = [...c.b, ...rises].flatMap((o) => (o !== q && o.at(-1) === "pipe" && o[0] === d ? o.filter(Array.isArray).filter((e) => e[1] === z) : [])).map((e) => e[0]),
-        n = z <= 2 ? 1 : z === Q - 2 ? 2 : 7,
+        n = z <= 2 ? 1 : z === Q - 2 ? 3 : 2,
         input = ways.pipe.includes(n),
         at = (input ? Math.max : Math.min)(...tees),
         ends = [

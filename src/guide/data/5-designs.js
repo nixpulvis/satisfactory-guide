@@ -67,7 +67,7 @@ const deep = (id) => deepOf(itemOf(id).c),
   outZ = (id, z) => z + deep(id) - 2;
 // The aisle at the end of a row is 8 m wide. An Overflow Splitter takes its first 4 m, if there is one.
 // A link takes the product of a row across the aisle to a lane of the next row. x is the start of the aisle, z is where the product leaves, and to is the
-// place of the lane. level is that of the lane: 0 is the floor, and 2 is lane 3, which is 5 m up. from is 1 if the product leaves on the upper deck (lane 6).
+// place of the lane. level is that of the lane: 0 is the floor, and 2 is lane 4, which is 5 m up. from is 1 if the product leaves on the upper deck (lane 6).
 const linkParts = ({ x, z, to, level = 0, from = 0 }, v, spilled) => {
   const start = spilled ? x + 4 : x,
     way = Math.sign(to - z);
@@ -177,7 +177,7 @@ const PLAN = {
   "crystal-oscillator": {
     max: 8,
     rows: ["reinforced-plate", "quartz-crystal", "cable"],
-    note: "The reinforced plates go over the belt of the quartz crystals to reach lane 3.",
+    note: "The reinforced plates go over the belt of the quartz crystals to reach lane 4.",
     at: (n, need) => {
       const z = deep("reinforced-plate"),
         y = z + deep("quartz-crystal");
