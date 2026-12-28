@@ -15,7 +15,8 @@ Two other repositories belong to it:
 ## The rules that matter most
 
 - Only the intro looks ahead. No later chapter uses, names or links to something that comes after it.
-- A model has only the parts that its recipe uses, and no belt or pipe that leads nowhere.
+- A model has only the parts that its recipe uses. In a factory blueprint, each lane goes from edge to edge, so that copies side by side join. No other belt or pipe leads nowhere.
+- A factory blueprint has no floor below its machines. The player builds that first.
 - Fluids stay on the floor. Belts come in above them, with lifts right on the machines.
 - Pipes turn with junctions, exactly 90 degrees, and their ends meet at exactly the same point.
 - Belts part only on level ground, and two lifts never share a column. Lines outside the blueprints are fine if the card says how to build them.

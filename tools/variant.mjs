@@ -83,13 +83,16 @@ export function variant(file, from, to) {
 
   // A lane goes straight through the splitters and the mergers, from the side of the blueprint. All of its belts have one mark, because in a row
   // of copies each of them carries what the whole blueprint takes or makes.
-  const lane = new Map();
+  const lane = new Map(),
+    /** The most that is on one of the belts of the lane of a belt. On the last one, which only goes on to the next copy, is nothing. */
+    mostOf = (q, side) => Math.max(...[...(lane.get(q) ?? [q])].map((o) => flowOf(o, side) ?? 0));
   for (const first of b.buildings.filter(isBelt)) {
     const joined = (q, name) => q.ends?.find((e) => e.name === name)?.to,
       free = [0, 1].filter((i) => !joined(first, "ConveyorAny" + i));
     if (free.length !== 1) continue;
+    const all = lane.get(first) ?? new Set();
     for (let q = first, name = "ConveyorAny" + (1 - free[0]); q && isBelt(q);) {
-      if (!lane.has(q)) lane.set(q, first);
+      if (!lane.has(q)) lane.set(q, all.add(q));
       let next = joined(q, name);
       const joint = next && byId.get(next[0]);
       if (joint && isJoint(joint)) next = /put1$/.test(next[1]) ? joined(joint, next[1] === "Input1" ? "Output1" : "Input1") : undefined;
@@ -116,7 +119,7 @@ export function variant(file, from, to) {
     [pipeBefore, pipeNow] = [source, target].map(pipeType);
   for (const q of b.buildings) {
     if (isBelt(q)) {
-      const [before, now] = ["from", "to"].map((side) => flowOf(q, side) && Math.max(...[q, lane.get(q) ?? q].map((o) => flowOf(o, side) ?? 0)));
+      const [before, now] = ["from", "to"].map((side) => (flowOf(q, side) ?? lane.get(q)) && mostOf(q, side));
       if (now === 0) gone.add(q);
       else if (now) {
         // A faster belt that a player chose stays.

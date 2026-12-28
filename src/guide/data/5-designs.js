@@ -12,29 +12,19 @@ const besides = (l, [x, z, id, n]) => {
     same = l.filter((q) => q[1] === z && q[2] === id);
   return [same.some((q) => q[0] + w(q) === x), same.some((q) => q[0] === x + w([x, z, id, n]))];
 };
-// Auto Connect joins two free ends that are up to 16 m apart. The game does it when a person stamps a blueprint. (wiki)
-const REACH = 16;
-// The lengths of the belts and pipes that join the copies in the rows of a list of stamps: one for each lane that the item uses.
-// An input goes from the last machine of a copy to the edge of the next one. An output goes from the edge of a copy to the first merger of the next one.
-const joinsOf = (l) =>
-  l.flatMap((q) => {
-    const w = wide(stamped(q).c),
-      r = l.find((o) => o[1] === q[1] && o[2] === q[2] && o[0] === q[0] + w);
-    if (!r) return [];
-    const used = lanesOf(stamped(q)).map((e) => e.key),
-      part = (s, to) => {
-        const c = stamped(s).c;
-        return BLUEPRINTS[c].j.flatMap((e, i) => {
-          const k = CARRY[c].j[i],
-            p = e.part.filter(Array.isArray);
-          return e.to === to && used.includes(k) ? [p.slice(1).reduce((a, b, n) => a + Math.hypot(b[0] - p[n][0], b[1] - p[n][1]), 0)] : [];
-        });
-      };
-    return [...part(q, 1), ...part(r, -1)];
-  });
-// The two counts: [what Auto Connect does, what a person has to do by hand].
-const joinCounts = (l) => [0, 1].map((far) => joinsOf(l).filter((d) => +(d > REACH) === far).length);
-const JOINT = "Belt or pipe between two copies, too long for Auto Connect";
+// The floor below the factory blueprints, which is not in them: how many foundations a list of stamps needs, as a line for the list of parts by hand.
+const floorUnder = (l) => [l.reduce((n, q) => n + (wide(stamped(q).c) * deepOf(stamped(q).c)) / 64, 0), "Foundation, 1 m, under the factory blueprints"];
+/** The foundations of a whole design, with those between its rows. */
+const floorTiles = ({ stamps, floor, spills = [] }) => {
+  const all = new Set(),
+    add = (x0, x1, z0, z1) => {
+      for (let x = x0; x < x1; x += 8) for (let z = z0; z < z1; z += 8) all.add(x + " " + z);
+    };
+  for (const q of stamps) add(q[0], q[0] + wide(stamped(q).c), q[1], q[1] + deepOf(stamped(q).c));
+  for (const [x, a, b] of floor) add(x, x + 8, a, b);
+  // An Overflow Splitter has its own.
+  return all.size - spills.length;
+};
 // A row of n machines that ends at x. The full blueprints are at the end, and the smaller one is at the start.
 const row = (x, z, id, n) => {
   const c = itemOf(id).c,
@@ -198,7 +188,7 @@ const PLAN = {
     },
   },
   // Three blueprints in a line, and by is the number of smelters in each step. One full alumina blueprint feeds one scrap blueprint, and that feeds three of smelters.
-  // The water that the scrap refineries give back starts at the last junction of their blueprint, and goes around the front to the first one.
+  // The water that the scrap refineries give back leaves at the start of their lane 3, against the usual direction, and goes around the front to the alumina.
   "pure-aluminum-ingot": {
     max: 3,
     by: 4,
@@ -213,6 +203,7 @@ const PLAN = {
         ...Array.from({ length: n }, (_, i) => [80 + wide(itemOf("pure-aluminum-ingot").c) * i, 64, "pure-aluminum-ingot"]),
       ],
       links: [{ id: "aluminum-scrap", x: 72, z: 62, to: 66, from: 1 }],
+      back: { "aluminum-scrap": "L3" },
       floor: [
         [32, 28, 36],
         [72, 60, 68],
@@ -220,7 +211,7 @@ const PLAN = {
       more: {
         b: [
           [0, [32, 30], [36, 30], [36, 34], [40, 34], "pipe"],
-          [0, [70, 62], [-6, 62], [-6, 2], [0, 2], "pipe"],
+          [0, [40, 62], [-6, 62], [-6, 2], [0, 2], "pipe"],
           [2, [-6, 2], [-6, -4], "pipe"],
         ],
         s: [],
@@ -398,4 +389,4 @@ function growth(id, extra = 0) {
   }));
 }
 
-export { stamped, besides, joinsOf, joinCounts, JOINT, PLAN, DESIGNS, SPILL, linkParts, spillAt, gather, withStorage, EXTRA, stepsOf, needs, rowsOf, madeIn, demand, growth };
+export { stamped, besides, floorTiles, floorUnder, PLAN, DESIGNS, SPILL, linkParts, spillAt, gather, withStorage, EXTRA, stepsOf, needs, rowsOf, madeIn, demand, growth };

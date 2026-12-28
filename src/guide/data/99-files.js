@@ -1,5 +1,5 @@
 import packed from "#factory";
-import { upperFloor } from "satisfactory-blueprint-viewer/blueprint";
+import { placed, upperFloor } from "satisfactory-blueprint-viewer/blueprint";
 import { flowsOf, lanesOf as lanesIn, markFor, pieceOf, pipeRuns, throughOf } from "satisfactory-blueprint-viewer/plan";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
@@ -17,10 +17,11 @@ const isHole = (b) => b.type === "FoundationPassthrough_Lift";
 /**
  * The file of an item: its buildings, and
  * - lanes: for each lane of the guide (L1 to L6 and O) its line in the file, with the places at and next, and the ids of its lines.
+ * - tails: the belt or the pipe of each lane between its last machine and the next copy, with its path in the direction of the items. At the end of a row nothing is on it.
  * - flows: how much goes through each belt, lift and pipe.
  * - upper: if it has an upper floor. holes: if a lift goes through that.
  * With chained power (state.chained), it has no poles, and its power lines go from machine to machine.
- * All places are those of the file, where 0 is the middle of the designer. middleOf has that place in the guide.
+ * All places are those of the file, where 0 is the middle of the designer and the top of the floor. middleOf has that place in the guide.
  */
 function fileOf(it) {
   const name = blueprintName(it),
@@ -46,7 +47,15 @@ function fileOf(it) {
     items.set(lane.port.id, itemClass(q.item));
   }
   const flows = flowsOf(blueprint, (port) => items.get(port.id));
-  return (known[key] = { blueprint, lanes, flows, upper: upperFloor(blueprint) !== undefined, holes: blueprint.buildings.some(isHole) });
+  const tails = new Map(
+    Object.entries(lanes).flatMap(([lane, { port, next, lines }]) => {
+      const last = blueprint.buildings.find((b) => b.id === [...lines].at(-1)),
+        ends = last?.path && [placed(last, last.path[0]), placed(last, last.path.at(-1))],
+        far = ends?.findIndex((p) => next && Math.hypot(...p.map((v, i) => v - next[i])) < 0.05);
+      return ends && far >= 0 ? [[last.id, { lane, path: (far === 1) !== port.out ? ends : ends.reverse() }]] : [];
+    }),
+  );
+  return (known[key] = { blueprint, lanes, tails, flows, upper: upperFloor(blueprint) !== undefined, holes: blueprint.buildings.some(isHole) });
 }
 /** How much is on a belt of a file, if lanes has the flows of the lanes, and its mark. A faster belt that a player chose stays. */
 function beltIn(it, b, lanes) {

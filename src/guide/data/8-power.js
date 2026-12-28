@@ -1,5 +1,6 @@
 import { MW } from "./1-blueprints.js";
 import { RC } from "./2-recipes.js";
+import { floorUnder } from "./5-designs.js";
 import { tiles } from "./7-hypertubes.js";
 
 // Power blueprints and designs. They use the same format as 7-hypertubes.js, but x goes along the belts and z goes from front to back, as in the blueprints.
@@ -268,7 +269,7 @@ const POWER = {
       [1, "Fuel Refinery"],
       [6, "Fuel Generator"],
     ],
-    hand: [["1 or 2", "Oil extractor"]],
+    hand: [["1 or 2", "Oil extractor"], floorUnder([[0, 0, "fuel"]])],
     facts: [
       ["Crude Oil", "180 m³/min " + pip],
       ["Fuel", "120 m³/min " + pip],
@@ -359,6 +360,7 @@ const POWER = {
     hand: [
       ["1 or 2", "Oil extractor"],
       [2, "Mk.2 miner, on a coal and a sulfur node"],
+      floorUnder(["fuel", "compacted-coal", "compacted-coal", "turbofuel", "turbofuel", "turbofuel"].map((id) => [0, 0, id])),
     ],
     facts: [
       ["Crude Oil", "180 m³/min " + pip],
@@ -458,10 +460,7 @@ const POWER = {
       [3, "Diluted Fuel Blender"],
       [12, "Fuel Generator"],
     ],
-    hand: [
-      [1, "Oil extractor"],
-      [2, "Water extractor"],
-    ],
+    hand: [[1, "Oil extractor"], [2, "Water extractor"], floorUnder(["heavy-oil-residue", "diluted-fuel", "diluted-fuel", "diluted-fuel"].map((id) => [0, 0, id]))],
     facts: [
       ["Crude Oil", "90 m³/min " + pip],
       ["Heavy Oil Residue", "120 m³/min " + pip],

@@ -269,6 +269,8 @@ const BLUEPRINTS = {
       pole(0, 4, 25),
     ],
     b: [
+      // The splitter is at the side, because the machines need the rest of the 32 m. Its belt is only 1 m long.
+      [2, [0, 2], [1, 2]],
       [2, [4, 2], [32, 2]],
       [2, [2, 4], [2, 9]],
       [2, [2, 13], [2, 21], [4, 21]],
@@ -297,28 +299,31 @@ const BLUEPRINTS = {
     name: "Manufacturer",
     deck: [24, 32],
     note: "One manufacturer turned sideways, so all four input lanes reach its front. Lanes 4 and 5 sit 5 m above lanes 1 and 3.",
-    m: [{ id: "n1", k: "n", d: 0, x: 18, z: 14, w: 20, l: 18, h: 12 }, spl(0, 6, 2), spl(2, 2, 2), spl(0, 6, 30), spl(2, 2, 30), mer(1, 30, 30), pole(0, 30, 6), pole(0, 4, 25)],
+    m: [{ id: "n1", k: "n", d: 0, x: 17, z: 14, w: 20, l: 18, h: 12 }, spl(0, 5, 2), spl(2, 3, 2), spl(0, 5, 30), spl(2, 3, 30), mer(1, 29, 30), pole(0, 30, 6), pole(0, 1, 25)],
     b: [
-      [0, [0, 2], [4, 2]],
-      [0, [8, 2], [32, 2]],
-      [2, [4, 2], [32, 2]],
-      [0, [6, 4], [6, 8], [8, 8]],
-      [2, [2, 4], [2, 11]],
-      [0, [3, 12], [8, 12]],
-      [2, [2, 28], [2, 17]],
-      [0, [3, 16], [8, 16]],
-      [0, [6, 28], [6, 20], [8, 20]],
-      [0, [8, 30], [32, 30]],
-      [2, [4, 30], [32, 30]],
-      [0, [0, 30], [4, 30]],
-      [0, [28, 14], [30, 14], [30, 24]],
-      [1, [30, 26], [30, 28]],
-      [1, [0, 30], [28, 30]],
+      [0, [0, 2], [3, 2]],
+      [0, [7, 2], [32, 2]],
+      [2, [0, 2], [1, 2]],
+      [2, [5, 2], [32, 2]],
+      [0, [5, 4], [5, 8], [7, 8]],
+      [2, [3, 4], [3, 11]],
+      [0, [4, 12], [7, 12]],
+      [2, [3, 28], [3, 17]],
+      [0, [4, 16], [7, 16]],
+      [0, [5, 28], [5, 20], [7, 20]],
+      [0, [0, 30], [3, 30]],
+      [0, [7, 30], [32, 30]],
+      [2, [0, 30], [1, 30]],
+      [2, [5, 30], [32, 30]],
+      [0, [27, 14], [29, 14], [29, 24]],
+      [1, [29, 26], [29, 28]],
+      [1, [0, 30], [27, 30]],
+      [1, [31, 30], [32, 30]],
     ],
     l: [
-      [2, 12, 2, 0],
-      [2, 16, 2, 0],
-      [30, 25],
+      [3, 12, 2, 0],
+      [3, 16, 2, 0],
+      [29, 25],
     ],
   },
   blend: {
@@ -326,21 +331,23 @@ const BLUEPRINTS = {
     lanes: { belt: [4, 5], pipe: [1, 3], out: 2 },
     deck: [24, 32],
     note: "One blender. The pipes run along the floor, and the belts come in above them, with a lift right on the machine. One pipe rises 3 m, only to cross the pipe that goes out.",
-    m: [{ id: "b1", k: "b", d: 0, x: 16, z: 14, w: 16, l: 18, h: 15 }, spl(2, 7, 2), spl(2, 2, 30), mer(1, 30, 30), pole(0, 30, 6), pole(0, 12, 28)],
+    m: [{ id: "b1", k: "b", d: 0, x: 16, z: 14, w: 16, l: 18, h: 15 }, spl(2, 7, 2), spl(2, 3, 30), mer(1, 29, 30), pole(0, 30, 6), pole(0, 12, 28)],
     b: [
       [2, [0, 2], [5, 2]],
       [2, [9, 2], [32, 2]],
       [2, [7, 4], [7, 7]],
-      [2, [4, 30], [32, 30]],
-      [2, [2, 28], [2, 12], [6, 12]],
+      [2, [0, 30], [1, 30]],
+      [2, [5, 30], [32, 30]],
+      [2, [3, 28], [3, 12], [6, 12]],
       [0, [0, 2], [32, 2], "pipe"],
       [0, [4, 2], [4, 16], [8, 16], "pipe"],
       [0, [0, 30], [32, 30], "pipe"],
       [7, [6, 30], [6, 24], "pipe"],
       [0, [6, 24], [6, 20], [8, 20], "pipe"],
-      [2, [26, 16], [30, 16], [30, 23]],
-      [1, [30, 25], [30, 28]],
-      [1, [0, 30], [28, 30]],
+      [2, [26, 16], [29, 16], [29, 23]],
+      [1, [29, 25], [29, 28]],
+      [1, [0, 30], [27, 30]],
+      [1, [31, 30], [32, 30]],
       [0, [24, 20], [27, 20], [27, 26], "pipe"],
       [0, [0, 26], [32, 26], "pipe"],
     ],
@@ -350,7 +357,7 @@ const BLUEPRINTS = {
       [6, 30, 0, 7, "pipe"],
       [6, 24, 7, 0, "pipe"],
       [25, 16, 0, 2],
-      [30, 24, 2, 1],
+      [29, 24, 2, 1],
     ],
   },
   // The blueprint in the Upgrades chapter. It needs the 40 m Mk.2 designer.
@@ -443,15 +450,15 @@ const CARRY = {
   },
   oil: { b: ["pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "pipe", "out r1", "out r2", "out r3", "O", "O", "O", "O"], l: ["out r1", "out r2", "out r3"] },
   mixed: {
-    b: ["L4", "in r1+r2 0", "in r2 0", "pipe", "pipe", "pipe", "out r1", "out r2", "out r2", "pipe", "pipe", "pipe", "O", "O", "O"],
+    b: ["L4", "L4", "in r1+r2 0", "in r2 0", "pipe", "pipe", "pipe", "out r1", "out r2", "out r2", "pipe", "pipe", "pipe", "O", "O", "O"],
     l: ["in r1 0", "in r2 0", "out r1", "out r2", "out r2"],
   },
   maker: {
-    b: ["L1", "L1", "L4", "in n1 0", "in n1 2", "in n1 2", "in n1 3", "in n1 3", "in n1 1", "L3", "L5", "L3", "out n1", "out n1", "O"],
+    b: ["L1", "L1", "L4", "L4", "in n1 0", "in n1 2", "in n1 2", "in n1 3", "in n1 3", "in n1 1", "L3", "L3", "L5", "L5", "out n1", "out n1", "O", "O"],
     l: ["in n1 2", "in n1 3", "out n1"],
   },
   blend: {
-    b: ["L4", "L4", "in b1 0", "L5", "in b1 1", "pipe", "pipe", "pipe", "pipe", "pipe", "out b1", "out b1", "O", "pipe", "pipe"],
+    b: ["L4", "L4", "in b1 0", "L5", "L5", "in b1 1", "pipe", "pipe", "pipe", "pipe", "pipe", "out b1", "out b1", "O", "O", "pipe", "pipe"],
     l: ["in b1 0", "in b1 1", "pipe", "pipe", "out b1", "out b1"],
   },
   rotor2: {
@@ -502,49 +509,6 @@ function carried(spec, it, lanes) {
     else t += !isFluid(makes(u[0])) ? u[1] : it.by && !isFluid(it.by[0]) ? it.by[1] / Object.keys(it.s).length : 0;
   }
   return t;
-}
-// The belts and pipes above run through the whole blueprint. But a blueprint is saved without the parts that only go to the next copy in a row, because most rows have one copy, and then those parts lead nowhere.
-// Thus an input stops at the last machine, and an output starts at the first one. This moves the other parts from b to j, and their flows from CARRY[...].b to CARRY[...].j. A design draws them where two copies touch.
-// to is 1 if the part goes to the next copy, and -1 if it comes from the copy before.
-for (const [id, c] of Object.entries(BLUEPRINTS)) {
-  const K = CARRY[id],
-    W = wide(id),
-    Q = deepOf(id),
-    ways = { belt: [1, 3, 4, 5], pipe: [1], out: 3, ...c.lanes },
-    b = [],
-    k = [],
-    // A pipe that goes up has an end on both of its levels.
-    rises = c.l.flatMap(([x, z, from, to, pipe]) => (pipe ? [from, to].map((d) => [d, [x, z], "pipe"]) : []));
-  c.j = [];
-  K.j = [];
-  const join = (to, part, flow) => (c.j.push({ to, part }), K.j.push(flow));
-  c.b.forEach((q, i) => {
-    const pipe = q.at(-1) === "pipe",
-      p = q.filter(Array.isArray),
-      [d, flow] = [q[0], K.b[i]],
-      [x0, z] = p[0],
-      x1 = p.at(-1)[0];
-    if (/^L/.test(flow) && x1 === W && x0 > 0) return join(1, q, flow);
-    if (flow === "O" && x0 === 0) return join(-1, q, flow);
-    if (pipe && x0 === 0 && x1 === W) {
-      // The places where the pipe has a branch.
-      const tees = [...c.b, ...rises].flatMap((o) => (o !== q && o.at(-1) === "pipe" && o[0] === d ? o.filter(Array.isArray).filter((e) => e[1] === z) : [])).map((e) => e[0]),
-        n = z <= 2 ? 1 : z === Q - 2 ? 3 : 2,
-        input = ways.pipe.includes(n),
-        at = (input ? Math.max : Math.min)(...tees),
-        ends = [
-          [d, [0, z], [at, z], "pipe"],
-          [d, [at, z], [W, z], "pipe"],
-        ];
-      b.push(ends[input ? 0 : 1]);
-      k.push(flow);
-      return join(input ? 1 : -1, ends[input ? 1 : 0], "L" + n);
-    }
-    b.push(q);
-    k.push(flow);
-  });
-  c.b = b;
-  K.b = k;
 }
 
 export { MACHINE, MW, HIGH, BLUEPRINTS, SIZES, wide, deepOf, CARRY, carried };

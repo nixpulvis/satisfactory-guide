@@ -51,114 +51,146 @@
   ],
   "Constructor x1": [
    "43db6e03641da39a",
-   "1951c204f5a1a238"
+   "1951c204f5a1a238",
+   "ac0b43afade4a398"
   ],
   "Constructor x2": [
    "7b9dd2f657294cf5",
-   "371317aa68bc5d2d"
+   "371317aa68bc5d2d",
+   "e34a25b395775a71"
   ],
   "Constructor x3": [
    "d2000c2fb75f5723",
-   "21b0b8cc1a90da9d"
+   "21b0b8cc1a90da9d",
+   "cac0e6f1a82b07bc"
   ],
   "Constructor x4": [
    "25e3fe3fe6a744cb",
-   "658a9e2473ae5c19"
+   "658a9e2473ae5c19",
+   "57a83eea95661db6"
   ],
   "Screw and Cable Constructor": [
    "beeaa95d8118f202",
-   "4a810b38e0954926"
+   "4a810b38e0954926",
+   "d1e58ff71a2c6c12"
   ],
   "Plate and Rotor Assembler": [
    "20e52949b84ce450",
-   "171809e2c0405e4c"
+   "171809e2c0405e4c",
+   "74a6da4ccc4ffdde"
   ],
   "Modular Frame Assembler": [
    "0877dcc2a522baee",
-   "4d7a848514132aba"
+   "4d7a848514132aba",
+   "48c6cf865437ce16"
   ],
   "Assembler x1": [
    "90553b2c8c20cbe3",
    "2f86f46db41d2f58",
-   "4d9aedd2648edbc0"
+   "4d9aedd2648edbc0",
+   "02c1009991768d07"
   ],
   "Assembler x2": [
    "41fe250c1b21e3e4",
    "36dcb00344c8985c",
-   "71e8b3039c50f244"
+   "71e8b3039c50f244",
+   "4d1ca994067e436a"
   ],
   "Refinery": [
-   "e7621961a7db75f0"
+   "e7621961a7db75f0",
+   "892dea0e60ccadd3"
   ],
   "Manufacturer": [
-   "2809250371576965"
+   "2809250371576965",
+   "b3ee583e92aa4086"
   ],
   "Smelter": [
    "b3cff16b3339450a",
-   "1184537df96dcfab"
+   "1184537df96dcfab",
+   "d1fbf3375e5fd68f"
   ],
   "Foundry": [
    "575bc4aa2f264be7",
-   "0adbd87a3961d521"
+   "0adbd87a3961d521",
+   "7d1210c79bf1d475"
   ],
   "Belt and Pipe Refinery": [
    "5e520be6a9a7620c",
-   "5c744d382438ce58"
+   "5c744d382438ce58",
+   "b2b0c46a6802b319"
   ],
   "Blender": [
-   "71d2e755c4fc021d"
+   "71d2e755c4fc021d",
+   "9e55221de8d15147"
   ],
   "Rotor Assembler Mk.2": [
    "3c2634acdc510e4d",
-   "cba18f8e3d7dc4c2"
+   "cba18f8e3d7dc4c2",
+   "b1bc0ddd865649bd"
   ],
   "Constructor x1 (chained power)": [
-   "4fd11bfc2ec97ef3"
+   "4fd11bfc2ec97ef3",
+   "ab21f7208c434b6f"
   ],
   "Constructor x2 (chained power)": [
-   "baa7c47b706d5d49"
+   "baa7c47b706d5d49",
+   "327d88f7c56768bb"
   ],
   "Constructor x3 (chained power)": [
-   "5fa90fd9a781da58"
+   "5fa90fd9a781da58",
+   "9375d07efc6106a4"
   ],
   "Constructor x4 (chained power)": [
-   "2ae4545939f2fe42"
+   "2ae4545939f2fe42",
+   "49bc97a472c7ce16"
   ],
   "Screw and Cable Constructor (chained power)": [
-   "7bcb15e6bbfe8f84"
+   "7bcb15e6bbfe8f84",
+   "91ec2e9f368bfd2a"
   ],
   "Plate and Rotor Assembler (chained power)": [
-   "4b60d87fcd1029eb"
+   "4b60d87fcd1029eb",
+   "4650fa0331e961e3"
   ],
   "Modular Frame Assembler (chained power)": [
-   "6e1917903db9919a"
+   "6e1917903db9919a",
+   "7c4ab875462852d7"
   ],
   "Assembler x1 (chained power)": [
-   "38a4657b6b704658"
+   "38a4657b6b704658",
+   "a6cd837ce474144c"
   ],
   "Assembler x2 (chained power)": [
-   "61d4e74daff8055b"
+   "61d4e74daff8055b",
+   "0f0c3456ca48bc87"
   ],
   "Refinery (chained power)": [
-   "1c794d16cd58d42a"
+   "1c794d16cd58d42a",
+   "67876e0d70b7fe7c"
   ],
   "Manufacturer (chained power)": [
-   "eca828ecba4ad3d1"
+   "eca828ecba4ad3d1",
+   "f99f7aa643d3ea53"
   ],
   "Smelter (chained power)": [
-   "1ae2848ef363e07a"
+   "1ae2848ef363e07a",
+   "55b20497f5dcf7ae"
   ],
   "Foundry (chained power)": [
-   "7ae487444ba0d10c"
+   "7ae487444ba0d10c",
+   "90f81a88be18ad3e"
   ],
   "Belt and Pipe Refinery (chained power)": [
-   "979a61b80b6fa183"
+   "979a61b80b6fa183",
+   "1aeb48904eeb9e1f"
   ],
   "Blender (chained power)": [
-   "bd96c56131e39f24"
+   "bd96c56131e39f24",
+   "08332f43d0745b73"
   ],
   "Rotor Assembler Mk.2 (chained power)": [
-   "3465509ae74742df"
+   "3465509ae74742df",
+   "a43312a8a498a637"
   ]
  }
 }

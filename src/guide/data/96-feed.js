@@ -1,4 +1,4 @@
-import { JOINT, joinCounts, rowsOf, stamped, stepsOf } from "./5-designs.js";
+import { floorUnder, rowsOf, stamped, stepsOf } from "./5-designs.js";
 import { FLOOR, STORE, hub } from "./91-storage.js";
 import { HIGH, SIZES, deepOf, wide } from "./1-blueprints.js";
 import { tiles } from "./7-hypertubes.js";
@@ -56,7 +56,7 @@ import { BRIDGE, deckLanes } from "./956-bridges.js";
       ...h.uses.map(([n, name]) => [n, name, ...(name === "Sink" ? ["at the end of the belt, not in the model"] : [])]),
     ],
     hand: [
-      ...[[joinCounts(s.stamps)[1], JOINT]].filter(([n]) => n),
+      floorUnder(s.stamps),
       [aisle.length, "Foundation, 1 m, for the rest of the aisle"],
       [s.links.filter((q) => q.level).length, "Conveyor lift, 5 m, from an Overflow Splitter to lane 4 of the next row"],
       [1, "Conveyor lift, 11 m, for the smart plating"],

@@ -6,6 +6,7 @@ import { OUT, RAIL, TOP, port, station } from "./9-trains.js";
 import { noodle, tiles } from "./7-hypertubes.js";
 import { laneMap, lanesOf } from "./4-lanes.js";
 import { blueprintName } from "./93-folders.js";
+import { floorUnder } from "./5-designs.js";
 import { late } from "../late.js";
 
 // How a utility line connects to the bays: the parts that go behind a station or beside a port. The functions station and port in 9-trains.js use them.
@@ -155,6 +156,7 @@ const SUPPLY = (() => {
             : []),
           ...(fluids.length ? [[fluids.length, "Pipeline, one for each car with fluid"]] : []),
           [floor.length, "Foundation, 1 m, in the aisles"],
+          ...(smelt ? [floorUnder(Array(L).fill([0, 0, ORE]))] : []),
           [tube.length, "Hypertube, from the utility line down to the Hypertube Stop"],
           [C.poles.length + !!mast, "Power line, from the utility line to the Station Entrance"],
         ],

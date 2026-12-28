@@ -1,6 +1,7 @@
 import { tiles } from "./7-hypertubes.js";
 import { TOP, TOPT } from "./9-trains.js";
 import { blueprintName } from "./93-folders.js";
+import { floorUnder } from "./5-designs.js";
 import { itemOf } from "./35-alternates.js";
 import { flow, isFront, isRaised, laneMap, lanesOf } from "./4-lanes.js";
 import { HIGH, deepOf, wide } from "./1-blueprints.js";
@@ -133,6 +134,7 @@ const onRack = (k, x, z, ...q) => ["use", rack(...q), x, RACKUP * (k - 1), z];
           ...(lanes.some(({ n }) => far(n)) ? [[lanes.filter(({ n }) => far(n)).length, "Conveyor belt, 6 m, under the racks"]] : []),
           [1, made === 6 ? "Conveyor lift, 6 m, from lane 6 down to a rack" : "Conveyor lift, 5 m, from lane 3 up to a rack"],
           [ground.length, "Foundation, 1 m, under the racks"],
+          floorUnder([[0, 0, it.id]]),
         ],
         facts: [...[...lanes].sort((a, b) => on(a.n) - on(b.n)).map(({ n, item }) => [`Rack ${on(n)}`, `Lane ${n}: ${item}`]), ["Unlocks at", N > 2 ? it.u : "Tier 4"]],
         steps: [
@@ -220,6 +222,7 @@ const onRack = (k, x, z, ...q) => ["use", rack(...q), x, RACKUP * (k - 1), z];
         [5, "Conveyor lift, 5 m, from lane 3 up to a rack"],
         [3, "Conveyor lift, 5 m, from a rack to lane 1"],
         [ground.length, "Foundation, 1 m, under the racks"],
+        floorUnder([...SM.map(() => "iron-ingot"), ...ROWS].map((id) => [0, 0, id])),
       ],
       facts: [
         ["Iron Ore In", `${SM[0]} and ${SM[1]}/min`],

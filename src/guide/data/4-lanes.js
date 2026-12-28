@@ -46,10 +46,11 @@ function pipesOf(id) {
       return Math.hypot(off(x, a[0], b[0]), off(z, a[1], b[1]));
     },
     pipe = (part, lane) => ({ d: part[0], p: part.filter(Array.isArray), lane }),
-    lanes = c.b.map((q) => (q.at(-1) === "pipe" ? pipe(q) : null)),
-    ends = c.j.flatMap(({ part }, i) => (part.at(-1) === "pipe" ? [pipe(part, +CARRY[id].j[i][1])] : [])),
+    // A pipe from one side of the blueprint to the other is a lane, and its place gives the number.
+    laneAt = (p) => (p[0][0] === 0 && p.at(-1)[0] === wide(id) ? (p[0][1] <= 2 ? 1 : p[0][1] === deepOf(id) - 2 ? 3 : 2) : undefined),
+    lanes = c.b.map((q) => (q.at(-1) === "pipe" ? pipe(q, laneAt(q.filter(Array.isArray))) : null)),
     lifts = c.l.map((l) => (l[4] === "pipe" ? { p: [[l[0], l[1]]], levels: [l[2], l[3]] } : null)),
-    all = [...ends, ...lanes, ...lifts].filter(Boolean),
+    all = [...lanes, ...lifts].filter(Boolean),
     on = (a, b) => (a.levels || [a.d]).some((d) => (b.levels || [b.d]).includes(d)),
     near = (e, b) => (b.p.length > 1 ? b.p.slice(1).some((q, i) => dist(e, b.p[i], q) < 1.01) : dist(e, b.p[0], b.p[0]) < 1.01),
     touch = (a, b) => on(a, b) && ([a.p[0], a.p.at(-1)].some((e) => near(e, b)) || [b.p[0], b.p.at(-1)].some((e) => near(e, a)));
@@ -88,20 +89,21 @@ const ROW = 50,
     const lane = lanesOf(it).reduce((a, b) => (fits(b) < fits(a) ? b : a));
     return { n: Math.min(fits(lane), ROW), all: fits(lane), lane };
   };
-// The copies of a row of n: the place of each one, the flows on its lanes, and the flows on the belts that join it to the copy before and after (joins).
+// The copies of a row of n: the place of each one, the flows on its lanes, and what goes on to the next copy or comes from the one before (joins). At the end of the row that is 0.
 // The first copy takes in the inputs of all copies, and the last one sends out all that they make. The last one is at 0, because a row grows toward its inputs.
 const rowOf = (it, n) =>
   Array.from({ length: n }, (_, i) => {
     const flows = (inputs, outputs) => laneMap(lanesOf(it).map((q) => ({ ...q, v: q.v * (q.way === "In" ? inputs : outputs) })));
-    return { x: (i + 1 - n) * wide(it.c), lanes: flows(n - i, i + 1), joins: flows(n - i - 1, i), near: [i > 0, i < n - 1] };
+    return { x: (i + 1 - n) * wide(it.c), lanes: flows(n - i, i + 1), joins: flows(n - i - 1, i) };
   });
 // The place in the guide of the middle of the designer, which is at 0 in a file. A corner of the blueprint is at 0 in the guide. A small blueprint
-// is in the middle, moved by whole foundations to stay on the grid.
+// is in the middle, moved by whole foundations to stay on the grid. A file has no floor below its machines, so 0 is their floor, and in the guide
+// that is the top of a foundation of 1 m.
 const TILE = 8,
   middleOf = (it) => {
     const { size = 32 } = BLUEPRINTS[it.c],
       middle = (side) => size / 2 - TILE * Math.floor((size - side) / TILE / 2);
-    return [middle(wide(it.c)), 0, middle(deepOf(it.c))];
+    return [middle(wide(it.c)), HIGH[0], middle(deepOf(it.c))];
   };
 // Rows next to each other and floors on top of each other. The library has the places of the copies, and the lines that take the items to all rows.
 // MOST is the largest number of copies that the guide draws. A floor is 16 m, as in the rest of the guide.
