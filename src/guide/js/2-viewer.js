@@ -290,7 +290,8 @@ function drawDesign(model, id, l) {
     const [x, z, id] = q,
       t = byId(id);
     addBlueprint(model, model.root, x, z, stamped(q), { whole: true, lanes: laneAt(z, id), near: besides(l.stamps, q) });
-    if (!["parts", "maker"].includes(t.c) && (!inputs[z] || x < inputs[z][0])) inputs[z] = [x, lanesOf(t).flatMap((q) => (q.way === "In" && !made.has(q.item) ? [{ ...q, back: deepOf(t.c) - 2 }] : []))];
+    if (!["parts", "maker"].includes(t.c) && (!inputs[z] || x < inputs[z][0]))
+      inputs[z] = [x, lanesOf(t).flatMap((q) => (q.way === "In" && !made.has(q.item) ? [{ ...q, back: deepOf(t.c) - 2 }] : []))];
   });
   // A label for each lane that comes from outside the design. Odd lanes are at the front, and lanes 3 and 4 are 5 m higher.
   Object.entries(inputs).forEach(([z, [x, list]]) => list.forEach((q) => lanePlate(model, lane(q.n, q.item, "In"), [x, q.n > 2 ? 8 : 3, +z + (q.n % 2 ? 2 : q.back)], 0)));
@@ -395,19 +396,20 @@ function sceneOf(s) {
   }
   const c = BLUEPRINTS[s.item.c],
     side = deepOf(s.item.c),
+    across = Math.max(side, wide(s.item.c)),
     n = s.copies || 1,
     { rows = 1, floors = 1 } = s,
     long = n * wide(s.item.c),
     // More than one row, or more than one floor.
     stack = rows * floors > 1 && stackOf(s.item, { n, rows, floors }),
     [deep, tall] = [rows * side, stack && floors > 1 ? floors * stack.floorHeight : 0],
-    near = ((v === "split" ? 104 : v === "built" ? 86 : 80) * side) / 32;
+    near = ((v === "split" ? 104 : v === "built" ? 86 : 80) * (across + 6)) / 38;
   return {
     label: (c.of ? ", " + c.name.toLowerCase() : " blueprint") + (n > 1 ? `, ${n} in a row` : "") + (rows > 1 ? `, ${rows} rows` : "") + (floors > 1 ? `, ${floors} floors` : ""),
     // A long row needs a camera that is farther away in a narrow view.
     ...(long > 48 || stack ? { wide: 1.5, spare: 1.2 } : {}),
     decks: v,
-    hideLower: v === "built" && c.deck[0] === 0,
+    hideLower: v === "built" && c.deck?.[0] === 0,
     build: (model) => (stack ? drawStack(model, s.item, { n, rows, floors }) : n > 1 ? drawRow(model, s.item, n) : addBlueprint(model, model.root, 0, 0, s.item)),
     camera: () => ({
       az: -2.45,
@@ -416,7 +418,7 @@ function sceneOf(s) {
       cx: wide(s.item.c) - long / 2,
       cz: deep / 2,
     }),
-    height: (gap) => (tall ? tall / 2 : v === "low" ? 4 : v === "up" ? 16 : 11 + gap / 2),
+    height: (gap) => (tall ? tall / 2 : v === "low" ? 4 : v === "up" ? 16 : c.deck ? 11 + gap / 2 : 5),
   };
 }
 

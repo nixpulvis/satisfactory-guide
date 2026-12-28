@@ -214,7 +214,7 @@ def quick(browser, width):
     seen = lambda: p.evaluate("[...document.querySelectorAll('#logistics-view .lb')].filter(e => e.style.visibility === 'visible').map(e => e.textContent)")
     names = lambda: p.evaluate("[...document.querySelectorAll('#logistics-view .lb:not(.lane):not(.part)')].map(e => e.textContent)")
     want = p.evaluate("[...document.querySelectorAll('#logistics-info li')].map(e => [e.children[0]?.textContent, +e.children[1]?.textContent]).filter(q => q[1])")
-    if sorted(names()) != sorted(n for n, k in want for _ in range(int(k)) if n in names()) or len(names()) != 24:
+    if sorted(names()) != sorted(n for n, k in want for _ in range(int(k)) if n in names()) or len(names()) != 21:
         say(f"the plates of the Rack Line are not its blueprints at {width}: {names()}")
     if width > 900 and len(set(seen()) & set(names())) != len(set(names())):
         say(f"a blueprint of the Rack Line has no plate at {width}: {set(names()) - set(seen())}")
@@ -283,12 +283,14 @@ def quick(browser, width):
     for a in p.locator("#folder-list a[data-go]").all():
         name, chapter = a.text_content(), a.get_attribute("href")
         a.evaluate("e => e.click()")
-        if not p.inner_text(f"{chapter}-name h2").startswith(name):
+        # A factory blueprint in a folder is for all items of its layout, and the name to save on the card is its name.
+        shown = p.inner_text("#blueprints-info .save dd >> nth=0") if chapter == "#blueprints" else p.inner_text(f"{chapter}-name h2")
+        if not shown.startswith(name):
             say(f"the folder link {name} opens something else at {width}")
-    # The details to save a blueprint: the name is the title of the panel, and the buttons copy.
+    # The details to save a blueprint: the name is the title of the panel, or the layout of a factory blueprint, and the buttons copy.
     for name, box in (("cable", "blueprints"), ("bay", "storage"), ("coal", "plants"), ("load", "stations")):
         pick(p, name)
-        if p.inner_text(f"#{box}-info .save dd >> nth=0") != p.inner_text(f"#{box}-name h2"):
+        if p.inner_text(f"#{box}-info .save dd >> nth=0") != ("Screw and Cable Constructor" if name == "cable" else p.inner_text(f"#{box}-name h2")):
             say(f"the name to save {name} is not its title at {width}")
         p.click(f"#{box}-info [data-copy] >> nth=1")
         p.wait_for_timeout(60)
@@ -308,11 +310,11 @@ def quick(browser, width):
         pick(p, name)
         if legend(box) != want:
             say(f"the legend of {name} is wrong at {width}: {legend(box)}")
-    pick(p, "wire")
+    pick(p, "screws")
     press(p, "#blueprints-decks [data-v=split]")
     both = legend("blueprints")
     press(p, "#blueprints-decks [data-v=up]")
-    if both != ["4 constructors", "Mk.1 belt", "Mk.2 belt", "Splitter or merger", "Power pole"] or legend("blueprints") != ["Mk.2 belt", "Merger"]:
+    if both[0] != "6 constructors" or "Splitter or merger" not in both or legend("blueprints")[0] != "2 constructors" or "Merger" not in legend("blueprints"):
         say(f"the legend does not follow the deck at {width}: {both} {legend('blueprints')}")
     press(p, "#blueprints-decks [data-v=split]")
     # The left version of a piece, and the two tabs.

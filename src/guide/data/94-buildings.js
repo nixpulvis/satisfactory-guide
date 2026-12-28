@@ -1,5 +1,7 @@
+import { deepOf } from "./1-blueprints.js";
 import { FLOOR } from "./91-storage.js";
 import { ITEMS } from "./3-items.js";
+import { itemOf } from "./35-alternates.js";
 import { blueprintName } from "./93-folders.js";
 import { JOINT, joinCounts } from "./5-designs.js";
 import { laneMap, lanesOf } from "./4-lanes.js";
@@ -39,8 +41,11 @@ const around = (W, D, y) => ({
   // The hall. N is the number of blueprints in a row, R is the number of rows, and F is the number of floors of the walls.
   const hall = (N, R, F, roof) => {
     const W = 32 * N,
-      D = 32 * R,
-      ids = (F > 1 ? ["reinforced-plate", "rotor"] : ["iron-plate", "iron-rod"]).slice(0, R),
+      ids = (F > 1 ? ["reinforced-plate", "rotor"] : ["iron-plate", "iron-rod", "copper-sheet", "wire"]).slice(0, R),
+      // How deep each row is. A row has a gate at its front and one at its back, and between them is a wall if there is room for it.
+      Q = deepOf(ids.map((id) => itemOf(id).c)[0]),
+      D = Q * R,
+      gates = [0, Q - 8],
       name = (id) => blueprintName(byName(id)),
       roofs = ((W + 16) / 16) * ((D + 16) / 16),
       floors = steps(0, F, 1);
@@ -51,31 +56,31 @@ const around = (W, D, y) => ({
       routes: 0,
       az: -0.75,
       el: 0.36,
-      dist: 62 + 28 * N + 22 * R + 12 * F,
+      dist: 62 + 28 * N + 0.7 * D + 12 * F,
       cx: W / 2,
       cy: 9 * F,
       cz: D / 2,
       opts: [
         ["Row length", [1, 2, 3, 4], N, 1],
-        ["Rows", [1, 2], R, 1],
+        ["Rows", F > 1 ? [1, 2] : [1, 2, 3, 4], R, 1],
         ["Floors", [1, 2], F, 1],
         ["Roof", ["On", "Off"], roof],
       ],
-      make: (...q) => hall(...q),
+      make: (n, r, f, ...q) => hall(n, Math.min(r, f > 1 ? 2 : 4), f, ...q),
       use:
         F > 1
           ? "The same hall with a second floor of walls, for blueprints that are taller than 15 m. The second floor has a gallery all the way around, so you can look down on the machines."
           : "Your factory rows with a building around them. The walls stand on their own ring of foundations, so nothing inside has to move.",
       uses: [
         ...ids.map((id) => [N, name(id)]),
-        [F * (4 * N + 2 * R), "Factory Wall"],
+        [F * (4 * N + (Q > 16 ? 2 * R : 0)), "Factory Wall"],
         [F * 4 * R, "Factory Gate"],
         [F * 4, "Factory Corner"],
         [roofs, "Factory Roof", ...(roof === "On" ? [] : ["hidden now"])],
       ],
       hand: [
         [2 * R, "Conveyor belt, 8 m, through the gates"],
-        ...[[joinCounts(ids.flatMap((id, r) => Array.from({ length: N }, (_, i) => [32 * i, 32 * r, id])))[1], JOINT]].filter(([n]) => n),
+        ...[[joinCounts(ids.flatMap((id, r) => Array.from({ length: N }, (_, i) => [32 * i, Q * r, id])))[1], JOINT]].filter(([n]) => n),
         ...(F > 1 ? [[(W + D) / 2 + 8 * R, "Modern Railing, along the inner edge of the gallery and across the upper gates"]] : []),
       ],
       facts: [
@@ -86,8 +91,8 @@ const around = (W, D, y) => ({
       steps: [
         "Stamp your rows first, and get them running.",
         "Put a Factory Corner at each corner of the block.",
-        "Put a Factory Gate at both ends of each row, where the lanes come through. Each gate goes next to a corner, or next to the gate of the row beside it.",
-        "Fill the rest with the Factory Wall.",
+        "Put a Factory Gate at both ends of each row, where the lanes come through. Each gate goes next to a corner, or next to another gate.",
+        "Fill the rest with the Factory Wall. A row of 16 m has only gates at its ends.",
         ...(F > 1 ? ["Stamp the same ring again on top of the first one."] : []),
         "Cover it with the Factory Roof, with all the windows on the same side.",
       ],
@@ -98,7 +103,7 @@ const around = (W, D, y) => ({
             const it = byName(id),
               l = laneMap(lanesOf(it));
             // The items that go in for all the blueprints that follow, and the items that come out of all the blueprints before.
-            return ["blueprint", it.id, 32 * i, 32 * r, { ...l, L1: l.L1 * (N - i), O: l.O * (i + 1) }, FLOOR * F];
+            return ["blueprint", it.id, 32 * i, Q * r, { ...l, L1: l.L1 * (N - i), O: l.O * (i + 1) }, FLOOR * F];
           }),
         ),
         ...floors.flatMap((f) => {
@@ -108,9 +113,8 @@ const around = (W, D, y) => ({
             ...q.corners("fcorner"),
             ...steps(0, W, 16).flatMap((s) => [q.front("fwall", s), q.back("fwall", s, 16)]),
             ...steps(0, R, 1).flatMap((r) => [
-              ...[0, 24].flatMap((s) => [q.left("fgate", 32 * r + s, 8), q.right("fgate", 32 * r + s)]),
-              q.left("fwall", 32 * r + 8, 16),
-              q.right("fwall", 32 * r + 8),
+              ...gates.flatMap((s) => [q.left("fgate", Q * r + s, 8), q.right("fgate", Q * r + s)]),
+              ...(Q > 16 ? [q.left("fwall", Q * r + 8, 16), q.right("fwall", Q * r + 8)] : []),
             ]),
             ...(f
               ? [
@@ -118,7 +122,7 @@ const around = (W, D, y) => ({
                   ["rail", 0, D + 0.3, W, D + 0.3, y + 1],
                   ["rail", -0.3, 0, -0.3, D, y + 1],
                   ["rail", W + 0.3, 0, W + 0.3, D, y + 1],
-                  ...steps(0, R, 1).flatMap((r) => [0, 24].flatMap((s) => [-7.4, W + 7.4].map((x) => ["rail", x, 32 * r + s + 1, x, 32 * r + s + 7, y + 1]))),
+                  ...steps(0, R, 1).flatMap((r) => gates.flatMap((s) => [-7.4, W + 7.4].map((x) => ["rail", x, Q * r + s + 1, x, Q * r + s + 7, y + 1]))),
                 ]
               : []),
           ];
@@ -128,17 +132,9 @@ const around = (W, D, y) => ({
         ...ids.flatMap((id, r) => {
           const l = laneMap(lanesOf(byName(id)));
           return [
-            [0, -8, 2, l.L1],
-            [1, W, 30, l.O],
-          ].map(([d, x, z, v]) => [
-            "belt",
-            d,
-            [
-              [x, 32 * r + z],
-              [x + 8, 32 * r + z],
-            ],
-            v * N,
-          ]);
+            [-8, 2, l.L1],
+            [W, Q - 2, l.O],
+          ].map(([x, z, v]) => ["belt", 0, [x, x + 8].map((u) => [u, Q * r + z]), v * N]);
         }),
         ["man", 8, 1, -3.4],
       ],
@@ -146,8 +142,8 @@ const around = (W, D, y) => ({
       t: ids.flatMap((id, r) => {
         const it = byName(id);
         return [
-          [`Lane 1: ${lanesOf(it)[0].item} In`, -7.5, 3, 32 * r + 2],
-          [`Lane 6: ${it.n} Out`, W + 7.5, 14, 32 * r + 30],
+          [`Lane 1: ${lanesOf(it)[0].item} In`, -7.5, 3, Q * r + 2],
+          [`Lane 2: ${it.n} Out`, W + 7.5, 3, Q * r + Q - 2],
         ];
       }),
     };

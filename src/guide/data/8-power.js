@@ -371,38 +371,15 @@ const POWER = {
     p: [
       ["blueprint", "fuel", -40, -6],
       ...[0, 24, 48, 72, 96, 120, 144].flatMap((x, i) => [["use", "gas", x, 0, 24], ...(i < 6 ? [["use", "gas", x + 24, 0, 24, 2]] : [])]),
-      ["blueprint", "compacted-coal", -80, -84, { L1: 78, L2: 78, O: 78 }],
-      ["blueprint", "compacted-coal", -48, -84, { L1: 78, L2: 78, O: 78 }],
+      // Their product leaves in line with lane 3 of the turbofuel blueprints.
+      ["blueprint", "compacted-coal", -64, -76, { L1: 78, L3: 78, O: 78 }],
+      ["blueprint", "compacted-coal", -40, -76, { L1: 78, L3: 78, O: 78 }],
       ...[16, 48, 80].map((x) => ["blueprint", "turbofuel", x, -56, { L3: 78 }]),
       ["b", -16, 0, -60, 16, 1, -48, "conc"],
-      [
-        "belt",
-        0,
-        [
-          [-96, -82],
-          [-80, -82],
-        ],
-        78,
-      ],
-      [
-        "belt",
-        0,
-        [
-          [-96, -54],
-          [-80, -54],
-        ],
-        78,
-      ],
-      [
-        "belt",
-        1,
-        [
-          [-16, -54],
-          [-13, -54],
-        ],
-        78,
-      ],
-      ["lift", -12, -54, 1, 2, 78],
+      ["belt", 0, [[-80, -74], [-64, -74]], 78], // prettier-ignore
+      ["belt", 2, [[-80, -74], [-64, -74]], 78], // prettier-ignore
+      ["belt", 0, [[-16, -54], [-13, -54]], 78], // prettier-ignore
+      ["lift", -12, -54, 0, 2, 78],
       [
         "belt",
         2,
@@ -463,8 +440,8 @@ const POWER = {
     ],
     l: [],
     t: [
-      ["Lane 1: Coal In", -94, 3, -82],
-      ["Lane 2: Sulfur In", -94, 3, -54],
+      ["Lane 1: Coal In", -78, 3, -74],
+      ["Lane 3: Sulfur In", -78, 8, -74],
       ["Crude oil In", -52, 3, -5],
       ["Polymer resin Out", -5, 13.5, 42],
     ],

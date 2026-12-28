@@ -113,8 +113,7 @@ const bridge = (v) =>
         back = Q - 2,
         ground = [...tiles(-8, 0, 0, Q, 1), ...tiles(W, 0, W + 8, Q, 1)],
         // Belt Racks from z to the end of the row. A short one goes at the end if a whole one does not fit.
-        racks = (k, x, z, v) =>
-          Array.from({ length: Math.ceil((Q - z) / 16) }, (_, i) => z + 16 * i).map((a) => onRack(k, x, a, Q - a < 16 ? "short" : "rack", -1, v)),
+        racks = (k, x, z, v) => Array.from({ length: Math.ceil((Q - z) / 16) }, (_, i) => z + 16 * i).map((a) => onRack(k, x, a, Q - a < 16 ? "short" : "rack", -1, v)),
         far = (n) => lanes.some((q) => q.n === n + 2),
         // The rack that has the item for lane n.
         on = (n) => [3, 1, 2, 4].filter((q) => lanes.some((l) => l.n === q)).indexOf(n) + 1,

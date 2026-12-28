@@ -4,7 +4,7 @@ import { around } from "./94-buildings.js";
 
 // The Foundations chapter: supports for a floor above uneven ground. This file is after 94-buildings.js, because the Raised Hall shows a Factory Hall. The pieces are a part of GENERAL.
 // All pieces are 9 m high: 8 m, and foundations of 1 m that touch the floor above. Below a Floor Pillar go the Pillar Middle and the Pillar Bottom of the raised track, which are 8 m each.
-// A building with walls is 32 m for each row or blueprint, and 16 m for the ring. Thus pillars of 16 m with gaps of 16 m fit it at any size, with a pillar at each corner.
+// If each side of a building is a multiple of 32 m, and 16 m for the ring, then pillars of 16 m with gaps of 16 m fit it, with a pillar at each corner.
 const UNDER = 9;
 {
   const SHOP = "From the AWESOME Shop",
@@ -106,6 +106,7 @@ const UNDER = 9;
     },
   });
   // The Raised Floor, or with hall the Raised Hall of the Buildings chapter. They are two designs, because the Foundations chapter comes before the walls.
+  // A block of the hall has two rows of 16 m.
   // A floor of N blocks by R blocks of 32 m, with the ring, on ground that slopes down along x. At its start, the ground is 3.2 m below the bottom of the floor. With this slope, a part of each foot shows.
   const START = 3.2,
     SLOPE = 0.35,
@@ -116,7 +117,7 @@ const UNDER = 9;
         steps = (n) => Array.from({ length: n }, (_, i) => i),
         ground = (x) => START + SLOPE * (x + 8),
         end = ground(W + 16),
-        hall = walls && GENERAL.fhall.make(N, R, 1, "On"),
+        hall = walls && GENERAL.fhall.make(N, 2 * R, 1, "On"),
         // The number of pieces of 8 m below each pillar of a column. The last one is the bottom, which sinks into the ground.
         below = (i) => Math.max(0, Math.ceil((ground(32 * i + 8) - UNDER) / 8)),
         cols = steps(N + 1),
@@ -135,11 +136,8 @@ const UNDER = 9;
         cx: W / 2 + 6,
         cy: hall ? -3 : -9,
         cz: D / 2,
-        opts: [
-          ["Length", [1, 2, 3], N, 1],
-          ["Rows", [1, 2], R, 1],
-        ],
-        make: (n, r) => raised(n, r, walls),
+        opts: [["Length", [1, 2, 3], N, 1], walls ? ["Rows", [2, 4], 2 * R, 1] : ["Width", [1, 2], R, 1]],
+        make: (n, r) => raised(n, walls ? r / 2 : r, walls),
         use: hall ? "A Factory Hall on a slope. The supports are the ones of the Raised Floor." : "A level floor on a slope.",
         uses: [
           [cols.length * rows.length, "Floor Pillar"],

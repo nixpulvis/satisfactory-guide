@@ -119,7 +119,7 @@ const PLAN = {
         ],
         floor: [
           [32, z - 8, y],
-          [e, y - 8, y + 24],
+          [e, y - 8, y + deep("cable")],
         ],
       };
     },
@@ -153,12 +153,7 @@ const PLAN = {
           { id: "circuit-board", x: e, z: outZ("circuit-board", z), to: y + 2 },
           { id: "cable", x: e, z: outZ("cable", y + 8), to: y + 30 },
         ],
-        floor: [
-          [24, y, y + 8],
-          [32, z - 8, y + 8],
-          ...Array.from({ length: (e - 40) / 8 }, (_, i) => [40 + 8 * i, y, y + 8]),
-          [e, y - 8, y + 32],
-        ],
+        floor: [[24, y, y + 8], [32, z - 8, y + 8], ...Array.from({ length: (e - 40) / 8 }, (_, i) => [40 + 8 * i, y, y + 8]), [e, y - 8, y + 8 + deep("cable")]],
         outs: [{ id: "plastic", x: 32, z: w }],
         more: {
           b: [
@@ -212,7 +207,11 @@ const PLAN = {
     rows: ["sloppy-alumina", "aluminum-scrap"],
     note: "It uses two alternates, so it needs no silica. The scrap refineries give back water, and a pipe takes it to the alumina. Let the fresh water come in from above that junction, so the used water goes first. Then put a valve on the fresh water, and set it to the number below.",
     at: (n) => ({
-      stamps: [[0, 0, "sloppy-alumina"], [40, 32, "aluminum-scrap"], ...Array.from({ length: n }, (_, i) => [80 + wide(itemOf("pure-aluminum-ingot").c) * i, 64, "pure-aluminum-ingot"])],
+      stamps: [
+        [0, 0, "sloppy-alumina"],
+        [40, 32, "aluminum-scrap"],
+        ...Array.from({ length: n }, (_, i) => [80 + wide(itemOf("pure-aluminum-ingot").c) * i, 64, "pure-aluminum-ingot"]),
+      ],
       links: [{ id: "aluminum-scrap", x: 72, z: 62, to: 66, from: 1 }],
       floor: [
         [32, 28, 36],

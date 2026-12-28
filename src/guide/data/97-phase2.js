@@ -44,19 +44,27 @@ const PHASE2 = {};
       ),
     };
   };
-  // A building around W x D. sides has the pieces of each side, from its start: w is a wall of 16 m and g is a gate of 8 m.
-  const shell = (W, D, sides, show) => {
-    const q = around(W, D, 0),
-      p = q.corners("fcorner");
-    for (const [side, list] of Object.entries(sides)) {
-      let s = 0;
-      for (const n of list) {
-        const [key, w] = n === "w" ? ["fwall", 16] : ["fgate", 8];
-        p.push(q[side](key, s, w));
-        s += w;
+  // A building around W x D with F floors. sides has the pieces of each side, from its start: w is a wall of 16 m and g is a gate of 8 m. The floors above the first one have only walls.
+  const shell = (W, D, F, sides, show) => {
+    const wall = (n) => (n === "w" ? ["fwall", 16] : ["fgate", 8]),
+      p = [];
+    for (let f = 0; f < F; f++) {
+      const q = around(W, D, FLOOR * f);
+      p.push(...q.corners("fcorner"));
+      for (const [side, list] of Object.entries(sides)) {
+        let s = 0;
+        for (const n of f ? "w".repeat((/left|right/.test(side) ? D : W) / 16) : list) {
+          const [key, w] = wall(n);
+          p.push(q[side](key, s, w));
+          s += w;
+        }
+      }
+      if (f) {
+        const y = FLOOR * f + 1;
+        p.push(["rail", 0, -0.3, W, -0.3, y], ["rail", 0, D + 0.3, W, D + 0.3, y], ["rail", -0.3, 0, -0.3, D, y], ["rail", W + 0.3, 0, W + 0.3, D, y]);
       }
     }
-    const roof = seq(Math.ceil((W + 16) / 16), (i) => seq(Math.ceil((D + 16) / 16), (k) => ["use", "froof", 16 * i - 8, FLOOR, 16 * k - 8])).flat();
+    const roof = seq(Math.ceil((W + 16) / 16), (i) => seq(Math.ceil((D + 16) / 16), (k) => ["use", "froof", 16 * i - 8, FLOOR * F, 16 * k - 8])).flat();
     return { all: [...p, ...roof], seen: show === "Machines" ? [] : show === "Walls" ? p : [...p, ...roof] };
   };
   // The pieces of a side that is D long, with a gate at each of the places in l. The rest is walls, and gates where a wall does not fit.
@@ -102,7 +110,8 @@ const PHASE2 = {};
   };
   // A floor of foundations that leaves out the places of the blueprints.
   const fill = (x0, z0, x1, z1, taken, mat) => tiles(x0, z0, x1, z1, 1, mat).filter(([, x, , z]) => !taken.some(([a, b, c, d]) => x + 8 > a && x < b && z + 8 > c && z < d));
-  const area = (list) => list.map((q) => (q[0] === "blueprint" ? [q[2], q[2] + wide(sized(itemOf(q[1]), q[6]).c), q[3], q[3] + deepOf(itemOf(q[1]).c)] : [q[2], q[2] + 8, q[4], q[4] + 8]));
+  const area = (list) =>
+    list.map((q) => (q[0] === "blueprint" ? [q[2], q[2] + wide(sized(itemOf(q[1]), q[6]).c), q[3], q[3] + deepOf(itemOf(q[1]).c)] : [q[2], q[2] + 8, q[4], q[4] + 8]));
   const spillFloor = (x, z) => ["use", Object.assign(tiles(0, 0, 8, 8, 1), { nm: "Overflow Splitter", box: [8, 14, 8] }), x, 0, z];
   const asParts = (m) => [
     ...m.b.map(([d, ...q]) => ["belt", d, q.slice(0, -1), q.at(-1)]),
@@ -247,6 +256,7 @@ const PHASE2 = {};
     const s = shell(
       2 * HALF,
       DEEP,
+      1,
       {
         front: "wwgggww",
         back: "wwgggww",
@@ -257,8 +267,9 @@ const PHASE2 = {};
     );
     return { all: [turnedTo(s.all, -HALF, 0, 0)], seen: [turnedTo(s.seen, -HALF, 0, 0)] };
   };
+  // Some rows have machines on an upper deck, thus these buildings have two floors.
   const sidesOf = ({ W, D, ins }, show) =>
-    shell(W, D, { front: "w".repeat(W / 16), back: "w".repeat(W / 16), left: gatesAt(D, [OUTZ, ...ins.map((q) => q.z)]), right: "w".repeat(D / 16) }, show);
+    shell(W, D, 2, { front: "w".repeat(W / 16), back: "w".repeat(W / 16), left: gatesAt(D, [OUTZ, ...ins.map((q) => q.z)]), right: "w".repeat(D / 16) }, show);
   const SHOW = ["Machines", "Walls", "Roofs"],
     each = (l) => l.map(([n, v]) => `${n} ${num2(v)}`).join(", ");
   function num2(v) {
@@ -555,10 +566,10 @@ const PHASE2 = {};
       routes: 0,
       az: 2.75,
       el: 0.66,
-      dist: 400,
-      cx: 0,
+      dist: 450,
+      cx: (Math.max(...R.map((b) => b.W)) - Math.max(...L.map((b) => b.W))) / 2,
       cy: 0,
-      cz: 40,
+      cz: 44,
       opts: [["Show", SHOW, show]],
       make: site,
       use: "All three parts from ore. Everything is made a little faster than it's used, and the rest goes to the Storage Hub in front.",
@@ -572,7 +583,7 @@ const PHASE2 = {};
         ["Copper ore", `${num2(COPPER)}/min`],
         ["Power", `${mw} MW, without the miners`],
         ["Fastest belt in the factory", "Mk.3"],
-        ["Ground you need", `${2 * HX + 2 * RIM + Math.max(...R.map((b) => b.W)) + Math.max(...L.map((b) => b.W))} × 224 m`],
+        ["Ground you need", `${2 * HX + 2 * RIM + Math.max(...R.map((b) => b.W)) + Math.max(...L.map((b) => b.W))} × ${PITCH + BUILT.wiring.D + RIM + 72} m`],
         ["Unlocks at", "Tier 4, and caterium research in the MAM"],
       ],
       steps: [
@@ -586,16 +597,16 @@ const PHASE2 = {};
       p: [...core, ...walls("seen")],
       l: [
         ["Smelting Hall", "", 0, 20, SMELT + DEEP / 2],
-        ["Versatile Framework Hall", "", HX + R[0].W / 2, 20, 32],
-        ["Automated Wiring Hall", "", HX + R[1].W / 2, 20, PITCH + 32],
-        ["Smart Plating Hall", "", -HX - L[0].W / 2, 20, PITCH + 32],
-        ["Basic Parts Hall", "", -HX - L[1].W / 2, 20, 32],
+        ["Versatile Framework Hall", "", HX + R[0].W / 2, 36, 32],
+        ["Automated Wiring Hall", "", HX + R[1].W / 2, 36, PITCH + 32],
+        ["Smart Plating Hall", "", -HX - L[0].W / 2, 36, PITCH + 32],
+        ["Basic Parts Hall", "", -HX - L[1].W / 2, 36, 32],
         ["Storage Hub", "", 0, 38, HUBZ - 16],
       ],
       t: [
         ["Ore and coal In", 0, 4, SMELT + BACK + 2],
         ["Ingots", T, 14, 48],
-        ["Storage belt", 20, 8, -12],
+        ["Storage belt", 36, 8, -12],
       ],
     };
   };

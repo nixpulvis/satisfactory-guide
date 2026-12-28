@@ -469,7 +469,7 @@ const P = X.POWER,
         add("fuel", y, y + 7, x - 2, x + 2, z - 10, z + 10);
         add("fuel", y + 8, y + 26.6, x - 1.2, x + 1.2, z - 1.2, z + 1.2);
         for (const w of [1, -1]) for (let d = -6.8; d <= 6.8; d += 1.7) add("fuel", y, y + 5.5, x + d - 1, x + d + 1, z + w * d - 1, z + w * d + 1);
-      } else if (t === "blueprint") add("blueprint", 1, 31, a[1], a[1] + 32, a[2], a[2] + 32);
+      } else if (t === "blueprint") add("blueprint", 1, 31, a[1], a[1] + X.wide(X.itemOf(a[0]).c), a[2], a[2] + X.deepOf(X.itemOf(a[0]).c));
       else if (t === "split4") add("split", a[1], a[1] + 2, a[0] - 2, a[0] + 2, a[2] - 2, a[2] + 2);
       else if (t === "pole") add("pole", a[1], a[1] + a[3], a[0] - 0.5, a[0] + 0.5, a[2] - 0.5, a[2] + 0.5);
     }
@@ -564,7 +564,8 @@ if (
     if (up(X.STOPS.leg.p) !== X.FLOOR || !X.GENERAL.stairs.facts[0][1].startsWith(X.FLOOR + " m") || up(X.GENERAL.stairs.p) !== X.FLOOR) say("FLOORS ARE NOT THE SAME HEIGHT");
   }
   // The same for each factory hall.
-  for (const n of [1, 2, 3, 4]) for (const r of [1, 2]) for (const f of [1, 2]) R[["hall", n, r, f].join(" ")] = R.fhall.make(n, r, f, "On");
+  for (const n of [1, 2, 3, 4]) for (const f of [1, 2]) for (const r of f > 1 ? [1, 2] : [1, 2, 3, 4]) R[["hall", n, r, f].join(" ")] = R.fhall.make(n, r, f, "On");
+  R["phase2 roofs"] = X.PHASE2.phase2.make("Roofs");
   // The same for each miner, at each place in the orange square.
   for (const m of [1, 2, 3]) for (const x of [-4, 0, 4]) for (const z of [-4, 0, 4]) R[["mine", m, x, z].join(" ")] = R.mine.make(m, x, z);
   const find = (n) => R[n] || X.STOPS[n] || X.POWER[n],
