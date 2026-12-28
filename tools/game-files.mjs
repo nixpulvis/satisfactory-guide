@@ -1,16 +1,17 @@
 // The files in blueprints/: what a player downloads, and the blueprints that somebody fixed in the game.
 //
 //   blueprints/factory  one .sbp and one .sbpcfg file for each factory blueprint
-//   blueprints/general  the same for the General part. Both folders are the download of the guide.
+//   blueprints/chained  the factory blueprints again, without poles: chainPower of the library makes them from the files in factory
+//   blueprints/general  the same for the General part. DOWNLOADS in folders.mjs says which folders are in each download.
 //   blueprints/categories.json  the category of each blueprint, as rules for https://github.com/gudkovWay/satisfactory-tools
 //   blueprints/fixed    files that the game saved. They always win over the layouts of the guide.
 //   blueprints/log.json the names of the fixed files, the newest last, and a hash of each version of each file that was in the download.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { readBlueprint, writeBlueprint } from "satisfactory-blueprint-viewer/blueprint";
-import { FOLDERS, saveAs } from "../src/guide/data/93-folders.js";
-import { FACTORY, GENERAL } from "./folders.mjs";
+import { chainPower, readBlueprint, writeBlueprint } from "satisfactory-blueprint-viewer/blueprint";
+import { FOLDERS, chainedName, saveAs } from "../src/guide/data/93-folders.js";
+import { CHAINED, FACTORY, GENERAL } from "./folders.mjs";
 import { generalBlueprints } from "./pieces.mjs";
 import { factoryLayouts, toBlueprint } from "./to-blueprint.mjs";
 import { machinesOf, missing } from "./variant.mjs";
@@ -34,21 +35,31 @@ export const readLog = () => (fs.existsSync(LOG) ? JSON.parse(fs.readFileSync(LO
 
 /** All blueprints that are files: from the layouts of the factory part, and from the pieces of the General part. dir is where the file goes. */
 export const blueprints = () => [
-  ...factoryLayouts().map((it) => ({ plan: toBlueprint(it), dir: FACTORY, folder: saveAs(it).folder })),
+  ...factoryLayouts().map((it) => ({ plan: toBlueprint(it), dir: FACTORY, folder: saveAs(it).folder, chainedText: saveAs(it, "", true).text.join("\n") })),
   ...generalBlueprints().map(({ blueprint, folder }) => ({ plan: blueprint, dir: GENERAL, folder })),
 ];
 
-/** All files as they must be now. For each one: its name, its folder and its two contents. A fixed file wins over the code. */
+/**
+ * All files as they must be now. For each one: its name, its folder, its two contents, and its title in the log and in lists. A fixed file wins
+ * over the code. The files with chained power have the same names as the others, and come from them, thus a fix changes both.
+ */
 export function makeAll({ fixed } = readLog()) {
-  return blueprints().map(({ plan, dir }) => {
-    const about = { name: plan.name, dir };
-    if (!fixed.includes(plan.name)) return { ...about, ...writeBlueprint(plan) };
+  return blueprints().flatMap(({ plan, dir, chainedText }) => {
+    const about = { name: plan.name, title: plan.name, dir },
+      both = (blueprint, files, original) => [
+        { ...about, ...files },
+        ...(chainedText
+          ? [{ name: plan.name, title: chainedName(plan.name), dir: CHAINED, ...writeBlueprint({ ...chainPower(blueprint), description: chainedText }, original) }]
+          : []),
+      ];
+    if (!fixed.includes(plan.name)) return both(plan, writeBlueprint(plan));
     const file = path.join(FIXED, plan.name),
       content = bytes(file + ".sbp"),
       config = file + ".sbpcfg",
       { icon, color } = readBlueprint(plan.name, content, fs.existsSync(config) ? bytes(config) : undefined),
-      { sbpcfg } = writeBlueprint({ ...readBlueprint(plan.name, content), icon: icon ?? plan.icon, color: color ?? plan.color, description: plan.description }, content);
-    return { ...about, sbp: new Uint8Array(content), sbpcfg };
+      blueprint = { ...readBlueprint(plan.name, content), icon: icon ?? plan.icon, color: color ?? plan.color, description: plan.description },
+      { sbpcfg } = writeBlueprint(blueprint, content);
+    return both(blueprint, { sbp: new Uint8Array(content), sbpcfg }, content);
   });
 }
 
@@ -74,8 +85,8 @@ export function categories() {
 }
 export const categoriesChanged = () => !same(CATEGORIES, categories());
 
-/** The names of the files that are not in their folder as they must be. */
-export const changed = (files) => files.filter((f) => !same(path.join(f.dir, f.name + ".sbp"), f.sbp) || !same(path.join(f.dir, f.name + ".sbpcfg"), f.sbpcfg)).map((f) => f.name);
+/** The titles of the files that are not in their folder as they must be. */
+export const changed = (files) => files.filter((f) => !same(path.join(f.dir, f.name + ".sbp"), f.sbp) || !same(path.join(f.dir, f.name + ".sbpcfg"), f.sbpcfg)).map((f) => f.title);
 
 /** Write the files that changed, and count their versions. */
 export function publish() {
@@ -83,10 +94,10 @@ export function publish() {
     result = makeAll(log),
     versions = {};
   for (const f of result) {
-    const list = (log.published[f.name] ??= []),
+    const list = (log.published[f.title] ??= []),
       now = hash(f.sbp);
     if (list.at(-1) !== now) list.push(now);
-    if (list.length > 1) versions[f.name] = list.length;
+    if (list.length > 1) versions[f.title] = list.length;
   }
   save(LOG, log);
   save(VERSIONS, versions, 2);
@@ -96,13 +107,13 @@ export function publish() {
 export function write(files) {
   const list = changed(files),
     right = new Set(files.flatMap((f) => [".sbp", ".sbpcfg"].map((end) => path.join(f.dir, f.name + end))));
-  for (const dir of [FACTORY, GENERAL]) fs.mkdirSync(dir, { recursive: true });
+  for (const dir of [FACTORY, CHAINED, GENERAL]) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(CATEGORIES, categories());
-  for (const f of files.filter((q) => list.includes(q.name))) {
+  for (const f of files.filter((q) => list.includes(q.title))) {
     fs.writeFileSync(path.join(f.dir, f.name + ".sbp"), f.sbp);
     fs.writeFileSync(path.join(f.dir, f.name + ".sbpcfg"), f.sbpcfg);
   }
-  const old = [FACTORY, GENERAL].flatMap((dir) => fs.readdirSync(dir).map((f) => path.join(dir, f))).filter((f) => !right.has(f));
+  const old = [FACTORY, CHAINED, GENERAL].flatMap((dir) => fs.readdirSync(dir).map((f) => path.join(dir, f))).filter((f) => !right.has(f));
   for (const f of old) fs.rmSync(f);
   return { changed: list, removed: old.filter((f) => f.endsWith(".sbp")).map((f) => path.basename(f, ".sbp")) };
 }
@@ -129,8 +140,12 @@ export function take(places) {
     }
     if (known.has(hash(content)) || same(path.join(FIXED, name + ".sbp"), content)) continue;
     try {
-      const machines = machinesOf(readBlueprint(name, content), plan),
+      const blueprint = readBlueprint(name, content),
+        machines = machinesOf(blueprint, plan),
+        hasPole = ({ buildings }) => buildings.some((b) => b.type.startsWith("PowerPole")),
         open = missing(machines);
+      // The files with chained power are made from the others, and not the other way around.
+      if (hasPole(plan) && !hasPole(blueprint)) throw new Error("it has no power poles. Fix the one from the Base download, and the chained one changes too");
       if (open.length) result.open.push(`${name} has nothing at ${open.join(", ")}`);
     } catch (e) {
       result.refused.push(`${name}: ${e.message}`);

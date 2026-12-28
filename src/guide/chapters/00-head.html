@@ -27,6 +27,17 @@
 .get{margin-top:22px;max-width:62ch}
 .sum .dl{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:8px;background:var(--dk);color:#fff;font-weight:600;font-size:18px;text-decoration:none}
 .sum .dl:hover,.sum .dl:focus-visible{text-decoration:underline;text-underline-offset:4px}
+/* The menu floats over the page, so that nothing moves when it opens. */
+.sum .get .sets{border:0;position:relative}
+.sum .get .sets .dl{font-size:18px;padding:0 20px;gap:12px;cursor:pointer;list-style:none}
+.sum .sets .dl::-webkit-details-marker{display:none}
+.sum .sets .dl::after{content:"";width:9px;height:9px;border:solid;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+.sum .sets[open] .dl::after{transform:translateY(2px) rotate(225deg)}
+.sets ul{position:absolute;z-index:4;top:100%;left:0;width:min(440px,100%);list-style:none;margin:8px 0 0;padding:4px 20px;border-radius:8px;background:var(--dk);color:#fff;box-shadow:0 10px 40px #0008}
+.sum .sets li{font-size:16px;margin:0;padding:12px 0}
+.sets li+li{border-top:1px solid #43454f}
+.sets li a{font-weight:600;font-size:18px;text-underline-offset:4px}
+.sets li span{display:block;margin-top:2px;color:#d5d6dc}
 .sum .get p{font-size:16px;margin-top:10px}
 .sum .get details{border-color:#a85c1e}
 .sum .get summary{font:600 16px Barlow,Arial,sans-serif;padding:10px 0}
@@ -56,8 +67,10 @@ nav .sub a[aria-current]{color:var(--or);font-weight:600}
 <p>Reusable blueprints for a whole playthrough. Build each one once in the blueprint designer, save it, and stamp it wherever you need it.</p>
 <p>They're designed as a set. Everything snaps to 8 m foundations, a floor is always 16 m high, and all the factory blueprints take items in and send them out at the same numbered places. So the pieces fit together without measuring, and to make more of something, you stamp another copy.</p>
 <p>The picture shows where it all leads: mines, trains, power and factories that work as one.</p>
-<div class="get"><a class="dl" href="./guide-blueprints.zip" download>Download the blueprints</a>
-<p>The General blueprints and the 16 Factory blueprints that make items, as files for the game. Set the recipe of each machine after you stamp one. The belts are Mk.1, so upgrade the ones that need more. The game lists them, but nobody has built one yet, so try them in a spare save first.</p>
+<div class="get"><details class="sets"><summary class="dl">Download the blueprints</summary><ul>
+<!-- guide:downloads -->
+</ul></details>
+<p>Each set has the General blueprints and the 16 Factory blueprints that make items, as files for the game. The names are the same in every set, so pick one. Set the recipe of each machine after you stamp one. The belts are Mk.1, so upgrade the ones that need more. The game lists them, but nobody has built one yet, so try them in a spare save first.</p>
 <details><summary>Where do the files go?</summary><p>On Windows, unzip them in the folder of your session, and load your save again:</p><code>%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\YOUR SESSION</code></details>
 <details><summary>How do I sort them into categories?</summary><p>The game keeps categories in your save, so new files start in Undefined. A free tool, <a href="https://github.com/gudkovWay/satisfactory-tools" target="_blank" rel="noopener">satisfactory-tools</a>, sorts them into the <a href="#folders">folders of this guide</a>:</p>
 <ol><li>Put the blueprints in the folder of your session, load your save, save it again and close the game.</li>

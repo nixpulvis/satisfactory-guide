@@ -61,8 +61,20 @@ await Promise.all([
     check("guide: the Tab key in the chapter bar does not move the page", await page.evaluate((y) => scrollY === y && document.activeElement.hash === "#lanes", top));
     // Copies in a row, up to the fastest belt.
     // The test has no server, and without one the browser can't save a file. Thus it opens the file that the link names.
-    const zip = await page.locator("#summary .dl").getAttribute("href"),
-      files = Object.entries(unzipSync(fs.readFileSync(path.join(ROOT, "dist", zip)))),
+    const height = () => page.evaluate(() => document.documentElement.scrollHeight),
+      closed = await height();
+    await page.locator("#summary .sets summary").click();
+    check("guide: the page does not move when the menu opens", (await height()) === closed);
+    const sets = page.locator("#summary .sets a");
+    check("guide: the menu has each set of blueprints", (await sets.allInnerTexts()).join() === "Base,Chained power" && (await sets.last().isVisible()));
+    await page.keyboard.press("Escape");
+    check("guide: Escape closes the menu", !(await sets.last().isVisible()));
+    await page.locator("#summary .sets summary").click();
+    await page.locator("#summary h1").click();
+    check("guide: a click outside closes the menu", !(await sets.last().isVisible()));
+    const unzip = async (link) => Object.entries(unzipSync(fs.readFileSync(path.join(ROOT, "dist", await link.getAttribute("href"))))),
+      files = await unzip(sets.first()),
+      other = await unzip(sets.last()),
       names = files.map(([name]) => name).filter((name) => name.endsWith(".sbp"));
     check("guide: the download has each factory and General blueprint", names.length === blueprints().length && files.length === 2 * names.length);
     // The tool that sorts them reads these rules in Python, but the patterns mean the same here.
@@ -74,6 +86,28 @@ await Promise.all([
     );
     const [, plates] = files.find(([name]) => name === "Constructor x4.sbp");
     check("guide: the viewer reads a downloaded file", readBlueprint("x", plates.slice().buffer).buildings.filter((b) => b.type === "ConstructorMk1" && !b.recipe).length === 4);
+
+    const poles = (l) =>
+      l
+        .filter(([name]) => /^(Constructor|Assembler|Smelter|Refinery).*\.sbp$/.test(name))
+        .flatMap(([name, q]) => readBlueprint(name, q.slice().buffer).buildings.filter((b) => b.type === "PowerPoleMk1")).length;
+    check("guide: each set has the same names", other.map(([name]) => name).join() === files.map(([name]) => name).join());
+    check("guide: only the base has poles at the machines", poles(files) > 0 && !poles(other));
+
+    // Chained power is one setting for all models, and the browser remembers it.
+    const shows = (id) => page.locator(`#${id} .key.parts`).innerText(),
+      power = (id, name) => page.locator(`#${id} [data-power] button`, { hasText: name });
+    check("guide: starts with power poles", (await shows("blueprints")).includes("Power pole"));
+    await power("blueprints", "Chained").click();
+    check("guide: chained power has no poles", !(await shows("blueprints")).includes("Power pole"));
+    check("guide: the description says what chained power needs", (await page.locator("#blueprints-info").innerText()).includes("needs Upgraded Power Connectors"));
+    check("guide: the setting is the same in the other panels", (await power("designs", "Chained").getAttribute("aria-pressed")) === "true");
+    await page.reload();
+    await page.locator("#blueprints-view").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    check("guide: the browser remembers the power setting", !(await shows("blueprints")).includes("Power pole"));
+    await power("blueprints", "Poles").click();
+    check("guide: the poles come back", (await shows("blueprints")).includes("Power pole"));
 
     const more = page.locator('#copies [aria-label="In a row: more"]'),
       picture = () => page.locator("#blueprints-view canvas").evaluate((c) => c.toDataURL()),

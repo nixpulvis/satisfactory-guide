@@ -1,5 +1,6 @@
 // Checks the numbers and the layouts. It does not need a browser. Run it with: npm run check
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
+import { CHAINED, FACTORY } from "../tools/folders.mjs";
 import { categoriesChanged, changed, makeAll } from "../tools/game-files.mjs";
 import { factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
 import * as m0 from "../src/guide/data/1-blueprints.js";
@@ -26,8 +27,10 @@ import * as m20 from "../src/guide/data/96-feed.js";
 import * as m21 from "../src/guide/data/97-phase2.js";
 import * as m22 from "../src/guide/data/98-chapters.js";
 import { beltIn, fileOf, portsOf } from "../src/guide/data/99-files.js";
+import { linesOf, splitterPorts } from "../src/guide/js/16-ports.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
+import { readBlueprint } from "satisfactory-blueprint-viewer/blueprint";
 import { BELTS, PIPES, clashes, linesIn, markFor } from "satisfactory-blueprint-viewer/plan";
 
 // The checks below change the layouts, for example to look at rows, so these come first.
@@ -657,7 +660,7 @@ if (
           ).map((e) => at(...e)),
         });
       } else if (t === "depot") add("depot", a[0] - 2.5, a[0] + 2.5, a[1], a[1] + 4.5, a[2] - 4.5, a[2] + 4.5);
-      else if (t === "riser") add("riser", a[0] - 1, a[0] + 1, a[2], a[3], a[1] - 0.9, a[1] + 0.9);
+      else if (t === "riser") add("riser", a[0] - 1, a[0] + 1, Math.min(a[2], a[3]), Math.max(a[2], a[3]), a[1] - 0.9, a[1] + 0.9);
       else if (t === "sink") add("sink", a[0] - 10, a[0] + 6, a[1], a[1] + 24, a[2] - 4.9, a[2] + 7);
       else if (t === "hq") {
         // The low part of the HUB, its platform, and the shuttle with its arms. All of them are from the solid boxes in the game file.
@@ -1600,10 +1603,42 @@ GAME_PROBLEMS.forEach((p) => say(...p));
   if (list.length)
     say(
       "BLUEPRINT FILES CHANGED",
-      `${list.length} files are not as in blueprints/factory and blueprints/general. If that is right, run npm run blueprints:`,
+      `${list.length} files are not as in blueprints/factory, blueprints/chained and blueprints/general. If that is right, run npm run blueprints:`,
       list.slice(0, 10).join(", "),
     );
   if (categoriesChanged()) say("CATEGORIES CHANGED", "blueprints/categories.json is not right for the folders of the guide. Run npm run blueprints.");
+}
+// The arrows on the splitters and the mergers: a splitter has one belt in, and a merger has one belt out. Those of the racks have no belts yet.
+{
+  const walk = (list, name) => {
+    const lines = linesOf(list);
+    for (const [k, ...a] of list) {
+      if (k === "use" && Array.isArray(a[0])) walk(a[0], a[0].nm ?? name);
+      if (k !== "split4" && k !== "merge4") continue;
+      const ports = splitterPorts(a.slice(0, 3), lines, a[3]),
+        single = ports.filter((p) => p.out === (k === "merge4")).length;
+      if (ports.length && (single !== 1 || ports.length < 2)) say("WRONG ARROWS", name, k, a);
+    }
+  };
+  for (const all of [X.STORE, X.GENERAL, X.POWER, X.PHASE2]) for (const [name, { p }] of Object.entries(all)) if (p) walk(p, name);
+}
+// With chained power, a blueprint is the same but for its poles, and one line goes through all of its machines, with a free connection at both ends.
+for (const f of GAME_FILES.filter((q) => q.dir === CHAINED)) {
+  const read = ({ name, sbp }) => readBlueprint(name, sbp.slice().buffer).buildings,
+    rest = (l) =>
+      l
+        .filter((b) => !b.wire && !b.type.startsWith("PowerPole"))
+        .map((b) => [b.type, ...b.position.map((v) => v.toFixed(2))].join(" "))
+        .sort()
+        .join("\n"),
+    all = read(f),
+    wires = all.flatMap((b) => (b.wire ? [b.wire] : [])),
+    machines = all.filter((b) => Object.values(X.MACHINE).includes(b.type)).map((b) => b.id),
+    reached = new Set(machines.slice(0, 1));
+  for (const id of reached) wires.filter((w) => w.includes(id)).forEach((w) => w.forEach((q) => reached.add(q)));
+  if (all.some((b) => b.type.startsWith("PowerPole"))) say("POLE WITH CHAINED POWER", f.name);
+  if (rest(all) !== rest(read(GAME_FILES.find((q) => q.dir === FACTORY && q.name === f.name)))) say("CHAINED POWER CHANGES MORE THAN THE POLES", f.name);
+  if (wires.length !== machines.length - 1 || reached.size !== machines.length || machines.some((id) => wires.filter((w) => w.includes(id)).length > 2)) say("NOT ONE CHAIN", f.name);
 }
 console.log(COUNT + " items, " + X.ALTS.length + " alternates, " + Object.keys(BLUEPRINTS).length + " blueprints, problems " + bad);
 process.exit(bad ? 1 : 0);

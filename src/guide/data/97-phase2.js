@@ -115,7 +115,7 @@ const PHASE2 = {};
   const spillFloor = (x, z) => ["use", Object.assign(tiles(0, 0, 8, 8, 1), { nm: "Overflow Splitter", box: [8, 14, 8] }), x, 0, z];
   const asParts = (m) => [
     ...m.b.map(([d, ...q]) => ["belt", d, q.slice(0, -1), q.at(-1)]),
-    ...m.s.map(([d, x, z, kind]) => (kind === "smart" ? ["split4", x, HIGH[d], z, 1] : kind === "merger" ? merge(x, d, z) : split(x, d, z))),
+    ...m.s.map(([d, x, z, kind]) => (kind === "smart" ? ["split4", x, HIGH[d], z, "side"] : kind === "merger" ? merge(x, d, z) : split(x, d, z))),
     ...m.l.map((q) => ["lift", ...q]),
   ];
   // The way out for the storage belt of a building: along the front, down to 5 m above the floor, then through the first gate at the left.

@@ -111,6 +111,54 @@
   "Rotor Assembler Mk.2": [
    "3c2634acdc510e4d",
    "cba18f8e3d7dc4c2"
+  ],
+  "Constructor x1 (chained power)": [
+   "4fd11bfc2ec97ef3"
+  ],
+  "Constructor x2 (chained power)": [
+   "baa7c47b706d5d49"
+  ],
+  "Constructor x3 (chained power)": [
+   "5fa90fd9a781da58"
+  ],
+  "Constructor x4 (chained power)": [
+   "2ae4545939f2fe42"
+  ],
+  "Screw and Cable Constructor (chained power)": [
+   "7bcb15e6bbfe8f84"
+  ],
+  "Plate and Rotor Assembler (chained power)": [
+   "4b60d87fcd1029eb"
+  ],
+  "Modular Frame Assembler (chained power)": [
+   "6e1917903db9919a"
+  ],
+  "Assembler x1 (chained power)": [
+   "38a4657b6b704658"
+  ],
+  "Assembler x2 (chained power)": [
+   "61d4e74daff8055b"
+  ],
+  "Refinery (chained power)": [
+   "1c794d16cd58d42a"
+  ],
+  "Manufacturer (chained power)": [
+   "eca828ecba4ad3d1"
+  ],
+  "Smelter (chained power)": [
+   "1ae2848ef363e07a"
+  ],
+  "Foundry (chained power)": [
+   "7ae487444ba0d10c"
+  ],
+  "Belt and Pipe Refinery (chained power)": [
+   "979a61b80b6fa183"
+  ],
+  "Blender (chained power)": [
+   "bd96c56131e39f24"
+  ],
+  "Rotor Assembler Mk.2 (chained power)": [
+   "3465509ae74742df"
   ]
  }
 }

@@ -164,7 +164,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
             [8, 1, z],
           ],
         ]),
-        ...belt.flatMap((z) => [on(LEG, b(0, 3, z)), ["riser", 4, z, 1.6, LEG + 1.6], b(5, 8, z)]),
+        ...belt.flatMap((z) => [on(LEG, b(0, 3, z)), ["riser", 4, z, ...(d > 0 ? [LEG + 1.6, 1.6] : [1.6, LEG + 1.6])], b(5, 8, z)]),
         ...pole(c, 4, LEG + 4.5, 0.5),
       ];
     },
@@ -240,9 +240,11 @@ let BRIDGE, bridgeChain, bridgeEnd;
         ? [t, a[0], [...a[1]].reverse(), ...a.slice(2)]
         : t === "beltup" && lanes.includes(a[0][2])
           ? [t, a[1], a[0], ...a.slice(2)]
-          : t === "use"
-            ? [t, turnBelts(a[0], lanes), ...a.slice(1)]
-            : [t, ...a],
+          : t === "riser" && lanes.includes(a[1])
+            ? [t, a[0], a[1], a[3], a[2]]
+            : t === "use"
+              ? [t, turnBelts(a[0], lanes), ...a.slice(1)]
+              : [t, ...a],
     );
   BRIDGE = (shape, type, ...rest) => {
     const S = SHAPES[shape],

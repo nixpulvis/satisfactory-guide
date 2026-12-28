@@ -302,6 +302,8 @@ The names of the sources are in brackets. The files are those of the public modd
 - A Mk.2 miner uses 15 MW, a water extractor 20 MW and an oil extractor 40 MW. (wiki)
 - Three water extractors supply eight coal generators.
 
+- Chained power is one setting for the whole guide, and it starts off (the owner, 2026-12-28). It needs Upgraded Power Connectors, a Caterium research of game version 1.2 that gives each building two power connections in place of one. (wiki) The poles go away and nothing else changes. One line joins all machines of a blueprint, and both of its ends are free for the next copy. The standalone viewer has no such setting, because it shows what is in a file.
+
 ### Files for the game
 - The owner wants to test the blueprints in the game as files, and later to use the files themselves as the reference of the guide, without code for each blueprint.
 - The owner does not want a blueprint to change by accident, and wants an easy way to bring back the ones that they fix. Thus the files are in the repository, a check compares them, and `npm run blueprints` takes fixed files (see the README).
@@ -310,7 +312,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - One file of a layout makes the models of all its items (`tools/variant.mjs`). The Rotor Assembler Mk.2 in Upgrades is also a file in the download.
 - The foundations, walkways and lights of the General part are files too, because the owner expected them. `tools/pieces.mjs` has them. The places and directions of their buildings are measured in a save of the owner. These are guesses: the railings follow the slope of the Walkway Ramp, and the flood lights have their usual angle. Signs have no text yet.
 - A building has the paint that the game gives a new one: concrete, the dark grey of FICSIT Foundation, and the color of pipes. (save) Before 2026-12-28, the files had floors and pipes in orange.
-- The intro has a download of the factory and General blueprints. The owner asked for it at the start of the guide. Each build makes the zip from `blueprints`. When the files work in the game, take the warning away there.
+- The intro has a menu of downloads (the owner, 2026-12-28): the base set, and one with chained power. The owner expects more sets later, and `DOWNLOADS` in `tools/folders.mjs` has them. All sets have the same names, thus a player picks one. The build makes each zip from `blueprints`. When the files work in the game, take the warning away there.
 - A lift that goes through a floor needs a Conveyor Lift Floor Hole, in the models and in the files (the owner). It comes from the AWESOME Shop. In the game, a lift stops at the hole, in the middle of the floor, and a second lift goes on from there. (blueprints saved by the game) `addHoles` in `src/guide/js/2-viewer.js` draws the holes, and `problemsOf` in `tools/to-blueprint.mjs` finds a lift without one.
 - Each factory file has the icon of its machine, each General file has the icon of a building, and the color of its category. The category itself is only in the save file, so files that a player copies always start in the category Undefined. The owner decided to send people to satisfactory-tools, a tool of somebody else, to sort them (see the README).
 - The Refinery: seen from its input side, the pipes are on the left and the belts on the right, thus on opposite sides of the back too. The guide had it as a mirror image before 2026-12-27.

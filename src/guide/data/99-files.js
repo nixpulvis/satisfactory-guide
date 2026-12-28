@@ -5,6 +5,7 @@ import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { laneMap, lanesOf, middleOf, openingOf } from "./4-lanes.js";
 import { blueprintName } from "./93-folders.js";
+import { state } from "../state.js";
 
 // The files of the factory blueprints, as the game reads them (blueprints/factory). The models come from these, and not from the layouts in
 // 1-blueprints.js. Thus a blueprint that somebody fixed in the game also changes its model. A layout is only a way to make a first file.
@@ -18,15 +19,19 @@ const isHole = (b) => b.type === "FoundationPassthrough_Lift";
  * - lanes: for each lane of the guide (L1 to L6 and O) its line in the file, with the places at and next, and the ids of its lines.
  * - flows: how much goes through each belt, lift and pipe.
  * - upper: if it has an upper floor. holes: if a lift goes through that.
+ * With chained power (state.chained), it has no poles, and its power lines go from machine to machine.
  * All places are those of the file, where 0 is the middle of the designer. middleOf has that place in the guide.
  */
 function fileOf(it) {
-  const name = blueprintName(it);
-  if (known[name]) return known[name];
+  const name = blueprintName(it),
+    key = `${name} ${!!state.chained}`;
+  if (known[key]) return known[key];
   const { size = 32 } = BLUEPRINTS[it.c],
-    list = packed.files[name];
-  if (!list) throw new Error(`blueprints/factory has no ${name}. Run: npm run blueprints`);
-  const blueprint = { name, description: "", designer: [size / 8, size / 8, size / 8], cost: [], buildings: list.map((i) => all[i]), gameBuild: 0 },
+    base = packed.files[name];
+  if (!base) throw new Error(`blueprints/factory has no ${name}. Run: npm run blueprints`);
+  const { without, extra } = packed.chained[name],
+    list = state.chained ? [...base.filter((i) => !without.includes(i)), ...extra] : base,
+    blueprint = { name, description: "", designer: [size / 8, size / 8, size / 8], cost: [], buildings: list.map((i) => all[i]), gameBuild: 0 },
     middle = middleOf(it),
     free = lanesIn(blueprint, pieceOf(blueprint).ports),
     lanes = {},
@@ -41,7 +46,7 @@ function fileOf(it) {
     items.set(lane.port.id, itemClass(q.item));
   }
   const flows = flowsOf(blueprint, (port) => items.get(port.id));
-  return (known[name] = { blueprint, lanes, flows, upper: upperFloor(blueprint) !== undefined, holes: blueprint.buildings.some(isHole) });
+  return (known[key] = { blueprint, lanes, flows, upper: upperFloor(blueprint) !== undefined, holes: blueprint.buildings.some(isHole) });
 }
 /** How much is on a belt of a file, if lanes has the flows of the lanes, and its mark. A faster belt that a player chose stays. */
 function beltIn(it, b, lanes) {
