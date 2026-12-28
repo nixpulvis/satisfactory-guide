@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Satisfactory blueprint guide</title>
+
+<meta name="description" content="Reusable Satisfactory blueprints for a whole playthrough, with 3D models: 76 items, 98 alternate recipes, power plants, hypertubes, trains and storage.">
+<link rel="icon" href="./icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+  <script type="module" crossorigin src="./assets/index-CLcsWdPh.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CxfdMkIj.css">
+</head>
+<body>
+<div class="site-bar"><a href="./index.html" aria-current="page">Blueprint guide</a><a href="https://nixpulvis.com/satisfactory-blueprint-viewer/">Blueprint viewer</a></div>
+<style>.sum{background:var(--or);color:var(--dk)}.sum .in{grid-template-columns:minmax(0,1fr) minmax(0,540px);align-items:center;gap:clamp(24px,4vw,56px);display:grid}.sum p{margin-top:12px;font-size:18px}.sum a{color:inherit}.sum h2{font-size:clamp(32px,4.4vw,46px)}.sum ol{max-width:56ch;margin:18px 0 0;padding-inline-start:1.3em}.sum li{margin-top:6px;padding-inline-start:4px;font-size:18px}.sum li::marker{font-weight:600}.sum svg{width:100%;height:auto;display:block}.sum svg a:hover rect,.sum svg a:focus-visible rect{fill:#3b3f58}.sum dl{max-width:62ch;margin:16px 0 0}.sum dl div{border-top:1px solid #a85c1e;grid-template-columns:120px minmax(0,1fr);gap:2px 16px;padding:10px 0;display:grid}.sum dt{font-size:18px;font-weight:600}.sum dd{margin:0;font-size:18px}.go{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;display:grid}@media (width<=1100px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}}.sum .go a{background:var(--dk);color:#fff;border-radius:8px;padding:16px 18px;text-decoration:none;display:block}.go b{color:var(--or);font:700 24px/1.1 Barlow Semi Condensed,Arial Narrow,Arial,sans-serif;display:block}.sum .go a:hover b,.sum .go a:focus-visible b{text-underline-offset:4px;text-decoration:underline}.go span{margin-top:6px;display:block}.sum .in>:is(h3,ol){grid-column:1/-1}.sum .in>h3{font-size:26px}.sum .in>:is(ol,.how){margin-top:calc(12px - clamp(24px,4vw,56px))}.sum .in>ol{max-width:80ch}.get{max-width:62ch;margin-top:22px}.sum .dl{background:var(--dk);color:#fff;border-radius:8px;align-items:center;min-height:48px;padding:0 20px;font-size:18px;font-weight:600;text-decoration:none;display:inline-flex}.sum .dl:hover,.sum .dl:focus-visible{text-underline-offset:4px;text-decoration:underline}.sum .get p{margin-top:10px;font-size:16px}.sum .get details{border-color:#a85c1e}.sum .get summary{padding:10px 0;font:600 16px Barlow,Arial,sans-serif}.get code{overflow-wrap:anywhere;margin-top:6px;display:block}.sum .how{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px);max-width:none;margin-bottom:0;display:grid}.sum .how :is(dt,dd){font-size:16px}@media (width<=900px){.sum .how{grid-template-columns:minmax(0,1fr)}}nav{background:var(--dk);color:#fff;z-index:5;position:sticky;top:0}nav .scroll{scrollbar-width:none;gap:4px;max-width:1240px;margin:auto;padding:0 max(4vw - 8px,8px);display:flex;overflow-x:auto}nav a{color:#fff;flex:none;align-items:center;min-height:44px;padding:0 8px;font-weight:600;text-decoration:none;display:flex}nav a:hover{text-decoration:underline}nav .top{border-bottom:1px solid #43454f}nav .top a{font:700 19px Barlow Semi Condensed,Arial Narrow,Arial,sans-serif}nav .top a.on{color:var(--or);box-shadow:inset 0 -3px 0 var(--or)}nav .sub a{min-height:40px;font-weight:400}nav .sub a[aria-current]{color:var(--or);font-weight:600}:not(nav,nav *){scroll-margin-top:85px}@media (width<=860px){.sum .in,.go{grid-template-columns:minmax(0,1fr)}}@media (width<=480px){.sum dl div{grid-template-columns:minmax(0,1fr)}}</style>
+<header class="band sum" id="summary"><div class="in"><div>
+<h1>Satisfactory blueprint guide</h1>
+<p>Reusable blueprints for a whole playthrough. Build each one once in the blueprint designer, save it, and stamp it wherever you need it.</p>
+<p>They're designed as a set. Everything snaps to 8 m foundations, a floor is always 16 m high, and all the factory blueprints have their belts and pipes in the same places. So the pieces fit together without measuring, and to make more of something, you stamp another copy.</p>
+<p>The picture shows where it all leads: mines, trains, power and factories that work as one.</p>
+<div class="get"><a class="dl" href="./factory-blueprints.zip" download>Download the factory blueprints</a>
+<p>Every factory blueprint in this guide as files for the game, in all its sizes. Nobody has loaded them in the game yet, so try them in a spare save first.</p>
+<details><summary>Where do the files go?</summary><p>On Windows, unzip them in the folder of your session, and load your save again:</p><code>%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\YOUR SESSION</code></details></div></div>
+<svg viewBox="0 0 540 320" role="img" aria-label="How the three parts fit together. Trains and a hypertube run from a mine to a port. Belts carry the items from the port to the factory. A power plant feeds the mine, the port and the factory.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b1c20"/></marker></defs>
+<g fill="none" stroke="#1b1c20" stroke-width="4"><path d="M56 188V54H200M285 98V188M340 54H470V188" stroke-dasharray="3 7"/><path d="M106 246H230" stroke-width="16" stroke-dasharray="4 8"/><path d="M106 241H230M106 251H230"/><path d="M106 212H230" stroke="#fff"/><path d="M340 232H396" marker-end="url(#ah)"/></g>
+<g fill="#5f668c"><rect x="6" y="188" width="100" height="88" rx="4"/><a href="#stations"><rect x="230" y="188" width="110" height="88" rx="4"/></a><a href="#power"><rect x="200" y="10" width="140" height="88" rx="4"/></a><a href="#factory"><rect x="402" y="188" width="42" height="42" rx="4"/><rect x="448" y="188" width="42" height="42" rx="4"/><rect x="494" y="188" width="42" height="42" rx="4"/><rect x="402" y="234" width="42" height="42" rx="4"/><rect x="448" y="234" width="42" height="42" rx="4"/><rect x="494" y="234" width="42" height="42" rx="4"/></a></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600" fill="#fff" text-anchor="middle" pointer-events="none"><text x="56" y="238">Mine</text><text x="285" y="238">Port</text><text x="270" y="60">Power plant</text></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600" fill="#1b1c20" text-anchor="middle"><text x="168" y="202">Hypertube</text><text x="168" y="276">Trains</text><text x="368" y="220">Belts</text><text x="469" y="300">Factory</text><text x="128" y="44">Power</text></g>
+</svg>
+<div class="go">
+<a href="#general"><b>General</b><span>Legs, pillars, walkways, stairs and lights.</span></a>
+<a href="#factory"><b>Factory</b><span>Eleven blueprints that make 76 items, plus 98 alternate recipes, belt racks and buildings.</span></a>
+<a href="#power"><b>Power</b><span>Coal, fuel and turbofuel plants.</span></a>
+<a href="#transport"><b>Transport</b><span>Hypertubes, skyways for a far mine, and trains.</span></a>
+<a href="#sites"><b>Sites</b><span>Mines, storage, a home for the HUB, and a whole factory.</span></a>
+</div>
+<h3>Words in this guide</h3>
+<dl class="how">
+<div><dt>Blueprint</dt><dd>One thing you build once, save, and use again. Its panel is orange.</dd></div>
+<div><dt>Design</dt><dd>Several blueprints put together, plus anything you build by hand. Its panel is blue.</dd></div>
+<div><dt>Lane</dt><dd>A numbered spot where a belt or a pipe goes in or out. Each number is in the same place in every factory blueprint.</dd></div>
+<div><dt>Row</dt><dd>Copies of one factory blueprint, side by side, all making the same item.</dd></div>
+<div><dt>Aisle</dt><dd>The empty floor between two rows, where belts go from one to the next.</dd></div>
+<div><dt>Floor</dt><dd>One level of a building. It's always 16 m high, so stairs, walls and walkways meet.</dd></div>
+</dl>
+<h3>How to use this guide</h3>
+<ol>
+<li>Read from top to bottom, because each chapter only uses what came before it. To get a factory running first, read <a href="#lanes">Lanes</a> and <a href="#rows">Rows</a>, then copy a <a href="#designs">design</a>.</li>
+<li>Pick a blueprint in the panel of a chapter. You see it in 3D, with a card that has its size, its parts and how it works. The ? under the model explains the controls.</li>
+<li>Build it in the designer, or take a factory blueprint from the download. Save it with the name, description, folder and icon on the card. <a href="#folders">Organizing</a> lists all the folders.</li>
+<li>Test one before you stamp more. Sizes come from the game's files and the wiki, but nothing here has been built in the game. "Test first" in each chapter says what to check.</li>
+<li>Stamp copies next to each other, or follow the steps of a design to put different blueprints together.</li>
+<li>Start small, with the belts you have. Add copies and faster belts later, without tearing anything down.</li>
+</ol>
+</div></header>
+<nav aria-label="Chapters"><div class="scroll top"><a href="#general">General</a><a href="#factory">Factory</a><a href="#power">Power</a><a href="#transport">Transport</a><a href="#sites">Sites</a><a href="#folders">Organizing</a><a href="#upgrades">Later</a></div>
+<div class="scroll sub" data-p="#general"><a href="#foundations">Foundations</a><a href="#walkways">Walkways</a><a href="#lighting">Lighting</a></div>
+<div class="scroll sub" data-p="#factory" hidden><a href="#lanes">Lanes</a><a href="#rows">Rows</a><a href="#belts">Belts</a><a href="#blueprints">Blueprints</a><a href="#logistics">Logistics</a><a href="#balancers">Balancers</a><a href="#designs">Designs</a><a href="#buildings">Buildings</a><a href="#planning">Planning</a><a href="#inputs">Inputs</a></div>
+<div class="scroll sub" data-p="#power" hidden><a href="#plants">Plants</a><a href="#power-planning">Planning</a><a href="#wiring">Wiring</a></div>
+<div class="scroll sub" data-p="#transport" hidden><a href="#hypertubes">Hypertubes</a><a href="#skyways">Skyways</a><a href="#track">Track</a><a href="#elevation">Elevation</a><a href="#stations">Stations</a></div>
+<div class="scroll sub" data-p="#sites" hidden><a href="#mines">Mines</a><a href="#storage">Storage</a><a href="#hub">Hub</a><a href="#phases">Phases</a></div>
+<div class="scroll sub" data-p="#folders" hidden><a href="#folders">Folders</a><a href="#updating">Updating</a><a href="#sharing">Sharing</a></div>
+<div class="scroll sub" data-p="#upgrades" hidden><a href="#upgrades">Upgrades</a><a href="#missing">Missing</a></div></nav>
+<style>.plan{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(28px,5vw,72px);margin-top:20px;display:grid}.plan p{margin-top:6px}.plan ul:not([class]){margin:6px 0 0;padding-inline-start:1.2em}.plan a{color:inherit}@media (width<=720px){.plan{grid-template-columns:minmax(0,1fr)}}.alt{background:light-dark(#e3e4e8,#26272c)}details{border-top:1px solid light-dark(#bcbec7,#43454f);margin-top:10px}summary{cursor:pointer;min-height:44px;padding:14px 0;font:700 21px Barlow Semi Condensed,Arial,sans-serif}details table{margin-top:0;margin-bottom:14px}@media (width>=601px){details th:first-child{width:24%}details th:last-child{width:34%}}.note{color:var(--soft);margin-top:14px}table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:start;vertical-align:top;border-top:1px solid light-dark(#bcbec7,#43454f);padding:10px 16px 10px 0}th{color:var(--soft);border:0;font-weight:600}td:first-child{font-weight:600}@media (width<=600px){.stack thead{display:none}.stack tr{border-top:1px solid light-dark(#bcbec7,#43454f);padding:10px 0;display:block}.stack td{border:0;grid-template-columns:6em minmax(0,1fr);padding:3px 0;display:grid}.stack td:before{content:attr(data-l);color:var(--soft);font-weight:400}}.comp{--sub:var(--soft);--big:light-dark(#b4540f,#fa9549);--rule:var(--line)}.comp>.in>p{color:var(--soft);margin-top:8px}.comp>.in>p a{color:inherit}.pick{gap:8px;margin:18px 0 14px;display:grid}.pick>div{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.bps{border-bottom:1px solid #43454f;margin:14px 0 16px}.bp{border-top:1px solid #43454f;grid-template-columns:252px minmax(0,1fr);align-items:center;gap:4px 14px;padding:6px 0 6px 10px;display:grid;box-shadow:inset 4px 0 #0000}.bp.on{box-shadow:inset 4px 0 0 var(--kind);background:#26282e}.bp h3{color:#fff;margin:0;font:600 16px/1.2 Barlow,Arial,sans-serif}.bp h3 svg{vertical-align:-2px;width:18px;height:16px;margin-inline-start:6px}.bp h3 small{color:#b6bad0;margin-top:2px;font-size:13px;font-weight:400;display:block}.bp>div{flex-wrap:wrap;gap:4px 6px;display:flex}.bp button{background:var(--deep);color:#fff;white-space:nowrap;border:1px solid #5f668c;flex:none;min-height:34px;padding:0 10px;font-size:15px}.bp a{background:var(--deep);color:#fff;white-space:nowrap;border:1px solid #5f668c;border-radius:6px;flex:none;align-items:center;min-height:34px;padding:0 10px;font-size:15px;font-weight:600;text-decoration:none;display:inline-flex}.bp button[aria-pressed=true]{background:var(--kind);color:var(--dk);border-color:var(--kind)}.bp>div{align-items:center}.bp .g{flex:none;align-items:center;gap:6px;display:inline-flex}.bp .g span{color:#b6bad0;white-space:nowrap;font-size:13px}.bp.all{padding-block:4px}.bp.all button{min-height:28px;padding:0 7px;font-size:14px}.bp .more{text-underline-offset:3px;background:0 0;border-color:#0000;font-weight:400;text-decoration:underline}#phase-filter button{min-width:44px}@media (pointer:coarse){.bp a,.bp button,.bp.all button{min-height:44px}}@media (width<=640px){.bp{grid-template-columns:minmax(0,1fr);padding-block:8px}.bp h3 small{margin-left:8px;display:inline}.bp>div{scrollbar-width:thin;flex-wrap:nowrap;margin-left:-2px;padding:2px 10px 4px 2px;overflow-x:auto}.bp.wide>div{flex-wrap:wrap}}.grp{flex-wrap:wrap;align-items:center;gap:6px;margin-top:16px;display:flex}.grp span{margin-right:4px}.grp label{margin-inline:14px 4px}.grp input{color:#fff;background:#17181b;border:1px solid #5f668c;border-radius:6px;width:200px;max-width:100%;min-height:44px;padding:0 12px;font:400 16px Barlow,Arial,sans-serif}[hidden]{display:none!important}.hero .dz{color-scheme:dark}.dzh{color:#d5d6dc;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 0 8px;font-size:15px;display:flex}.dzh:not(:first-child){border-top:1px solid #43454f;margin-top:10px}.dzl{gap:8px;margin:10px 0;padding:0;list-style:none;display:grid}.dzl li{grid-template-columns:138px minmax(0,1fr);align-items:start;gap:12px;display:grid}.info .tag{margin-inline-end:8px}.info .dz{margin-block:4px 8px}.stack .dz,.dzl .dz{justify-self:start}.io .mk{margin-inline-start:8px}.fit{grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 14px;display:grid}.fit div{border:1px solid var(--rule);text-align:center;border-radius:4px;padding:8px}.fit b{margin-top:4px;font:700 24px/1.1 Barlow Semi Condensed,Arial,sans-serif;display:block}.key.mach{color:inherit;margin-top:12px;font-size:16px;font-weight:600}.key.mach span{align-items:center;gap:7px;display:inline-flex}.key.mach .big{width:18px;height:14px;margin:0}.key.mach+.key{margin-top:6px}.info .con li>span:last-child{flex:none}.key{color:var(--sub);flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:15px;display:flex}.key i{border:1px solid #77797f;border-radius:2px;width:12px;height:12px;margin-inline-end:6px;display:inline-block}.tag{color:var(--dk);background:#fff;border-radius:4px;margin:8px 0 6px;padding:4px 10px;font-size:14px;font-weight:600;line-height:1.3;display:inline-block}.tag.solo{color:#fff;background:0 0;box-shadow:inset 0 0 0 1px #fff}.info .lead{margin:12px 0 6px}.pick button,.ctl button{background:var(--deep);color:#fff;border:1px solid #5f668c}.pick button[aria-pressed=true],.ctl button[aria-pressed=true]{background:var(--kind);color:var(--dk);border-color:var(--kind)}.ctl[hidden]{display:none!important}.ctl{flex-wrap:wrap;gap:6px;margin-top:8px;display:flex}.info h2{margin-bottom:4px}.info small{color:var(--sub);font-size:15px}.info h3{margin:18px 0 6px}.io{grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;display:grid}.io strong{color:var(--big);margin-top:4px;font:700 34px/1 Barlow Semi Condensed,Arial,sans-serif;display:block}.info :is(li,p) a{color:inherit;text-underline-offset:3px}.info ul{margin:0 0 14px;padding:0;list-style:none}.info li{border-top:1px solid var(--rule);justify-content:space-between;gap:12px;padding:6px 0;display:flex}.info li span:last-child{white-space:nowrap}.info li span.wrap{white-space:normal;text-align:end}.io strong small{color:inherit;font-size:18px}.wd{--card:light-dark(#fff,#202126);--bar:light-dark(#e9eaee,#2a2b31);--edge:light-dark(#b4b7c1,#4d505c);border:1px solid var(--edge);--kind:var(--or);border-top:4px solid var(--kind);background:var(--card);color:var(--ink);border-radius:8px;margin:18px 0;overflow:clip}.hero .wd{color-scheme:dark}.wd[data-kind=design]{--kind:light-dark(#5bbcf0,#7fd4ff);--big:light-dark(#0b6596,#7fd4ff)}.wd .pick{border-bottom:1px solid var(--edge);margin:0;padding:12px 16px}.wd .ctl{align-items:center;margin:0}.wd .pick button{min-height:38px;color:var(--ink);border-color:var(--edge);background:0 0}.wd .pick button[aria-pressed=true]{background:var(--kind);color:var(--dk);border-color:var(--kind)}.wd .list .bps{border:0;margin:8px 0 0;display:block}.wd .pick .tabs button{border:0;border-bottom:4px solid #0000}.wd .pick .tabs button[aria-pressed=true]{color:inherit;border-bottom-color:var(--kind);background:0 0}.wd .list .bp button{min-height:34px}.wd .list .bp.all button{min-height:28px}.set{background:var(--bar);border-bottom:1px solid var(--edge);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;padding:10px 16px;display:flex}.nm{flex-wrap:wrap;align-items:center;gap:6px 12px;display:flex}.nm h2{font-size:26px}.nm .tag{background:var(--ink);color:var(--card);margin:0}.nm .tag.dsg{background:var(--kind);color:var(--dk)}.nm .tag.solo{color:inherit;background:0 0;box-shadow:inset 0 0 0 1px}.set .ctl{gap:8px 16px}.set .ctl label{align-items:center;gap:8px;font-weight:600;display:flex}.set .ctl button{background:var(--card);color:var(--ink);border-color:var(--edge)}.set .ctl button[aria-pressed=true]{background:var(--kind);color:var(--dk);border-color:var(--kind)}.seg,.wd .ctl.seg{flex-wrap:nowrap;gap:0;display:inline-flex}.seg button{border-radius:0;margin-inline-start:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}.set .step{gap:0}.set .step label{margin-inline-end:8px}.step b{text-align:center;min-width:34px}.step button{min-width:38px;font-size:20px}.step button:disabled,.tools button:disabled{opacity:.4;cursor:default}.set button,.tools button{min-height:38px}.wd .stage{grid-template-columns:minmax(0,1fr) 372px;margin:0;display:grid}.stage>div:first-child{flex-direction:column;display:flex}.stage>.info{border-inline-start:1px solid var(--edge);padding:14px 18px}.tools{background:var(--deep);border-top:1px solid #43454f;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;padding:8px 10px;display:flex}.tools button{white-space:nowrap;border-color:#4d505c;padding:0 9px;font-size:14px}.wd .key{color:light-dark(#5d5d5d,#b3b5be);margin:0;padding:4px 14px 10px;font-size:14px}.wd .key.mach{color:inherit;padding:10px 14px 2px;font-size:15px}.wd .tools+.key:not(.mach){padding-top:10px}.wd .key:empty{display:none}.info>:first-child{margin-top:0}@media (width>=901px){.stage{grid-template-rows:minmax(0,1fr);height:clamp(540px,100vh - 215px,720px)}.stage>div:first-child{min-height:0}.stage .tools,.stage .key{flex:none}.wd .v{flex:1;height:auto;min-height:0}.stage>.info{overscroll-behavior:auto;scrollbar-width:thin;overflow-y:auto}.wd .list .bps{scrollbar-width:thin;max-height:320px;overflow-y:auto}}@media (width<=900px){.wd .stage{grid-template-columns:minmax(0,1fr)}.v{height:400px}.stage>.info{border:0;border-top:1px solid var(--edge)}}@media (width<=640px){.set .step label{min-width:54px}.nm h2{flex-basis:100%}.tools{justify-content:center;padding-inline:6px}.tools .ctl{justify-content:center;gap:6px}.tools button{padding:0 7px}}@media (pointer:coarse){.wd .pick button,.set button,.tools button{min-height:44px}}.tools .ask{min-width:38px;font-size:16px}#view-help{border:1px solid var(--line);border-top:4px solid var(--or);width:min(520px,100vw - 32px);max-height:calc(100vh - 32px);color:var(--ink);background:light-dark(#fff,#202126);border-radius:8px;margin:auto;padding:20px 22px;overflow-y:auto}#view-help::backdrop{background:#0008}#view-help .top{justify-content:space-between;align-items:center;gap:12px;display:flex}#view-help h2{font-size:26px}#view-help button{color:var(--ink);border:1px solid var(--line);background:0 0}#view-help dl{margin:14px 0 0}#view-help dl div{border-top:1px solid var(--line);grid-template-columns:100px minmax(0,1fr);gap:12px;padding:9px 0;display:grid}#view-help dt{font-weight:600}#view-help dd{margin:0}.save{border:1px solid var(--edge);background:var(--bar);border-radius:6px;margin:16px 0;padding:12px 14px}.wd .info .save h3{margin:0 0 6px}.save dl{margin:0}.save dl div{grid-template-columns:84px minmax(0,1fr);gap:8px;padding:5px 0;display:grid}.save dl div+div{border-top:1px solid var(--rule)}.save dt{color:var(--sub)}.save dd{align-items:center;gap:8px;margin:0;display:flex}.save .copy{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px}.save .copy dd{white-space:pre-line;grid-area:2/1/auto/-1}.save i{border:1px solid #77797f;border-radius:3px;width:16px;height:16px}.save button{background:var(--card);min-height:30px;color:var(--ink);border:1px solid var(--edge);flex:none;padding:0 9px;font-size:14px}@media (pointer:coarse){.save button{min-height:44px}}.tb .in>p{max-width:75ch}.wd .pieces{gap:8px;display:grid}.tg[hidden]{display:none!important}.tabs{border-bottom:2px solid var(--line);flex-wrap:wrap;gap:0;margin-bottom:4px;display:flex}.tabs button{color:var(--ink);background:0 0;border:0;border-bottom:4px solid #0000;border-radius:0;margin-bottom:-2px;padding:0 14px}.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--kind);background:0 0}@media (width<=480px){.tabs button{padding:0 9px}}.tg{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.tg span{flex:0 0 166px;font-weight:600}@media (width>=601px){.tg{padding-inline-start:172px}.tg span{margin-inline-start:-172px}}@media (width<=600px){.tg span{flex-basis:100%}}.tb .info h3{margin:16px 0 4px}.tb .info ul{margin:12px 0}.tb .info p{margin-top:6px}.tb .info ol{margin-top:6px;padding-inline-start:1.4em;list-style:decimal}.tb .info ol li{border:0;padding:2px 0;display:list-item}.tb .info .pl{margin-top:6px;padding-inline-start:1.2em;list-style:outside}.tb .info .pl li{border:0;padding:1px 0;display:list-item}</style>
+<section class="band sum" id="general"><div class="in"><div>
+<h2>General blueprints</h2>
+<p>The pieces that all the other parts build on.</p>
+<dl>
+<div><dt>Foundations</dt><dd><a href="#foundations">Legs and pillars</a> to hold things up, and an edge for open floors.</dd></div>
+<div><dt>Walkways</dt><dd><a href="#walkways">Paths and stairs</a>, to get around on foot.</dd></div>
+<div><dt>Lighting</dt><dd><a href="#lighting">Lamps and flood lights</a>, to see at night.</dd></div>
+</dl></div>
+<svg viewBox="0 0 540 300" role="img" aria-label="Side view on uneven ground. A walkway on two Legs leads to a floor of the same height, which stands on two thick pillars.">
+<path d="M0 232C80 232 130 214 200 222S330 262 420 258S510 246 540 244V300H0Z" fill="#a85c1e"/>
+<g fill="#5f668c"><rect x="46" y="118" width="16" height="122"/><rect x="26" y="104" width="56" height="14"/><rect x="166" y="118" width="16" height="112"/><rect x="146" y="104" width="56" height="14"/><rect x="6" y="90" width="222" height="14"/>
+<path d="M286 132H350L336 150V262H300V150Z"/><path d="M428 132H492L478 150V270H442V150Z"/><rect x="232" y="104" width="302" height="28"/></g>
+<rect x="232" y="90" width="302" height="14" fill="#1b1c20"/>
+<path d="M6 90V72H228V90M61 72V90M117 72V90M172 72V90" fill="none" stroke="#1b1c20" stroke-width="4"/>
+<g font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600" fill="#1b1c20" text-anchor="middle"><text x="117" y="58">Walkway</text><text x="383" y="76">Your floor</text><text x="114" y="176">Legs</text><text x="389" y="196">Pillars</text></g>
+<path d="M92 170H66M136 170H162M356 190H340M422 190H438" fill="none" stroke="#1b1c20" stroke-width="2"/>
+</svg></div></section>
+<section class="band comp tb" id="foundations"><div class="in">
+<h2>Foundations</h2>
+<p>What everything else stands on, and what goes around the edge of an open floor. The game doesn't need supports, but a factory that floats doesn't look right.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Which piece</h3><ul><li>Anything one foundation wide, up in the air: Leg</li><li>A floor, less than 8 m to the ground: Floor Base along the edge</li><li>A floor, higher than that: Floor Pillars, with Floor Trusses between them along the edge. Pillar Middles and a Pillar Bottom make them taller</li><li>An open floor, up to 4 m: Yard Edge</li></ul></div>
+<div><h3>Spacing</h3><p>Pillars are 16 m wide with 16 m gaps. Make each side of your floor a multiple of 32 m, plus 16 m, and there's a pillar at every corner.</p></div>
+<div><h3>Order</h3><p>Build the floor first, then stamp the supports under it. That way you see how far down each one has to go.</p></div>
+<div id="painting"><h3>Colors</h3><p>Press X for the Customizer. Light floors have the Concrete Structure swatch, dark floors and dark beams have FICSIT Foundation, and orange beams have FICSIT Factory. A color always covers a whole foundation. Don't change a swatch itself, because everything painted with it changes too.</p></div>
+<div><h3>Patterns</h3><p>The arrows are the Straight Arrow pattern. A foundation takes one pattern, in its middle, in the second color of its swatch. Turn it with the mouse wheel. For stripes, use the Factory Zone patterns. Glass foundations don't show patterns.</p></div>
+<div><h3>Test first</h3><p>A Floor Pillar under four foundations, with a Pillar Bottom below it. It has to snap to the floor from underneath, and the foot has to sink into the ground.</p></div>
+</div>
+</div></section>
+<section class="band comp tb alt" id="walkways"><div class="in">
+<h2>Walkways</h2>
+<p>Paths and stairs that snap together on the ground, on legs, or between buildings.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>One floor is 16 m</h3><p>The Stairs and the <a href="#foundations" data-go="foundations leg ">Leg</a> both have this height. Keep your own floors 16 m apart too, and everything meets. The Walkway Ramp is only for uneven ground.</p></div>
+<div><h3>Elevators</h3><p>A Personnel Elevator takes up one foundation and stops at every floor. It's worth it from about three floors up, and needs Tier 4 and quartz research in the MAM.</p></div>
+<div><h3>Test first</h3><p>Two Stairs, one on top of the other. The way out of the first has to meet the way into the second.</p></div>
+</div>
+</div></section>
+<section class="band comp tb" id="lighting"><div class="in">
+<h2>Lighting</h2>
+<p>Lights that stand on their own. The <a href="#walkways">walkways</a> and the <a href="#foundations" data-go="foundations yedge ">Yard Edge</a> have lamps built in already.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Which one</h3><ul><li>A path or a small floor: Lamp Post</li><li>A whole yard: Flood Light</li><li>The edge of a site you want to find from far away: Sign Tower</li></ul></div>
+<div><h3>Power</h3><p>Every light takes two cables, so you can run one line from light to light.</p></div>
+<div><h3>Only at night</h3><p>Press E on a street lamp to set its color and brightness, or to turn on night mode. It then uses no power during the day. A flood light on a wall only does this through a Lights Control Panel, which sets every light connected behind it. The panel comes from the AWESOME Shop.</p></div>
+<div><h3>Indoors</h3><p>A Ceiling Light goes under a floor or a roof, and uses 2 MW. A street lamp is too tall for most rooms.</p></div>
+<div><h3>Test first</h3><p>A Flood Light. The wall has to stand on the pillar, and take a light on each side.</p></div>
+</div>
+</div></section>
+<section class="band sum" id="factory"><div class="in"><div>
+<h2>Factory blueprints</h2>
+<p>Eleven blueprints make 76 items, plus 98 alternate recipes. Their belts are all in the same places, so any blueprint can feed any other.</p>
+<ol>
+<li>Pick an item under <a href="#blueprints">Blueprints</a>, and build it in the designer.</li>
+<li>Stamp copies side by side in a <a href="#rows">row</a> until you make enough.</li>
+<li>Leave an <a href="#rows">aisle</a>, then start the next row.</li>
+</ol>
+<p>Or copy a whole <a href="#designs">design</a> for one item. Smart plating is a good first one.</p></div>
+<svg viewBox="-16 0 504 320" role="img" aria-label="Plan of the smart plating design. One iron ingot belt splits to feed a reinforced plate row and a rotor row. Their outputs meet in an aisle and feed a smart plating blueprint, and its output leaves on the far side.">
+<rect x="248" y="8" width="54" height="272" fill="#fcc79b"/>
+<g fill="#5f668c"><rect x="136" y="20" width="104" height="104" rx="4"/><rect x="28" y="160" width="104" height="104" rx="4"/><rect x="136" y="160" width="104" height="104" rx="4"/><rect x="312" y="90" width="104" height="104" rx="4"/></g>
+<g fill="none" stroke="#1b1c20" stroke-width="4" marker-end="url(#ah)"><path d="M-10 72H130" marker-end="url(#ah)"/><path d="M-10 70V212H22" marker-end="url(#ah)"/><path d="M240 72H275V124H306" marker-end="url(#ah)"/><path d="M240 212H275V160H306" marker-end="url(#ah)"/><path d="M416 142H478" marker-end="url(#ah)"/></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600" fill="#fff" text-anchor="middle"><text x="188" y="68">Reinforced</text><text x="188" y="90">plate</text><text x="80" y="218">Rotor</text><text x="188" y="218">Rotor</text><text x="364" y="136">Smart</text><text x="364" y="158">plating</text></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600" fill="#1b1c20"><text x="-12" y="58">Iron ingots</text><text x="188" y="146" text-anchor="middle">Row of 1</text><text x="134" y="288" text-anchor="middle">Row of 2</text><text x="364" y="218" text-anchor="middle">Row of 1</text><text x="275" y="306" text-anchor="middle">Aisle</text></g>
+</svg></div></section>
+<style>.std .in{grid-template-columns:minmax(0,1fr) minmax(0,400px);align-items:center;gap:clamp(24px,5vw,64px);display:grid}.std svg{width:100%;height:auto;display:block}.std p{margin-top:10px}.std dl{margin:16px 0 0}.std dl div{border-top:1px solid var(--line);grid-template-columns:120px minmax(0,1fr);gap:4px 16px;padding:10px 0;display:grid}.std dt{font-weight:600}.std dd{margin:0}@media (width<=800px){.std .in{grid-template-columns:minmax(0,1fr)}.std svg{max-width:400px}}@media (width<=480px){.std dl div{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band std" id="lanes"><div class="in"><div>
+<h2>Lanes</h2>
+<p>Belts and pipes go in and out at seven numbered spots. A lane is in the same place in every blueprint, so they line up when you stamp them side by side. Most blueprints only use lanes 1, 2 and 6.</p>
+<p>A full blueprint is 32 m on each side, with a lower and an upper deck.</p>
+<dl>
+<div><dt>Lanes 1 and 2</dt><dd>In, at floor level. Fluids always come in on these. A refinery also sends its fluid out on lane 2.</dd></div>
+<div><dt>Lanes 3 and 4</dt><dd>In, 5 m above those. Manufacturers use all four, and blueprints with a fluid bring their belts in here.</dd></div>
+<div><dt>Lane 5</dt><dd>Bypass, for a belt that only goes past.</dd></div>
+<div><dt>Lane 6</dt><dd>The product out, unless it's a fluid.</dd></div>
+<div><dt>Lane 7</dt><dd>The fluid out of a blender, on the floor in front of lane 2.</dd></div>
+</dl></div>
+<svg viewBox="0 0 430 400" role="img" aria-label="Side view of a blueprint. Lanes 1 and 3 are at the front of the lower deck, one above the other. Lanes 2 and 4 are at the back in the same way. Lane 6, the output, is at the back of the upper deck. Lane 5, the bypass, is at the front of the upper deck. Lane 7 is on the floor, next to lane 2.">
+<rect x="35" y="25" width="360" height="330" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="35" y="343" width="360" height="12" fill="currentColor"/><rect x="35" y="208" width="360" height="12" fill="currentColor" opacity=".55"/>
+<g fill="#5f668c"><rect x="148" y="250" width="134" height="93" rx="3"/><rect x="148" y="98" width="134" height="110" rx="3"/></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="#fff" text-anchor="middle"><text x="215" y="302">Machines</text><text x="215" y="158">Machines</text></g>
+<g stroke="currentColor" stroke-width="2"><circle cx="66" cy="321" r="17" fill="var(--bg)"/><circle cx="364" cy="321" r="17" fill="var(--bg)"/><circle cx="318" cy="321" r="17" fill="var(--bg)"/><circle cx="66" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="185" r="17" fill="currentColor"/><circle cx="66" cy="185" r="17" fill="none" stroke-dasharray="4 4"/></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor"><text x="66" y="327">1</text><text x="364" y="327">2</text><text x="318" y="327">7</text><text x="66" y="266">3</text><text x="364" y="266">4</text><text x="66" y="191">5</text><text x="364" y="191" fill="var(--bg)">6</text></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor"><text x="364" y="158" text-anchor="middle">Out</text><text x="45" y="158">Bypass</text><text x="35" y="380">Front</text><text x="395" y="380" text-anchor="end">Back</text></g>
+</svg></div></section>
+<style>.ra{background:light-dark(#e3e4e8,#26272c)}.ra .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);margin-top:22px;display:grid}.ra svg{width:100%;height:auto;margin:14px 0 4px;display:block}.ra p{margin-top:10px}.ra h3{font-size:26px}.ra text{fill:var(--ink);font:600 17px Barlow,Arial,sans-serif}.ra .w{fill:#fff}.ra .k{fill:#1b1c20}.ra a{color:inherit}.ra .cb{fill:#5f668c}.ra .fl{fill:light-dark(#787878,#5d5d5d)}.ra line,.ra path{fill:none;stroke-width:4px}.ra .i{stroke:light-dark(#3b3d46,#c3c5cd)}.ra .o{stroke:light-dark(#1b1c20,#ededf0)}.ra .hd{fill:light-dark(#1b1c20,#ededf0);stroke:none}.ra .t{stroke-width:2px;stroke:var(--ink)}@media (width<=800px){.ra .two{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band ra alt" id="rows"><div class="in">
+<h2>Rows and aisles</h2>
+<div class="two"><div>
+<h3>Row</h3>
+<svg viewBox="0 0 460 262" role="img" aria-label="Side view of three blueprints in a row. The input belt runs along the bottom and each blueprint takes from it. The product belt runs along the top and each blueprint adds to it.">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="cb" x="22" y="44" width="124" height="150" rx="3"/><rect class="cb" x="150" y="44" width="124" height="150" rx="3"/><rect class="cb" x="278" y="44" width="124" height="150" rx="3"/>
+<rect class="fl" x="22" y="194" width="380" height="8"/>
+<path class="o" d="M84 104V66M212 104V66M340 104V66"/><path class="o" d="M82 66H452" marker-end="url(#a1)"/>
+<path class="o" d="M0 176H342M84 176V140M212 176V140M340 176V140"/>
+<text class="w" x="84" y="128" text-anchor="middle">Blueprint</text><text class="w" x="212" y="128" text-anchor="middle">Blueprint</text><text class="w" x="340" y="128" text-anchor="middle">Blueprint</text>
+<text x="456" y="34" text-anchor="end">Product out</text><text x="0" y="228">Inputs in</text>
+</svg>
+<p>Copies of one blueprint, side by side, all making the same item. The belts run the whole length: inputs along the bottom, product along the top, and everything comes out at the far end.</p>
+<p>To make more, stamp another copy at the start, where the inputs come in, with <a href="#auto-connect">Auto Connect</a> on. It adds the belts between the two copies, so the blueprints leave them out and nothing sticks out at the ends of a row. If two machines are too far apart for it, pull that belt by hand. The output end stays put. You can keep going until the belt is full.</p>
+<p>Keep a row to one item, because everything shares the top belt.</p>
+</div><div>
+<h3>Aisle</h3>
+<svg viewBox="0 0 460 262" role="img" aria-label="Side view of an aisle 8 meters wide. The product belt leaves one row high up, comes down a lift in the aisle, and enters the next row at floor level. A splitter in the aisle can send some of it to storage.">
+<rect class="cb" x="0" y="44" width="142" height="150"/><rect class="cb" x="318" y="44" width="142" height="150"/>
+<rect class="fl" x="0" y="194" width="460" height="8"/>
+<text class="w" x="70" y="126" text-anchor="middle">End of</text><text class="w" x="70" y="146" text-anchor="middle">one row</text><text class="w" x="390" y="126" text-anchor="middle">Start of</text><text class="w" x="390" y="146" text-anchor="middle">the next</text>
+<path class="o" d="M0 66H188V176H380" marker-end="url(#a1)"/>
+<rect x="236" y="163" width="26" height="26" rx="3" style="fill:#ffd45e;stroke:none"/>
+<text x="200" y="112">Lift</text><text x="249" y="156" text-anchor="middle">Splitter</text>
+<path class="t" d="M146 226H314M146 220V232M314 220V232"/><text x="230" y="252" text-anchor="middle">Aisle, 8 m or more</text>
+</svg>
+<p>Empty floor after every row. The product comes out at the top and the next row takes it in at the bottom, so the lift goes here. It's also the place for a splitter, if you want to keep some of what the row makes.</p>
+<p>One foundation, 8 m, is enough for a single row. Use two or three if belts have to cross.</p>
+</div></div>
+<div class="plan">
+<div id="auto-connect"><h3>Auto Connect</h3><p>Press R while you place a blueprint, and pick it. It joins belts, pipes, tubes and tracks to any free end up to 16 m away, and you see them before you build. It never joins wires, and it doesn't build lifts.</p></div>
+<div><h3>When to turn it off</h3><p>The open sides of a splitter or a merger should count as free ends too. Turn it off for the first blueprint of a new row, so nothing joins the row next to it. For a copy in the same row, leave it on.</p></div>
+</div>
+</div></section>
+<style>.bt .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,5vw,72px);margin-top:20px;display:grid}.bt p{margin-top:10px}.bt h3+p{margin-top:6px}.bt a{color:inherit}@media (width<=800px){.bt .two{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band bt" id="belts"><div class="in"><h2>Belts and pipes</h2><div class="two"><div>
+<h3>Belts</h3>
+<p>One belt feeds the whole row, so longer rows need faster belts. One reinforced plate blueprint fills a Mk.1 belt with 60 iron ingots/min, and two need a Mk.2. Each card shows the belt a lane needs, and how many blueprints fit on each mark.</p>
+<p>You can stamp with slow belts and upgrade them in place later. All rates are without overclocking.</p>
+</div><div>
+<h3>Pipes</h3>
+<p>Pipes run along the floor, because an extractor or a machine only pumps a fluid 10 m up. A basic pipe carries 300 m³/min, and a Mk.2 pipe 600 m³/min.</p>
+<p>Turn and split a pipe with a pipeline junction, so every corner is exactly 90°.</p>
+<p>Some recipes have two outputs, such as plastic and heavy oil residue. Each one gets its own lane. Never let either back up, because the machine stops.</p>
+</div></div>
+</div></section>
+<style>.hero{background:var(--blue);color:#fff;--sub:#d5d6dc;--big:var(--or);--rule:#5f668c;padding-top:24px}.hero p{color:#d5d6dc;margin-top:8px}.hero a{color:#fff}.grow+p,#blueprints-info h3+p{margin-bottom:14px}.grow+p{margin-top:8px}.sz{color-scheme:dark;background:0 0;border-top:1px solid #43454f;margin-top:44px;padding-top:28px}.sz h4{margin:0;font:700 21px/1.1 Barlow Semi Condensed,Arial Narrow,Arial,sans-serif}.sz .st{stroke:#1f2024;stroke-width:2px;fill:none}</style>
+<section class="band hero" id="blueprints"><div class="in">
+<h2>Blueprints</h2>
+<p>Each line in the list is one build, and every item beside it uses that build with a different recipe. Save each item you use as its own blueprint. Alternate has the 98 recipes you unlock with hard drives. Use + to put copies in a row, and see how they join and which belts get faster.</p>
+<div class="wd" data-decks>
+<div class="pick list">
+<div class="grp ctl" id="phase-filter"><span>Phase</span><button data-p="1" aria-label="Phase 1">1</button><button data-p="2" aria-label="Phase 2">2</button><button data-p="3" aria-label="Phase 3">3</button><button data-p="4" aria-label="Phase 4">4</button><button data-p="5" aria-label="Phase 5">5</button><button data-p="0">All</button><span class="rec">Recipes</span><button data-r="0">Standard</button><button data-r="1">Alternate</button><label for="find">Find</label><input id="find" type="search" placeholder="Any item" autocomplete="off"></div>
+<p id="no-match" hidden>No item matches that.</p>
+<div class="bps" id="blueprints-pick"></div>
+</div>
+</div>
+<p>Build the lower deck first, then the upper one. The machine openings match the game's files, but expect to nudge a few belts.</p>
+<p id="clock">A percentage is a clock speed, for a machine that has less to do than the others. Overclock Production in the MAM lets you change it, and you can type in the rate you want instead. Going under 100% is free, and going over takes power shards. A machine left at 100% stops now and then when its belt is full, and makes just as much. Two machines at half speed use 20% less power than one at full speed.</p>
+<div class="ra sz" id="sizes">
+<h3>Sizes</h3>
+<p>The constructor and the assembler come in sizes, so a short row has no idle machines. The number after the x is how many machines are in it. The lanes stay in the same places.</p>
+<div class="two"><div>
+<h4>Constructor, x1 to x4</h4>
+<svg viewBox="0 0 460 150" role="img" aria-label="Four constructor blueprints seen from the front, 8, 16, 24 and 32 meters wide, with one to four machines in them.">
+<g class="cb"><rect x="0" y="10" width="36" height="96" rx="3"/><rect x="68" y="10" width="72" height="96" rx="3"/><rect x="172" y="10" width="108" height="96" rx="3"/><rect x="312" y="10" width="144" height="96" rx="3"/></g>
+<path class="st" d="M104 10V106M208 10V106M244 10V106M348 10V106M384 10V106M420 10V106"/>
+<g style="fill:#fa9549"><rect x="8" y="66" width="20" height="32"/><rect x="76" y="66" width="20" height="32"/><rect x="112" y="66" width="20" height="32"/><rect x="180" y="66" width="20" height="32"/><rect x="216" y="66" width="20" height="32"/><rect x="252" y="66" width="20" height="32"/><rect x="320" y="66" width="20" height="32"/><rect x="356" y="66" width="20" height="32"/><rect x="392" y="66" width="20" height="32"/><rect x="428" y="66" width="20" height="32"/></g>
+<g text-anchor="middle"><text x="18" y="134">x1</text><text x="104" y="134">x2</text><text x="226" y="134">x3</text><text x="384" y="134">x4</text></g>
+</svg>
+<p>8 m of the row for each machine.</p>
+</div><div>
+<h4>Assembler, x1 and x2</h4>
+<svg viewBox="0 0 460 150" role="img" aria-label="Two assembler blueprints seen from the front, 16 and 32 meters wide, with one and two machines in them.">
+<g class="cb"><rect x="0" y="10" width="72" height="96" rx="3"/><rect x="104" y="10" width="144" height="96" rx="3"/></g>
+<path class="st" d="M176 10V106"/>
+<g style="fill:#2fb3a8"><rect x="14" y="58" width="44" height="40"/><rect x="118" y="58" width="44" height="40"/><rect x="190" y="58" width="44" height="40"/></g>
+<g text-anchor="middle"><text x="36" y="134">x1</text><text x="176" y="134">x2</text></g>
+</svg>
+<p>16 m of the row for each machine.</p>
+</div><div>
+<h4>Picking a size</h4>
+<p>Stamp the size that has the number of machines you need. If that's more than the biggest one holds, put a smaller one at the start of the row: five constructors are a x1 and a x4.</p>
+</div><div>
+<h4>Saving the smaller ones</h4>
+<p>Build and save the biggest one. Take off the first machine, where the inputs come in, with its floor and belts. Run the input belts back to the new edge, and save it one number lower. Leave the other end alone, because the lift for the product is there.</p>
+</div></div></div>
+</div>
+</section>
+<section class="band comp tb alt" id="logistics"><div class="in">
+<h2>Logistics</h2>
+<p>What moves items inside one site. Racks carry belts between your rows and along your buildings, one belt each, and you stack as many as you need.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Stacking</h3><p>The next rack stands on the posts of the one below, 6 m higher. Rack 1 is level with lanes 3 and 4, and rack 2 is level with lane 6. A stack is one foundation wide, however many belts it has. Leave <a href="#auto-connect">Auto Connect</a> on when you add the next rack.</p></div>
+<div><h3>Direction</h3><p>Every rack in a stack can run its own way. The straight pieces, the splitter and the merger look the same from both ends, so you only turn them around.</p></div>
+<div><h3>Connecting a lane</h3><p>Put a Rack Splitter where a row starts, or a Rack Merger where it ends, and pull a lift to the lane. If the rack is level with the lane, <a href="#auto-connect">Auto Connect</a> does it. There's room for lifts on both sides of the belt, past every rack below. <b>Full Row</b> shows it for one to four lanes.</p></div>
+<div><h3>The end of a row</h3><p>An <a href="#logistics" data-go="logistics spill ">Overflow Splitter</a> feeds the next row first and sends the rest to storage. A <a href="#logistics" data-go="logistics sink ">Sink</a> takes whatever nothing else wants.</p></div>
+<div><h3>Test first</h3><p>Two copies of a small row with Auto Connect, to see if it joins a splitter to the next copy. Then two Belt Racks, one on top of the other, with a Rack Splitter next to the upper one. The second rack has to stand on the posts of the first, the belts have to connect, and a lift has to fit next to the lower belt.</p></div>
+</div>
+</div></section>
+<section class="band comp tb" id="balancers"><div class="in">
+<h2>Balancers</h2>
+<p>Uneven belts in, equal belts out. The first number is how many go in, and the second is how many come out.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>When you need one</h3><p>When belts with different rates feed things that should all run at the same speed, like three mixed belts and three equal rows. If it all fits on one belt, a merger and a splitter do the same job.</p></div>
+<div><h3>One belt</h3><p>To split one belt in two or three, or to join two or three belts, use a single splitter or merger.</p></div>
+<div><h3>Reading the model</h3><p>Show labels gives every splitter (S) and merger (M) its number. The card says where each one goes, and what it joins to.</p></div>
+<div><h3>Belts inside</h3><p>Use the same mark as the belts that come in. Not every In has to be connected, and the Outs stay equal without it.</p></div>
+<div><h3>Where it fits</h3><p>The belts are on the floor at both ends, 2, 4 and 6 m from the side. A fourth belt is 2 m into the next foundation. A balancer also fits under one floor of a building.</p></div>
+<div><h3>Test first</h3><p>Build Balancer 2-2. A lift has to snap straight onto a splitter and a merger, and a splitter has to stay in the air at the end of a lift. Then run one belt in, and look at both belts that come out.</p></div>
+</div>
+</div></section>
+<style>.stamp{counter-reset:none}.stamp li{justify-content:flex-start;align-items:baseline}.stamp b{color:var(--big);flex:0 0 38px;font:700 24px/1.1 Barlow Semi Condensed,Arial,sans-serif}.stamp span:last-child{white-space:normal!important}.con li{border:0;padding:3px 0}.stamp em{color:var(--soft);font-size:15px;font-style:normal;display:block}#designs-set .step:first-child b{min-width:190px;padding-inline:12px}.wd #designs-set{gap:8px 22px}.wd #designs-set button{border-radius:6px;min-width:46px;font-size:20px}#designs-set button:disabled{opacity:.4;cursor:default}#designs-tabs{margin:-14px -18px 14px;padding:0 6px}#designs-build>:first-child{margin-top:0}#grow{margin:0 0 10px;font-weight:600}#feed h4{border-top:1px solid var(--line);margin:12px 0 2px;padding-top:8px;font:600 15px/1.3 Barlow,Arial,sans-serif}.fr{grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;margin-top:5px;font-size:14px;display:grid}.fr>span{color:var(--soft)}.fr>span:last-child{color:inherit;white-space:nowrap;font-weight:600}.bar{grid-area:2/1/auto/-1;grid-template-columns:repeat(var(--n),minmax(0,1fr));cursor:pointer;gap:2px;display:grid;position:relative}.bar .mk{text-align:center;text-overflow:clip;border-radius:3px;padding:1px;font-size:13px;font-style:normal;overflow:hidden}.bar u{border:2px solid var(--ink);pointer-events:none;border-radius:4px;position:absolute;inset-block:-2px}.bar.no button{border:1px solid var(--line);min-height:30px;color:var(--ink);background:0 0;padding:0}.bar.no button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}@media (pointer:coarse){.bar.no button{min-height:44px}}</style>
+<section class="band comp alt" id="designs"><div class="in">
+<h2>Designs</h2>
+<p>Rows joined across aisles, to make one item. Use + to add machines at the end, and every row behind them grows to keep up.</p>
+<div class="wd">
+<div class="info"><div class="tabs" id="designs-tabs"><button data-b="build" aria-pressed="true">Blueprints</button><button data-b="belts" aria-pressed="false">Belts</button></div>
+<div id="designs-build" aria-live="polite"></div>
+<div id="designs-belts" hidden>
+<p id="grow" aria-live="polite"></p>
+<div id="feed"></div>
+</div></div>
+</div>
+<div class="plan">
+<div><h3>Growing</h3><p>A row grows toward its inputs, so leave free floor on that side. The Belts tab shows which belt each lane needs as the design grows. If you don't have that belt yet, build a second copy of the design.</p></div>
+<div><h3>Extra for storage</h3><p>Adds machines to every row before the last one, so there's something left over to store. A smelter, or an assembler with its own screws, is added as a whole blueprint.</p></div>
+</div>
+</div></section>
+<section class="band comp tb" id="buildings"><div class="in">
+<h2>Buildings</h2>
+<p>Walls and a roof to put around your rows. They only change how things look. For an open floor, use a <a href="#foundations" data-go="foundations yedge ">Yard Edge</a>.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Parts</h3><p>Every piece uses the same mix: concrete at the bottom, dark metal pillars, glass, and one orange beam. Most of it comes from the AWESOME Shop, and each card lists the sets. Buy the Structural Beam Pack and Windowed Walls first, because you need a part before you can put it in a blueprint.</p></div>
+<div><h3>Racks along a wall</h3><p>The 8 m pieces from <a href="#logistics">Logistics</a> go in front of a Factory Gate, and the 16 m Belt Rack goes in front of the wall between two gates.</p></div>
+<div><h3>On uneven ground</h3><p>A hall is the same size as a <a href="#foundations" data-go="foundations rfloor ">Raised Floor</a>, so it fits on top, with a pillar at each corner. <b>Raised Hall</b> shows the two together.</p></div>
+<div><h3>Test first</h3><p>A Factory Corner with a Factory Wall on each side and a roof on top. The orange beams have to line up, and the roof has to snap to the walls.</p></div>
+</div>
+</div></section>
+<section class="band alt" id="planning"><div class="in">
+<h2>Planning</h2>
+<p style="margin-top:8px">For setups that don't have a design here.</p>
+<div class="plan">
+<div><h3>Designers</h3><ul class="dzl"><li><span class="dz dz1">Blueprint Mk.1</span><span>32 m, Tier 4. Everything in this part.</span></li><li><span class="dz dz2">Blueprint Mk.2</span><span>40 m, Tier 6. Nothing in this part needs it. A card says so when a blueprint does.</span></li><li><span class="dz dz3">Blueprint Mk.3</span><span>48 m, Tier 9. Nothing yet.</span></li></ul><p>Only use a bigger one for something you unlock at that tier or later, so you never have to rebuild a blueprint.</p></div>
+<div><h3>Splitting a chain</h3><p>About six machines fit in one blueprint. Split a longer chain at a part you only need a few of, such as rotors. Make screws where you use them, because one rotor takes 25.</p></div>
+<div><h3>Placing suppliers</h3><p>If a row takes two parts, put the two rows that make them next to each other, just before it. Then both belts go almost straight across the aisle.</p></div>
+<div><h3>Shared parts</h3><p>Make parts that go into many items in one place and ship them out. Computers go into three others here, and each setup needs its own oil.</p></div>
+</div></div></section>
+<section class="band" id="inputs"><div class="in">
+<h2>Inputs</h2>
+<p class="note">What one full-size blueprint takes with the standard recipe, and what to stamp to supply it. Inputs are in lane order. A badge means the lane needs more than a Mk.1 belt.</p>
+<div id="inputs-table"></div>
+<p class="note">Motors need a lot of rotors, so start with an Assembler x1. The <a href="#blueprints" data-go="blueprints steel-rotor " style="color:inherit">Steel Rotor</a> alternate helps.</p>
+</div></section>
+<style>.pw{gap:14px;margin-top:4px;display:grid}.pw a{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;font-size:18px;font-weight:600;text-decoration:none;display:grid}.pw a:hover span:first-child,.pw a:focus-visible span:first-child{text-decoration:underline}.pw i{background:var(--dk);border-radius:3px;grid-column:1/-1;height:26px}.pw small{grid-column:1/-1;font-size:16px;font-weight:400}</style>
+<section class="band sum" id="power"><div class="in"><div>
+<h2>Power</h2>
+<p>Start with coal, add fuel, then turn that fuel into turbofuel. Every new plant builds on the last one, so nothing gets torn down.</p>
+<ol>
+<li>Check how much you need under <a href="#power-planning">Planning</a>.</li>
+<li>Pick a <a href="#plants">plant</a>, stamp its generators, and build the rest by hand.</li>
+<li>Connect it, as in <a href="#wiring">Wiring</a>.</li>
+</ol>
+<p>Coal unlocks one tier before the blueprint designer, so your first generators may have to be placed by hand.</p></div>
+<div class="pw" id="power-bars"></div></div></section>
+<section class="band comp tb" id="plants"><div class="in">
+<h2>Plants</h2>
+<p>Generators to stamp, and whole plants to copy. You place the extractors by hand, because they need water or a node.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>A finished edge</h3><p>For a path, a low wall and lamps around an open plant, use the <a href="#foundations" data-go="foundations yedge ">Yard Edge</a>. Leave out one piece where the pipe comes in, and put two plain foundations there, 4 m high.</p></div>
+<div><h3>Test first</h3><p>The Coal Generator blueprint. It has no height to spare, and older posts say it doesn't fit.</p></div>
+</div>
+</div></section>
+<style>#power-planning .plan ul{margin:6px 0 0;padding-inline-start:1.2em}</style>
+<section class="band alt" id="power-planning"><div class="in">
+<h2>Planning</h2>
+<div class="plan">
+<div><h3>How much you need</h3><p>Together, the designs for smart plating, versatile framework and automated wiring take <span id="power-needed"></span> MW at their smallest sizes, without smelters and miners. One coal plant leaves <span id="power-net"></span> MW, so <span id="plants-needed"></span>.</p></div>
+<div><h3>Making it bigger</h3><p>For coal, build another whole plant next to the first, with its own belt and pipe. Fuel is easier, because one basic pipe feeds 15 generators.</p></div>
+<div><h3>Unlocking turbofuel</h3><p>You need oil from Tier 5, and this research in the MAM:</p><ul><li>Sulfur research: 10 sulfur</li><li>Experimental power generation: 50 modular frames, 100 rotors and 25 sulfur</li><li>Compacted coal: 1 hard drive, 25 coal and 25 sulfur</li><li>Turbofuel: 1 hard drive, 15 compacted coal and 50 packaged fuel</li></ul><p>Packaged fuel needs a packager, also from Tier 5.</p></div>
+<div><h3>Switching to turbofuel</h3><p>Two fluids can't share a pipe. Disconnect the fuel, let the generators burn what's left, and flush their pipes before you connect the turbofuel. Keep the coal plant running, because the refineries need its power in the meantime.</p></div>
+</div>
+</div></section>
+<section class="band" id="wiring"><div class="in">
+<h2>Wiring</h2>
+<div class="plan">
+<div><h3>A row</h3><p>Every blueprint has enough poles for its machines, with one wire free to come in and one to go on. After stamping a row, join the poles from blueprint to blueprint.</p></div>
+<div><h3>Starting a coal plant</h3><p>Run the water extractors on biomass burners first. Fill the pipes and the generators with water, then connect the coal.</p></div>
+<div><h3>After a power cut</h3><p>Extractors that run on the plant's own power stop with it. Keep the biomass burners, so you can start the water again.</p></div>
+</div>
+</div></section>
+<section class="band sum" id="transport"><div class="in"><div>
+<h2>Transport</h2>
+<p>Everything that goes from one site to another. For belts inside a site, see <a href="#logistics">Logistics</a>.</p>
+<dl>
+<div><dt>Hypertubes</dt><dd>You, from any <a href="#hypertubes">stop</a> to any other.</dd></div>
+<div><dt>Skyways</dt><dd>Belts and pipes from one place, three on each <a href="#skyways">deck</a>, with a hypertube and power on top.</dd></div>
+<div><dt>Trains</dt><dd>Everything else, on <a href="#track">double track</a> with a <a href="#stations">station</a> at each end. The track holds a hypertube too.</dd></div>
+</dl>
+<p>All three carry power too, so you don't need power towers.</p></div>
+<svg viewBox="0 0 540 330" role="img" aria-label="End view of a double track. Two trains, 8 meters apart, drive in opposite directions on foundations. A post between them holds a hypertube 9 meters above the track.">
+<rect x="70" y="270" width="190" height="24" fill="#5d5d5d"/><rect x="264" y="270" width="190" height="24" fill="#5d5d5d"/>
+<rect x="250" y="82" width="24" height="188" fill="#5f668c"/><circle cx="262" cy="50" r="30" fill="#fff" stroke="#1b1c20" stroke-width="4"/>
+<g fill="#5f668c"><rect x="110" y="128" width="110" height="130" rx="6"/><rect x="304" y="128" width="110" height="130" rx="6"/></g>
+<g fill="#c9ccd8"><rect x="124" y="142" width="82" height="34" rx="3"/><rect x="318" y="142" width="82" height="34" rx="3"/></g>
+<g fill="none" stroke="#1b1c20" stroke-width="4"><path d="M136 258V268M194 258V268M330 258V268M388 258V268"/><path d="M165 304V318M359 304V318M165 311H359M480 50H494M480 270H494M487 50V270"/></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600" fill="#fff" text-anchor="middle"><text x="165" y="222">Going</text><text x="359" y="222">Coming</text></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600" fill="#1b1c20"><text x="304" y="56">Hypertube</text><text x="374" y="322">8 m</text><text x="498" y="166">9 m</text></g>
+</svg></div></section>
+<style>.tb .ln{margin-top:36px;font-size:26px}.tb .lnw{overflow-x:auto}.lns{width:100%;min-width:760px;height:auto;margin-top:8px;display:block}.lns .bl{fill:#5f668c}.lns path{fill:none;stroke:var(--ink);stroke-width:4px}.lns .dm{stroke-width:2px}.lns .gr{stroke:light-dark(#787878,#5d5d5d)}.lns text{fill:var(--ink);text-anchor:middle;font:600 16px Barlow,Arial,sans-serif}.lns .w{fill:#fff}.lns .rg{fill:var(--or)}</style>
+<section class="band comp tb" id="hypertubes"><div class="in">
+<h2>Hypertubes</h2>
+<p>Pieces that snap together, with tubes you draw by hand between them. They're planned around two mods: Hypertube Stations, to pick a stop and ride there, and Hypertube Regulator, to set your speed.</p>
+<div class="wd"></div>
+<h3 class="ln">How a line goes together</h3>
+<div class="lnw"><svg class="lns" viewBox="0 0 1130 250" role="img" aria-label="Side view of a hypertube line. From left to right: a stop on the ground next to a junction, a pylon, a booster, a pylon, a junction where a second line splits off, and a raised stop at its end. Each pylon is 96 meters from the next one or less.">
+<path class="gr" d="M0 205H1130"/>
+<g class="bl"><rect x="110" y="193" width="100" height="12"/><rect x="35" y="84" width="12" height="121"/><rect x="960" y="165" width="90" height="12"/><rect x="972" y="177" width="8" height="28"/><rect x="1030" y="177" width="8" height="28"/>
+<rect x="296" y="84" width="12" height="121"/><rect x="478" y="84" width="12" height="121"/><rect x="660" y="84" width="12" height="121"/><rect x="846" y="84" width="12" height="121"/><rect x="29" y="62" width="24" height="24" rx="12"/><rect x="840" y="62" width="24" height="24" rx="12"/></g>
+<path class="tb" d="M0 74H852M41 74C100 74 70 178 130 178M852 74C905 74 905 158 962 158M852 74C900 74 930 40 1130 40"/>
+<g class="rg"><rect x="466" y="60" width="36" height="28" rx="4"/><rect x="122" y="164" width="28" height="26" rx="4"/><rect x="916" y="126" width="26" height="24" rx="4"/></g>
+<g class="tx"><text x="41" y="228">Junction</text><text x="160" y="228">Hypertube Stop</text><text x="158" y="183" style="text-anchor:start">Brake / boost</text><text x="302" y="228">Pylon</text><text x="484" y="48">Booster</text><text x="666" y="228">Pylon</text><text x="852" y="228">Junction</text><text x="956" y="134" style="text-anchor:start">Brake / boost</text><text x="1005" y="228">Hypertube Stop</text><text x="1060" y="28">Line carries on</text></g>
+<path class="dm" d="M314 118H472M314 112V124M472 112V124"/><g class="tx"><text x="393" y="140">96 m or less</text></g>
+</svg></div>
+<p>The orange boxes are Regulators. They slow you down on the way into a stop and speed you up on the way out.</p>
+<h3 class="ln">Building a line</h3>
+<div class="plan">
+<div><h3>Snapping</h3><p>The top of a <a href="#foundations" data-go="foundations leg ">Leg</a> is a foundation, so a pylon, a junction, a booster or a stop snaps onto it, all with the tube at the same height. The Side Deck and the <a href="#walkways" data-go="walkways walk ">Walkway</a> snap onto any open side of a stop.</p></div>
+<div><h3>Spacing</h3><p>A pylon every 12 foundations, 96 m. Tubes and power lines both reach 100 m. On hills use a shorter gap, because the slope counts too, and put a booster at the top.</p></div>
+<div><h3>Junctions</h3><p>The three openings are 120° apart, so the main line bends 30° on each side of a stop. A support at the end of each bend turns the tube straight again. Tight bends slow you down, so on a long line put a booster after each junction.</p></div>
+<div><h3>The end of a line</h3><p>Always finish with an End Stop, straight from the last pylon. You'd fly out of an open tube.</p></div>
+<div><h3>Shop parts</h3><p>Railings, glass roofs, lights, signs and patterns come from the AWESOME Shop. Plain foundations and walls work until then.</p></div>
+</div>
+<h3 class="ln">Riding it</h3>
+<div class="plan">
+<div><h3>Stops</h3><p>One door reaches the whole line, in both directions. Name the entrance, put the same name on the sign, and pick where you want to go. Hypertube Stations finds the way at every junction. Pressing E or turning around in the tube switches that off.</p></div>
+<div><h3>Regulators</h3><p>Each one uses 20 MW, and is plain tube without power. If you come in fast and leave slowly, the two at a stop are the wrong way around.</p><ul><li>Booster: At least, with the speed you want</li><li>Into a stop: At most 60 km/h</li><li>Out of a stop: At least 150 km/h</li></ul></div>
+<div><h3>Don't stack entrances</h3><p>A row of entrances is the usual booster, but Hypertube Stations can't see across the gaps, so every stop past them disappears from its list.</p></div>
+<div><h3>Without the mods</h3><p>Use plain tube where the Regulators go. You press E to choose at each junction, so leave 5 foundations of tube before each one.</p></div>
+<div><h3>Test first</h3><p>A junction and a stop. The junction is drawn from a picture, and the Regulator is a stand-in shape. Check that a blueprint keeps the entrance's name and the Regulator's settings, the right way around when you turn it.</p></div>
+</div>
+</div></section>
+<section class="band comp tb alt" id="skyways"><div class="in">
+<h2>Skyways</h2>
+<p>Decks on Legs that join two places far apart. Each one carries three belts or three pipes, and you add decks as you need more.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>A deck or a rack</h3><p>A stack of <a href="#logistics" data-go="logistics brack ">Belt Racks</a> lets you split and merge every belt on the way. If the belts only have to get from one place to another, use a deck, and each one stays separate the whole way.</p></div>
+<div><h3>Which one</h3><ul><li>Skyway: three belts, with a hypertube and power on top</li><li>Two-Way Skyway: the same, but the middle belt runs back</li><li>Belt Deck: three belts</li><li>Pipe Deck: three pipes</li></ul><p>Each one is a complete set of blueprints. The Skyway already has its tube and its pole, so one stamp does it all.</p><p>One Skyway is enough for each route, because you only need one tube and one power line. Everything after that is a Belt Deck or a Pipe Deck.</p></div>
+<div><h3>On top of each other</h3><p>Lay a Belt Deck on the <a href="#foundations" data-go="foundations leg ">Legs</a>, and the Skyway on its top beams, 4 m higher. Six belts then take no more ground than three. The <a href="#skyways" data-go="skyways skyentry2 ">Double Skyway Entry</a> and Exit have the lifts for both.</p></div>
+<div><h3>Next to each other</h3><p>Snap a deck to the side of the one you have. It needs no Legs, only an Entry and an Exit. This is the easy way to add belts to a route you already have, and the best one for pipes. The outer deck needs a short piece before and after each corner.</p></div>
+<div><h3>Belts both ways</h3><p>The <a href="#skyways" data-go="skyways twsky ">Two-Way Skyway</a> takes two belts one way and one back. Turned around, it takes one out and two back, so you only need one version. When everything runs the same way, turn a normal Skyway to match.</p></div>
+<div><h3>Following the ground</h3><p>Keep the skyway level, with one Leg under every second joint. When it's all built, go back and snap more Legs under the ones that don't reach the ground. The slopes are for when the two ends are at very different heights, and two in a row go up as far as one Leg.</p></div>
+<div><h3>Power</h3><p>If the other end has no power yet, start building from your factory. Every Skyway has a pole, so each one needs a short wire to the next.</p></div>
+<div><h3>Test first</h3><p>Two Skyways, end to end, with Auto Connect: all three belts and the tube have to join. Then one on top of a Belt Deck, and a Skyway Entry, where three lifts have to fit side by side. A Leg also has to snap under another Leg.</p></div>
+</div>
+</div></section>
+<section class="band comp tb" id="track"><div class="in">
+<h2>Track and signals</h2>
+<p>Double track for the main line, and junctions where lines meet. Each piece holds the hypertube too.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Joining the track</h3><p>Place the pieces with <a href="#auto-connect">Auto Connect</a>. If a train stops or loses power where two pieces meet, remove the track on one side and draw it again by hand.</p></div>
+<div><h3>One way on each track</h3><p>On double track, trains keep right. A signal on its own makes a track one-way, because trains don't drive past one that faces the other way. Only use single track where every train goes in the same direction.</p></div>
+<div><h3>Spacing</h3><p>The two tracks are 8 m apart, and the game reserves 6 m for each. If they touch, they count as one block and trains wait for no reason. Hold a signal to check: the two tracks should have different colors.</p></div>
+<div><h3>Signals at a junction</h3><p>A Path Signal on every way in, and a Block Signal on every way out. The Junction Signals blueprint has both. A train then only goes in if it can get all the way through. Keep junctions flat, because the wiki lists a bug that lets trains collide on slopes.</p></div>
+<div><h3>Block length</h3><p>After a junction, leave more track than your longest train before the next signal. On long lines, put a Block Signal about every 1.5 train lengths.</p></div>
+<div><h3>The hypertube</h3><p>A post between the tracks holds it 9 m above them, so you don't need pylons along a railway. It's level with the way into an End Stop. Draw it by hand from post to post, with no piece longer than 100 m. Use a Tube Exit for a stop along the way, and an <a href="#hypertubes">End Stop</a> at the end.</p></div>
+<div><h3>Belts over a track</h3><p>The engine of a train fits under the second <a href="#logistics" data-go="logistics bridge ">Belt Bridge</a> of a stack. To go over the hypertube too, put the bridge on Legs.</p></div>
+<div><h3>Test first</h3><p>Track in two blueprints joins, and the switches and signals still work after you stamp them. The signals follow the rules on the wiki, and every route has been checked on paper.</p></div>
+</div>
+</div></section>
+<section class="band comp tb alt" id="elevation"><div class="in">
+<h2>Elevation</h2>
+<p>Track on pillars, to cross valleys, water and buildings, and to climb hills.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Slopes</h3><p>The game bends a track to match what its ends sit on. Each slope piece goes from a flat foundation to a ramp, so the bend is inside the blueprint and the track between two pillars is straight.</p></div>
+<div><h3>Distance</h3><p>The Spacer sets it: 12 foundations between two pillars, and 14 m up, 14 m down or level. That gap is 96 m, so one piece of track or tube reaches across. For a higher climb, start the next one right after it. Steeper ramps don't work, because the tube gets too long, and too low for the trains.</p></div>
+<div><h3>Height</h3><p>For low track, use only the top and let it sink into the ground. Higher up, add a <a href="#foundations" data-go="foundations bottom ">Pillar Bottom</a>. After that, add one <a href="#foundations" data-go="foundations middle ">Pillar Middle</a> for every 8 m.</p></div>
+<div><h3>Test first</h3><p>A Slope Up and a Slope Down, set with the Spacer. Drag the tracks and the tube across.</p></div>
+</div>
+<p class="note">The idea comes from the <a style="color:inherit" href="https://satisfactory-calculator.com/en/blueprints/index/details/id/7570/name/Route+66+-+BP+set+%28scaffolding%29">Route 66 blueprint set</a>.</p>
+</div></section>
+<section class="band comp tb" id="stations"><div class="in">
+<h2>Stations and ports</h2>
+<p>A station is one stop on a line. A port is several stations side by side, for more than one train at a time. Inside a port, the track is single, because every train goes in the same direction. The platforms need the Mk.2 designer, which has its own milestone in Tier 6.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Building a station</h3><p>Start with the Station and First Platform. For each car after that, add a Freight Platform at the end and a bay next to it. Trains come in at that end, so leave room there.</p></div>
+<div><h3>Room</h3><p>The track runs down the middle of a foundation, and a platform reaches 17 m to each side. Give it five foundations across, and start the bays on the sixth, with the belt side toward them. A bay is 16 m long, the same as one car.</p></div>
+<div><h3>Building a port</h3><p>Each line takes 72 m, so leave free ground past the last one. Trains come in on one track and leave on the other, with the hypertube between them. The port has one main hypertube stop, and a walkway goes over the tracks to every line.</p><p>With skyways, every line has its own, with a Hypertube Stop at its entrance. If a line loads and unloads, it gets a <a href="#skyways" data-go="skyways twsky ">Two-Way Skyway</a>.</p></div>
+<div><h3>Signals at a station</h3><p>A Block Signal where the train comes in. Never use a Path Signal there, because a station can't be inside a path block. If tracks join after the station, use a Path Signal where the train leaves.</p></div>
+<div><h3>With a skyway</h3><p>A <a href="#skyways">Skyway</a> has three belts, so it serves three cars, and its Exit fits the aisle behind the bays. More cars get a Belt Deck next to it, and cars with fluid get a Pipe Deck. Any car can load or unload: its belt just runs the other way. If all cars load ore, you can also smelt it on the way.</p></div>
+<div><h3>Uneven belts</h3><p>If one miner makes less than the others, its car is still half empty when the others are full. A <a href="#balancers" data-go="balancers bal33 ">Balancer</a> in front of the bays evens that out. The Station has a button for it.</p></div>
+<div><h3>Belts</h3><p>Every bay has its own belt, so each car can carry a different item. If a train brings more than you use, put a <a href="#logistics" data-go="logistics sink ">Sink</a> after the Unload Bay, so the train always leaves empty.</p><p>The models show Mk.6 belts. Build with the best you have, Mk.4 when trains unlock, and save the blueprint again after you upgrade.</p></div>
+<div><h3>The container</h3><p>A platform shuts its belts for about 27 seconds each time a train docks. The container takes the items in the meantime, and the platform's two belts catch up afterwards.</p></div>
+<div><h3>Power</h3><p>A train station takes 50 MW, and each platform 50 more while a train is docked. Track carries power, so one powered station runs the trains and all the other stations on that railway.</p></div>
+<div><h3>Test first</h3><p>A train docks at a station from a blueprint, a Freight Platform joins it, and the bays line up.</p></div>
+</div>
+</div></section>
+<section class="band sum" id="sites"><div class="in"><div>
+<h2>Sites</h2>
+<p>The places you build. Each one puts pieces from the other parts together.</p>
+<dl>
+<div><dt>Mines</dt><dd><a href="#mines">A floor and a frame</a> that put a miner's belt on your grid.</dd></div>
+<div><dt>Storage</dt><dd><a href="#storage">One hall</a> that keeps some of everything.</dd></div>
+<div><dt>Hub</dt><dd><a href="#hub">A home for the HUB</a>, joined to the storage.</dd></div>
+<div><dt>Phases</dt><dd><a href="#phases">What to make</a> for the Space Elevator, with a whole factory for Phase 2.</dd></div>
+</dl></div>
+<svg viewBox="0 0 540 320" role="img" aria-label="Plan of the Hub Home from above. From left to right: a hypertube stop, the entrance, the HUB with a deck around it, and the storage hub. The workshop is below the HUB. A belt brings items into the storage hub from the top.">
+<g fill="#5f668c"><rect x="6" y="142" width="62" height="34" rx="4"/><rect x="74" y="96" width="34" height="126" rx="4"/><rect x="114" y="228" width="126" height="62" rx="4"/><rect x="288" y="64" width="246" height="190" rx="4"/></g>
+<rect x="114" y="96" width="126" height="126" fill="#fcc79b"/><rect x="150" y="108" width="55" height="102" rx="4" fill="#5f668c"/><rect x="246" y="128" width="36" height="62" rx="4" fill="#5f668c"/>
+<g fill="none" stroke="#1b1c20" stroke-width="4"><path d="M108 159H146M209 159H242" stroke-dasharray="3 7"/><path d="M258 36V80H282" marker-end="url(#ah)"/></g>
+<rect x="288" y="150" width="246" height="18" fill="#fcc79b"/>
+<g font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600" fill="#fff" text-anchor="middle"><text x="177" y="266">Workshop</text><text x="177" y="166">HUB</text><text x="411" y="118">Storage</text></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600" fill="#1b1c20"><text x="6" y="132">Stop</text><text x="30" y="246">Entrance</text><text x="226" y="26">Your items</text></g>
+</svg></div></section>
+<section class="band comp tb" id="mines"><div class="in">
+<h2>Mines</h2>
+<p>Three pieces that go around a miner. You place the miner by hand, because it needs a node.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Getting onto the grid</h3><p>A miner sits on the middle of its node, which is never on your grid. A foundation over the node makes it turn square to your floor, so it's only up to 4 m too far to one side. The bend in the Mine Gate takes that out.</p></div>
+<div><h3>A mine far away</h3><p>Start a <a href="#skyways">Skyway</a> at the end of an aisle in front of the gates. Each miner gets its own belt, and power and a hypertube come in on the same route. <b>Far Mine</b> shows it for up to three miners. For a fourth, add a Belt Deck.</p></div>
+<div><h3>Two nodes close together</h3><p>Give each miner its own Mine Floor, and leave out the frame or the Yard Edge where they overlap. Merge the belts after the gates.</p></div>
+<div><h3>Oil</h3><p>An oil extractor should work the same way: cover the node with foundations, build it through them, and straighten the pipe in the first few meters. Try it on one node first.</p></div>
+<div><h3>Test first</h3><p>A Mine Floor over a node, with the miner on top. It has to turn with the floor, and the floor has to be low enough for it.</p></div>
+</div>
+</div></section>
+<section class="band comp tb alt" id="storage"><div class="in">
+<h2>Storage</h2>
+<p>Keeps some of everything you make. Each item has a container, with a Dimensional Depot Uploader on top.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Filling it</h3><p>Make your rows a little bigger than they need to be, and put an <a href="#logistics" data-go="logistics spill ">Overflow Splitter</a> at the end of each one. The next row is fed first, and storage gets the rest. <a href="#storage" data-go="storage feed ">Factory to Storage</a> shows the whole way, and <a href="#designs">Designs</a> can add the extra machines.</p></div>
+<div><h3>One shared belt</h3><p>Everything arrives on one belt, and the Smart Splitter in each bay takes out its item. Use the fastest belt you have.</p></div>
+<div><h3>The end of the belt</h3><p>Finish it in a <a href="#logistics" data-go="logistics sink ">Sink</a>. Without one, the belt fills up with what you already have plenty of, and nothing else gets through.</p></div>
+<div><h3>Before Smart Splitters</h3><p>They come from caterium research in the MAM. Until then, use a normal splitter in the aisle, which sends half to storage. In the bay, leave the splitter out and bring each item in on its own belt.</p></div>
+<div><h3>More floors</h3><p>A bay is one floor high, so the next floor goes right on top. One lift takes the shared belt up. It goes around each floor in the other direction, so every second floor uses the left version of the bay.</p></div>
+<div><h3>The depot</h3><p>An Uploader sends 15 items/min, and 240/min with every upgrade. Each one costs a Mercer Sphere. If you're short, save a copy of the bay without it, and add it by hand later.</p></div>
+<div><h3>Test first</h3><p>A bay, a Sink, and an Overflow Splitter at the end of a row. The height of the Uploader's opening is a guess, so check that the lift reaches it.</p></div>
+</div>
+</div></section>
+<section class="band comp tb" id="hub"><div class="in">
+<h2>Hub</h2>
+<p>A home for the HUB in four blueprints. Start with the Hub Floor, because the others snap onto its edges.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Moving the HUB</h3><p>You can dismantle and rebuild the HUB as often as you like. Milestones stay, and its storage goes to your inventory. Put the floor down first, then move the HUB onto it.</p></div>
+<div><h3>Heights</h3><p>The deck is on the second floor, level with the one in the Storage Hub, and the Stairs there take you up to both. The arms around the shuttle reach 15.5 m, and the whole HUB is about 28 m high. Nothing stops the shuttle, but it looks better with open sky above it.</p></div>
+<div><h3>Test first</h3><p>The HUB on the Hub Floor. Check which way its door faces, and that the lamps are clear of it.</p></div>
+</div>
+</div></section>
+<style>.ph{color:#fff;background:#5f668c}.bars{gap:16px;margin-top:22px;display:grid}.bars div{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;display:grid}.bars i{background:var(--or);border-radius:3px;grid-column:1/-1;height:16px}.ph p:not(.wd *){color:#fff;margin-top:14px}.ph a:not(.wd *){color:inherit;font-weight:600}#phase2{border-top:1px solid #8d93b8;margin-top:36px;padding-top:28px}#phase2[hidden]{display:none}#phase2>p,#phase2 .plan p{max-width:75ch;margin-top:6px}#phase2 .wd{color:var(--ink)}.ph>.in>.seg{width:max-content;max-width:100%;margin:18px 0 20px;display:flex}.ph>.in>.seg button{color:#fff;background:#1f2024;border:1px solid #8d93b8}.ph>.in>.seg button[aria-pressed=true]{background:var(--or);color:var(--dk);border-color:var(--or)}.bars .no{opacity:.85}.bars small{grid-column:1/-1;font-size:15px}#phase-speed{align-items:center;gap:0;margin:-8px 0 20px}#phase-speed label{margin-inline-end:10px;font-weight:600}#phase-speed b{text-align:center;min-width:52px}#phase-speed button{color:#fff;background:#1f2024;border:1px solid #8d93b8;min-width:44px;min-height:40px;font-size:20px}#phase-speed button:disabled{opacity:.45;cursor:default}@media (width<=480px){.ph>.in>.seg{width:100%}.ph>.in>.seg button{flex:1;padding:0 4px}.ph>.in>.seg span{display:none}}</style>
+<section class="band ph" id="phases"><div class="in">
+<h2>Phases</h2>
+<p>What the Space Elevator wants, with just enough machines for every part to be done at about the same time. Pick a name to see how to build that many.</p>
+<div class="ctl seg" id="phase-pick"><button data-g="1" aria-label="Phase 1"><span>Phase </span>1</button><button data-g="2" aria-label="Phase 2"><span>Phase </span>2</button><button data-g="3" aria-label="Phase 3"><span>Phase </span>3</button><button data-g="4" aria-label="Phase 4"><span>Phase </span>4</button><button data-g="5" aria-label="Phase 5"><span>Phase </span>5</button></div>
+<div class="ctl" id="phase-speed" role="group" aria-label="Speed"></div>
+<div aria-live="polite"><h3 id="phase-title"></h3>
+<p id="phase-text" style="margin-top:4px"></p>
+<div class="bars" id="phase-bars"></div>
+<p id="phase-tip"></p></div>
+<p>If you changed the cost multiplier when you started your save, your amounts are different.</p>
+<section class="comp tb" id="phase2" hidden>
+<h3>Factory for Phase 2</h3>
+<p>Makes all three parts from ore, in five buildings. It's small enough to build before you have trains, and tidy enough to keep.</p>
+<div class="wd"></div>
+<div class="plan">
+<div><h3>Growing it</h3><p>If you need twice as much later, build a second copy of one building on its outer side.</p></div>
+<div><h3>Test first</h3><p>One building with its smelter and the rack between them, without walls. The ingots have to come down in the right lanes, and the storage belt has to fit through the gate.</p></div>
+</div>
+</section>
+</div></section>
+<style>.org ol{max-width:66ch;margin:12px 0 0;padding-inline-start:1.4em}.org li{margin-top:8px;padding-inline-start:4px}.org li::marker{font-weight:600}.org code{overflow-wrap:anywhere;font:500 15px/1.5 ui-monospace,Consolas,Menlo,monospace}.fold{border:1px solid var(--line);background:light-dark(#fff,#202126);border-radius:8px;margin-top:20px;overflow:clip}.fold h3{background:light-dark(#e9eaee,#2a2b31);flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;padding:10px 16px;font-size:21px;display:flex}.fold h3 i{border:1px solid #77797f;border-radius:3px;width:18px;height:18px}.fold h3 small{color:var(--soft);font:400 15px Barlow,Arial,sans-serif}.fold details{border:0;margin:0;padding:0 16px}.fold details+details{border-top:1px solid var(--line)}.fold summary{align-items:center;gap:10px;min-height:44px;padding:0;font:600 17px Barlow,Arial,sans-serif;display:flex}.fold summary:before{content:"";border:2px solid;border-width:0 2px 2px 0;width:8px;height:8px;margin-inline:2px 4px;transform:rotate(-45deg)}.fold [open]>summary:before{transform:rotate(45deg)}.fold summary::-webkit-details-marker{display:none}.fold summary small{color:var(--soft);font-size:15px;font-weight:400}.fold details>div{flex-wrap:wrap;gap:6px 22px;padding:2px 0 14px 28px;display:flex}.fold details a{color:inherit;text-underline-offset:3px}@media (pointer:coarse){.fold details a{padding-block:8px;display:inline-block}}</style>
+<section class="band comp org alt" id="folders"><div class="in">
+<h2>Folders</h2>
+<p>Make these categories and subcategories in the build menu. "Save it as" on each card has the rest: name, description, folder, icon and color.</p>
+<div class="fold" id="folder-list"></div>
+</div></section>
+<section class="band org" id="updating"><div class="in">
+<h2>Updating</h2>
+<ol>
+<li>Load the blueprint in a designer of the size in its description.</li>
+<li>Change it, and save it with Test at the end of the name.</li>
+<li>Stamp one and let it run for a few minutes.</li>
+<li>Raise the version in the description, check the folder, and save under the old name.</li>
+<li>Delete the test.</li>
+</ol>
+<p style="margin-top:16px">Copies you've already stamped don't change. To swap one, dismantle the whole blueprint and stamp the new one in its place. If a lane or the size changed, save it under a new name, because it won't fit next to the old ones.</p>
+</div></section>
+<section class="band comp org alt" id="sharing"><div class="in">
+<h2>Sharing</h2>
+<p>Each blueprint is two files, <code>.sbp</code> and <code>.sbpcfg</code>, in a folder named after your session:</p>
+<p><code>%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints</code></p>
+<ol>
+<li>In the other save, save any blueprint once. That makes the folder.</li>
+<li>Copy both files into it, and load the save again.</li>
+<li>Move each blueprint from Undefined to its folder. The icon color tells you the category.</li>
+</ol>
+<p style="margin-top:16px">Deleting a blueprint in the game deletes its files, so keep a copy of the folder.</p>
+</div></section>
+<style>.upg table{max-width:960px;margin-top:14px}.upg h3{margin-top:28px;font-size:26px}.upg .plan h3{margin-top:0;font-size:21px}.upg p a{color:inherit}.boost{max-width:75ch;margin:14px 0 0;padding-inline-start:1.2em}.upg .tag.solo{color:inherit;box-shadow:inset 0 0 0 1px}@media (width<=600px){.upg .stack td{grid-template-columns:9.5em minmax(0,1fr)}}</style>
+<section class="band comp upg" id="upgrades"><div class="in">
+<h2>Upgrades</h2>
+<p>Ways to get more out of the plan later, without rebuilding a blueprint you already have.</p>
+<h3>More rotors</h3>
+<p>Motors need a lot of rotors, and one machine in the Plate and Rotor Assembler holds up the rest.</p>
+<table class="stack"><thead><tr><th>Version</th><th>Designer</th><th>What else you need</th><th>Rotors/min</th><th>Blueprints for two motor assemblers</th></tr></thead><tbody>
+<tr><td data-l="Version">Plate and Rotor Assembler, as it is</td><td data-l="Designer"><span class="dz dz1">Blueprint Mk.1</span></td><td data-l="Needs">Nothing</td><td data-l="Rotors/min">2.4</td><td data-l="For two motor assemblers">9</td></tr>
+<tr><td data-l="Version">Plate and Rotor Assembler, small boost</td><td data-l="Designer"><span class="dz dz1">Blueprint Mk.1</span></td><td data-l="Needs">1 power shard</td><td data-l="Rotors/min">3.2</td><td data-l="For two motor assemblers">7</td></tr>
+<tr><td data-l="Version">Plate and Rotor Assembler, full boost</td><td data-l="Designer"><span class="dz dz1">Blueprint Mk.1</span></td><td data-l="Needs">4 power shards</td><td data-l="Rotors/min">4</td><td data-l="For two motor assemblers">5</td></tr>
+<tr><td data-l="Version">Rotor Assembler, 40 m</td><td data-l="Designer"><span class="dz dz2">Blueprint Mk.2</span></td><td data-l="Needs">Nothing</td><td data-l="Rotors/min">4</td><td data-l="For two motor assemblers">5</td></tr>
+</tbody></table>
+<ul class="boost"><li>Both boosts: set the slow machines back to 100%, and use a Mk.2 belt from the screws to the assembler.</li><li>Small boost: the rod constructor that feeds the screws at 134%.</li><li>Full boost: that one at 167%, and both screw constructors at 125%.</li></ul>
+<h3>Rotor Assembler, 40 m</h3>
+<p>None of its seven machines are idle. The belt that collects the screws has to be a Mk.2. Give it rows of its own, because its back lanes are 8 m further back than on a 32 m blueprint.</p>
+<div class="wd" data-decks></div>
+<div class="plan" style="margin-top:36px">
+<div><h3>When bigger doesn't help</h3><p>Copper powder stops at a Constructor x2, because two machines already take 600 ingots/min. Designs don't gain either: bigger blueprints come in bigger steps, so you'd have more spare machines.</p></div>
+</div>
+</div></section>
+<style>footer{border-top:1px solid var(--line);color:var(--soft);margin-top:40px;padding-top:18px}footer a{color:inherit}</style>
+<section class="band alt" id="missing"><div class="in">
+<h2>Missing</h2>
+<div class="plan">
+<div><h3>Power</h3><p>Rocket fuel, and nuclear, which only fits a Mk.3.</p></div>
+<div><h3>Transport</h3><p>Trucks, raised junctions, and a place for trains to wait before a busy port.</p></div>
+<div><h3>Machines that don't fit a Mk.1</h3><p>The particle accelerator makes plutonium pellets, nuclear pasta and diamonds. The quantum encoder makes superposition oscillators and AI expansion servers.</p></div>
+<div><h3>Other items</h3><p>Converters, packaged fluids and the alternates that need them, ammo, filters, biomass and alien parts.</p></div>
+</div>
+<footer><p>Recipes, machine sizes, unlock tiers and phase totals are from the <a href="https://satisfactory.wiki.gg/">Satisfactory Wiki</a>. Machine openings and generator sizes are from the game files in the <a href="https://github.com/satisfactorymodding/SatisfactoryModLoader">public modding project</a>.</p></footer>
+</div></section>
+</body>
+</html>
