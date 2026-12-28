@@ -3,7 +3,7 @@
 // the library. What does not fit is an error.
 import { connectorsOf, iconOf, placed, roundedSpline } from "satisfactory-blueprint-viewer/blueprint";
 import { BELTS, PIPES, RECIPES, isFluid as isFluidItem, markFor } from "satisfactory-blueprint-viewer/plan";
-import { BLUEPRINTS, HIGH, MACHINE, SIZES, wide } from "../src/guide/data/1-blueprints.js";
+import { BLUEPRINTS, HIGH, MACHINE, SIZES, deepOf, wide } from "../src/guide/data/1-blueprints.js";
 import { isFluid, recipeClass } from "../src/guide/data/2-recipes.js";
 import { ITEMS, clock, sized, slots } from "../src/guide/data/3-items.js";
 import { ALTS } from "../src/guide/data/35-alternates.js";
@@ -61,7 +61,8 @@ export const factoryLayouts = () => LAYOUTS;
  */
 export function toBlueprint(it) {
   const layout = BLUEPRINTS[it.c],
-    depth = layout.size ?? 32,
+    depth = deepOf(it.c),
+    side = layout.size ?? 32,
     width = wide(it.c),
     // The middle of the designer is at 0.
     move = times(middleOf(it), -1),
@@ -292,7 +293,7 @@ export function toBlueprint(it) {
     description: text.join("\n"),
     color: code,
     icon: iconOf("Build_" + MACHINE[layout.m.filter((m) => m.id).at(-1).k]),
-    designer: [depth / TILE, depth / TILE, depth / TILE],
+    designer: [side / TILE, side / TILE, side / TILE],
     cost: [],
     buildings,
     gameBuild: 0,

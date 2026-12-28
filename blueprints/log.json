@@ -50,31 +50,40 @@
    "0ee6cbbe91e017c6"
   ],
   "Constructor x1": [
-   "43db6e03641da39a"
+   "43db6e03641da39a",
+   "1951c204f5a1a238"
   ],
   "Constructor x2": [
-   "7b9dd2f657294cf5"
+   "7b9dd2f657294cf5",
+   "371317aa68bc5d2d"
   ],
   "Constructor x3": [
-   "d2000c2fb75f5723"
+   "d2000c2fb75f5723",
+   "21b0b8cc1a90da9d"
   ],
   "Constructor x4": [
-   "25e3fe3fe6a744cb"
+   "25e3fe3fe6a744cb",
+   "658a9e2473ae5c19"
   ],
   "Screw and Cable Constructor": [
-   "beeaa95d8118f202"
+   "beeaa95d8118f202",
+   "4a810b38e0954926"
   ],
   "Plate and Rotor Assembler": [
-   "20e52949b84ce450"
+   "20e52949b84ce450",
+   "171809e2c0405e4c"
   ],
   "Modular Frame Assembler": [
-   "0877dcc2a522baee"
+   "0877dcc2a522baee",
+   "4d7a848514132aba"
   ],
   "Assembler x1": [
-   "90553b2c8c20cbe3"
+   "90553b2c8c20cbe3",
+   "2f86f46db41d2f58"
   ],
   "Assembler x2": [
-   "41fe250c1b21e3e4"
+   "41fe250c1b21e3e4",
+   "36dcb00344c8985c"
   ],
   "Refinery": [
    "e7621961a7db75f0"
@@ -83,19 +92,23 @@
    "2809250371576965"
   ],
   "Smelter": [
-   "b3cff16b3339450a"
+   "b3cff16b3339450a",
+   "1184537df96dcfab"
   ],
   "Foundry": [
-   "575bc4aa2f264be7"
+   "575bc4aa2f264be7",
+   "0adbd87a3961d521"
   ],
   "Belt and Pipe Refinery": [
-   "5e520be6a9a7620c"
+   "5e520be6a9a7620c",
+   "5c744d382438ce58"
   ],
   "Blender": [
    "71d2e755c4fc021d"
   ],
   "Rotor Assembler Mk.2": [
-   "3c2634acdc510e4d"
+   "3c2634acdc510e4d",
+   "cba18f8e3d7dc4c2"
   ]
  }
 }

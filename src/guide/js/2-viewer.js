@@ -4,12 +4,12 @@ import { MAT, box, branches, createViewer, floorHole, frame, machineTip, smooth,
 import { drawCopy, kindOf, placed } from "satisfactory-blueprint-viewer/blueprint";
 import { markFor } from "satisfactory-blueprint-viewer/plan";
 import { Box3, Vector3 } from "three";
-import { BLUEPRINTS, HIGH, MACHINE, wide } from "../data/1-blueprints.js";
+import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js";
 import { RC, isFluid, recipeOf } from "../data/2-recipes.js";
 import { sized } from "../data/3-items.js";
 import { product } from "../data/35-alternates.js";
 import { laneMap, lanesOf, middleOf, rowOf, stackOf } from "../data/4-lanes.js";
-import { besides, endsAt, madeIn, rowsOf, stamped } from "../data/5-designs.js";
+import { besides, madeIn, rowsOf, stamped } from "../data/5-designs.js";
 import { STOPS } from "../data/7-hypertubes.js";
 import { POWER } from "../data/8-power.js";
 import { RAIL, TOP } from "../data/9-trains.js";
@@ -17,12 +17,11 @@ import { STORE } from "../data/91-storage.js";
 import { GENERAL } from "../data/92-general.js";
 import { blueprintName } from "../data/93-folders.js";
 import { PHASE2 } from "../data/97-phase2.js";
-import { beltIn, fileOf, keyOf, portsOf } from "../data/99-files.js";
+import { beltIn, fileOf, portsOf } from "../data/99-files.js";
 import { legend } from "./0-panel.js";
 import { KIND, atSpeed, byId, designInfo, icon, info, kinds, lane, metersUp, num, plural, speedOf, unit } from "./1-ui.js";
 import { drawPart } from "./15-parts.js";
 
-const sizeOf = (id) => BLUEPRINTS[id].size || 32;
 // The style of a belt from its flow, in items per minute. A belt without a flow has no items on it.
 const belt = (flow = 0) => ({ mark: markFor(Math.abs(flow)), moving: flow > 0 });
 // The floors and the lifts of each model. A lift that goes through a floor gets a floor hole there (addHoles).
@@ -72,7 +71,7 @@ const lanePlate = (model, text, p, deck, sub) => model.label(text, p, { sub, dec
 
 // The place and the deck of the plate of a lane. What goes in is at the start, and what goes out is at the end, on the floor too.
 const laneEnd = (it, { n, way }) => {
-  const Q = sizeOf(it.c);
+  const Q = deepOf(it.c);
   const [x, y, z, deck] = {
     1: [1, 3, 2, 0],
     2: [1, 3, Q - 2, 0],
@@ -105,7 +104,7 @@ const topOf = ({ type, position }) => {
 // near says if a copy of this blueprint touches it in its row: [before, after]. Only then is there a belt between the two, and joins has the flows of those belts.
 function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), joins = lanes, tall = 0, near = [false, false] } = {}) {
   const { blueprint, lanes: lines, flows } = fileOf(it),
-    Q = sizeOf(it.c),
+    Q = deepOf(it.c),
     W = wide(it.c),
     g = turned(parent, { at: [ox, 0, oz] }),
     middle = middleOf(it),
@@ -120,10 +119,10 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     });
   // A row goes along x. An input goes on to the next copy, and an output comes from the copy before.
   const pipes = [];
-  for (const { n, item, way } of lanesOf(it)) {
-    const { at, next } = lines[keyOf(n)],
+  for (const { n, key, item, way } of lanesOf(it)) {
+    const { at, next } = lines[key],
       out = way === "Out",
-      flow = joins[keyOf(n)];
+      flow = joins[key];
     if (!next || !flow || !near[out ? 0 : 1]) continue;
     const over = (p, x) => [p[0] + x, p[1], p[2]],
       path = out ? [over(at, -W), next] : [next, over(at, W)];
@@ -276,14 +275,13 @@ const spanOf = ({ stamps: l }) => [
   Math.min(...l.map((q) => q[0])),
   Math.max(...l.map((q) => q[0] + wide(stamped(q).c))),
   Math.min(...l.map((q) => q[1])),
-  Math.max(...l.map((q) => q[1] + sizeOf(byId(q[2]).c))),
+  Math.max(...l.map((q) => q[1] + deepOf(byId(q[2]).c))),
 ];
 // Draw a factory design: its blueprints, and the parts to build by hand between them.
 function drawDesign(model, id, l) {
   const rows = rowsOf(id, l),
     made = madeIn(l),
     laneAt = (z, id) => rows.find((q) => q.z === z && q.t.id === id).lanes,
-    outAt = (x, z) => rows.find((q) => q.t.id === endsAt(l, x, z)).lanes.O,
     low = turned(model.root),
     high = turned(model.root),
     deck = (d) => (d === 1 ? high : low),
@@ -292,21 +290,27 @@ function drawDesign(model, id, l) {
     const [x, z, id] = q,
       t = byId(id);
     addBlueprint(model, model.root, x, z, stamped(q), { whole: true, lanes: laneAt(z, id), near: besides(l.stamps, q) });
-    if (!["parts", "maker"].includes(t.c) && (!inputs[z] || x < inputs[z][0])) inputs[z] = [x, lanesOf(t).filter((q) => q.way === "In" && !made.has(q.item))];
+    if (!["parts", "maker"].includes(t.c) && (!inputs[z] || x < inputs[z][0]))
+      inputs[z] = [x, lanesOf(t).flatMap((q) => (q.way === "In" && !made.has(q.item) ? [{ ...q, back: deepOf(t.c) - 2 }] : []))];
   });
   // A label for each lane that comes from outside the design. Odd lanes are at the front, and lanes 3 and 4 are 5 m higher.
-  Object.entries(inputs).forEach(([z, [x, list]]) => list.forEach((q) => lanePlate(model, lane(q.n, q.item, "In"), [x, q.n > 2 ? 8 : 3, +z + (q.n % 2 ? 2 : 30)], 0)));
-  const e = l.stamps.at(-1);
-  lanePlate(model, lane(6, product(byId(id)), "Out"), [e[0] + wide(stamped(e).c), 15, e[1] + sizeOf(byId(e[2]).c) - 2], 1);
+  Object.entries(inputs).forEach(([z, [x, list]]) => list.forEach((q) => lanePlate(model, lane(q.n, q.item, "In"), [x, q.n > 2 ? 8 : 3, +z + (q.n % 2 ? 2 : q.back)], 0)));
+  const end = l.stamps.at(-1),
+    plate = (at, it, q) => {
+      const [[x, y, z], deck] = laneEnd(it, q);
+      lanePlate(model, lane(q.n, q.item, "Out"), [at[0] + x, y, at[1] + z], deck);
+    };
+  plate(
+    end,
+    stamped(end),
+    lanesOf(stamped(end)).find((q) => q.key === "O"),
+  );
   // A second output that no row of the design uses has to go somewhere too.
   rows.forEach((r) => {
     const last = l.stamps.filter((q) => q[1] === r.z && q[2] === r.t.id).at(-1);
     lanesOf(stamped(last))
-      .filter((q) => q.way === "Out" && q.n !== 6 && !rows.some((o) => lanesOf(o.t).some((i) => i.way === "In" && i.item === q.item)))
-      .forEach((q) => {
-        const [[x, y, z], deck] = laneEnd(stamped(last), q);
-        lanePlate(model, lane(q.n, q.item, "Out"), [last[0] + x, y, last[1] + z], deck);
-      });
+      .filter((q) => q.way === "Out" && q.key !== "O" && !rows.some((o) => lanesOf(o.t).some((i) => i.way === "In" && i.item === q.item)))
+      .forEach((q) => plate(last, stamped(last), q));
   });
   if (l.more) {
     const pipes = [];
@@ -324,36 +328,13 @@ function drawDesign(model, id, l) {
     l.more.l.forEach(([x, z, a, b, v]) => (v === "pipe" ? pipes.push(riseAt(x, z, a, b)) : addLift(model, low, x, z, a, b, v)));
     model.pipes(low, pipes);
   }
-  // An Overflow Splitter: its half foundation on the upper deck, and the box around the blueprint.
+  // The box around each Overflow Splitter.
   (l.spills || []).forEach(([x, z]) => {
-    box(high, { size: [8, 1, 4], at: [x + 4, 11.5, z + 6], material: MAT.slabUpper, edges: true });
-    noteFloor(model, high, [x, 11, z + 4], [x + 8, 12, z + 8]);
     model.addFrame(frame(low, { size: [8, 14, 8], at: [x + 4, 7, z + 4] }));
     model.nameStamp(low, { name: "Overflow Splitter", at: [x + 4, 14.4, z + 4], size: 8 });
   });
-  if (l.trunk) lanePlate(model, "To the storage", [l.trunk.at[0], 7.6, l.trunk.at[1]], 0);
+  if (l.trunk) lanePlate(model, "To the storage", [l.trunk.at[0], 13.6, l.trunk.at[1]], 0);
   l.floor.forEach(([x, a, b]) => box(low, { size: [8, 1, b - a], at: [x + 4, 0.5, (a + b) / 2], material: MAT.slab, edges: true }));
-  // From the end of one row on the upper deck, down to the start of the next one.
-  l.links.forEach(({ x, z, to }) => {
-    const v = outAt(x, z),
-      over = [
-        [x, z],
-        [x + 2, z],
-      ],
-      under = [
-        [x + 4, z],
-        ...(to === z
-          ? []
-          : [
-              [x + 6, z],
-              [x + 6, to],
-            ]),
-        [x + 8, to],
-      ];
-    addBelt(model, high, 1, over, v);
-    addLift(model, low, x + 3, z, 1, 0, v);
-    addBelt(model, low, 0, under, v);
-  });
 }
 // Draw a row of n copies of a factory blueprint. The plates at its two ends have the flow of each lane for the whole row.
 function drawRow(model, it, n) {
@@ -381,7 +362,7 @@ function drawStack(model, it, shape) {
   for (let f = 0; f < floors; f++) {
     const floor = turned(model.root, { at: [0, f * stack.floorHeight, 0] });
     for (let r = 0; r < rows; r++)
-      rowOf(it, n).forEach(({ x, ...row }) => addBlueprint(model, floor, x, r * sizeOf(it.c), it, { whole: true, tall: floors > 1 ? stack.floorHeight : 0, ...row }));
+      rowOf(it, n).forEach(({ x, ...row }) => addBlueprint(model, floor, x, r * deepOf(it.c), it, { whole: true, tall: floors > 1 ? stack.floorHeight : 0, ...row }));
   }
   for (const { port, ...feed } of stack.feeds) {
     const { v } = laneOf(it, port),
@@ -390,9 +371,8 @@ function drawStack(model, it, shape) {
     if (!port.pipe) model.note(port.out ? "merger" : "splitter", g);
   }
   for (const port of stack.piece.ports) {
-    const q = laneOf(it, port),
-      gates = stack.gates(port);
-    for (const { at } of gates) lanePlate(model, lane(q.n, q.item, q.way), [at[0], at[1] + 1, at[2]], +(port.upper && split), flowOf(q, all / gates.length));
+    const q = laneOf(it, port);
+    for (const { at, copies } of stack.gates(port)) lanePlate(model, lane(q.n, q.item, q.way), [at[0], at[1] + 1, at[2]], +(port.upper && split), flowOf(q, copies));
   }
 }
 const laneOf = (it, port) => lanesOf(it).find((q) => "L" + q.n === port.id);
@@ -415,20 +395,21 @@ function sceneOf(s) {
     };
   }
   const c = BLUEPRINTS[s.item.c],
-    side = sizeOf(s.item.c),
+    side = deepOf(s.item.c),
+    across = Math.max(side, wide(s.item.c)),
     n = s.copies || 1,
     { rows = 1, floors = 1 } = s,
     long = n * wide(s.item.c),
     // More than one row, or more than one floor.
     stack = rows * floors > 1 && stackOf(s.item, { n, rows, floors }),
     [deep, tall] = [rows * side, stack && floors > 1 ? floors * stack.floorHeight : 0],
-    near = ((v === "split" ? 104 : v === "built" ? 86 : 80) * side) / 32;
+    near = ((v === "split" ? 104 : v === "built" ? 86 : 80) * (across + 6)) / 38;
   return {
     label: (c.of ? ", " + c.name.toLowerCase() : " blueprint") + (n > 1 ? `, ${n} in a row` : "") + (rows > 1 ? `, ${rows} rows` : "") + (floors > 1 ? `, ${floors} floors` : ""),
     // A long row needs a camera that is farther away in a narrow view.
     ...(long > 48 || stack ? { wide: 1.5, spare: 1.2 } : {}),
     decks: v,
-    hideLower: v === "built" && c.deck[0] === 0,
+    hideLower: v === "built" && c.deck?.[0] === 0,
     build: (model) => (stack ? drawStack(model, s.item, { n, rows, floors }) : n > 1 ? drawRow(model, s.item, n) : addBlueprint(model, model.root, 0, 0, s.item)),
     camera: () => ({
       az: -2.45,
@@ -437,7 +418,7 @@ function sceneOf(s) {
       cx: wide(s.item.c) - long / 2,
       cz: deep / 2,
     }),
-    height: (gap) => (tall ? tall / 2 : v === "low" ? 4 : v === "up" ? 16 : 11 + gap / 2),
+    height: (gap) => (tall ? tall / 2 : v === "low" ? 4 : v === "up" ? 16 : c.deck ? 11 + gap / 2 : 5),
   };
 }
 

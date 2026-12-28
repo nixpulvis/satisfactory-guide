@@ -1,6 +1,6 @@
 import packed from "#factory";
 import { upperFloor } from "satisfactory-blueprint-viewer/blueprint";
-import { flowsOf, lanesOf as lanesIn, markFor, pieceOf } from "satisfactory-blueprint-viewer/plan";
+import { flowsOf, lanesOf as lanesIn, markFor, pieceOf, throughOf } from "satisfactory-blueprint-viewer/plan";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { laneMap, lanesOf, middleOf, openingOf } from "./4-lanes.js";
@@ -11,8 +11,7 @@ import { blueprintName } from "./93-folders.js";
 const all = packed.buildings.map((b) => ({ rotation: [0, 0, 0, 1], scale: [1, 1, 1], ...b })),
   known = {};
 
-const keyOf = (n) => (n === 6 ? "O" : "L" + n),
-  isHole = (b) => b.type === "FoundationPassthrough_Lift";
+const isHole = (b) => b.type === "FoundationPassthrough_Lift";
 
 /**
  * The file of an item: its buildings, and
@@ -38,7 +37,7 @@ function fileOf(it) {
       far = (l) => Math.hypot(...l.at.map((v, i) => v + middle[i] - at[i])),
       [lane] = free.filter((l) => l.port.out === out && l.port.pipe === pipe && !Object.values(lanes).includes(l)).sort((a, b) => far(a) - far(b));
     if (!lane) throw new Error(`${name} has no opening for lane ${q.n}, ${q.item} ${q.way}`);
-    lanes[keyOf(q.n)] = lane;
+    lanes[q.key] = lane;
     items.set(lane.port.id, itemClass(q.item));
   }
   const flows = flowsOf(blueprint, (port) => items.get(port.id));
@@ -56,13 +55,22 @@ function beltIn(it, b, lanes) {
 /** The openings of an item for a Stack, in the places of the guide. */
 const portsOf = (it) => {
   const middle = middleOf(it),
-    { lanes } = fileOf(it);
+    file = fileOf(it),
+    { lanes } = file,
+    // The ways of the pipes to the next row and the next floor, inside the blueprint.
+    ways = (file.ways ??= throughOf(
+      file.blueprint,
+      Object.values(lanes).map((l) => l.port),
+    )),
+    moved = (p) => p.map((v, i) => v + middle[i]);
   return lanesOf(it).map((q) => {
-    const { at } = lanes[keyOf(q.n)],
-      port = openingOf(it, q);
+    const { at, port: opening } = lanes[q.key],
+      port = openingOf(it, q),
+      { row, floor } = ways.get(opening.id) ?? {},
+      through = { row: row && { from: moved(row.from), to: moved(row.to) }, floor: floor && { ...floor, at: moved(floor.at) } };
     // The points of a belt are on its top. A splitter at the side of the blueprint has its opening a little inside it.
-    return { ...port, at: [port.at[0], at[1] + middle[1] + (port.pipe ? 0 : 0.1), at[2] + middle[2]] };
+    return { ...port, at: [port.at[0], at[1] + middle[1] + (port.pipe ? 0 : 0.1), at[2] + middle[2]], through };
   });
 };
 
-export { beltIn, fileOf, keyOf, portsOf };
+export { beltIn, fileOf, portsOf };

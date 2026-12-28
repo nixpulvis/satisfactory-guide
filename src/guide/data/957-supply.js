@@ -1,3 +1,4 @@
+import { deepOf, wide } from "./1-blueprints.js";
 import { itemOf } from "./35-alternates.js";
 import { LANE, TYPES, skyChain } from "./956-skyways.js";
 import { BALANCERS } from "./952-balancers.js";
@@ -16,6 +17,9 @@ const SUPPLY = (() => {
     TY = 5.8,
     LEG = 16,
     V = () => itemOf(ORE).o,
+    // The smelters, from x to x, and how deep their blueprint is.
+    SMELT = [8 - wide(itemOf(ORE).c), 8],
+    ROW = deepOf(itemOf(ORE).c),
     ways = (tubes) => [...tubes.map((t) => ["path", t]), ["ride", tubes.flatMap((t, i) => (i ? t.slice(1) : t))]],
     wires = (l) => l.slice(1).map((w, i) => ["wire", l[i], w]),
     count = (names) => Object.entries(names.reduce((o, n) => ({ ...o, [n]: (o[n] || 0) + 1 }), {})).map(([n, q]) => [q, n]);
@@ -55,7 +59,7 @@ const SUPPLY = (() => {
         // The place of the piece with the lifts. The smelters or the balancer go between it and the bays.
         // With one car, it is further away, because the tube needs 30 m to come down.
         B = balance && BALANCERS[`${L}-${L}`],
-        E = smelt ? -40 : balance ? 8 - B.long : L > 1 ? 8 : -8,
+        E = smelt ? SMELT[0] - 16 : balance ? 8 - B.long : L > 1 ? 8 : -8,
         decks = groups.map((g, c) => deck(g, E, 52 + 8 * c, !c)),
         C = decks[0],
         lanes = groups.flatMap((g, c) => g.map((_, i) => 8 * c + LANE[i])),
@@ -71,52 +75,20 @@ const SUPPLY = (() => {
         tube = mast ? [noodle(last, [1, 0, 0], top, [1, 0, 0], 0.4), hook(top)] : [hook(last)],
         floor = [
           ...tiles(balance ? 16 : Math.min(16, E + 8), 48, S, 48 + 8 * cols, 1),
-          ...(smelt ? [...tiles(-32, 48, -24, 48 + 32 * L, 1), ...tiles(8, 48, 16, 48 + 32 * L, 1)] : []),
+          ...(smelt ? [...tiles(SMELT[0] - 8, 48, SMELT[0], 48 + ROW * L, 1), ...tiles(SMELT[1], 48, 16, 48 + ROW * L, 1)] : []),
         ],
-        // With smelters, each belt has a row of its own. The rows are 32 m apart, and the belts go to them and come back in the same order.
+        // With smelters, each belt has a row of its own. The rows touch, and the belts go to them and come back in the same order.
         rows = smelt
           ? cars.flatMap((_, k) => {
-              const z = 48 + 32 * k,
-                c = 10 + 2 * k;
+              const z = 48 + ROW * k,
+                // The place where the belt of a row turns in the aisle before the smelters, and in the aisle behind them.
+                [a, c] = [SMELT[0] - 2 - 2 * k, SMELT[1] + 2 + 2 * k],
+                start = SMELT[0] - 8,
+                belt = (v, ...path) => ["belt", 0, path, v];
               return [
-                [
-                  "belt",
-                  0,
-                  k
-                    ? [
-                        [-32, lane(k)],
-                        [-26 - 2 * k, lane(k)],
-                        [-26 - 2 * k, z + 2],
-                        [-24, z + 2],
-                      ]
-                    : [
-                        [-32, 50],
-                        [-24, 50],
-                      ],
-                  TOP,
-                ],
-                ["blueprint", ORE, -24, z, laneMap(lanesOf(itemOf(ORE))), 14],
-                [
-                  "belt",
-                  1,
-                  [
-                    [8, z + 30],
-                    [c - 1, z + 30],
-                  ],
-                  V(),
-                ],
-                ["lift", c, z + 30, 1, 0, V()],
-                [
-                  "belt",
-                  0,
-                  [
-                    [c, z + 29],
-                    [c, lane(k)],
-                    [bay(k), lane(k)],
-                    [bay(k), 48],
-                  ],
-                  V(),
-                ],
+                k ? belt(TOP, [start, lane(k)], [a, lane(k)], [a, z + 2], [SMELT[0], z + 2]) : belt(TOP, [start, z + 2], [SMELT[0], z + 2]),
+                ["blueprint", ORE, SMELT[0], z, laneMap(lanesOf(itemOf(ORE))), 14],
+                belt(V(), [SMELT[1], z + ROW - 2], [c, z + ROW - 2], [c, lane(k)], [bay(k), lane(k)], [bay(k), 48]),
               ];
             })
           : cars.map((K, k) => {
@@ -131,7 +103,7 @@ const SUPPLY = (() => {
         news = [...new Set(ends)].map((n) => ({ n, q: ends.filter((e) => e === n).length }));
       return {
         tubes: 2,
-        wide: smelt ? 130 : balance ? 30 : 10 * (cols - 1),
+        wide: smelt ? 100 : balance ? 30 : 10 * (cols - 1),
         p: [
           ["use", "leg", E - 64, 0, 48],
           ...decks.flatMap((d) => d.p),
@@ -157,7 +129,6 @@ const SUPPLY = (() => {
         hand: [
           [smelt ? 2 * L : items.length, `Conveyor belt, one for each car${smelt ? ", before and after the smelters" : fluids.length ? " with items" : ""}`],
           ...(fluids.length ? [[fluids.length, "Pipeline, one for each car with fluid"]] : []),
-          ...(smelt ? [[L, "Conveyor lift, 11 m, from lane 6 down to the aisle"]] : []),
           [floor.length, "Foundation, 1 m, in the aisles"],
           [tube.length, "Hypertube, from the skyway down to the Hypertube Stop"],
           [C.poles.length + !!mast, "Power line, from the skyway to the Station Entrance"],

@@ -22,6 +22,12 @@ const colors = (page, q) =>
       { data } = c.getContext("2d").getImageData(0, 0, c.width, c.height);
     return new Set(new Uint32Array(data.buffer)).size;
   }, q);
+/** If a model is fully on the screen. */
+const inView = (page, q) =>
+  page.evaluate((q) => {
+    const { top, bottom } = document.querySelector(q).getBoundingClientRect();
+    return top >= 0 && bottom <= innerHeight;
+  }, q);
 const browser = await launch();
 const visit = async (what, address, options, f) => {
   const s = await open(browser, files, { address: "http://site.test/" + address, ...options });
@@ -36,6 +42,11 @@ const visit = async (what, address, options, f) => {
 };
 
 await Promise.all([
+  visit("link to a blueprint", "#alumina-solution", {}, async (page) => {
+    await page.waitForTimeout(500);
+    check("link to a blueprint: opens the page at its model", await inView(page, "#blueprints-view"));
+    check("link to a blueprint: picks it", (await page.locator('#blueprints-pick [data-i="alumina-solution"]').getAttribute("aria-pressed")) === "true");
+  }),
   visit("guide", "", {}, async (page) => {
     await page.locator("#blueprints-view").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
@@ -87,6 +98,7 @@ await Promise.all([
     // The slowest items have the longest rows, and the camera is then very far away.
     await page.evaluate(() => (location.hash = "assembly-director-system"));
     await page.waitForTimeout(300);
+    check("guide: the link of a blueprint goes to its model", await inView(page, "#blueprints-view"));
     for (let i = 0; i < 60 && (await more.isEnabled()); i++) await more.click();
     await page.waitForTimeout(300);
     check("guide: draws the longest row", (await page.locator("#copies b").innerText()) === "50" && (await colors(page, "#blueprints-view canvas")) > 20);

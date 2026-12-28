@@ -51,12 +51,12 @@ const atBar = (e, bar, n) => {
   return Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - q.left) / q.width) * n)));
 };
 // Go to the model if it is not fully on the screen after a pick.
-const reveal = () => {
+const reveal = (smooth = true) => {
   const b = $("blueprints-view").getBoundingClientRect();
   if (b.top < 85 || b.bottom > innerHeight)
     $("blueprints-view").scrollIntoView({
       block: innerHeight > 620 ? "center" : "start",
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      behavior: !smooth || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
 };
 pressed("blueprints-pick", (d) => {
@@ -393,14 +393,16 @@ $("power-bars").onclick = (e) => {
   spy();
 }
 drawPick();
+// A link such as #alumina-solution opens that blueprint, and goes to its model.
 const fromHash = () => {
   const i = byId(location.hash.slice(1));
-  if (i) {
-    state.item = i;
-    go.blueprints(i.id);
-  }
+  if (!i) return false;
+  state.item = i;
+  go.blueprints(i.id);
+  return true;
 };
-addEventListener("hashchange", fromHash);
+addEventListener("hashchange", () => fromHash() && reveal(false));
 drawBlueprint();
 drawDesign();
-fromHash();
+// After a reload or the Back button, the browser goes to the place where the person was.
+if (fromHash() && performance.getEntriesByType("navigation")[0]?.type === "navigate") reveal(false);

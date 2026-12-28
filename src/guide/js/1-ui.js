@@ -3,13 +3,13 @@ import { BELTS, PIPES, markFor, powerAt } from "satisfactory-blueprint-viewer/pl
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
 import { MOST, flow, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
-import { BLUEPRINTS, CARRY, MW, SIZES, carried, wide } from "../data/1-blueprints.js";
+import { BLUEPRINTS, CARRY, MW, SIZES, carried, deepOf, wide } from "../data/1-blueprints.js";
 import { DESIGNS, EXTRA, PLAN, demand, growth, joinCounts, joinsOf, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
 import { POWER, mwText, net } from "../data/8-power.js";
 import { blueprintName, saveAs } from "../data/93-folders.js";
 import { isFluid, makes } from "../data/2-recipes.js";
 import { late } from "../late.js";
-import { fileOf } from "../data/99-files.js";
+import { fileOf, portsOf } from "../data/99-files.js";
 import { state } from "../state.js";
 
 // Each machine type has one color and one shape. The model, the labels and the key all use this list.
@@ -60,7 +60,7 @@ const powerText = (l) => {
 };
 const power = (c, k) => MW[BLUEPRINTS[c].m.find((m) => m.id === k).k],
   press = (sel, key, val) => document.querySelectorAll(sel).forEach((b) => b.setAttribute("aria-pressed", b.dataset[key] === String(val)));
-// Lanes are numbered by place. Odd lanes are at the front and even lanes are at the back. The numbers go up with height. Lane 6 is always the product. Lane 7 is for the fluid that a blender sends out.
+// Lanes are numbered by place. Odd lanes are at the front and even lanes are at the back. The numbers go up with height. The product is on lane 2, or on lane 6 if the blueprint has a fluid or more than two inputs. Lane 7 is for the fluid that a blender sends out.
 const lane = (n, item, way) => `Lane ${n}: ${item} ${way}`;
 // The blueprint designers: size, name and unlock tier. A blueprint with no size is 32 m.
 const DZ = { 32: [1, "Tier 4"], 40: [2, "Tier 6"], 48: [3, "Tier 9"] },
@@ -249,13 +249,37 @@ function stackText(item) {
   const { copies: n, rows, floors } = state,
     all = n * rows * floors;
   if (rows * floors === 1) return "";
-  const stack = stackOf(item, { n, rows, floors }),
-    shared = new Set(stack.feeds.map((f) => f.port.id)),
-    names = (on) => list(lanesOf(item).filter((q) => shared.has("L" + q.n) === on).map((q) => lane(q.n, q.item, q.way))), // prettier-ignore
-    made = product(item),
-    each = rows > 1 ? "row" : "floor";
+  const stack = stackOf(item, { n, rows, floors }, portsOf(item)),
+    each = rows > 1 ? "row" : "floor",
+    // Per lane: how many belts or pipes it has, and the ways of its pipe through the blueprints.
+    counted = lanesOf(item).map((q) => {
+      const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
+        lines = stack.gates(port).length,
+        { row, floor } = port.through ?? {},
+        joins = stack.lines > lines;
+      return { q, lines, row: joins && rows > 1 && row, hole: joins && floors > 1 && floor };
+    }),
+    names = (of) => list(counted.filter(of).map(({ q }) => lane(q.n, q.item, q.way))),
+    say = (of, text) => {
+      const l = names(of);
+      return l && " " + text(l);
+    },
+    some = counted.filter((o) => o.lines > 1 && o.lines < stack.lines),
+    made = product(item);
   return `<h3>${[rows > 1 && rows + " rows", floors > 1 && floors + " floors"].filter(Boolean).join(", ")}</h3>
-<p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}.${shared.size ? ` In front, one line joins every ${each} for ${names(true)}. You build it by hand.` : ""}${shared.size < stack.piece.ports.length ? ` Every ${each} has its own ${names(false)}, because all together are too much for one line.` : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>`;
+<p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}.${say(
+    (o) => o.lines === 1,
+    (l) => `One line serves every ${each} for ${l}.`,
+  )}${some.map(({ q, lines }) => ` ${lane(q.n, q.item, q.way)} needs ${lines} ${isFluid(q.item) ? "pipes" : "belts"}, each for some of the ${each}s.`).join("")}${say(
+    (o) => o.lines === stack.lines,
+    (l) => `Every ${each} has its own ${l}, because one line can't carry more.`,
+  )}${say(
+    (o) => o.row,
+    (l) => `From row to row, join the free ends of the junctions inside the blueprints for ${l}.`,
+  )}${say(
+    (o) => o.hole,
+    (l) => `From floor to floor, a pipe goes up through a Pipeline Floor Hole for ${l}.`,
+  )}${stack.feeds.length ? " You build these lines by hand." : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>`;
 }
 // A number with a - and a + button, for the state with the same name.
 const stepper = (name, label, most) => {
@@ -311,7 +335,7 @@ ${rows ? rowBox(item) : ""}<ul>${Object.entries(cnt)
       return `<li><span class="wrap2">${kinds(n, t)}: ${r}</span><span>${num(+o)}${unit(makes(r))} each${atSpeed(clock([r, +o]))}</span></li>`;
     })
     .join("")}
-<li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>From the AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${others(item)}<li><span>Blueprint size${many && c.w < 32 ? " (width × depth)" : ""}</span><span>${many && c.w < 32 ? c.w + " × " : ""}${c.size || 32} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift needed inside</span><span>${badge(inside)}</span></li></ul>
+<li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>From the AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${others(item)}<li><span>Blueprint size (width × depth)</span><span>${wide(item.c)} × ${deepOf(item.c)} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift needed inside</span><span>${badge(inside)}</span></li></ul>
 ${saveBox(saveAs(item))}
 ${id === "blueprints" && general(base.c) ? "<p>Save it without recipes, and set the recipe and the clock speed of each machine after you stamp it.</p>\n" : ""}${two ? "<p>It has two outputs, each on its own lane. Give both somewhere to go, because the machines stop when either one backs up.</p>\n" : ""}${spare ? "<p>This recipe doesn't use every lane of the build, so the model leaves those belts and pipes out.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELTS.map((v, i) => `<div><span class="mk mk${Math.min(i + 1, 4)}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
 <p>${((q) => (q.length ? "Feed it with " + q.map((x) => x.t).join(", ") + "." + (suppliers(item).some((x) => !x.k && !/ Ore$|^(Limestone|Coal|Sulfur|Water|Crude Oil|Raw Quartz|Bauxite|Uranium|Nitrogen Gas|SAM)$/.test(x.n)) ? " Some of its other inputs have no blueprint here." : "") : ""))(suppliers(item).filter((x) => x.k))}</p>`;
