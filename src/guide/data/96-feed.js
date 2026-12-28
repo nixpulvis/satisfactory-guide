@@ -49,7 +49,7 @@ import { TOP } from "./9-trains.js";
     uses: [
       ...Object.entries(count).map(([n, q]) => [q, n]),
       [s.spills.length, "Overflow Splitter"],
-      [1, "Belt Bridge"],
+      [1, "Belt Bridge x1"],
       [2, "Leg"],
       ...h.uses.map(([n, name]) => [n, name, ...(name === "Sink" ? ["at the end of the belt, not in the model"] : [])]),
     ],

@@ -582,7 +582,7 @@ if (
   delete R.spacer;
   // Each number of lanes and belts in the designs of the racks.
   for (const n of [1, 2, 3, 4]) R["fullrow " + n] = R.fullrow.make(n);
-  for (const n of [1, 3]) R["bridgeline " + n] = R.bridgeline.make(n);
+  for (const n of [1, 2, 3]) for (const m of [1, 2, 3]) R[["bridgeline", n, m].join(" ")] = R.bridgeline.make(n, m);
   // One floor has the same height everywhere: a leg, the stairs and the storage hub.
   {
     const up = (l) => Math.max(...l.filter((q) => q[0] === "b").map((q) => q[5]));
@@ -985,11 +985,18 @@ if (
       say("WRONG COUNT BY HAND", k, P("station"), P("item"), P("fluid"), sg, J.length - sg, F);
   }
 }
-// The factory for Phase 2 and the Rack Line: each belt must join something at both ends, each lane that a blueprint uses must have a belt, and no belt is faster than Mk.3. The only open ends are the ores, the ingots of a single building, and the storage belt.
+// The factory for Phase 2, the Rack Line, the Full Row and the Bridge Line: each belt must join something at both ends, each lane that a blueprint uses must have a belt, and no belt is faster than Mk.3. The only open ends are the ores, the ingots of a single building, and the storage belt.
 const LINES = { ...X.PHASE2, rackline: X.GENERAL.rackline },
   // The Full Row has one open end for each of the lanes 1 and 4, and one for the product. A splitter has no belt at its end.
   ROWS = Object.fromEntries([1, 2, 3, 4].map((n) => ["fullrow " + n, Math.min(n, 2) + 1]));
 for (const k in ROWS) LINES[k] = { ...X.GENERAL.fullrow.make(k.at(-1)), make: 0 };
+// The Bridge Line has two open ends for each of its belts: the starts and the ends of its racks.
+for (const n of [1, 2, 3])
+  for (const m of [1, 2, 3]) {
+    const k = `bridgeline ${n} ${m}`;
+    LINES[k] = { ...X.GENERAL.bridgeline.make(n, m), make: 0 };
+    ROWS[k] = 2 * n * m;
+  }
 for (const k in LINES)
   for (const show of k === "phase2" ? ["Machines", "Roofs"] : ["Machines"]) {
     const b = LINES[k].make ? LINES[k].make(show) : LINES[k],
@@ -1039,12 +1046,14 @@ for (const k in LINES)
     walk(b.p, (p) => p);
     const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.05,
       // The belts inside the storage hub show the fastest belt (1200). They are not a part of this check.
-      open = ends.filter(([p, v], i) => v !== 1200 && !ports.some((q) => near(p, q)) && !ends.some(([q], j) => i !== j && near(p, q))),
+      open = ends.filter(([p, v], i) => (v !== 1200 || k.startsWith("bridgeline")) && !ports.some((q) => near(p, q)) && !ends.some(([q], j) => i !== j && near(p, q))),
       dry = need.filter(([p], i) => !ends.some(([q]) => near(p, q)) && ports.filter((q) => near(p, q)).length < 2);
     // The open ends that must be there.
     const want = { phase2: 5, smeltb: 11, platingb: 3, frameworkb: 3, wiringb: 4, basicb: 4, rackline: 3, ...ROWS }[k];
     if (open.length !== want) say("OPEN BELTS", k, show, open.length, "not", want, JSON.stringify(open));
     if (dry.length) say("LANE WITHOUT A BELT", k, JSON.stringify(dry));
+    // Where two belts meet, one ends and the other one starts.
+    ends.forEach(([p], i) => ends.slice(i + 1).forEach(([q], j) => near(p, q) && j % 2 && say("TWO BELTS MEET HEAD-ON", k, JSON.stringify(p))));
     if (!quiet) console.log("EXAMPLE", k, "belts", ends.length / 2, "open", JSON.stringify(open));
   }
 // The left version of a piece is a full reflection: the code knows each kind of part in it, and a second reflection gives the first piece again.

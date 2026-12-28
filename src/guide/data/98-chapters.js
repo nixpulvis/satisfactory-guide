@@ -45,7 +45,8 @@ const CHAPTERS = {
   logistics: {
     first: "fullrow",
     groups: [
-      ["Rack blueprints", ["brack", "bshort", "bsplit", "bmerge", "bturn", "bridge"]],
+      ["Rack blueprints", ["brack", "bshort", "bsplit", "bmerge", "bturn"]],
+      ["Belt Bridges", ["bridge", "bridge2", "bridge3"]],
       ["Extra blueprints", ["spill", "sink"]],
       ["Designs", ["fullrow", "rackline", "bridgeline"]],
     ],

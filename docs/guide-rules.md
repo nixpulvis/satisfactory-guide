@@ -135,7 +135,8 @@ Read this before you change the guide. These are the decisions that the owner of
 - In the Full Row, the items for lanes 1 and 4 are on the lower racks, because those lanes are at the far end. Thus the upper racks are only at the near end. If there is a lane 4, it is on rack 1, which has the same height. Then Auto Connect joins the two, and that lane needs no lift.
 - The lift from a rack to a lane is not in a blueprint. Such a piece needs a version for each side, for each of the two places of a lane and for each height.
 - To send a belt both ways, or to join two belts that meet, a splitter or a merger goes on a Short Belt Rack without a belt, turned sideways.
-- The Belt Bridge carries one belt, in line with a rack, and bridges stack like racks. On Legs, it is at the height of a second floor.
+- The Belt Bridge is three blueprints, for one, two and three belts next to each other (the owner, 2026-12-28, after a Bridge Line with one belt on each level). They are x1, x2 and x3, as the sizes of the Constructor. The belts are 2 m apart, as on a skyway, and three fill the floor. The x2 has the middle free for a person.
+- A bridge is 8 m wide, and a rack still carries one belt. Thus the Bridge Line has one rack for each belt, side by side, and a floor of 8 m on both sides of the bridge has the bends. No belt crosses a different one there, and no lift is necessary. The levels stack 6 m apart, like racks. On Legs, a bridge is at the height of a second floor.
 - `checks/check.mjs` follows the belts of the Rack Line, of the Full Row with 1 to 4 lanes, and of the Phase 2 factory from end to end.
 
 ### Phase 2 factory
