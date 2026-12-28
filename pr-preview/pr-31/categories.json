@@ -16,13 +16,34 @@
     "re:^(Plate and Rotor Assembler|Modular Frame Assembler|Assembler x1|Assembler x2|Rotor Assembler Mk\\.2)$",
     "re:^(Manufacturer)$",
     "re:^(Refinery|Belt and Pipe Refinery|Blender)$",
-    "re:^(Belt Elevator x1|Belt Elevator x2|Belt Elevator x3)$"
+    "re:^(Belt Elevator x1|Belt Elevator x2|Belt Elevator x3|Belt Rack|Short Belt Rack|Rack Splitter|Rack Merger|Rack Corner Right|Rack Corner Left|Overflow Splitter|Sink)$",
+    "re:^(Balancer 2-2|Balancer 2-3|Balancer 2-4|Balancer 3-2|Balancer 3-3|Balancer 3-4|Balancer 4-2|Balancer 4-3|Balancer 4-4)$",
+    "re:^(Factory Wall|Factory Corner|Factory Gate|Factory Roof)$"
+   ]
+  },
+  {
+   "name": "Power",
+   "any": [
+    "re:^(Coal Generator|Fuel Generator)$"
    ]
   },
   {
    "name": "Transport",
    "any": [
-    "re:^(Utility Bridge x1|Utility Bridge x2|Utility Bridge x3|Short Utility Bridge x1|Short Utility Bridge x2|Short Utility Bridge x3|Utility Bridge Slope Up x1|Utility Bridge Slope Up x2|Utility Bridge Slope Up x3|Utility Bridge Slope Down x1|Utility Bridge Slope Down x2|Utility Bridge Slope Down x3|Utility Bridge Corner x1 Right|Utility Bridge Corner x1 Left|Utility Bridge Corner x2 Right|Utility Bridge Corner x2 Left|Utility Bridge Corner x3 Right|Utility Bridge Corner x3 Left|Utility Bridge Entry x1|Utility Bridge Entry x2|Utility Bridge Entry x3|Utility Bridge Exit x1|Utility Bridge Exit x2|Utility Bridge Exit x3)$"
+    "re:^(Pylon|Junction|Booster|Hypertube Stop|End Stop|Side Deck)$",
+    "re:^(Utility Bridge x1|Utility Bridge x2|Utility Bridge x3|Short Utility Bridge x1|Short Utility Bridge x2|Short Utility Bridge x3|Utility Bridge Slope Up x1|Utility Bridge Slope Up x2|Utility Bridge Slope Up x3|Utility Bridge Slope Down x1|Utility Bridge Slope Down x2|Utility Bridge Slope Down x3|Utility Bridge Corner x1 Right|Utility Bridge Corner x1 Left|Utility Bridge Corner x2 Right|Utility Bridge Corner x2 Left|Utility Bridge Corner x3 Right|Utility Bridge Corner x3 Left|Utility Bridge Entry x1|Utility Bridge Entry x2|Utility Bridge Entry x3|Utility Bridge Exit x1|Utility Bridge Exit x2|Utility Bridge Exit x3)$",
+    "re:^(Double Track|Double Curve|Wide Double Curve|Double Side Step Right|Double Side Step Left|Double Diagonal Right|Double Diagonal Left|Tube Exit|Line Signals|Junction Signals|Straight Track|Curve|Switch Right|Switch Left)$",
+    "re:^(Roundabout Quarter|One-Way Quarter Right|One-Way Quarter Left|Closed Quarter|Crossing|Tube Hub|Tube Hub, 3 Ways|Tube Loop)$",
+    "re:^(Flat Top|Slope Up|Slope Down)$",
+    "re:^(Station and First Platform|Station and First Platform, Fluid|Freight Platform|Freight Platform, Fluid|Station Entrance|Load Bay|Unload Bay|Fluid Bay)$",
+    "re:^(Port Turnoff|Port Merge|Port Hypertube Stop|Port Walkway|Port Stairs)$"
+   ]
+  },
+  {
+   "name": "Sites",
+   "any": [
+    "re:^(Mine Floor|Mine Frame|Mine Gate)$",
+    "re:^(Storage Bay Right|Storage Bay Left|Storage Entrance|Storage Roof)$"
    ]
   }
  ],
@@ -87,7 +108,35 @@
    "name": "Logistics",
    "cat": "Factory",
    "any": [
-    "re:^(Belt Elevator x1|Belt Elevator x2|Belt Elevator x3)$"
+    "re:^(Belt Elevator x1|Belt Elevator x2|Belt Elevator x3|Belt Rack|Short Belt Rack|Rack Splitter|Rack Merger|Rack Corner Right|Rack Corner Left|Overflow Splitter|Sink)$"
+   ]
+  },
+  {
+   "name": "Balancers",
+   "cat": "Factory",
+   "any": [
+    "re:^(Balancer 2-2|Balancer 2-3|Balancer 2-4|Balancer 3-2|Balancer 3-3|Balancer 3-4|Balancer 4-2|Balancer 4-3|Balancer 4-4)$"
+   ]
+  },
+  {
+   "name": "Buildings",
+   "cat": "Factory",
+   "any": [
+    "re:^(Factory Wall|Factory Corner|Factory Gate|Factory Roof)$"
+   ]
+  },
+  {
+   "name": "Generators",
+   "cat": "Power",
+   "any": [
+    "re:^(Coal Generator|Fuel Generator)$"
+   ]
+  },
+  {
+   "name": "Hypertubes",
+   "cat": "Transport",
+   "any": [
+    "re:^(Pylon|Junction|Booster|Hypertube Stop|End Stop|Side Deck)$"
    ]
   },
   {
@@ -96,12 +145,63 @@
    "any": [
     "re:^(Utility Bridge x1|Utility Bridge x2|Utility Bridge x3|Short Utility Bridge x1|Short Utility Bridge x2|Short Utility Bridge x3|Utility Bridge Slope Up x1|Utility Bridge Slope Up x2|Utility Bridge Slope Up x3|Utility Bridge Slope Down x1|Utility Bridge Slope Down x2|Utility Bridge Slope Down x3|Utility Bridge Corner x1 Right|Utility Bridge Corner x1 Left|Utility Bridge Corner x2 Right|Utility Bridge Corner x2 Left|Utility Bridge Corner x3 Right|Utility Bridge Corner x3 Left|Utility Bridge Entry x1|Utility Bridge Entry x2|Utility Bridge Entry x3|Utility Bridge Exit x1|Utility Bridge Exit x2|Utility Bridge Exit x3)$"
    ]
+  },
+  {
+   "name": "Track",
+   "cat": "Transport",
+   "any": [
+    "re:^(Double Track|Double Curve|Wide Double Curve|Double Side Step Right|Double Side Step Left|Double Diagonal Right|Double Diagonal Left|Tube Exit|Line Signals|Junction Signals|Straight Track|Curve|Switch Right|Switch Left)$"
+   ]
+  },
+  {
+   "name": "Junctions",
+   "cat": "Transport",
+   "any": [
+    "re:^(Roundabout Quarter|One-Way Quarter Right|One-Way Quarter Left|Closed Quarter|Crossing|Tube Hub|Tube Hub, 3 Ways|Tube Loop)$"
+   ]
+  },
+  {
+   "name": "Elevation",
+   "cat": "Transport",
+   "any": [
+    "re:^(Flat Top|Slope Up|Slope Down)$"
+   ]
+  },
+  {
+   "name": "Stations",
+   "cat": "Transport",
+   "any": [
+    "re:^(Station and First Platform|Station and First Platform, Fluid|Freight Platform|Freight Platform, Fluid|Station Entrance|Load Bay|Unload Bay|Fluid Bay)$"
+   ]
+  },
+  {
+   "name": "Ports",
+   "cat": "Transport",
+   "any": [
+    "re:^(Port Turnoff|Port Merge|Port Hypertube Stop|Port Walkway|Port Stairs)$"
+   ]
+  },
+  {
+   "name": "Mines",
+   "cat": "Sites",
+   "any": [
+    "re:^(Mine Floor|Mine Frame|Mine Gate)$"
+   ]
+  },
+  {
+   "name": "Storage",
+   "cat": "Sites",
+   "any": [
+    "re:^(Storage Bay Right|Storage Bay Left|Storage Entrance|Storage Roof)$"
+   ]
   }
  ],
  "order": [
   "General",
   "Factory",
-  "Transport"
+  "Power",
+  "Transport",
+  "Sites"
  ],
  "sub_order": {
   "General": [
@@ -115,10 +215,25 @@
    "Assemblers",
    "Manufacturers",
    "Fluids",
-   "Logistics"
+   "Logistics",
+   "Balancers",
+   "Buildings"
+  ],
+  "Power": [
+   "Generators"
   ],
   "Transport": [
-   "Utility Bridges"
+   "Hypertubes",
+   "Utility Bridges",
+   "Track",
+   "Junctions",
+   "Elevation",
+   "Stations",
+   "Ports"
+  ],
+  "Sites": [
+   "Mines",
+   "Storage"
   ]
  }
 }
