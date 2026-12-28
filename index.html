@@ -7,7 +7,7 @@
 <meta name="description" content="Reusable Satisfactory blueprints for a whole playthrough, with 3D models: 76 items, 98 alternate recipes, power plants, hypertubes, trains and storage.">
 <link rel="icon" href="./icon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-  <script type="module" crossorigin src="./assets/index-BRMjTxOF.js"></script>
+  <script type="module" crossorigin src="./assets/index-58269mBL.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CxfdMkIj.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
 <header class="band sum" id="summary"><div class="in"><div>
 <h1>Satisfactory blueprint guide</h1>
 <p>Reusable blueprints for a whole playthrough. Build each one once in the blueprint designer, save it, and stamp it wherever you need it.</p>
-<p>They're designed as a set. Everything snaps to 8 m foundations, a floor is always 16 m high, and all the factory blueprints have their belts and pipes in the same places. So the pieces fit together without measuring, and to make more of something, you stamp another copy.</p>
+<p>They're designed as a set. Everything snaps to 8 m foundations, a floor is always 16 m high, and all the factory blueprints take items in and send them out at the same numbered places. So the pieces fit together without measuring, and to make more of something, you stamp another copy.</p>
 <p>The picture shows where it all leads: mines, trains, power and factories that work as one.</p>
 <div class="get"><a class="dl" href="./guide-blueprints.zip" download>Download the blueprints</a>
 <p>The General blueprints and the 16 Factory blueprints that make items, as files for the game. Set the recipe of each machine after you stamp one. The belts are Mk.1, so upgrade the ones that need more. The game lists them, but nobody has built one yet, so try them in a spare save first.</p>
@@ -124,7 +124,7 @@
 </div></section>
 <section class="band sum" id="factory"><div class="in"><div>
 <h2>Factory blueprints</h2>
-<p>Eleven blueprints make 76 items, plus 98 alternate recipes. Their belts are all in the same places, so any blueprint can feed any other.</p>
+<p>Eleven blueprints make 76 items, plus 98 alternate recipes. They all take their items in at the front and send them out at the back, so any blueprint can feed any other.</p>
 <ol>
 <li>Pick an item under <a href="#blueprints">Blueprints</a>, and build it in the designer.</li>
 <li>Stamp copies side by side in a <a href="#rows">row</a> until you make enough.</li>
@@ -141,53 +141,52 @@
 <style>.std .in{grid-template-columns:minmax(0,1fr) minmax(0,400px);align-items:center;gap:clamp(24px,5vw,64px);display:grid}.std svg{width:100%;height:auto;display:block}.std p{margin-top:10px}.std dl{margin:16px 0 0}.std dl div{border-top:1px solid var(--line);grid-template-columns:120px minmax(0,1fr);gap:4px 16px;padding:10px 0;display:grid}.std dt{font-weight:600}.std dd{margin:0}@media (width<=800px){.std .in{grid-template-columns:minmax(0,1fr)}.std svg{max-width:400px}}@media (width<=480px){.std dl div{grid-template-columns:minmax(0,1fr)}}</style>
 <section class="band std" id="lanes"><div class="in"><div>
 <h2>Lanes</h2>
-<p>Belts and pipes go in and out at seven numbered spots. A lane is in the same place in every blueprint, so they line up when you stamp them side by side. Most blueprints only use lanes 1, 2 and 6.</p>
-<p>A full blueprint is 32 m on each side, with a lower and an upper deck.</p>
+<p>Belts and pipes go in and out at seven numbered spots. Odd lanes are 2 m from the front of a blueprint, and even lanes are 2 m from the back, so copies line up when you stamp them side by side. Most blueprints only use lanes 1, 2 and 3.</p>
+<p>Most blueprints have one deck and are only as deep as their machines need: 16 m for smelters and constructors, and 24 m for foundries and assemblers. The bigger ones are 32 m on each side, with a lower and an upper deck.</p>
 <dl>
-<div><dt>Lanes 1 and 2</dt><dd>In, at floor level. Fluids always come in on these. A refinery also sends its fluid out on lane 2.</dd></div>
-<div><dt>Lanes 3 and 4</dt><dd>In, 5 m above those. Manufacturers use all four, and blueprints with a fluid bring their belts in here.</dd></div>
-<div><dt>Lane 5</dt><dd>Bypass, for a belt that only goes past.</dd></div>
-<div><dt>Lane 6</dt><dd>The product out, unless it's a fluid.</dd></div>
+<div><dt>Lane 1</dt><dd>In, at floor level. Fluids always come in here.</dd></div>
+<div><dt>Lane 2</dt><dd>The product out, at floor level. If the product is on lane 6, this is one more way in, or the fluid out of a refinery.</dd></div>
+<div><dt>Lanes 3 and 4</dt><dd>In, 5 m above those. The second item of an assembler or a foundry comes in on lane 3. Manufacturers use both, and blueprints with a fluid bring their belts in here.</dd></div>
+<div><dt>Lane 5</dt><dd>Bypass on the upper deck, for a belt that only goes past.</dd></div>
+<div><dt>Lane 6</dt><dd>The product out on the upper deck, from refineries, blenders and manufacturers.</dd></div>
 <div><dt>Lane 7</dt><dd>The fluid out of a blender, on the floor in front of lane 2.</dd></div>
 </dl></div>
-<svg viewBox="0 0 430 400" role="img" aria-label="Side view of a blueprint. Lanes 1 and 3 are at the front of the lower deck, one above the other. Lanes 2 and 4 are at the back in the same way. Lane 6, the output, is at the back of the upper deck. Lane 5, the bypass, is at the front of the upper deck. Lane 7 is on the floor, next to lane 2.">
+<svg viewBox="0 0 430 400" role="img" aria-label="Side view of a blueprint. Lanes 1 and 3 are at the front of the lower deck, one above the other. Lanes 2 and 4 are at the back in the same way. Lane 2 is an output in most blueprints. Lane 6, the output of the bigger ones, is at the back of the upper deck. Lane 5, the bypass, is at the front of the upper deck. Lane 7 is on the floor, next to lane 2.">
 <rect x="35" y="25" width="360" height="330" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/>
 <rect x="35" y="343" width="360" height="12" fill="currentColor"/><rect x="35" y="208" width="360" height="12" fill="currentColor" opacity=".55"/>
 <g fill="#5f668c"><rect x="148" y="250" width="134" height="93" rx="3"/><rect x="148" y="98" width="134" height="110" rx="3"/></g>
 <g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="#fff" text-anchor="middle"><text x="215" y="302">Machines</text><text x="215" y="158">Machines</text></g>
-<g stroke="currentColor" stroke-width="2"><circle cx="66" cy="321" r="17" fill="var(--bg)"/><circle cx="364" cy="321" r="17" fill="var(--bg)"/><circle cx="318" cy="321" r="17" fill="var(--bg)"/><circle cx="66" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="185" r="17" fill="currentColor"/><circle cx="66" cy="185" r="17" fill="none" stroke-dasharray="4 4"/></g>
-<g font-family="Barlow,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor"><text x="66" y="327">1</text><text x="364" y="327">2</text><text x="318" y="327">7</text><text x="66" y="266">3</text><text x="364" y="266">4</text><text x="66" y="191">5</text><text x="364" y="191" fill="var(--bg)">6</text></g>
-<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor"><text x="364" y="158" text-anchor="middle">Out</text><text x="45" y="158">Bypass</text><text x="35" y="380">Front</text><text x="395" y="380" text-anchor="end">Back</text></g>
+<g stroke="currentColor" stroke-width="2"><circle cx="66" cy="321" r="17" fill="var(--bg)"/><circle cx="364" cy="321" r="17" fill="currentColor"/><circle cx="318" cy="321" r="17" fill="var(--bg)"/><circle cx="66" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="260" r="17" fill="var(--bg)"/><circle cx="364" cy="185" r="17" fill="currentColor"/><circle cx="66" cy="185" r="17" fill="none" stroke-dasharray="4 4"/></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor"><text x="66" y="327">1</text><text x="364" y="327" fill="var(--bg)">2</text><text x="318" y="327">7</text><text x="66" y="266">3</text><text x="364" y="266">4</text><text x="66" y="191">5</text><text x="364" y="191" fill="var(--bg)">6</text></g>
+<g font-family="Barlow,Arial,sans-serif" font-size="16" font-weight="600" fill="currentColor"><text x="364" y="158" text-anchor="middle">Out</text><text x="215" y="380" text-anchor="middle">Filled circles: out</text><text x="45" y="158">Bypass</text><text x="35" y="380">Front</text><text x="395" y="380" text-anchor="end">Back</text></g>
 </svg></div></section>
 <style>.ra{background:light-dark(#e3e4e8,#26272c)}.ra .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);margin-top:22px;display:grid}.ra svg{width:100%;height:auto;margin:14px 0 4px;display:block}.ra p{margin-top:10px}.ra h3{font-size:26px}.ra text{fill:var(--ink);font:600 17px Barlow,Arial,sans-serif}.ra .w{fill:#fff}.ra .k{fill:#1b1c20}.ra a{color:inherit}.ra .cb{fill:#5f668c}.ra .fl{fill:light-dark(#787878,#5d5d5d)}.ra line,.ra path{fill:none;stroke-width:4px}.ra .i{stroke:light-dark(#3b3d46,#c3c5cd)}.ra .o{stroke:light-dark(#1b1c20,#ededf0)}.ra .hd{fill:light-dark(#1b1c20,#ededf0);stroke:none}.ra .t{stroke-width:2px;stroke:var(--ink)}@media (width<=800px){.ra .two{grid-template-columns:minmax(0,1fr)}}</style>
 <section class="band ra alt" id="rows"><div class="in">
 <h2>Rows and aisles</h2>
 <div class="two"><div>
 <h3>Row</h3>
-<svg viewBox="0 0 460 262" role="img" aria-label="Side view of three blueprints in a row. The input belt runs along the bottom and each blueprint takes from it. The product belt runs along the top and each blueprint adds to it.">
+<svg viewBox="0 0 460 262" role="img" aria-label="Three blueprints in a row, from above. The input belt runs along the front and each blueprint takes from it. The product belt runs along the back and each blueprint adds to it.">
 <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs>
 <rect class="cb" x="22" y="44" width="124" height="150" rx="3"/><rect class="cb" x="150" y="44" width="124" height="150" rx="3"/><rect class="cb" x="278" y="44" width="124" height="150" rx="3"/>
-<rect class="fl" x="22" y="194" width="380" height="8"/>
 <path class="o" d="M84 104V66M212 104V66M340 104V66"/><path class="o" d="M82 66H452" marker-end="url(#a1)"/>
 <path class="o" d="M0 176H342M84 176V140M212 176V140M340 176V140"/>
 <text class="w" x="84" y="128" text-anchor="middle">Blueprint</text><text class="w" x="212" y="128" text-anchor="middle">Blueprint</text><text class="w" x="340" y="128" text-anchor="middle">Blueprint</text>
 <text x="456" y="34" text-anchor="end">Product out</text><text x="0" y="228">Inputs in</text>
 </svg>
-<p>Copies of one blueprint, side by side, all making the same item. The belts run the whole length: inputs along the bottom, product along the top, and everything comes out at the far end.</p>
+<p>Copies of one blueprint, side by side, all making the same item. The belts run the whole length: inputs along the front, product along the back, and everything comes out at the far end.</p>
 <p>To make more, stamp another copy at the start, where the inputs come in, with <a href="#auto-connect">Auto Connect</a> on. It adds the belts between the two copies, so the blueprints leave them out and nothing sticks out at the ends of a row. If two machines are too far apart for it, pull that belt by hand. The output end stays put. You can keep going until the belt is full.</p>
-<p>Keep a row to one item, because everything shares the top belt.</p>
+<p>Keep a row to one item, because everything shares the product belt.</p>
 </div><div>
 <h3>Aisle</h3>
-<svg viewBox="0 0 460 262" role="img" aria-label="Side view of an aisle 8 meters wide. The product belt leaves one row high up, comes down a lift in the aisle, and enters the next row at floor level. A splitter in the aisle can send some of it to storage.">
+<svg viewBox="0 0 460 262" role="img" aria-label="An aisle 8 meters wide, from above. The product belt leaves one row at the back, crosses over in the aisle, and enters the next row at the front. A splitter in the aisle can send some of it to storage.">
 <rect class="cb" x="0" y="44" width="142" height="150"/><rect class="cb" x="318" y="44" width="142" height="150"/>
-<rect class="fl" x="0" y="194" width="460" height="8"/>
 <text class="w" x="70" y="126" text-anchor="middle">End of</text><text class="w" x="70" y="146" text-anchor="middle">one row</text><text class="w" x="390" y="126" text-anchor="middle">Start of</text><text class="w" x="390" y="146" text-anchor="middle">the next</text>
 <path class="o" d="M0 66H188V176H380" marker-end="url(#a1)"/>
 <rect x="236" y="163" width="26" height="26" rx="3" style="fill:#ffd45e;stroke:none"/>
-<text x="200" y="112">Lift</text><text x="249" y="156" text-anchor="middle">Splitter</text>
+<text x="249" y="156" text-anchor="middle">Splitter</text>
 <path class="t" d="M146 226H314M146 220V232M314 220V232"/><text x="230" y="252" text-anchor="middle">Aisle, 8 m or more</text>
 </svg>
-<p>Empty floor after every row. The product comes out at the top and the next row takes it in at the bottom, so the lift goes here. It's also the place for a splitter, if you want to keep some of what the row makes.</p>
+<p>Empty floor after every row. The product comes out at the back and the next row takes it in at the front, so its belt crosses over here. If it goes to lane 3, it also needs a lift, 5 m up. This is also the place for a splitter, if you want to keep some of what the row makes.</p>
 <p>One foundation, 8 m, is enough for a single row. Use two or three if belts have to cross.</p>
 </div></div>
 <div class="plan">
@@ -218,7 +217,7 @@
 <div class="bps" id="blueprints-pick"></div>
 </div>
 </div>
-<p>Build the lower deck first, then the upper one. The machine openings match the game's files, but expect to nudge a few belts.</p>
+<p>If a blueprint has two decks, build the lower one first. The machine openings match the game's files, but expect to nudge a few belts.</p>
 <p id="clock">A percentage is a clock speed, for a machine that has less to do than the others. Overclock Production in the MAM lets you change it, and you can type in the rate you want instead. Going under 100% is free, and going over takes power shards. A machine left at 100% stops now and then when its belt is full, and makes just as much. Two machines at half speed use 20% less power than one at full speed.</p>
 <div class="ra sz" id="sizes">
 <h3>Sizes</h3>
@@ -234,19 +233,19 @@
 <p>8 m of the row for each machine.</p>
 </div><div>
 <h4>Assembler, x1 and x2</h4>
-<svg viewBox="0 0 460 150" role="img" aria-label="Two assembler blueprints seen from the front, 16 and 32 meters wide, with one and two machines in them.">
-<g class="cb"><rect x="0" y="10" width="72" height="96" rx="3"/><rect x="104" y="10" width="144" height="96" rx="3"/></g>
-<path class="st" d="M176 10V106"/>
-<g style="fill:#2fb3a8"><rect x="14" y="58" width="44" height="40"/><rect x="118" y="58" width="44" height="40"/><rect x="190" y="58" width="44" height="40"/></g>
-<g text-anchor="middle"><text x="36" y="134">x1</text><text x="176" y="134">x2</text></g>
+<svg viewBox="0 0 460 150" role="img" aria-label="Two assembler blueprints seen from the front, 16 and 24 meters wide, with one and two machines in them.">
+<g class="cb"><rect x="0" y="10" width="72" height="96" rx="3"/><rect x="104" y="10" width="108" height="96" rx="3"/></g>
+<path class="st" d="M158 10V106"/>
+<g style="fill:#2fb3a8"><rect x="14" y="58" width="44" height="40"/><rect x="110" y="58" width="42" height="40"/><rect x="164" y="58" width="42" height="40"/></g>
+<g text-anchor="middle"><text x="36" y="134">x1</text><text x="158" y="134">x2</text></g>
 </svg>
-<p>16 m of the row for each machine.</p>
+<p>16 m of the row for one machine, and 24 m for two.</p>
 </div><div>
 <h4>Picking a size</h4>
 <p>Stamp the size that has the number of machines you need. If that's more than the biggest one holds, put a smaller one at the start of the row: five constructors are a x1 and a x4.</p>
 </div><div>
 <h4>Saving the smaller ones</h4>
-<p>Build and save the biggest one. Take off the first machine, where the inputs come in, with its floor and belts. Run the input belts back to the new edge, and save it one number lower. Leave the other end alone, because the lift for the product is there.</p>
+<p>Build and save the biggest one. Take off the first machine, where the inputs come in, with its floor and belts. Save the rest one number lower. The other end stays as it is.</p>
 </div></div></div>
 </div>
 </section>
@@ -299,7 +298,7 @@
 <div class="plan">
 <div><h3>Parts</h3><p>Every piece uses the same mix: concrete at the bottom, dark metal pillars, glass, and one orange beam. Most of it comes from the AWESOME Shop, and each card lists the sets. Buy the Structural Beam Pack and Windowed Walls first, because you need a part before you can put it in a blueprint.</p></div>
 <div><h3>Racks along a wall</h3><p>The 8 m pieces from <a href="#logistics">Logistics</a> go in front of a Factory Gate, and the 16 m Belt Rack goes in front of the wall between two gates.</p></div>
-<div><h3>On uneven ground</h3><p>A hall is the same size as a <a href="#foundations" data-go="foundations rfloor ">Raised Floor</a>, so it fits on top, with a pillar at each corner. <b>Raised Hall</b> shows the two together.</p></div>
+<div><h3>On uneven ground</h3><p>A hall with two or four rows is the same size as a <a href="#foundations" data-go="foundations rfloor ">Raised Floor</a>, so it fits on top, with a pillar at each corner. <b>Raised Hall</b> shows the two together.</p></div>
 <div><h3>Test first</h3><p>A Factory Corner with a Factory Wall on each side and a roof on top. The orange beams have to line up, and the roof has to snap to the walls.</p></div>
 </div>
 </div></section>
