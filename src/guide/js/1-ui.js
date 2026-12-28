@@ -1,5 +1,5 @@
 import { MACHINE_COLORS, cssColor } from "satisfactory-blueprint-viewer/model";
-import { BELTS, PIPES, markFor, powerAt } from "satisfactory-blueprint-viewer/plan";
+import { BELTS, PIPES, markFor, powerAt, wiringOf, wiringSteps } from "satisfactory-blueprint-viewer/plan";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
 import { MOST, flow, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
@@ -264,6 +264,12 @@ function stackText(item) {
       const l = names(of);
       return l && " " + text(l);
     },
+    // What each lane needs in front of the blueprints. A lane with more than one line says it once if they are all the same.
+    lines = counted.flatMap(({ q }) => {
+      const each = stack.feeds.filter((f) => f.port.id === "L" + q.n).map((f) => wiringOf(f, stack.floorHeight)),
+        kinds = [...new Set(each.filter(Boolean))];
+      return kinds.map((text) => [q, (each.length > 1 ? `${each.filter((t) => t === text).length} × ` : "") + text]);
+    }),
     some = counted.filter((o) => o.lines > 1 && o.lines < stack.lines),
     made = product(item);
   return `<h3>${[rows > 1 && rows + " rows", floors > 1 && floors + " floors"].filter(Boolean).join(", ")}</h3>
@@ -279,7 +285,13 @@ function stackText(item) {
   )}${say(
     (o) => o.hole,
     (l) => `From floor to floor, a pipe goes up through a Pipeline Floor Hole for ${l}.`,
-  )}${stack.feeds.length ? " You build these lines by hand." : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>`;
+  )}${stack.feeds.length && !lines.length ? " You build these pipes by hand." : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>${
+    lines.length
+      ? `<h3>Lines to build by hand</h3><ol>${wiringSteps(stack)
+          .map((step) => `<li>${step}</li>`)
+          .join("")}</ol>${lines.map(([q, text]) => `<p><b>${lane(q.n, q.item, q.way)}</b>: ${text}.</p>`).join("")}<p>Press Show labels to see where each lane starts.</p>`
+      : ""
+  }`;
 }
 // A number with a - and a + button, for the state with the same name.
 const stepper = (name, label, most) => {

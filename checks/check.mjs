@@ -25,10 +25,10 @@ import * as m19 from "../src/guide/data/957-supply.js";
 import * as m20 from "../src/guide/data/96-feed.js";
 import * as m21 from "../src/guide/data/97-phase2.js";
 import * as m22 from "../src/guide/data/98-chapters.js";
-import { beltIn, fileOf } from "../src/guide/data/99-files.js";
+import { beltIn, fileOf, portsOf } from "../src/guide/data/99-files.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
-import { BELTS, PIPES, markFor } from "satisfactory-blueprint-viewer/plan";
+import { BELTS, PIPES, clashes, linesIn, markFor } from "satisfactory-blueprint-viewer/plan";
 
 // The checks below change the layouts, for example to look at rows, so these come first.
 const GAME_FILES = makeAll();
@@ -147,6 +147,31 @@ for (const it of ITEMS) {
     });
   }
 }
+// No belt, lift, splitter or pipe of a factory blueprint stands in another one, and no line in front of the rows and floors does.
+for (const it of factoryItems()) {
+  const middle = X.middleOf(it),
+    own = linesIn(fileOf(it).blueprint.buildings);
+  for (const [n, rows, floors] of [
+    [1, 1, 1],
+    [1, 2, 1],
+    [1, 1, 3],
+    [2, 3, 2],
+  ]) {
+    const stack = X.stackOf(it, { n, rows, floors }, portsOf(it)),
+      copies = Array.from({ length: n * rows * floors }, (_, i) => stack.spot(i)),
+      place = (path, spot) => path.map((p) => stack.toWorld(p.map((v, k) => v + middle[k]), spot)), // prettier-ignore
+      all = (paths) => copies.flatMap((spot) => paths.map((path) => place(path, spot))),
+      feeds = (pipe) => stack.feeds.filter((f) => f.port.pipe === pipe),
+      paths = (pipe) => feeds(pipe).flatMap((f) => f.parts.map((p) => p.path));
+    clashes({
+      belts: [...all(own.belts), ...paths(false)],
+      pipes: [...all(own.pipes), ...paths(true)],
+      junctions: all(own.junctions.map((p) => [p])).flat(),
+      splitters: [...all(own.splitters.map((p) => [p])).flat(), ...feeds(false).flatMap((f) => f.joints)],
+    }).forEach((c) => say("ONE IN ANOTHER", it.id, it.c, [n, rows, floors].join("x"), c.what, c.at.map((v) => +v.toFixed(1)).join()));
+  }
+}
+
 // A row of copies of each factory blueprint, up to the longest one: every belt and pipe is fast enough, and the longest row is really the longest.
 for (const it of ITEMS) {
   const { n, all, lane } = X.longest(it),
