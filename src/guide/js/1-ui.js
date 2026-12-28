@@ -72,7 +72,7 @@ const goItem = (id, name, text = name) => goLink(["blueprints", id, (name.match(
 const DESIGN_TAG = '<span class="tag dsg">Design</span>';
 const badge = (v) => {
     const m = markFor(v);
-    return `<span class="mk mk${Math.min(m, 4)}">Mk.${m}</span>`;
+    return `<span class="mk mk${m}">Mk.${m}</span>`;
   },
   speedOf = (n, v) => (isFluid(n) ? ["2 pipes", "Pipe", "Mk.2 pipe"][markFor(v, true)] : "Mk." + markFor(v)),
   way = (n, v) => (isFluid(n) ? `<span class="mk mkp">${v > PIPES[0] ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
@@ -225,7 +225,7 @@ function strip(l, now) {
     if (runs.at(-1)?.b === b) runs.at(-1).n++;
     else runs.push({ b, n: 1, v });
   });
-  return `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now])}${unit(l.item)}</span><div class="bar">${runs.map((u) => `<i class="mk mk${isFluid(l.item) ? "p" : Math.min(markFor(u.v), 4)}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("")}<u style="left:${(100 * now) / N}%;width:${100 / N}%"></u></div></div>`;
+  return `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now])}${unit(l.item)}</span><div class="bar">${runs.map((u) => `<i class="mk mk${isFluid(l.item) ? "p" : markFor(u.v)}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("")}<u style="left:${(100 * now) / N}%;width:${100 / N}%"></u></div></div>`;
 }
 // The part of a card about a row of copies: the belt that each lane needs, and why the row ends.
 function rowBox(item) {
@@ -349,7 +349,7 @@ ${rows ? rowBox(item) : ""}<ul>${Object.entries(cnt)
     .join("")}
 <li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>From the AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${others(item)}<li><span>Blueprint size (width × depth)</span><span>${wide(item.c)} × ${deepOf(item.c)} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift needed inside</span><span>${badge(inside)}</span></li></ul>
 ${saveBox(saveAs(item))}
-${id === "blueprints" && general(base.c) ? "<p>Save it without recipes, and set the recipe and the clock speed of each machine after you stamp it.</p>\n" : ""}${two ? "<p>It has two outputs, each on its own lane. Give both somewhere to go, because the machines stop when either one backs up.</p>\n" : ""}${spare ? "<p>This recipe doesn't use every lane of the build, so the model leaves those belts and pipes out.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELTS.map((v, i) => `<div><span class="mk mk${Math.min(i + 1, 4)}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
+${id === "blueprints" && general(base.c) ? "<p>Save it without recipes, and set the recipe and the clock speed of each machine after you stamp it.</p>\n" : ""}${two ? "<p>It has two outputs, each on its own lane. Give both somewhere to go, because the machines stop when either one backs up.</p>\n" : ""}${spare ? "<p>This recipe doesn't use every lane of the build, so the model leaves those belts and pipes out.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELTS.map((v, i) => `<div><span class="mk mk${i + 1}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
 <p>${((q) => (q.length ? "Feed it with " + q.map((x) => x.t).join(", ") + "." + (suppliers(item).some((x) => !x.k && !/ Ore$|^(Limestone|Coal|Sulfur|Water|Crude Oil|Raw Quartz|Bauxite|Uranium|Nitrogen Gas|SAM)$/.test(x.n)) ? " Some of its other inputs have no blueprint here." : "") : ""))(suppliers(item).filter((x) => x.k))}</p>`;
 }
 const viewOf = () => (state.floors > 1 && state.view === "split" ? "built" : state.view);

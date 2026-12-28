@@ -3,7 +3,7 @@ import path from "node:path";
 import { zipSync } from "fflate";
 import { defineConfig } from "vite";
 import { pack } from "./tools/factory.mjs";
-import { FACTORY, GENERAL } from "./tools/folders.mjs";
+import { CHAINED, DOWNLOADS, FACTORY } from "./tools/folders.mjs";
 
 const GUIDE = path.join(import.meta.dirname, "src/guide");
 const chapters = () =>
@@ -45,7 +45,7 @@ function guide() {
   };
 }
 
-/** The files in blueprints/factory for the models. The page imports them as #factory. */
+/** The files in blueprints/factory and blueprints/chained for the models. The page imports them as #factory. */
 function factory() {
   const id = "\0factory";
   return {
@@ -54,9 +54,9 @@ function factory() {
     resolveId: (name) => (name === "#factory" ? id : undefined),
     load: (name) => (name === id ? `export default JSON.parse(${JSON.stringify(JSON.stringify(pack()))})` : undefined),
     configureServer(server) {
-      server.watcher.add(FACTORY);
+      server.watcher.add([FACTORY, CHAINED]);
       server.watcher.on("change", (f) => {
-        if (!f.startsWith(FACTORY)) return;
+        if (![FACTORY, CHAINED].some((dir) => f.startsWith(dir))) return;
         const module = server.moduleGraph.getModuleById(id);
         if (module) server.moduleGraph.invalidateModule(module);
         server.ws.send({ type: "full-reload" });
@@ -65,20 +65,21 @@ function factory() {
   };
 }
 
-/** The downloads in the intro: the files in blueprints/factory and blueprints/general, side by side as in the folder of the game, and the categories for them. */
+/** The downloads in the intro: a zip for each set in DOWNLOADS, with its files side by side as in the folder of the game, and the categories for them. */
 function download() {
-  const NAME = "guide-blueprints.zip",
-    CATEGORIES = "categories.json",
+  const CATEGORIES = "categories.json",
     categories = () => fs.readFileSync(path.join(import.meta.dirname, "blueprints", CATEGORIES)),
-    zip = () => zipSync(Object.fromEntries([FACTORY, GENERAL].flatMap((dir) => fs.readdirSync(dir).map((f) => [f, new Uint8Array(fs.readFileSync(path.join(dir, f)))]))));
+    zip = ({ folders }) => zipSync(Object.fromEntries(folders.flatMap((dir) => fs.readdirSync(dir).map((f) => [f, new Uint8Array(fs.readFileSync(path.join(dir, f)))]))));
   return {
     name: "download",
+    transformIndexHtml: (html) =>
+      html.replace("<!-- guide:downloads -->", DOWNLOADS.map(({ name, about, file }) => `<li><a href="./${file}" download>${name}</a><span>${about}</span></li>`).join("\n")),
     configureServer(server) {
-      server.middlewares.use("/" + NAME, (_, response) => response.end(zip()));
+      for (const set of DOWNLOADS) server.middlewares.use("/" + set.file, (_, response) => response.end(zip(set)));
       server.middlewares.use("/" + CATEGORIES, (_, response) => response.end(categories()));
     },
     generateBundle() {
-      this.emitFile({ type: "asset", fileName: NAME, source: zip() });
+      for (const set of DOWNLOADS) this.emitFile({ type: "asset", fileName: set.file, source: zip(set) });
       this.emitFile({ type: "asset", fileName: CATEGORIES, source: categories() });
     },
   };

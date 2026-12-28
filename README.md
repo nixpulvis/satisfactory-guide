@@ -50,7 +50,7 @@ To try a change of the library that is not on GitHub, clone it next to this fold
 
 ## Files for the game
 
-`blueprints/factory` has the 16 factory blueprints as files for the game. Each one is for all items of its layout and has no recipes, unless a machine makes the same thing for all of them. `blueprints/general` has the foundations, walkways and lights. The download in the intro is a zip of both. No blueprint changes by itself: `npm test` fails if a change of the guide or the library would make a different file.
+`blueprints/factory` has the 16 factory blueprints as files for the game. Each one is for all items of its layout and has no recipes, unless a machine makes the same thing for all of them. `blueprints/general` has the foundations, walkways and lights. `blueprints/chained` has the factory blueprints again without power poles: the lines go from machine to machine (`chainPower` in the library). The menu in the intro has a zip for each set, and `DOWNLOADS` in `tools/folders.mjs` says what is in it. No blueprint changes by itself: `npm test` fails if a change of the guide or the library would make a different file.
 
 To bring back blueprints that you fixed in the game, save them there with the same name. Then:
 
@@ -58,7 +58,7 @@ To bring back blueprints that you fixed in the game, save them there with the sa
 npm run blueprints -- "%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\YOUR SESSION"
 ```
 
-It takes only the files that are different from the download, and keeps them in `blueprints/fixed`. It lists what it changed. The version in the description of each changed blueprint goes up. Look at the list, then commit and push.
+It takes only the files that are different from the download, and keeps them in `blueprints/fixed`. It lists what it changed. A fix also changes the blueprint with chained power, so only fix the one with poles. The version in the description of each changed blueprint goes up. Look at the list, then commit and push.
 
 A fixed file always wins over the layout in the code. To go back, remove its files from `blueprints/fixed` and its name from `fixed` in `blueprints/log.json`, and run `npm run blueprints`. After a change of a layout or the library, also run `npm run blueprints`.
 

@@ -102,7 +102,10 @@ const topOf = ({ type, position }) => {
 // Draw a factory blueprint from its file. whole is true inside a design: then it has one plate with its name, and not a plate for each machine.
 // runs has the directions in its pipes, if they are not those of one blueprint alone.
 // near says if a copy of this blueprint touches it in its row: [before, after]. Only then is there a belt between the two, and joins has the flows of those belts.
+/** How many factory blueprints were drawn. A viewer that draws one shows the power poles or the chained power. */
+let drawn = 0;
 function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), joins = lanes, tall = 0, near = [false, false], runs } = {}) {
+  drawn++;
   const { blueprint, lanes: lines, flows } = fileOf(it),
     Q = deepOf(it.c),
     W = wide(it.c),
@@ -444,14 +447,21 @@ function viewer(view, controls) {
         panel.querySelector(".parts").innerHTML = legend(new Set(n.keys()));
       },
     });
-  return (s) => {
+  let last, powered;
+  const show = (s) => {
+    last = s;
     const scene = sceneOf(s);
     const build = (model) => {
+      const before = drawn;
       scene.build(model);
+      powered = drawn > before;
       addHoles(model);
     };
     v.show({ ...scene, build, key: s.key, view: s.view, label: "3D model of the " + s.name.toLowerCase() + scene.label, guide: s });
   };
+  /** Draw the model again after a change of the power setting, if it has a factory blueprint. */
+  show.again = () => powered && show(last);
+  return show;
 }
 info();
 designInfo();

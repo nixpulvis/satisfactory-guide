@@ -1,3 +1,4 @@
+import { setPower } from "./0-panel.js";
 import { viewer } from "./2-viewer.js";
 import { $, DESIGN_TAG, PACES, byId, card, designInfo, drawPhase, drawPick, dz, follow, goLink, info, metersUp, plural, press, saveBox, viewOf } from "./1-ui.js";
 import { UP } from "../data/6-upgrades.js";
@@ -115,6 +116,16 @@ pressed("phase-filter", (d) => {
 pressed("blueprints-decks", (d) => {
   state.view = d.v;
   drawBlueprint();
+});
+// The power poles or the chained power, for all models of the guide. The cards have the description to save.
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-w]");
+  if (b)
+    setPower(b.dataset.w === "chained", () => {
+      info();
+      card(UP[0], "upgrades");
+      Object.values(show).forEach((view) => view.again());
+    });
 });
 pressed("designs-pick", (d) => {
   state.design = d.l;

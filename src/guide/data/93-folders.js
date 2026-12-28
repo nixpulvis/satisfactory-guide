@@ -1,5 +1,6 @@
 import { BLUEPRINTS, SIZES } from "./1-blueprints.js";
 import { late } from "../late.js";
+import { state } from "../state.js";
 import VERSIONS from "./versions.json" with { type: "json" };
 
 // How to save each blueprint in the game: its folder, name, description, icon and color. The cards and the Folders chapter use this.
@@ -176,8 +177,10 @@ const blueprintName = (it) => {
 // The name of a factory blueprint in the game. One is for all of its items, because a player sets the recipes in the copy.
 const layoutName = (c) => BLUEPRINTS[c].name + (BLUEPRINTS[c].size === 40 ? " Mk.2" : "");
 const MACHINES = { e: "Smelter", f: "Foundry", c: "Constructor", a: "Assembler", n: "Manufacturer", r: "Refinery", b: "Blender" };
-// All that you fill in when you save. b is a piece, or has the layout of a factory blueprint in c, as an item does. side is Left, Right or nothing.
-const saveAs = (b, side) => {
+// The name in versions.json of the same blueprint with chained power. In the game, both have the same name.
+const chainedName = (name) => `${name} (chained power)`;
+// All that you fill in when you save. b is a piece, or has the layout of a factory blueprint in c, as an item does. side is Left, Right or nothing. chained is for a factory blueprint without poles.
+const saveAs = (b, side, chained = state.chained) => {
   const made = b.c && BLUEPRINTS[b.c],
     base = made && (Object.keys(SIZES).find((k) => SIZES[k].includes(b.c)) || b.c);
   for (const [part, color, code, subs] of FOLDERS)
@@ -188,9 +191,16 @@ const saveAs = (b, side) => {
       if (!k) continue;
       const mk = made ? (made.size === 40 ? 2 : 1) : Math.max(...b.size.match(/\d+/g)) > 32 ? 2 : 1,
         lanes = made ? [] : b.facts.filter((q) => q[0].startsWith("Lane ")).map(([lane, v]) => `${lane}, ${v.replace(/ ?<.*/, "")}`);
+      const name = made ? layoutName(b.c) : b.n;
       return {
-        name: made ? layoutName(b.c) : b.n + (side ? " " + side : ""),
-        text: [made ? made.note : list[k][1].replace("{n}", b.carries), ...lanes, `Designer: Mk.${mk}`, `Version: ${VERSIONS[made ? layoutName(b.c) : b.n] || 1}`],
+        name: name + (side ? " " + side : ""),
+        text: [
+          made ? made.note : list[k][1].replace("{n}", b.carries),
+          ...lanes,
+          ...(made && chained ? ["Chained power: needs Upgraded Power Connectors from the MAM"] : []),
+          `Designer: Mk.${mk}`,
+          `Version: ${VERSIONS[made && chained ? chainedName(name) : name] || 1}`,
+        ],
         folder: `${part} / ${sub}`,
         icon: made ? MACHINES[made.m.filter((m) => m.id).at(-1).k] : b.icon || list[k][0],
         color,
@@ -199,4 +209,4 @@ const saveAs = (b, side) => {
     }
 };
 
-export { FOLDERS, blueprintName, layoutName, saveAs };
+export { FOLDERS, blueprintName, chainedName, layoutName, saveAs };

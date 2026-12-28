@@ -1,20 +1,22 @@
 import { MAT, cssColor } from "satisfactory-blueprint-viewer/model";
+import { state } from "../state.js";
 
 // Makes the panels. A chapter only has <div class="wd"></div>, and this file puts all the parts of a panel in it.
 // The id of each part is the id of the chapter and one more word: stations-pick, -name, -set, -view and -info.
+// data-power adds the choice between power poles and chained power. It is one setting for the whole guide, and the browser remembers it.
 // data-decks adds the four buttons for the two decks of a factory blueprint
 // A chapter can put its own .pick or .info in the panel. If not, the panel makes an empty one. The Upgrades chapter has one blueprint, thus it has no list.
 const color = (material) => cssColor(MAT[material].color.getHex());
 // The parts that a legend can show: the name and the color. The viewer notes each part that it draws, and shows only those (PART in 2-viewer.js).
 // Parts with the same color share one entry. The machines of a factory blueprint are not here. They have icons (KIND in 1-ui.js).
-// The belts have the colors of the Mk. tags in theme.css, which are lighter so that a text on them is easy to read.
+// The belts have the colors of the Mk. tags (theme.css, and .mk5 and .mk6 in 01-shared.html), which are lighter so that a text on them is easy to read.
 const PARTS = {
   mk1: ["Mk.1 belt", "#b9bbc4"],
   mk2: ["Mk.2 belt", "#6db0ff"],
   mk3: ["Mk.3 belt", "#d08cff"],
   mk4: ["Mk.4 belt", "#ff8a80"],
-  mk5: ["Mk.5 belt", "#ff8a80"],
-  mk6: ["Mk.6 belt", "#ff8a80"],
+  mk5: ["Mk.5 belt", "#7bea6d"],
+  mk6: ["Mk.6 belt", "#5cd6e8"],
   pipe: ["Pipe", color("pipe")],
   splitter: ["Splitter", color("splitter")],
   merger: ["Merger", color("splitter")],
@@ -58,9 +60,29 @@ const legend = (parts) => {
     })
     .join("");
 };
+const POWER = "satisfactory-guide power";
+try {
+  state.chained = localStorage.getItem(POWER) === "chained";
+} catch {
+  // Without storage, each visit starts with poles.
+  state.chained = false;
+}
+const showPower = () => document.querySelectorAll("[data-power] [data-w]").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.w === "chained") === state.chained));
+/** Choose chained power, or poles. after draws the models again. */
+const setPower = (chained, after) => {
+  if (chained === state.chained) return;
+  state.chained = chained;
+  try {
+    localStorage.setItem(POWER, chained ? "chained" : "poles");
+  } catch {
+    // The setting then only lasts for this visit.
+  }
+  showPower();
+  after();
+};
 document.querySelectorAll(".wd").forEach((wd) => {
   const id = wd.closest("section").id,
-    { decks } = wd.dataset,
+    { decks, power } = wd.dataset,
     own = (part, html) => wd.querySelector(":scope > ." + part)?.outerHTML ?? html;
   const deck = Object.entries({ split: "Decks apart", built: "As built", low: "Lower deck", up: "Upper deck" })
     .map(([v, name]) => `<button data-v="${v}" aria-pressed="${v === "split"}">${name}</button>`)
@@ -71,7 +93,7 @@ ${own("pick", id === "upgrades" ? "" : `<div class="pick"><div id="${id}-pick"><
 <div class="stage">
 <div>
 <div class="v" id="${id}-view"></div>
-<div class="tools">${decks === undefined ? "" : `<div class="ctl seg" id="${id}-decks">${deck}</div>`}<div class="ctl acts">
+<div class="tools">${power === undefined ? "" : `<div class="ctl powers"><span>Power</span><div class="seg"><button data-w="poles">Poles</button><button data-w="chained" title="Needs Upgraded Power Connectors from the MAM">Chained</button></div></div>`}${decks === undefined ? "" : `<div class="ctl seg" id="${id}-decks">${deck}</div>`}<div class="ctl acts">
 <button data-a="top">Top view</button><button data-a="reset">Reset view</button>
 <button data-a="labels">Show labels</button><button data-a="heights" hidden>Show heights</button><button class="ask" popovertarget="view-help" aria-label="Help with the 3D view">?</button></div></div>
 <div class="key mach"></div>
@@ -80,6 +102,8 @@ ${own("pick", id === "upgrades" ? "" : `<div class="pick"><div id="${id}-pick"><
 ${own("info", `<div class="info" id="${id}-info" aria-live="polite"></div>`)}
 </div>`;
 });
+
+showPower();
 
 // The help for all the 3D views. There is one, and the ? button of each panel opens it. The browser closes it with Escape or with a press outside of it.
 document.body.insertAdjacentHTML(
@@ -93,8 +117,9 @@ document.body.insertAdjacentHTML(
 <div><dt>Start again</dt><dd>Press Reset view.</dd></div>
 <div><dt>Labels</dt><dd>Press Show labels. White is a blueprint, orange is what goes in or out, and dark is everything else. Zoom in to see more of them.</dd></div>
 <div><dt>Heights</dt><dd>Press Show heights, on the models where the height of a beam matters.</dd></div>
+<div><dt>Power</dt><dd>Poles is how every game starts. Chained goes from machine to machine, and needs the research Upgraded Power Connectors in the MAM. The choice counts for the whole guide.</dd></div>
 <div><dt>White boxes</dt><dd>In a design, a thin white box goes around each blueprint.</dd></div>
 </dl></div>`,
 );
 
-export { legend };
+export { legend, setPower };
