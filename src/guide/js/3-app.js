@@ -8,7 +8,7 @@ import { DESIGNS, stepsOf } from "../data/5-designs.js";
 import { CHAPTERS, PIECES, groupsOf } from "../data/98-chapters.js";
 import { ALTS } from "../data/35-alternates.js";
 import { SIZES } from "../data/1-blueprints.js";
-import { FOLDERS, blueprintName, saveAs } from "../data/93-folders.js";
+import { FOLDERS, blueprintName, layoutName, saveAs } from "../data/93-folders.js";
 import { fileOf } from "../data/99-files.js";
 import { flip } from "../data/9-trains.js";
 import { late } from "../late.js";
@@ -178,7 +178,7 @@ Object.keys(CHAPTERS).forEach((chapter) =>
   (SIZES[it.c] ? SIZES[it.c].slice(0, slots(it)).map((_, i) => i + 1) : [undefined]).forEach((n) => (HOME[blueprintName(sized(it, n))] = ["blueprints", it.id, n])),
 );
 // The name of a blueprint as a link.
-const blueprintLink = (name) => (HOME[name] ? goLink(HOME[name], name) : name);
+const blueprintLink = (name, text = name) => (HOME[name] ? goLink(HOME[name], text) : text);
 late.blueprintLink = blueprintLink;
 // A click on such a link opens the blueprint. The browser itself goes to the chapter.
 document.addEventListener("click", (e) => {
@@ -310,10 +310,13 @@ const pieces = (id) => {
   };
   open(first);
 };
-// The Folders chapter. Each name is a link to the blueprint. A factory blueprint that comes in sizes has one link.
+// The Folders chapter. Each name is a link to the blueprint. A factory blueprint opens with the first item that it makes.
 const inFolder = (list) =>
   Array.isArray(list)
-    ? [...[...ITEMS, ...ALTS].filter((i) => list.includes(i.c)).map((i) => blueprintLink(blueprintName(sized(i))).replace(/ x\d<\/a>$/, `</a> x1 to x${slots(i)}`))]
+    ? list.flatMap((c) => {
+        const first = [...ITEMS, ...ALTS, ...UP].find((i) => i.c === c);
+        return (SIZES[c] ?? [c]).map((q, i) => blueprintLink(blueprintName(sized(first, SIZES[c] && i + 1)), layoutName(q)));
+      })
     : Object.keys(list).flatMap((k) => (PIECES[k].flip ? ["Right", "Left"].map((q) => blueprintLink(`${PIECES[k].n} ${q}`)) : [blueprintLink(PIECES[k].n)]));
 $("folder-list").innerHTML = FOLDERS.map(
   ([part, color, code, subs]) =>

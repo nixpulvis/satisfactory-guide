@@ -145,9 +145,9 @@ Read this before you change the guide. These are the decisions that the owner of
 - The part has three short chapters: Folders, Updating and Sharing. The owner does not want general information about the game there, such as which characters a name can have.
 - Each blueprint has the part "Save it as" on its card: the name, the description, the folder, the icon and the color. `saveAs` in `src/guide/data/93-folders.js` makes it, thus all of them have the same form.
 - Names are in Title Case, in the guide and in the game, and they are the same in both. This is for blueprints, designs and items. In a sentence, an item stays in small letters.
-- The name of a factory blueprint is the item, the machine and the size: Iron Plate Constructor x4. Each item is a blueprint of its own, because the recipes, the clock speeds and the belts are saved in it. A version for the Mk.2 designer has Mk.2 at the end.
+- A factory blueprint in the game is for all items of its layout, and has the name of the layout: Constructor x4. The owner does not want hundreds of files that are almost the same, and sets the recipes in the game (2026-12-28). It has all belts and pipes, all of the slowest type, so that it can be built early. The guide still calls a copy that makes an item by the item, the machine and the size: Iron Plate Constructor x4. A version for the Mk.2 designer has Mk.2 at the end.
 - A blueprint with two sides has Right or Left at the end of its name.
-- The description has these lines: what it does (not for an item), the lanes, the designer and the version. The owner does not want the folder in it.
+- The description has these lines: what it does, the lanes (not for a factory blueprint), the designer and the version. The owner does not want the folder in it.
 - The color of the icon is the category, because the color is in the file and the category is not.
 
 ### Hypertubes
@@ -293,15 +293,15 @@ The names of the sources are in brackets. The files are those of the public modd
 
 ### Files for the game
 - The owner wants to test the blueprints in the game as files, and later to use the files themselves as the reference of the guide, without code for each blueprint.
-- The owner does not want a blueprint to change by accident, and wants an easy way to bring back the ones that they fix. Thus the files are in the repository, a check compares them, and `npm run blueprints` takes fixed files and updates the others with the same layout (see the README).
+- The owner does not want a blueprint to change by accident, and wants an easy way to bring back the ones that they fix. Thus the files are in the repository, a check compares them, and `npm run blueprints` takes fixed files (see the README).
 - `tools/to-blueprint.mjs` makes a file from a layout. The connectors are measured in blueprints from the game. If the connectors of a machine do not fit a layout, change the layout.
 - The models of the factory blueprints come from the files in `blueprints/factory` (the owner), and not from the layouts. Thus a fix from the game changes the download and the model together. `src/guide/data/99-files.js` reads them, and `drawCopy`, `lanesOf` and `flowsOf` in the library draw them. The belts between two copies are not in a file: they go from the end of a lane to the next copy, as Auto Connect does it. The power lines of the files are drawn too, but not one from copy to copy: a player joins those by hand.
-- The Rotor Assembler Mk.2 in Upgrades is also a file in the download, because its model comes from a file too.
+- One file of a layout makes the models of all its items (`tools/variant.mjs`). The Rotor Assembler Mk.2 in Upgrades is also a file in the download.
 - The foundations, walkways and lights of the General part are files too, because the owner expected them. `tools/pieces.mjs` has them. The places and directions of their buildings are measured in a save of the owner. These are guesses: the railings follow the slope of the Walkway Ramp, and the flood lights have their usual angle. Signs have no text yet.
 - A building has the paint that the game gives a new one: concrete, the dark grey of FICSIT Foundation, and the color of pipes. (save) Before 2026-12-28, the files had floors and pipes in orange.
 - The intro has a download of the factory and General blueprints. The owner asked for it at the start of the guide. Each build makes the zip from `blueprints`. When the files work in the game, take the warning away there.
 - A lift that goes through a floor needs a Conveyor Lift Floor Hole, in the models and in the files (the owner). It comes from the AWESOME Shop. In the game, a lift stops at the hole, in the middle of the floor, and a second lift goes on from there. (blueprints saved by the game) `addHoles` in `src/guide/js/2-viewer.js` draws the holes, and `problemsOf` in `tools/to-blueprint.mjs` finds a lift without one.
-- Each file has the icon of its item, and the color of its category. The category itself is only in the save file, so files that a player copies always start in the category Undefined. The owner decided to send people to satisfactory-tools, a tool of somebody else, to sort them (see the README).
+- Each factory file has the icon of its machine, each General file has the icon of a building, and the color of its category. The category itself is only in the save file, so files that a player copies always start in the category Undefined. The owner decided to send people to satisfactory-tools, a tool of somebody else, to sort them (see the README).
 - The Refinery: seen from its input side, the pipes are on the left and the belts on the right, thus on opposite sides of the back too. The guide had it as a mirror image before 2026-12-27.
 - A bend of a belt has a radius of at least 2 m, so two bends in a row need 4 m between them.
 - Two junctions need more than 2 m between them. The pipe that crosses a different one goes up 3 m.

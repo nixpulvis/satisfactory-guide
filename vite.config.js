@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { zipSync } from "fflate";
 import { defineConfig } from "vite";
-import { FACTORY, GENERAL, pack } from "./tools/factory.mjs";
+import { pack } from "./tools/factory.mjs";
+import { FACTORY, GENERAL } from "./tools/folders.mjs";
 
 const GUIDE = path.join(import.meta.dirname, "src/guide");
 const chapters = () =>

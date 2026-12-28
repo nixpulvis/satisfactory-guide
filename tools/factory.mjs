@@ -1,27 +1,37 @@
-// What the page needs from the files in blueprints/factory, to draw the factory blueprints. The page and the checks import it as #factory:
+// What the page needs from the files in blueprints/factory, to draw the factory blueprints with the recipes of each item. The page and the checks import it as #factory:
 // the build puts it in the page (vite.config.js), and Node uses this file.
 import fs from "node:fs";
 import path from "node:path";
-import { readBlueprint, usualPaint } from "satisfactory-blueprint-viewer/blueprint";
-
-const BLUEPRINTS = path.resolve(import.meta.dirname, "../blueprints");
-export const FACTORY = path.join(BLUEPRINTS, "factory"),
-  GENERAL = path.join(BLUEPRINTS, "general");
+import { usualPaint } from "satisfactory-blueprint-viewer/blueprint";
+import { blueprintName, layoutName } from "../src/guide/data/93-folders.js";
+import { factoryItems, factoryLayouts } from "./to-blueprint.mjs";
+import { FACTORY } from "./folders.mjs";
+import { variant } from "./variant.mjs";
 
 const round = (v) => (typeof v === "number" ? +v.toFixed(4) : Array.isArray(v) ? v.map(round) : v),
   isStraight = (rotation) => rotation.join() === "0,0,0,1",
   isPlain = (scale) => scale.join() === "1,1,1";
 
+/** The blueprint of an item, from the file of its layout. */
+export function itemFrom(it) {
+  const content = new Uint8Array(fs.readFileSync(path.join(FACTORY, layoutName(it.c) + ".sbp"))).buffer;
+  return variant(
+    content,
+    factoryLayouts().find((q) => q.c === it.c),
+    it,
+  );
+}
+
 /**
- * All files: files has the numbers of the buildings of each one, and buildings has each building once. Most of them are in many files, because
- * the blueprints with the same layout differ only in their recipes and belts. For that, the id of a building is its type and its place.
+ * All items: files has the numbers of the buildings of each one, and buildings has each building once. Most of them are in many files, because
+ * the items with the same layout differ only in their recipes and belts. For that, the id of a building is its type and its place.
  */
 export function pack() {
   const buildings = new Map(),
     files = {};
-  for (const file of fs.readdirSync(FACTORY).filter((f) => f.endsWith(".sbp"))) {
-    const name = file.slice(0, -4),
-      list = readBlueprint(name, new Uint8Array(fs.readFileSync(path.join(FACTORY, file))).buffer).buildings,
+  for (const it of factoryItems()) {
+    const name = blueprintName(it),
+      list = itemFrom(it).buildings,
       ids = new Map(),
       used = new Map();
     for (const b of list) {

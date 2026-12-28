@@ -1,14 +1,15 @@
-// Makes the blueprint of one item from a file that the game saved for another item with the same layout, for example Wire from Iron Plate.
-// What the game saved stays: the places, the paint, and all that a player added. Only this changes: the recipes and the clock speeds, the
-// marks of the belts and the pipes, and the belts and pipes that the new recipe does not use.
-import { readBlueprint, writeBlueprint } from "satisfactory-blueprint-viewer/blueprint";
+// Makes the blueprint of one item from the file of its layout, for example an Iron Plate Constructor x4 from the Constructor x4. The guide
+// draws its models from these. What is in the file stays: the places, the paint, and all that a player added. Only this changes: the
+// recipes and the clock speeds, the marks of the belts and the pipes, and the belts and pipes that the recipe does not use.
+import { readBlueprint } from "satisfactory-blueprint-viewer/blueprint";
 import { markFor } from "satisfactory-blueprint-viewer/plan";
+import { MACHINE } from "../src/guide/data/1-blueprints.js";
 import { toBlueprint } from "./to-blueprint.mjs";
 
 const isBelt = ({ type }) => /^Conveyor(Belt|Lift)Mk/.test(type),
   isJoint = ({ type }) => type.startsWith("ConveyorAttachment"),
   isPipe = ({ type }) => type.startsWith("Pipeline"),
-  isMachine = (b) => !!b.recipeClass,
+  isMachine = ({ type }) => Object.values(MACHINE).includes(type),
   isFloor = ({ type }) => /^Foundation(?!Passthrough)/.test(type),
   isHole = ({ type }) => type === "FoundationPassthrough_Lift",
   UPPER = 6, // Higher than this is the upper floor.
@@ -21,7 +22,7 @@ export function machinesOf(blueprint, layout) {
     found = new Map();
   const pairs = blueprint.buildings
     .filter(isMachine)
-    .flatMap((m) => slots.filter((s) => s.type === m.type && s.recipeClass === m.recipeClass).map((s) => ({ m, s, far: far(m, s) })))
+    .flatMap((m) => slots.filter((s) => s.type === m.type).map((s) => ({ m, s, far: far(m, s) })))
     .sort((a, b) => a.far - b.far);
   const taken = new Set();
   for (const { m, s } of pairs) {
@@ -30,7 +31,7 @@ export function machinesOf(blueprint, layout) {
     taken.add(s);
   }
   const count = blueprint.buildings.filter(isMachine).length;
-  if (found.size < count || count < slots.length) throw new Error(`its machines or recipes are not those of the ${layout.name} in the guide`);
+  if (found.size < count || count < slots.length) throw new Error(`its machines are not those of the ${layout.name} in the guide`);
   return found;
 }
 
@@ -42,7 +43,7 @@ export const missing = (machines, slotOf = (s) => s) =>
       .map((name) => `${m.type} ${name}`),
   );
 
-/** file: the content of the .sbp file. from and to: the items of the guide. */
+/** file: the content of the .sbp file. from: its layout. to: the item of the guide. */
 export function variant(file, from, to) {
   const b = readBlueprint("file", file),
     [source, target] = [from, to].map(toBlueprint),
@@ -139,9 +140,13 @@ export function variant(file, from, to) {
   }
   if (!target.buildings.some((q) => isFloor(q) && q.position[1] > UPPER)) for (const q of b.buildings) if (isFloor(q) && q.position[1] > UPPER) gone.add(q);
   for (const [m, s] of machines) {
-    const { recipeClass, clock } = slotOf(s);
-    Object.assign(m, { recipeClass, clock });
+    const { recipe, recipeClass, clock } = slotOf(s);
+    Object.assign(m, { recipe, recipeClass, clock });
   }
   const { name, description, color, icon } = target;
-  return writeBlueprint({ ...b, name, description, color, icon, buildings: b.buildings.filter((q) => !gone.has(q)) }, file);
+  const buildings = b.buildings.filter((q) => !gone.has(q)),
+    stays = new Set(buildings.map((q) => q.id));
+  // Nothing is joined to what went away.
+  for (const q of buildings) q.ends &&= q.ends.map((e) => (e.to && !stays.has(e.to[0]) ? { ...e, to: undefined } : e));
+  return { ...b, name, description, color, icon, buildings };
 }
