@@ -1,22 +1,27 @@
-import { TOP, TOPT } from "./9-trains.js";
+import { TOP, TOPT, flip } from "./9-trains.js";
 import { noodle, tiles } from "./7-hypertubes.js";
 import { GENERAL } from "./92-general.js";
 import { pip } from "./8-power.js";
 
 // The Utility Bridges chapter: belts, pipes, a hypertube and a power line on Legs, for two places that are far apart. The pieces are a part of GENERAL, thus they use the same format. The design Far Mine is here too, because it uses the same functions, but it shows in the Mines chapter.
 // A deck is one foundation wide and carries three belts or three pipes, 2 m apart (LANE). Three is the most that fits between the posts, and a line of a port has three cars.
-// There are four types: Full (Utility Bridge, belts, with the hypertube and the power pole on top), Two (Two-Way Utility Bridge, the same with the middle belt the other way), Belts (Belt Deck) and Pipes (Pipe Deck). In a Two-Way Utility Bridge it is the middle belt, because then a turned piece fits too (one belt out and two back), and a corner to the left is the reflection of one to the right. Double is for the entry and the exit of a Utility Bridge on top of a Belt Deck. They have the same shapes, but each one is a blueprint of its own.
+// Each piece can have 0 to 3 belts and 0 to 3 pipes, three in all, with or without the hypertube and its power pole, and each belt has a direction (the owner, 2026-12-28). The object for this is c: { belts, pipes, tube, back }. back has the numbers of the belts that run the other way, such as "2" or "13".
+// The designs only need some of them, thus these have a short name: Full (Utility Bridge, belts with a tube), Two (the same with the second belt back), Belts (Belt Deck) and Pipes (Pipe Deck). Double is for the entry and the exit of a Utility Bridge on top of a Belt Deck: six belts and a tube.
 // Decks stack DECKUP apart: the floor of the next deck is on the top beams, and half of the beam is in that floor. Four decks are one floor of 16 m. Decks also go side by side. The outer ones have no Legs.
 // The top beams, the tube and the pole have the same height above the deck as on a Pylon. Thus a tube can go on to a Pylon or a Junction on a Leg.
 // The belts go from edge to edge. The tube goes from support to support, at the most 4 m from the edges, and Auto Connect can close a gap of up to 16 m.
-// BRIDGE gives a piece as a list of parts: BRIDGE(shape, type, number of belts). Its other values are for bridgeChain: from is the height of its start, exit is where the next piece starts (x, y, z, turn), and tube and pole are for the tube and the wires.
+// BRIDGE gives a piece as a list of parts: BRIDGE(shape, type, number of belts or pipes, back), or BRIDGE(shape, c). Its other values are for bridgeChain: from is the height of its start, exit is where the next piece starts (x, y, z, turn), and tube and pole are for the tube and the wires.
 const LANE = [2, 4, 6],
   DECKUP = 4,
   TYPES = { Full: "Utility Bridge", Two: "Two-Way Utility Bridge", Belts: "Belt Deck", Pipes: "Pipe Deck" };
-// The lanes for n belts: the first ones, as in an aisle and at a balancer. A negative n is for a piece that is turned around, thus it has the last ones.
-// Pipes have the same places from both sides, because the exit of a Pipe Deck is its entry too if you turn it by half: one is in the middle, and two are at the sides.
-const PIPED = { 1: [4], 2: [2, 6], 3: LANE },
-  laneSet = (n, type) => (type === "Pipes" ? PIPED[Math.abs(n)] : n < 0 ? LANE.slice(n) : LANE.slice(0, n));
+// The belts have the first lanes, as in an aisle and at a balancer, and the pipes next to them have the last ones.
+// Pipes alone have the same places from both sides, because the exit of a Pipe Deck is its entry too if you turn it by half: one is in the middle, and two are at the sides.
+// left is for a corner to the left, which is made as the reflection of one to the right: its lanes are in the reverse order, thus they are correct after the reflection.
+const PIPED = { 0: [], 1: [4], 2: [2, 6], 3: LANE },
+  lanesOf = ({ belts, pipes, left }) => {
+    const side = (l) => (left ? l.map((z) => 8 - z) : l);
+    return { belt: side(LANE.slice(0, belts)), pipe: side(belts ? LANE.slice(3 - pipes) : PIPED[pipes]) };
+  };
 let BRIDGE, bridgeChain, bridgeEnd;
 {
   const SHOP = "From the AWESOME Shop",
@@ -25,22 +30,28 @@ let BRIDGE, bridgeChain, bridgeEnd;
     TY = 5.8,
     LEG = 16,
     on = (y, ...l) => ["use", l, 0, y, 0],
-    run = (type, p) => (type === "Pipes" ? ["pipe", 0, p] : ["belt", 0, p, TOP]),
+    // All lines of a piece. belt and pipe make the parts of one lane.
+    lines = (c, belt, pipe) => {
+      const l = lanesOf(c);
+      return [...l.belt.flatMap(belt), ...l.pipe.flatMap(pipe)];
+    },
+    flat = (path) => [(z) => [["belt", 0, path(z), TOP]], (z) => [["pipe", 0, path(z)]]],
     // The two beams across that hold up the tube, with their supports.
-    holders = (type, xs, h = () => 0) =>
-      type === "Full"
+    holders = (c, xs, h = () => 0) =>
+      c.tube
         ? xs.flatMap((x) => [
             ["b", x - 0.5, 3.5 + h(x), 1, x + 0.5, 4.5 + h(x), 7, "slate"],
             ["ring", x, TY + h(x), 4, "slate"],
           ])
         : [],
-    pole = (type, x, y, z) => (type === "Full" ? [["pole", x, y, z, 7]] : []),
-    straight = (type, n, L) => {
+    pole = (c, x, y, z) => (c.tube ? [["pole", x, y, z, 7]] : []),
+    straight = (c, L) => {
       const xs = L > 8 ? XS : [0, L - 1];
       return [
         ...tiles(0, 0, L, 8, 1),
-        ...laneSet(n, type).map((z) =>
-          run(type, [
+        ...lines(
+          c,
+          ...flat((z) => [
             [0, z],
             [L, z],
           ]),
@@ -55,43 +66,64 @@ let BRIDGE, bridgeChain, bridgeEnd;
               ]
             : []),
         ]),
-        ...holders(type, L > 8 ? [4, 28] : [1, 7]),
-        ...pole(type, L / 2, 4.5, 0.5),
+        ...holders(c, L > 8 ? [4, 28] : [1, 7]),
+        ...pole(c, L / 2, 4.5, 0.5),
       ];
     },
-    slope = (type, n, d) => {
+    slope = (c, d) => {
       // The height of the floor at x, without the 1 m of the foundation.
       const h = (x) => (d > 0 ? x / 4 : (32 - x) / 4);
+      const ends = (z) => [
+        [0, 1 + h(0), z],
+        [32, 1 + h(32), z],
+      ];
       return [
         ...[0, 1, 2, 3].map((i) => ["ramp", 8 * i, 1 + (d > 0 ? 2 * i : 6 - 2 * i), 0, 8, 2, 8, d < 0]),
-        ...laneSet(n, type).map((z) => {
-          const ends = [
-            [0, 1 + h(0), z],
-            [32, 1 + h(32), z],
-          ];
-          return type === "Pipes" ? ["pipeup", ends] : ["beltup", ...ends, TOP];
-        }),
+        ...lines(
+          c,
+          (z) => [["beltup", ...ends(z), TOP]],
+          (z) => [["pipeup", ends(z)]],
+        ),
         ...[0.5, 7.5].flatMap((z) => [
           ["beam", [0, 0.5 + h(0), z], [32, 0.5 + h(32), z], 1, "slate"],
           ["beam", [0, 4 + h(0), z], [32, 4 + h(32), z], 1, "or"],
           ...XS.map((x) => ["b", x, 1 + h(x + 0.5), z - 0.5, x + 1, 4 + h(x + 0.5), z + 0.5, "slate"]),
         ]),
-        ...holders(type, [4, 28], h),
-        ...pole(type, 16, 4.5 + h(16), 0.5),
+        ...holders(c, [4, 28], h),
+        ...pole(c, 16, 4.5 + h(16), 0.5),
       ];
     },
-    // The bends of the belts are parts of circles around x = 4, z = 12. A pipe has an exact corner. With belts there is no post at the inner corner, because the inner belt goes over that place.
-    arc = (r) => Array.from({ length: 13 }, (_, i) => [4 + r * Math.sin((i * Math.PI) / 24), 12 - r * Math.cos((i * Math.PI) / 24)]),
-    corner = (type, n) => [
+    // The bends of the belts are parts of circles around x = 16 - m, z = m. Normally m is 12. A pipe has an exact corner, and if there is one on the inner side of the belts, the middle is on that corner. Thus the belts stay 2 m from it, which is also the smallest radius of a belt (wiki).
+    // With belts there is no post at the inner corner, because the inner belt goes over that place. The bends around a pipe leave it free.
+    arc = (r, m = 12) => Array.from({ length: 13 }, (_, i) => [16 - m + r * Math.sin((i * Math.PI) / 24), m - r * Math.cos((i * Math.PI) / 24)]),
+    middleOf = (c) => {
+      const { belt, pipe } = lanesOf(c);
+      return belt.length && pipe.length && pipe[0] > belt[0] ? Math.min(...pipe) : 12;
+    },
+    corner = (c) => [
       ...tiles(0, 0, 16, 8, 1),
       ...tiles(8, 8, 16, 16, 1),
-      ...laneSet(n, type).map((z) => run(type, [[0, z], ...(type === "Pipes" ? [[16 - z, z]] : arc(12 - z)), [16 - z, 16]])),
-      ...[[0, 0], [15, 0], [0, 7], [15, 15], [8, 15], ...(type === "Pipes" ? [[8, 7]] : [])].map(([x, z]) => ["b", x, 1, z, x + 1, 4, z + 1, "slate"]),
+      ...lines(
+        c,
+        (z) => [["belt", 0, [[0, z], ...arc(middleOf(c) - z, middleOf(c)), [16 - z, 16]], TOP]],
+        (z) => [
+          [
+            "pipe",
+            0,
+            [
+              [0, z],
+              [16 - z, z],
+              [16 - z, 16],
+            ],
+          ],
+        ],
+      ),
+      ...[[0, 0], [15, 0], [0, 7], [15, 15], [8, 15], ...(c.belts && middleOf(c) === 12 ? [] : [[8, 7]])].map(([x, z]) => ["b", x, 1, z, x + 1, 4, z + 1, "slate"]),
       ["b", 0, 3.5, 0, 16, 4.5, 1, "or"],
       ["b", 15, 3.5, 1, 16, 4.5, 16, "or"],
       ["b", 0, 3.5, 7, 8, 4.5, 8, "or"],
       ["b", 8, 3.5, 8, 9, 4.5, 16, "or"],
-      ...(type === "Full"
+      ...(c.tube
         ? [
             ["b", 3.5, 3.5, 1, 4.5, 4.5, 7, "slate"],
             ["b", 9, 3.5, 11.5, 15, 4.5, 12.5, "slate"],
@@ -99,17 +131,16 @@ let BRIDGE, bridgeChain, bridgeEnd;
             ["ring", 12, TY, 12, "slate", 1],
           ]
         : []),
-      ...pole(type, 15.5, 4.5, 0.5),
+      ...pole(c, 15.5, 4.5, 0.5),
     ],
     // The end of a deck. The belts come in at the height of a deck on a Leg, go down lifts, and leave on the ground. d is -1 for the entry, where they go up.
     // Double has a second deck above the first one. Its lifts are behind the others, and its belts leave 5 m higher, at the height of the first Belt Rack.
-    end = (type, n, d) => {
-      const two = type === "Double",
+    end = (c, d) => {
+      const two = c.double,
         top = LEG + (two ? DECKUP : 0),
         // A belt between two places along x. The direction depends on d.
         b = (x0, x1, z) => ["belt", 0, (d > 0 ? [x0, x1] : [x1, x0]).map((x) => [x, z]), TOP],
-        low = laneSet(two ? 3 : n, type),
-        high = two ? LANE.slice(0, n - 3) : [];
+        { belt: low, pipe } = lanesOf(c);
       return [
         ...tiles(0, 0, 8, 8, 1),
         ...[0, 7].flatMap((x) => [0, 7].map((z) => ["b", x, 1, z, x + 1, top + 4, z + 1, "slate"])),
@@ -120,50 +151,74 @@ let BRIDGE, bridgeChain, bridgeEnd;
           ["beam", [1, 1.4, z + 0.5], [7, LEG - 0.8, z + 0.5], 0.8, "or"],
           ["beam", [7, 1.4, z + 0.5], [1, LEG - 0.8, z + 0.5], 0.8, "or"],
         ]),
-        ...(type === "Belts" || type === "Pipes"
+        ...(!c.tube
           ? []
           : [1, 7].flatMap((x) => [
               ["b", x - 0.5, top + 3.5, 1, x + 0.5, top + 4.5, 7, "slate"],
               ["ring", x, top + TY, 4, "slate"],
             ])),
-        ...(type === "Pipes"
-          ? low.map((z) => [
-              "pipeup",
-              [
-                [0, LEG + 1, z],
-                [4, LEG + 1, z],
-                [4, 1, z],
-                [8, 1, z],
-              ],
-            ])
-          : two
-            ? [
-                ...low.flatMap((z) => [on(LEG, b(0, 1, z)), ["riser", 2, z, 1.6, LEG + 1.6], b(3, 8, z)]),
-                ...high.flatMap((z) => [on(top, b(0, 5, z)), ["riser", 6, z, 6.6, top + 1.6], on(5, b(7, 8, z))]),
-                ["b", 7, 5, 1, 8, 6, 7, "slate"],
-              ]
-            : low.flatMap((z) => [on(LEG, b(0, 3, z)), ["riser", 4, z, 1.6, LEG + 1.6], b(5, 8, z)])),
-        ...pole(type === "Double" ? "Full" : type, 4, top + 4.5, 0.5),
+        ...pipe.map((z) => [
+          "pipeup",
+          [
+            [0, LEG + 1, z],
+            [4, LEG + 1, z],
+            [4, 1, z],
+            [8, 1, z],
+          ],
+        ]),
+        ...(two
+          ? [
+              ...low.flatMap((z) => [on(LEG, b(0, 1, z)), ["riser", 2, z, 1.6, LEG + 1.6], b(3, 8, z)]),
+              ...low.flatMap((z) => [on(top, b(0, 5, z)), ["riser", 6, z, 6.6, top + 1.6], on(5, b(7, 8, z))]),
+              ["b", 7, 5, 1, 8, 6, 7, "slate"],
+            ]
+          : low.flatMap((z) => [on(LEG, b(0, 3, z)), ["riser", 4, z, 1.6, LEG + 1.6], b(5, 8, z)])),
+        ...pole(c, 4, top + 4.5, 0.5),
       ];
     },
     line = (xs, h = () => 0) => xs.map((x) => [x, TY + h(x), 4]),
-    high = (type) => LEG + (type === "Double" ? DECKUP : 0),
+    high = (c) => LEG + (c.double ? DECKUP : 0),
     SHAPES = {
-      straight: { p: (t, n) => straight(t, n, 32), exit: [32, 0, 4, 0], len: 32, box: [32, 8], pole: [16, 11.5, 0.5], tube: line([4, 12, 20, 28]) },
-      short: { p: (t, n) => straight(t, n, 8), exit: [8, 0, 4, 0], len: 8, box: [8, 8], pole: [4, 11.5, 0.5], tube: line([1, 3, 5, 7]) },
-      up: { p: (t, n) => slope(t, n, 1), exit: [32, UP, 4, 0], len: 33, box: [32, 8], rise: UP, pole: [16, 15.5, 0.5], tube: line([4, 12, 20, 28], (x) => x / 4) },
-      down: { p: (t, n) => slope(t, n, -1), from: UP, exit: [32, 0, 4, 0], len: 33, box: [32, 8], rise: UP, pole: [16, 15.5, 0.5], tube: line([4, 12, 20, 28], (x) => UP - x / 4) },
+      straight: { p: (c) => straight(c, 32), exit: [32, 0, 4, 0], len: 32, box: [32, 8], pole: [16, 11.5, 0.5], tube: line([4, 12, 20, 28]) },
+      short: { p: (c) => straight(c, 8), exit: [8, 0, 4, 0], len: 8, box: [8, 8], pole: [4, 11.5, 0.5], tube: line([1, 3, 5, 7]) },
+      up: { p: (c) => slope(c, 1), exit: [32, UP, 4, 0], len: 33, box: [32, 8], rise: UP, pole: [16, 15.5, 0.5], tube: line([4, 12, 20, 28], (x) => x / 4) },
+      down: { p: (c) => slope(c, -1), from: UP, exit: [32, 0, 4, 0], len: 33, box: [32, 8], rise: UP, pole: [16, 15.5, 0.5], tube: line([4, 12, 20, 28], (x) => UP - x / 4) },
       corner: { p: corner, exit: [12, 0, 16, 3], len: 21, box: [16, 16], pole: [15.5, 11.5, 0.5], tube: arc(8).map(([x, z]) => [x, TY, z]) },
       entry: { len: 8, box: [8, 8], rise: LEG },
-      exit: { p: (t, n) => end(t, n, 1), len: 8, box: [8, 8], rise: LEG },
+      exit: { p: (c) => end(c, 1), len: 8, box: [8, 8], rise: LEG },
     },
-    // The name of a piece: the type, and then the shape. A Pipe Deck has no entry, because its exit is the same if you turn it by half.
     SHAPE = { straight: "", short: "", up: " Slope Up", down: " Slope Down", corner: " Corner", entry: " Entry", exit: " Exit" },
-    // Double always has six belts. All others have a version for one, two and three belts or pipes, with that number in the name.
-    named2 = (shape, type) =>
-      (shape === "short" ? "Short " : type === "Double" ? "Double " : "") +
-      (type === "Double" ? "Utility Bridge" : TYPES[type]) +
-      SHAPE[type === "Pipes" && shape === "entry" ? "exit" : shape];
+    many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`,
+    // How many belts run each way.
+    ways = ({ belts, back }) => [belts - back.length, back.length],
+    // What a piece is without its shape: the hypertube makes it a Utility Bridge.
+    kind = (c) => (ways(c).every(Boolean) ? "Two-Way " : "") + (c.tube ? "Utility Bridge" : c.belts && c.pipes ? "Mixed Deck" : c.pipes ? "Pipe Deck" : "Belt Deck"),
+    // The name of a piece: what it is, its shape, and what it carries. Without belts there is no slope down and no entry, because fluids and people go both ways: they are the slope up and the exit, turned by half.
+    // A Two-Way piece has its second belt back. For all others with a belt that runs back, the name says which one.
+    nameOf = (shape, c) => {
+      const s = c.belts ? shape : { down: "up", entry: "exit" }[shape] || shape,
+        load = c.double
+          ? ""
+          : !c.belts && !c.pipes
+            ? " Hypertube Only"
+            : !c.pipes || (!c.belts && !c.tube)
+              ? ` x${c.belts + c.pipes}`
+              : [c.belts && many(c.belts, "Belt"), c.pipes && many(c.pipes, "Pipe")]
+                  .filter(Boolean)
+                  .map((w) => " " + w)
+                  .join(""),
+        [on, back] = ways(c),
+        turned = !back || (on && c.back === "2") ? "" : on ? ` Belt${back > 1 ? "s" : ""} ${[...c.back].join(" and ")} Back` : " Back";
+      return (s === "short" ? "Short " : c.double ? "Double " : "") + kind(c) + SHAPE[s] + load + turned;
+    },
+    // What a type of the designs carries.
+    specOf = (type, n = 3, back = type === "Two" ? "2" : "") => ({
+      belts: type === "Pipes" ? 0 : type === "Double" ? 3 : n,
+      pipes: type === "Pipes" ? n : 0,
+      tube: type === "Full" || type === "Two" || type === "Double",
+      back,
+      double: type === "Double",
+    });
   // The entry is the exit, reflected along x, because its belts come in on the ground side.
   const mirrorX = (p, w) =>
     p.map(([t, ...a]) =>
@@ -179,31 +234,37 @@ let BRIDGE, bridgeChain, bridgeEnd;
                 ? [t, mirrorX(a[0], w), ...a.slice(1)]
                 : [t, w - a[0], ...a.slice(1)],
     );
-  SHAPES.entry.p = (t, n) => mirrorX(end(t, n, -1), 8);
-  // The belts of the middle lane, the other way. With two belts, that is the second one.
-  const middleBack = (p) =>
+  SHAPES.entry.p = (c) => mirrorX(end(c, -1), 8);
+  // The belts of these lanes, the other way.
+  const turnBelts = (p, lanes) =>
     p.map(([t, ...a]) =>
-      t === "belt" && a[1][0][1] === LANE[1]
+      t === "belt" && lanes.includes(a[1][0][1])
         ? [t, a[0], [...a[1]].reverse(), ...a.slice(2)]
-        : t === "beltup" && a[0][2] === LANE[1]
+        : t === "beltup" && lanes.includes(a[0][2])
           ? [t, a[1], a[0], ...a.slice(2)]
           : t === "use"
-            ? [t, middleBack(a[0]), ...a.slice(1)]
+            ? [t, turnBelts(a[0], lanes), ...a.slice(1)]
             : [t, ...a],
     );
-  BRIDGE = (shape, type, n = type === "Double" ? 6 : 3) => {
+  BRIDGE = (shape, type, ...rest) => {
     const S = SHAPES[shape],
-      two = type === "Two",
-      parts = S.p(two ? "Full" : type, n),
-      top = high(type),
-      tube = two || type === "Full" || type === "Double",
+      c = typeof type === "string" ? specOf(type, ...rest) : type,
+      { belt } = lanesOf(c),
+      top = high(c),
+      { tube } = c,
       ends = shape === "entry" || shape === "exit",
-      nm = named2(shape, type) + (type === "Double" ? "" : ` x${Math.abs(n)}`);
+      nm = nameOf(shape, c);
     return {
-      list: Object.assign(two ? middleBack(parts) : parts, {
-        nm: nm + (shape === "corner" ? " Right" : ""),
-        box: [S.box[0], (ends ? top : S.rise || 0) + (tube ? 11.5 : 4.5), S.box[1]],
-      }),
+      list: Object.assign(
+        turnBelts(
+          S.p(c),
+          [...c.back].map((i) => belt[i - 1]),
+        ),
+        {
+          nm: nm + (shape === "corner" ? " Right" : ""),
+          box: [S.box[0], (ends ? top : S.rise || 0) + (tube ? 11.5 : 4.5), S.box[1]],
+        },
+      ),
       nm,
       len: S.len,
       from: shape === "exit" ? top : S.from || 0,
@@ -219,7 +280,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
       z0 = z - 4 * c;
     return { x0, z0, to: ([a, b, e]) => [x0 + a * c + e * s, y + b, z0 + e * c - a * s] };
   };
-  // Put pieces one after the other, from a point in the middle of the deck and a turn. A key is [shape, type, number of belts]. It gives the parts, the parts of the tube, the tops of the poles, and the place of each piece.
+  // Put pieces one after the other, from a point in the middle of the deck and a turn. A key is what BRIDGE gets. It gives the parts, the parts of the tube, the tops of the poles, and the place of each piece.
   bridgeChain = (keys, at, q0) => {
     let [x, y, z] = at,
       q = q0;
@@ -258,8 +319,7 @@ let BRIDGE, bridgeChain, bridgeEnd;
   };
   const tubeWay = (l) => l.flatMap((t, i) => (i ? t.slice(1) : t)),
     wiresOf = (l) => l.slice(1).map((w, i) => ["wire", l[i], w]),
-    count = (names) => Object.entries(names.reduce((o, n) => ({ ...o, [n]: (o[n] || 0) + 1 }), {})).map(([n, q]) => [q, n]),
-    many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+    count = (names) => Object.entries(names.reduce((o, n) => ({ ...o, [n]: (o[n] || 0) + 1 }), {})).map(([n, q]) => [q, n]);
   // A utility line from one place to another. n is the number of straight pieces: one before the slope, and the others on both sides of the corner. below and beside add a deck.
   // The deck beside it is on the outer side of the corner, thus it has a short piece before and after its corner.
   const longBridge = (n, below, beside) => {
@@ -444,33 +504,70 @@ let BRIDGE, bridgeChain, bridgeEnd;
       t: [["To the next Utility Bridge", edge[0], edge[1] + 3, edge[2]]],
     };
   };
-  // The blueprints. CARDS has the text of each shape, and KEYS says which types have that shape. Each one is a complete blueprint with a card of its own.
-  const WHAT = (type, n) =>
-      ({
-        Full: `${many(n, "belt")}, a hypertube and a power pole`,
-        Two: `${n > 2 ? "2 belts one way, 1 back" : "1 belt each way"}, a hypertube and a power pole`,
-        Belts: many(n, "belt"),
-        Pipes: many(n, "pipe"),
-        Double: "6 belts, a hypertube and a power pole",
-      })[type],
-    each = (type) => (type === "Pipes" ? ["Each pipe", pip] : ["Each belt", TOPT]),
+  // The blueprints. Each shape has one card, and the choices on it give each piece of that shape. CARDS has the text of a shape.
+  const and = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : l[0]),
+    beltsOf = (c) => {
+      const [on, back] = ways(c);
+      return on && back ? (c.belts === 2 ? "1 belt each way" : `${many(on, "belt")} one way, ${back} back`) : many(c.belts, "belt");
+    },
+    // What a piece carries, as words.
+    loadOf = (c) => (c.double ? ["6 belts"] : [...(c.belts ? [beltsOf(c)] : []), ...(c.pipes ? [many(c.pipes, "pipe")] : [])]),
+    WHAT = (c) => and([...loadOf(c), ...(c.tube ? ["a hypertube", "a power pole"] : [])]),
+    upper = (t) => t[0].toUpperCase() + t.slice(1),
     TOPS = [
       ["Posts", 0, 3, 15.5, 7.5],
       ["Top beams", 2.5, 3.5, 4, 7.5, 3],
     ],
-    // n is the number of belts or pipes. A Two-Way Utility Bridge has two at the least.
-    card = (shape, type, n = type === "Double" ? 6 : 3) => {
-      const L = BRIDGE(shape, type, n),
-        c = CARDS[shape](type, n),
-        s = L.list.box;
+    // All the ways to choose which of n belts run back.
+    backs = (n) => ["", "1", "2", "3", "12", "13", "23", "123"].filter((b) => !b || +b.at(-1) <= n),
+    // One step from the piece c to the one with these choices. If there is no room for one more, it takes the place of the other kind. A piece always carries something.
+    step = (c, belts, pipes, tube, back) => {
+      if (belts + pipes > 3) pipes === c.pipes ? (pipes = 3 - belts) : (belts = 3 - pipes);
+      if (!belts && !pipes && !tube) c.tube && !c.belts && !c.pipes ? (belts = 1) : (tube = true);
+      return { belts, pipes, tube, back: [...back].filter((i) => i <= belts).join("") };
+    },
+    // The pieces that have a name of their own on the card of this shape.
+    all = [0, 1, 2, 3].flatMap((belts) =>
+      [0, 1, 2, 3]
+        .filter((pipes) => belts + pipes <= 3)
+        .flatMap((pipes) => [true, false].filter((tube) => belts || pipes || tube).flatMap((tube) => backs(belts).map((back) => ({ belts, pipes, tube, back })))),
+    ),
+    args = ({ belts, pipes, tube, back }) => [belts, pipes, tube ? "On" : "Off", back],
+    card = (shape, c) => {
+      const L = BRIDGE(shape, c),
+        text = CARDS[shape](c),
+        s = L.list.box,
+        lift = /entry|exit/.test(shape),
+        { belt, pipe } = lanesOf(c),
+        // Without the same lanes from both sides, a corner to the left is not the exact reflection of this one.
+        lopsided =
+          shape === "corner" &&
+          (() => {
+            const at = Object.fromEntries([...belt.map((z, k) => [z, c.back.includes(k + 1) ? "back" : "on"]), ...pipe.map((z) => [z, "pipe"])]);
+            return at[2] !== at[6];
+          })();
       return {
         n: L.nm,
-        ...(type !== "Double" && {
-          of: named2(shape, type),
-          count: many(n, type === "Pipes" ? "pipe" : "belt"),
-          opts: [[type === "Pipes" ? "Pipes" : "Belts", type === "Two" ? [2, 3] : [1, 2, 3], n, 1]],
-          make: (m) => card(shape, type, +m),
-        }),
+        carries: WHAT(c),
+        // Without a tube, the icon in the game shows what the piece carries.
+        ...(!c.tube && (c.pipes ? { icon: "Pipeline" } : !lift && { icon: "Conveyor Belt" })),
+        ...(c.double
+          ? { label: `Double${SHAPE[shape]}` }
+          : {
+              of: nameOf(shape, { belts: 1, pipes: 1, tube: true, back: "" }).replace(/ 1 Belt.*/, ""),
+              label: shape === "short" ? "Short" : SHAPE[shape].trim() || "Straight",
+              opts: [
+                ["Belts", [0, 1, 2, 3], c.belts, 1],
+                ["Pipes", [0, 1, 2, 3], c.pipes, 1],
+                ["Hypertube", ["Off", "On"], c.tube ? "On" : "Off"],
+                ...(c.belts ? [["Belts that run back", backs(c.belts), c.back, "each"]] : []),
+              ],
+              // The name of each piece of this card, with what to give to make() for it.
+              versions: all.filter((v) => v.belts || !/entry|down/.test(shape)).map((v) => [nameOf(shape, v), args(v)]),
+              version: args(c),
+              make: (belts, pipes = 0, tube = "On", back = "") => card(shape, step(c, +belts, +pipes, tube === "On", back)),
+            }),
+        ...(lopsided && !c.left && { mirror: () => flip(card(shape, { ...c, left: true })) }),
         az: -0.7,
         el: 0.32,
         dist: 66,
@@ -489,158 +586,196 @@ let BRIDGE, bridgeChain, bridgeEnd;
         ],
         l: [],
         t: [],
-        ...c,
-        facts: [["Carries", WHAT(type, n)], each(type), ...c.facts, [SHOP, "Structural Beam Pack"], ["Unlocks at", "Tier 4"]],
-        parts: [...c.parts, ...(L.tube ? ["Hypertube on 2 hypertube supports, with a metal beam across under each", "Power pole on one top beam"] : [])],
+        ...text,
+        facts: [
+          ["Carries", WHAT(c)],
+          ...(c.belts ? [["Each belt", TOPT]] : []),
+          ...(c.pipes ? [["Each pipe", pip]] : []),
+          ...text.facts,
+          [SHOP, "Structural Beam Pack"],
+          ["Unlocks at", "Tier 4"],
+        ],
+        parts: [...text.parts, ...(L.tube ? ["Hypertube on 2 hypertube supports, with a metal beam across under each", "Power pole on one top beam"] : [])],
       };
     },
-    goods = (type, n, how) =>
-      (n > 1 ? `${n} ${type === "Pipes" ? "pipelines" : "conveyor belts"}` : type === "Pipes" ? "Pipeline" : "Conveyor belt") + `, ${n > 1 ? how : how.replace(" each", "")}`,
-    // Where the belts or pipes are on the deck.
-    places = (type, n) =>
-      n > 2
-        ? "The three run 2 m apart, right up to both edges."
-        : type === "Pipes"
-          ? n > 1
+    // The belts and the pipes in the list of parts. how is for each of them.
+    goods = (c, how) => [...(c.belts ? [`${many(c.belts, "conveyor belt")}, ${how}`] : []), ...(c.pipes ? [`${many(c.pipes, "pipeline")}, ${how}`] : [])],
+    // Where the belts and the pipes are on the deck.
+    places = ({ belts, pipes }) =>
+      belts + pipes > 2
+        ? `The three run 2 m apart, right up to both edges.${belts && pipes ? " The belts are on one side, and the pipes on the other." : ""}`
+        : belts && pipes
+          ? "The belt runs on one side of the deck, and the pipe on the other."
+          : pipes > 1
             ? "The two run at the sides, 4 m apart."
-            : "The pipe runs down the middle."
-          : n > 1
-            ? "The two run 2 m apart, on one side of the deck."
-            : "The belt runs on one side of the deck, so there's room to walk.",
-    where = (n) => ({
-      Full: "Goes on a Leg, or on top of a Belt Deck.",
-      Two: n > 2 ? "Turn it around for 1 belt out and 2 back." : "Goes on a Leg, or on top of a Belt Deck.",
-      Belts: "Goes under a Utility Bridge, or snaps to the side of one.",
-      Pipes: "Snaps to the side of a Utility Bridge or a Belt Deck.",
-    }),
+            : pipes
+              ? "The pipe runs down the middle."
+              : belts > 1
+                ? "The two run 2 m apart, on one side of the deck."
+                : belts
+                  ? "The belt runs on one side of the deck, so there's room to walk."
+                  : "The deck is free, so you can walk on it.",
+    where = (c) =>
+      c.tube
+        ? "Goes on a Leg, or on top of a Belt Deck."
+        : c.pipes
+          ? "Snaps to the side of a Utility Bridge or a Belt Deck."
+          : "Goes under a Utility Bridge, or snaps to the side of one.",
+    // Which belts go the way that the name of a piece says.
+    along = (c) => {
+      const [on, back] = ways(c);
+      return !on ? "" : `the ${on > 1 ? "belts" : "belt"} ${back ? `that ${on > 1 ? "don't" : "doesn't"} run back ` : ""}${on > 1 ? "go" : "goes"}`;
+    },
+    slopeWay = (c, up) => (along(c) ? ` ${up} is the way ${along(c)}.` : ""),
+    tower = (c, up) => {
+      const [on, back] = ways(c);
+      return [
+        ...(c.belts
+          ? [
+              on && back
+                ? `Lifts take ${many(on, "belt")} ${up ? "up" : "down"}, and ${back} ${up ? "down" : "up"}.`
+                : `The lifts take ${c.belts > 1 ? "the belts" : "the belt"} ${up === !!on ? "up from" : "down to"} the ground.`,
+            ]
+          : []),
+        ...(c.pipes ? [`The ${c.pipes > 1 ? "pipes go" : "pipe goes"} straight ${up ? "up" : "down"}.`] : []),
+        ...(c.belts || c.pipes ? [] : ["It holds up the end of the hypertube."]),
+      ].join(" ");
+    },
+    towerParts = (c) => [
+      "1 foundation of 1 m",
+      ...(c.double
+        ? ["3 conveyor lifts of 16 m, and 3 of 15 m behind them"]
+        : c.belts
+          ? [c.belts > 1 ? `${c.belts} conveyor lifts, 16 m, side by side` : "Conveyor lift, 16 m"]
+          : []),
+      ...(c.belts ? ["A short belt at each end of a lift"] : []),
+      ...(c.pipes ? [`${many(c.pipes, "pipeline")}, straight down, with ${2 * c.pipes} pipeline junctions`] : []),
+      `4 metal beams, ${c.double ? 23 : 19} m high, at the corners`,
+      "4 angled Painted Beams, crossed",
+      "2 Painted Beams in orange, along the top",
+    ],
+    // The labels at the two sides of an entry or an exit.
+    signs = (c, y0, y1) => {
+      const [on, back] = ways(c),
+        side = (a, b) => [a && `${back && on ? a + " " : ""}In`, b && `${back && on ? b + " " : ""}Out`].filter(Boolean).join(", ");
+      return c.belts
+        ? [
+            [side(on, back), 0.3, y0, 4],
+            [side(back, on), 7.7, y1, 4],
+          ]
+        : [];
+    },
     stack = [["Next deck", "4 m higher, on the top beams"]];
   const CARDS = {
-    straight: (t, n) => ({
-      use: `${WHAT(t, n)}, for 32 m. ${where(n)[t]}`,
+    straight: (c) => ({
+      use: `${upper(WHAT(c))}, for 32 m. ${where(c)}`,
       heights: [
         ["Posts", 0, 3, 21.5, 7.5],
         ["Top beams", 2.5, 3.5, 16, 7.5, 3],
       ],
       facts: stack,
-      how:
-        `${places(t, n)} ` +
-        (t === "Two" ? `Build it like a Utility Bridge, with the ${n > 2 ? "middle" : "second"} belt the other way. ` : "") +
-        (t === "Full" || t === "Two"
-          ? "The tube stops at its supports, 4 m before the edges, and Auto Connect closes the 8 m in between."
-          : t === "Belts"
-            ? `Four of these are as high as one floor, so ${4 * n} belts still fit in the width of one foundation.`
-            : "Pipes lose pressure on the way up, so put pumps where the utility line climbs."),
-      parts: ["4 foundations of 1 m", goods(t, n, "32 m each"), "8 metal beams, 3 m high, for the posts", "4 angled metal beams", "2 Painted Beams in orange, 32 m, along the top"],
+      how: [
+        places(c),
+        ...(c.tube ? ["The tube stops at its supports, 4 m before the edges, and Auto Connect closes the 8 m in between."] : []),
+        ...(!c.tube && !c.pipes ? [`Four of these are as high as one floor, so ${4 * c.belts} belts still fit in the width of one foundation.`] : []),
+        ...(c.pipes ? ["Pipes lose pressure on the way up, so put pumps where the utility line climbs."] : []),
+      ].join(" "),
+      parts: ["4 foundations of 1 m", ...goods(c, "32 m"), "8 metal beams, 3 m high, for the posts", "4 angled metal beams", "2 Painted Beams in orange, 32 m, along the top"],
     }),
-    short: (t, n) => ({
+    short: (c) => ({
       dist: 42,
-      use: `A ${TYPES[t]} of only 8 m. It fills a gap, and it lets decks that run side by side turn a corner together.`,
+      use: `A ${kind(c)} of only 8 m. It fills a gap, and it lets decks that run side by side turn a corner together.`,
       heights: TOPS,
       facts: stack,
       how: "The outer deck needs one of these before its corner and one after it. For a third deck, use two and two.",
-      parts: ["1 foundation of 1 m", goods(t, n, "8 m each"), "4 metal beams, 3 m high, for the posts", "2 Painted Beams in orange, 8 m, along the top"],
+      parts: ["1 foundation of 1 m", ...goods(c, "8 m"), "4 metal beams, 3 m high, for the posts", "2 Painted Beams in orange, 8 m, along the top"],
     }),
-    up: (t, n) => ({
+    up: (c) => ({
       dist: 74,
-      use: `Goes up 8 m. Up is the way the ${t === "Pipes" ? "fluid flows" : t === "Two" ? (n > 2 ? "two outer belts run" : "first belt runs") : n > 1 ? "belts run" : "belt runs"}.`,
+      use: `Goes up 8 m.${slopeWay(c, "Up")}`,
       facts: [["Up", "8 m over 32 m"], ...stack],
       how:
         "Two in a row go up as far as one Leg, so the Legs after them stay whole. Decks on top of each other climb together." +
-        (t === "Pipes" ? " To go down, turn it around." : ""),
-      parts: ["4 ramps, 2 m high each", goods(t, n, "up the slope"), "8 metal beams for the posts, and 2 along the bottom", "2 Painted Beams in orange, along the top"],
+        (c.belts ? "" : " To go down, turn it around.") +
+        (c.pipes ? " Put pumps where the pipes climb." : ""),
+      parts: ["4 ramps, 2 m high each", ...goods(c, "along the slope"), "8 metal beams for the posts, and 2 along the bottom", "2 Painted Beams in orange, along the top"],
     }),
-    down: (t, n) => ({
+    down: (c) => ({
       dist: 74,
-      use: `Goes down 8 m. Down is the way the ${t === "Two" ? (n > 2 ? "two outer belts run" : "first belt runs") : n > 1 ? "belts run" : "belt runs"}.`,
+      use: `Goes down 8 m.${slopeWay(c, "Down")}`,
       facts: [["Down", "8 m over 32 m"], ...stack],
-      how: "Build it like the one that goes up, with the belts the other way. That's why you need both.",
+      how: c.belts
+        ? "Build it like the one that goes up, with the belts the other way. That's why you need both."
+        : "Without belts, this is the piece that goes up, turned around.",
       parts: ["The same parts as the one that goes up"],
     }),
-    corner: (t, n) => ({
-      flip: 1,
-      az: -0.5,
-      el: 0.5,
-      dist: 54,
-      use: `Turns a ${TYPES[t]} by 90°.`,
-      heights: [
-        ["Posts", 0, 3, 15.5, 15.5],
-        ["Top beams", 2.5, 3.5, 8, 0.5, 3],
-      ],
-      facts: [t === "Pipes" ? ["Bends", "90°, with junctions"] : ["Bends", ["10", "10 and 8", "10, 8 and 6"][n - 1] + " m in radius"], ...stack],
-      how: `Right and Left are the way it turns if you walk along with the ${t === "Two" ? (n > 2 ? "two outer belts" : "first belt") : (t === "Pipes" ? "pipe" : "belt") + (n > 1 ? "s" : "")}.${t === "Pipes" || n < 3 ? "" : " There's no post at the inner corner, because the inner belt runs over that spot."}`,
-      parts: [
-        "3 foundations of 1 m",
-        ...(t === "Pipes"
-          ? [n > 1 ? `${n} pipelines, with ${n} pipeline junctions for the turn` : "Pipeline, with a pipeline junction for the turn"]
-          : [goods(t, n, "with a turn")]),
-        `${t === "Pipes" ? 6 : 5} metal beams, 3 m high, for the posts`,
-        "4 Painted Beams in orange, along the top",
-      ],
-    }),
-    entry: (t, n) => ({
+    corner: (c) => {
+      const { belt, pipe } = lanesOf(c),
+        m = middleOf(c),
+        radius = and(belt.map((z) => m - z));
+      return {
+        flip: 1,
+        az: -0.5,
+        el: 0.5,
+        dist: 54,
+        use: `Turns a ${kind(c)} by 90°.`,
+        heights: [
+          ["Posts", 0, 3, 15.5, 15.5],
+          ["Top beams", 2.5, 3.5, 8, 0.5, 3],
+        ],
+        facts: [...(c.belts ? [["Belts bend", `${radius} m in radius`]] : []), ...(c.pipes ? [["Pipes bend", "90°, with junctions"]] : []), ...stack],
+        how: [
+          along(c) ? `Right and Left are the way ${along(c)}.` : "Without belts, Right and Left are the same piece, turned around.",
+          ...(belt.length && pipe.length && m < 12 ? ["The belts bend tightly around the pipe, so they never touch it."] : []),
+          ...(m === 12 && belt.includes(6) ? ["There's no post at the inner corner, because the inner belt runs over that spot."] : []),
+        ].join(" "),
+        parts: [
+          "3 foundations of 1 m",
+          ...(c.belts ? [`${many(c.belts, "conveyor belt")}, with a turn`] : []),
+          ...(c.pipes ? [`${many(c.pipes, "pipeline")}, with a pipeline junction for each turn`] : []),
+          `${c.belts && m === 12 ? 5 : 6} metal beams, 3 m high, for the posts`,
+          "4 Painted Beams in orange, along the top",
+        ],
+      };
+    },
+    entry: (c) => ({
       az: 0.75,
       el: 0.2,
       dist: 62,
-      use: `The start of a ${t === "Double" ? "Utility Bridge on top of a Belt Deck" : TYPES[t]}. ${t === "Two" ? (n > 2 ? "The two outer belts go up, and the middle one comes down." : "One belt goes up, and the other one comes down.") : n > 1 ? "The belts come in on the ground, and the lifts take them up." : "The belt comes in on the ground, and a lift takes it up."}`,
-      facts: [["Up", t === "Double" ? "16 m to the lower deck, 20 m to the upper one" : "16 m, the height of a Leg"]],
+      use: `The start of a ${c.double ? "Utility Bridge on top of a Belt Deck" : kind(c)}. ${tower(c, true)}`,
+      facts: [["Up", c.double ? "16 m to the lower deck, 20 m to the upper one" : "16 m, the height of a Leg"]],
       how:
-        "It stands on its own, so it takes the place of the first Leg. " +
-        (t === "Double" ? "The belts for the upper deck come in 5 m up, level with the first Belt Rack." : n > 1 ? "The belts are 2 m apart." : ""),
-      parts: [
-        "1 foundation of 1 m",
-        t === "Double" ? "3 conveyor lifts of 16 m, and 3 of 15 m behind them" : n > 1 ? `${n} conveyor lifts, 16 m, side by side` : "Conveyor lift, 16 m",
-        "A short belt at each end of a lift",
-        `4 metal beams, ${t === "Double" ? 23 : 19} m high, at the corners`,
-        "4 angled Painted Beams, crossed",
-        "2 Painted Beams in orange, along the top",
-      ],
-      t: [
-        [t === "Two" ? `${n - 1} In, 1 Out` : "In", 0.3, 3, 4],
-        [t === "Two" ? `${n - 1} Out, 1 In` : "Out", 7.7, 19, 4],
-      ],
+        "It stands on its own, so it takes the place of the first Leg." +
+        (c.double
+          ? " The belts for the upper deck come in 5 m up, level with the first Belt Rack."
+          : c.belts
+            ? ""
+            : " Without belts, this is the piece for the other end, turned around."),
+      parts: towerParts(c),
+      t: signs(c, 3, 19),
     }),
-    exit: (t, n) => ({
+    exit: (c) => ({
       az: -0.75,
       el: 0.2,
       dist: 62,
-      use: `The end of a ${t === "Double" ? "Utility Bridge on top of a Belt Deck" : TYPES[t]}. ${t === "Two" ? (n > 2 ? "The two outer belts come down, and the middle one goes up." : "One belt comes down, and the other one goes up.") : "It takes everything down to the ground, ready for an aisle."}`,
-      facts: [["Down", t === "Double" ? "16 m from the lower deck, 15 m from the upper one" : "16 m, the height of a Leg"]],
+      use: `The end of a ${c.double ? "Utility Bridge on top of a Belt Deck" : kind(c)}. ${tower(c, false)}`,
+      facts: [["Down", c.double ? "16 m from the lower deck, 15 m from the upper one" : "16 m, the height of a Leg"]],
       how:
-        "It stands on its own, so it takes the place of the last Leg. " +
-        (t === "Double"
-          ? "The belts of the upper deck come out 5 m up, level with the first Belt Rack, so the two groups never touch."
-          : t === "Pipes"
-            ? "Fluids flow both ways, so it's the entry too."
-            : n > 1
-              ? "The belts are 2 m apart, so they all fit in an aisle of 8 m."
-              : ""),
-      parts: [
-        "1 foundation of 1 m",
-        ...(t === "Pipes"
-          ? [goods(t, n, `straight down, with ${2 * n} pipeline junctions`)]
-          : [
-              t === "Double" ? "3 conveyor lifts of 16 m, and 3 of 15 m behind them" : n > 1 ? `${n} conveyor lifts, 16 m, side by side` : "Conveyor lift, 16 m",
-              "A short belt at each end of a lift",
-            ]),
-        `4 metal beams, ${t === "Double" ? 23 : 19} m high, at the corners`,
-        "4 angled Painted Beams, crossed",
-        "2 Painted Beams in orange, along the top",
-      ],
-      t: [
-        [t === "Two" ? `${n - 1} In, 1 Out` : "In", 0.3, 19, 4],
-        [t === "Two" ? `${n - 1} Out, 1 In` : "Out", 7.7, 3, 4],
-      ],
+        "It stands on its own, so it takes the place of the last Leg." +
+        (c.double
+          ? " The belts of the upper deck come out 5 m up, level with the first Belt Rack, so the two groups never touch."
+          : c.belts + c.pipes > 1
+            ? " Everything comes out in the lanes of an aisle of 8 m."
+            : "") +
+        (c.belts ? "" : " Without belts, it's for the other end too."),
+      parts: towerParts(c),
+      t: signs(c, 19, 3),
     }),
   };
-  // The key of each piece. A Pipe Deck needs no slope down and no entry, because fluids go both ways.
-  const KEYS = {
-    Full: { straight: "ubridge", short: "ubshort", up: "ubup", down: "ubdown", corner: "ubcorner", entry: "ubentry", exit: "ubexit" },
-    Two: { straight: "twbridge", short: "twshort", up: "twup", down: "twdown", corner: "twcorner", entry: "twentry", exit: "twexit" },
-    Double: { entry: "ubentry2", exit: "ubexit2" },
-    Belts: { straight: "bdeck", short: "bdshort", up: "bdup", down: "bddown", corner: "bdcorner", entry: "bdentry", exit: "bdexit" },
-    Pipes: { straight: "pdeck", short: "pdshort", up: "pdup", corner: "pdcorner", exit: "pdexit" },
-  };
-  for (const type in KEYS) for (const shape in KEYS[type]) GENERAL[KEYS[type][shape]] = card(shape, type);
+  const KEYS = { straight: "ubridge", short: "ubshort", up: "ubup", down: "ubdown", corner: "ubcorner", entry: "ubentry", exit: "ubexit" };
+  for (const shape in KEYS) GENERAL[KEYS[shape]] = card(shape, specOf("Full"));
+  GENERAL.ubentry2 = card("entry", specOf("Double"));
+  GENERAL.ubexit2 = card("exit", specOf("Double"));
   GENERAL.longbridge = longBridge(4, "Belt Deck", "Nothing");
   GENERAL.farmine = farMine(3);
 }

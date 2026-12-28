@@ -570,7 +570,8 @@ if (
   for (const [a, b, c] of [0, 1, 2, 3, 4, 5].flatMap((a) => [0, 1, 2, 3, 4, 5].flatMap((b) => [0, 1, 2, 3, 4, 5].map((c) => [a, b, c]))))
     if (a + b + c > 0 && a + b + c < 6) R["station " + [a, b, c]] = R.station.make(a, b, c);
   // The same for each way to bring in the ore.
-  for (let a = 0; a < 6; a++) for (let b = 0; a + b < 6; b++) for (let c = 0; a + b + c < 6; c++) if (a + b) R["station " + [a, b, c] + " sky"] = R.station.make(a, b, c, "Utility Line");
+  for (let a = 0; a < 6; a++)
+    for (let b = 0; a + b < 6; b++) for (let c = 0; a + b + c < 6; c++) if (a + b) R["station " + [a, b, c] + " sky"] = R.station.make(a, b, c, "Utility Line");
   for (const n of [1, 2, 3]) R["station " + n + " smelt"] = R.station.make(n, 0, 0, "Smelters");
   for (const n of [2, 3, 4]) R["station " + n + " even"] = R.station.make(n, 0, 0, "Utility Line", "On");
   for (const L of R.port.opts[0][1]) for (const K of R.port.opts[1][1]) R[["port", L, K, "sky"].join(" ")] = R.port.make(L, K, "On");
@@ -788,8 +789,7 @@ if (
           if (x ? !mid(e[1]) : y ? !mid(e[0]) : alone && !b.off && !(mid(e[0]) && mid(e[1]))) say("TRACK ENDS OFF THE GRID", k, e);
         });
       }
-      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, ubcorner: 1, twcorner: 1, bdcorner: 1, pdcorner: 1 })
-        say("LEFT AND RIGHT", k);
+      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, ubcorner: 1 }) say("LEFT AND RIGHT", k);
       continue;
     }
     // The hypertube above the track: each end meets a different tube or an opening of a junction (tubes is the number of ends that are open or at a door), no tube is longer than 100 m (the supports are half a meter from the edges of the tops), and an engine (6 m) goes below the tube (1 m radius).
@@ -1113,7 +1113,26 @@ for (const it of X.ITEMS) {
   if (other.length || (n && !(Math.abs(made[n] - v) < 0.01))) say("SECOND OUTPUT", it.id, JSON.stringify(made), JSON.stringify(it.by));
 }
 // A piece with a number of belts or pipes is a blueprint of its own for each number.
-const versionsOf = (b) => (b.count ? b.opts[0][1].map((n) => b.make(n)) : [b]);
+// Each choice on a card leads to one of the versions of that button, and a version opens itself.
+for (const [k, b] of Object.entries(X.PIECES))
+  if (b.versions) {
+    const all = X.versionsOf(b),
+      names = b.versions.map(([n]) => n),
+      known = Object.values(X.PIECES)
+        .flatMap((q) => q.versions || [])
+        .map(([n]) => n);
+    if (new Set(names).size !== names.length) say("A VERSION IS THERE TWICE", k, names);
+    all.forEach((v, i) => v.n !== names[i] && say("A VERSION HAS A DIFFERENT NAME", k, v.n, names[i]));
+    for (const v of all) {
+      if (b.make(...v.version).n !== v.n) say("A VERSION OPENS A DIFFERENT ONE", k, v.n);
+      v.opts.forEach(([t, l], i) =>
+        l.forEach((x) => {
+          const w = v.make(...v.opts.map((q, j) => (i === j ? x : q[2])));
+          if (!known.includes(w.n) || w.opts[i][2] !== x) say("A CHOICE DOES NOT WORK", k, v.n, t, x);
+        }),
+      );
+    }
+  }
 // The utility bridges: Auto Connect must be able to join the pieces. Each belt has an end at both edges of its piece, at the place where the next piece starts, and the gap in the tube is 16 m at the most.
 {
   const flat = (p, y = 0) =>
@@ -1131,19 +1150,65 @@ const versionsOf = (b) => (b.count ? b.opts[0][1].map((n) => b.make(n)) : [b]);
     far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   for (const shape of ["straight", "short", "up", "down", "corner", "entry", "exit"])
     for (const type of ["Full", "Two", "Belts", "Pipes", ...(/entry|exit/.test(shape) ? ["Double"] : [])])
-    for (const n of type === "Double" ? [6] : type === "Two" ? [2, 3] : [1, 2, 3]) {
-      const L = X.BRIDGE(shape, type, n),
-        lanes = type === "Pipes" ? X.PIPED[n] : X.LANE.slice(0, n),
-        E = flat(L.list),
-        two = type === "Double",
-        // The heights of the belts at the ground side and at the deck side.
-        deck = two ? [16, 20] : [16],
-        ground = two ? [0, 5] : [0],
-        [a, b] = shape === "entry" ? [ground, deck] : shape === "exit" ? [deck, ground] : [[L.from], [L.exit[1]]],
-        want = [...a.flatMap((y) => lanes.map((z) => [0, y + 1, z])), ...b.flatMap((y) => lanes.map((z) => (L.exit[3] ? [16 - z, y + 1, 16] : [L.exit[0], y + 1, z])))];
-      if (E.length !== want.length && type !== "Double" && !/entry|exit/.test(shape)) say("A UTILITY BRIDGE HAS THE WRONG NUMBER OF BELTS", shape, type, n);
-      for (const w of want) if (!E.some((e) => far(e, w) < 0.01)) say("A LANE OF A UTILITY BRIDGE HAS NO BELT AT THE EDGE", shape, type, n, w);
-    }
+      for (const n of type === "Double" ? [6] : type === "Two" ? [2, 3] : [1, 2, 3]) {
+        const L = X.BRIDGE(shape, type, n),
+          lanes = type === "Pipes" ? X.PIPED[n] : X.LANE.slice(0, n),
+          E = flat(L.list),
+          two = type === "Double",
+          // The heights of the belts at the ground side and at the deck side.
+          deck = two ? [16, 20] : [16],
+          ground = two ? [0, 5] : [0],
+          [a, b] = shape === "entry" ? [ground, deck] : shape === "exit" ? [deck, ground] : [[L.from], [L.exit[1]]],
+          want = [...a.flatMap((y) => lanes.map((z) => [0, y + 1, z])), ...b.flatMap((y) => lanes.map((z) => (L.exit[3] ? [16 - z, y + 1, 16] : [L.exit[0], y + 1, z])))];
+        if (E.length !== want.length && type !== "Double" && !/entry|exit/.test(shape)) say("A UTILITY BRIDGE HAS THE WRONG NUMBER OF BELTS", shape, type, n);
+        for (const w of want) if (!E.some((e) => far(e, w) < 0.01)) say("A LANE OF A UTILITY BRIDGE HAS NO BELT AT THE EDGE", shape, type, n, w);
+      }
+  // Pieces with the same load join, whatever their shapes and sides are: at both ends, each lane has the same kind of line in the same direction. In a corner, a pipe and a belt stay 2 m apart.
+  {
+    const open = (p, y = 0) =>
+        p.flatMap(([t, ...a]) => {
+          if (t === "use") return open(a[0], y + a[2]);
+          const l = t === "belt" || t === "pipe" ? a[1].map(([x, z]) => [x, y + 1, z]) : t === "beltup" ? [a[0], a[1]] : t === "pipeup" ? a[0] : [];
+          return l.length
+            ? [
+                [t, l[0], "in"],
+                [t, l.at(-1), "out"],
+              ].map(([t, q, way]) => (/pipe/.test(t) ? ["pipe", q, ""] : ["belt", q, way]))
+            : [];
+        }),
+      // The lane is the distance from the left edge, in the direction of travel.
+      sides = {
+        ubcorner: [([x, , z]) => (x === 0 ? ["start", z] : z === 16 ? ["end", 16 - x] : 0), ([x, , z]) => (x === 0 ? ["start", z - 8] : z === 0 ? ["end", x - 8] : 0)],
+      },
+      far = { ubshort: 8, ubentry: 8, ubexit: 8 },
+      seen = {};
+    for (const k of ["ubridge", "ubshort", "ubup", "ubdown", "ubentry", "ubexit", "ubcorner"])
+      for (const v of X.versionsOf(X.GENERAL[k]))
+        (sides[k] || [([x, , z]) => (x === 0 ? ["start", z] : x === (far[k] || 32) ? ["end", z] : 0)]).forEach((place, i) => {
+          const { p } = i ? X.flip(v) : v,
+            got = open(p)
+              .flatMap(([kind, q, way]) => {
+                const e = place(q.map((n) => Math.round(n * 1000) / 1000));
+                return e ? [[...e, kind, kind === "belt" ? (way === "in") === (e[0] === "start") : ""].join(" ")] : [];
+              })
+              .sort()
+              .join();
+          const load = v.version.join();
+          seen[load] ??= got;
+          if (got !== seen[load]) say("PIECES WITH THE SAME LOAD DO NOT JOIN", v.n, i, got, seen[load]);
+          if (got.split(",").filter(Boolean).length !== 2 * (v.version[0] + v.version[1])) say("A PIECE HAS THE WRONG NUMBER OF LINES", v.n, i, got);
+          if (k === "ubcorner") {
+            const on = (kind) => p.filter(([t]) => t === kind).map((q) => q[2]);
+            for (const b of on("belt"))
+              for (const w of on("pipe"))
+                for (const [x, z] of b)
+                  for (let j = 1; j < w.length; j++) {
+                    const d = [0, 1].map((n) => Math.max(Math.min(w[j - 1][n], w[j][n]) - [x, z][n], [x, z][n] - Math.max(w[j - 1][n], w[j][n]), 0));
+                    if (Math.hypot(...d) < 1.99) say("A BELT IS TOO CLOSE TO A PIPE", v.n, i, x, z);
+                  }
+          }
+        });
+  }
   for (const n of X.GENERAL.longbridge.opts[0][1])
     for (const u of X.GENERAL.longbridge.opts[1][1])
       for (const v of X.GENERAL.longbridge.opts[2][1])
@@ -1208,7 +1273,7 @@ const versionsOf = (b) => (b.count ? b.opts[0][1].map((n) => b.make(n)) : [b]);
     for (const K of X.RAIL.port.opts[1][1]) {
       const m = X.RAIL.port
         .make(n, K, "On")
-        .uses.filter((q) => /^((Two-Way )?Utility Bridge|Pipe Deck) (Entry|Exit) x\d$/.test(q[1]))
+        .uses.filter((q) => /^((Two-Way )?Utility Bridge|Pipe Deck) (Entry|Exit) x\d( Back)?$/.test(q[1]))
         .reduce((s, q) => s + q[0], 0);
       if (m !== n) say("A LINE OF THE PORT HAS NO UTILITY BRIDGE", n, K, m);
     }
@@ -1358,7 +1423,7 @@ for (const L of [2, 3, 4]) {
     byName = Object.fromEntries(
       Object.entries(X.PIECES)
         .filter(([, b]) => !b.ex)
-        .flatMap(([k, b]) => versionsOf(b).map((v) => [v.n, k])),
+        .flatMap(([k, b]) => X.versionsOf(b).map((v) => [v.n, k])),
     ),
     // The same piece for fluid shares the button of the normal one.
     chapterOf = (k) => home[k] || (/f$/.test(k) && home[k.slice(0, -1)]);
@@ -1415,7 +1480,9 @@ for (const L of [2, 3, 4]) {
       railway: "track",
       "phase \\d": "phases",
     },
-    names = Object.keys(X.CHAPTERS).flatMap((c) => X.groupsOf(c).flatMap((q) => q[1].map((k) => [X.PIECES[k].of || X.PIECES[k].n, c]))),
+    // One button can have blueprints with different names, such as Utility Bridge and Belt Deck. Their names here are without the number of belts.
+    baseNames = (b) => (b.versions ? [...new Set(X.versionsOf(b).map((v) => v.n.replace(/ (x\d|\d (Belt|Pipe)|Hypertube Only).*$/, "")))] : [b.n]),
+    names = Object.keys(X.CHAPTERS).flatMap((c) => X.groupsOf(c).flatMap((q) => q[1].flatMap((k) => baseNames(X.PIECES[k]).map((n) => [n, c])))),
     // The longest names first, so that Port Walkway does not count as Walkway.
     known = names.sort((a, b) => b[0].length - a[0].length),
     look = (c, where, text) => {
@@ -1430,7 +1497,7 @@ for (const L of [2, 3, 4]) {
       for (const [w, from] of Object.entries(SUBJECTS)) if (at[from] > last(c) && new RegExp(`\\b${w}s?\\b`, "i").test(plain)) say("A SUBJECT FROM A LATER CHAPTER", where, w);
     },
     // All text of a piece. p is the model.
-    words = (o) => (typeof o === "string" ? [o] : o && typeof o === "object" ? Object.entries(o).flatMap(([k, v]) => (k === "p" ? [] : words(v))) : []);
+    words = (o) => (typeof o === "string" ? [o] : o && typeof o === "object" ? Object.entries(o).flatMap(([k, v]) => (k === "p" || k === "label" ? [] : words(v))) : []);
   if (order.join() !== ["summary", ...menu.flatMap(([p, l]) => [p, ...l.filter((k) => k !== p)])].join()) say("THE MENU IS NOT IN THE ORDER OF THE CHAPTERS", order);
   // The filter with the phases of the game is in the Blueprints chapter.
   for (const s of chapters) if (idOf(s) !== "summary") look(idOf(s), idOf(s), s.replace(/<div class="grp ctl" id="phase-filter">.*?<\/div>/, ""));
@@ -1483,7 +1550,7 @@ for (const all of [X.GENERAL, X.STORE, X.STOPS, X.RAIL])
   };
   factoryLayouts().forEach((q) => look(q));
   for (const all of [X.GENERAL, X.STORE, X.POWER, X.STOPS, X.RAIL])
-    for (const b of Object.values(all).flatMap(versionsOf)) if (!b.ex) (b.flip ? ["Right", "Left"] : [""]).forEach((side) => look(b, side));
+    for (const b of Object.values(all).flatMap(X.versionsOf)) if (!b.ex) (b.flip ? ["Right", "Left"] : [""]).forEach((side) => look(b, side));
   const twice = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
   if (twice.length) say("SAME NAME TWICE", twice);
 }
@@ -1491,7 +1558,12 @@ GAME_PROBLEMS.forEach((p) => say(...p));
 // The download has fixed files, so that no blueprint changes by accident. A change is only right if somebody ran the command and committed the files.
 {
   const list = changed(GAME_FILES);
-  if (list.length) say("BLUEPRINT FILES CHANGED", `${list.length} files are not as in blueprints/factory and blueprints/general. If that is right, run npm run blueprints:`, list.slice(0, 10).join(", "));
+  if (list.length)
+    say(
+      "BLUEPRINT FILES CHANGED",
+      `${list.length} files are not as in blueprints/factory and blueprints/general. If that is right, run npm run blueprints:`,
+      list.slice(0, 10).join(", "),
+    );
   if (categoriesChanged()) say("CATEGORIES CHANGED", "blueprints/categories.json is not right for the folders of the guide. Run npm run blueprints.");
 }
 console.log(COUNT + " items, " + X.ALTS.length + " alternates, " + Object.keys(BLUEPRINTS).length + " blueprints, problems " + bad);

@@ -162,18 +162,17 @@ const go = {
 const designerOf = (b) => (Math.max(...b.size.match(/\d+/g)) > 32 ? 40 : 32);
 // Where each blueprint is introduced, by its name: the chapter, its key and its version.
 const HOME = {};
-const versionsOf = (b) => (b.count ? b.opts[0][1].map((n) => b.make(n)) : [b]);
 Object.keys(CHAPTERS).forEach((chapter) =>
   groupsOf(chapter)
     .flatMap((q) => q[1])
     .forEach((k) => {
       const b = PIECES[k];
       if (b.ex) return;
-      // A piece with a number of belts or pipes has a blueprint for each number.
-      for (const v of versionsOf(b)) {
-        const n = v === b ? [] : [v.opts[0][2]];
-        HOME[v.n] = [chapter, k, ...n];
-        if (v.flip) ["Right", "Left"].forEach((side) => (HOME[`${v.n} ${side}`] = [chapter, k, [...n, side].join("-")]));
+      // A piece with choices has many blueprints, and each one opens with its own choices.
+      for (const [n, v] of b.versions || [[b.n]]) {
+        const home = v ? [v.join()] : [];
+        HOME[n] = [chapter, k, ...home];
+        if (b.flip) ["Right", "Left"].forEach((side) => (HOME[`${n} ${side}`] = [chapter, k, [...home, side].join("-")]));
       }
       // The same piece for fluid shares the button.
       if (PIECES[k + "f"]) HOME[PIECES[k + "f"].n] = [chapter, k, "Fluid"];
@@ -229,6 +228,15 @@ const pieces = (id) => {
           return `<button data-o="${i}" data-d="${d}" data-v="${to}"${to === undefined ? " disabled" : ""} aria-label="${label}: ${d < 0 ? "less" : "more"}">${d < 0 ? "&minus;" : "+"}</button>`;
         })
         .join(`<b aria-live="polite">${v}</b>`)}</div>`;
+    // Any of a few numbers can be on, and v has the ones that are: "13" is 1 and 3. l has all the values that are possible.
+    const picks = (label, i, l, v) =>
+      seg(
+        label,
+        [...l.at(-1)].map((n) => {
+          const to = v.includes(n) ? v.replace(n, "") : [...v, n].sort().join("");
+          return `<button data-o="${i}" data-d="${n}" data-v="${to}" aria-pressed="${v.includes(n)}" aria-label="${label}: ${n}">${n}</button>`;
+        }),
+      );
     // A blueprint with two sides has the side in its name.
     const side = b.flip && ["Right", "Left"][left];
     $(name).innerHTML = `<h2>${b.n}${side ? " " + side : ""}</h2>${b.ex ? DESIGN_TAG : dz(zone(b))}`;
@@ -241,12 +249,14 @@ const pieces = (id) => {
         : "") +
       (b.opts || [])
         .map(([t, l, v, plus], i) =>
-          plus
-            ? stepper(t, i, l, v)
-            : seg(
-                t,
-                l.map((x) => `<button data-o="${i}" data-v="${x}" aria-pressed="${x === v}">${x}</button>`),
-              ),
+          plus === "each"
+            ? picks(t, i, l, v)
+            : plus
+              ? stepper(t, i, l, v)
+              : seg(
+                  t,
+                  l.map((x) => `<button data-o="${i}" data-v="${x}" aria-pressed="${x === v}">${x}</button>`),
+                ),
         )
         .join("");
     $(info).innerHTML =
@@ -284,7 +294,7 @@ const pieces = (id) => {
       .flatMap(([, l], i) =>
         l.map(
           ([title, keys]) =>
-            `<div class="tg" data-g="${i}"><span>${title}</span>${keys.map((k) => `<button data-t="${k}">${PIECES[k].of || PIECES[k].n}</button>`).join("")}</div>`,
+            `<div class="tg" data-g="${i}"><span>${title}</span>${keys.map((k) => `<button data-t="${k}">${PIECES[k].label || PIECES[k].n}</button>`).join("")}</div>`,
         ),
       )
       .join("");
@@ -294,7 +304,7 @@ const pieces = (id) => {
     const o = e.target.closest("[data-o]");
     if (o) {
       const q = (plan || PIECES[now]).opts.map(([, l, v], i) => (i === +o.dataset.o ? l.find((x) => String(x) === o.dataset.v) : v));
-      plan = PIECES[now].make(...q);
+      plan = (plan || PIECES[now]).make(...q);
       draw();
       // Keep the focus on the same button. At the last number, that button is off, thus use the other one.
       const same = [...$(set).querySelectorAll(`[data-o="${o.dataset.o}"]`)];
@@ -313,7 +323,7 @@ const pieces = (id) => {
     open(k);
     for (const q of (version || "").split("-"))
       if (q === "Left") left = 1;
-      else if (q && q !== "Right") plan = PIECES[k].make(q);
+      else if (q && q !== "Right") plan = PIECES[k].make(...q.split(","));
     if (left || plan) draw();
   };
   open(first);
@@ -326,13 +336,17 @@ const inFolder = (list) =>
         return (SIZES[c] ?? [c]).map((q, i) => blueprintLink(blueprintName(sized(first, SIZES[c] && i + 1)), layoutName(q)));
       })
     : Object.keys(list)
-        .flatMap((k) => versionsOf(PIECES[k]))
-        .flatMap((b) => (b.flip ? ["Right", "Left"].map((q) => blueprintLink(`${b.n} ${q}`)) : [blueprintLink(b.n)]));
+        .map((k) => PIECES[k])
+        // A piece with choices is one link, because its blueprints are too many for a list.
+        .flatMap((b) => (b.versions ? [goLink(HOME[b.n], b.of)] : b.flip ? ["Right", "Left"].map((q) => blueprintLink(`${b.n} ${q}`)) : [blueprintLink(b.n)]));
 $("folder-list").innerHTML = FOLDERS.map(
   ([part, color, code, subs]) =>
     `<h3><i style="background:${code}"></i>${part}<small>${color} icons</small></h3>${Object.entries(subs)
-      .map(([name, q]) => [name, inFolder(q)])
-      .map(([name, l]) => `<details><summary>${name}<small>${plural(l.length, "blueprint")}</small></summary><div>${l.map((x) => `<span>${x}</span>`).join("")}</div></details>`)
+      .map(([name, q]) => [name, inFolder(q), Object.keys(q).some((k) => PIECES[k]?.versions)])
+      .map(
+        ([name, l, many]) =>
+          `<details><summary>${name}<small>${many ? `${plural(l.length, "piece")}, with many versions` : plural(l.length, "blueprint")}</small></summary><div>${l.map((x) => `<span>${x}</span>`).join("")}</div></details>`,
+      )
       .join("")}`,
 ).join("");
 Object.keys(CHAPTERS).forEach(pieces);

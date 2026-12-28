@@ -78,10 +78,7 @@ const CHAPTERS = {
   bridges: {
     first: "longbridge",
     groups: [
-      ["Utility Bridge blueprints", ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit", "ubentry2", "ubexit2"]],
-      ["Two-Way blueprints", ["twbridge", "twshort", "twup", "twdown", "twcorner", "twentry", "twexit"]],
-      ["Belt Deck blueprints", ["bdeck", "bdshort", "bdup", "bddown", "bdcorner", "bdentry", "bdexit"]],
-      ["Pipe Deck blueprints", ["pdeck", "pdshort", "pdup", "pdcorner", "pdexit"]],
+      ["Blueprints", ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit", "ubentry2", "ubexit2"]],
       ["Designs", ["longbridge"]],
     ],
   },
@@ -143,5 +140,7 @@ const CHAPTERS = {
   },
 };
 const groupsOf = (id) => CHAPTERS[id].groups || Object.values(CHAPTERS[id].tabs).flat();
+// All the blueprints that share one button: each version of a piece with choices, or only the piece.
+const versionsOf = (b) => (b.versions ? b.versions.map(([, v]) => b.make(...v)) : [b]);
 
-export { PIECES, CHAPTERS, groupsOf };
+export { PIECES, CHAPTERS, groupsOf, versionsOf };

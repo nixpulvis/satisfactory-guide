@@ -66,7 +66,7 @@ import { LANE, BRIDGE } from "./956-bridges.js";
       'Pick a <a href="#designs">factory design</a> and set Extra for storage, so its rows make more than the next row takes.',
       "Stamp an Overflow Splitter at the end of every row, and join them with one belt along the aisle. That's the storage belt.",
       "Run the storage belt along the front of the factory. Each aisle joins it with a merger. The end product goes on it too, unless you need it somewhere else.",
-      'Take it up with a lift, over your paths on a <a href="#bridges" data-go="bridges bdeck ">Belt Deck</a>, and down again at the start of the Storage Hub.',
+      'Take it up with a lift, over your paths on a <a href="#bridges" data-go="bridges ubridge 3,0,Off">Belt Deck</a>, and down again at the start of the Storage Hub.',
       "Give every item its own Storage Bay, and finish the belt in a Sink.",
     ],
     how: "For another factory, join its storage belt with a merger. This belt carries the extra from every row, so upgrade it first. The Sink keeps the rows running once storage is full, so they always need their full input.",

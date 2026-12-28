@@ -36,14 +36,17 @@ const SUPPLY = (() => {
     const ins = cars.filter((k) => k !== "Unload").length,
       out = cars.length > 2 * ins || !ins,
       type = cars[0] === "Fluid" ? "Pipes" : ins && ins < cars.length ? "Two" : main ? "Full" : "Belts",
-      n = out ? -cars.length : cars.length,
+      n = cars.length,
+      // Three lanes are the same from both sides, thus the pieces can be turned around. With one or two belts they can't, thus they are the pieces with all belts back.
+      turned = out && n > 2,
+      back = out && !turned ? "12".slice(0, n) : undefined,
       two = [
-        ["straight", type, n],
-        ["straight", type, n],
+        ["straight", type, n, back],
+        ["straight", type, n, back],
       ],
-      C = out ? bridgeChain([["entry", type, n], ...two], [E + 8, 0, z], 2) : bridgeChain([...two, ["exit", type, n]], [E - 64, LEG, z], 0);
+      C = turned ? bridgeChain([["entry", type, n], ...two], [E + 8, 0, z], 2) : bridgeChain([...two, ["exit", type, n, back]], [E - 64, LEG, z], 0);
     // The tube and the wires, from the far end.
-    return { ...C, type, out, tube: out ? C.tube.map((t) => [...t].reverse()).reverse() : C.tube, poles: out ? [...C.poles].reverse() : C.poles };
+    return { ...C, type, out, turned, tube: turned ? C.tube.map((t) => [...t].reverse()).reverse() : C.tube, poles: turned ? [...C.poles].reverse() : C.poles };
   };
   return {
     // Behind a station. cars has the cargo of each car, in the order of carOrder (9-trains.js). S is the place of the train station. The bays are from x = 16 to S, and the aisle behind them starts at z = 48.
@@ -156,7 +159,11 @@ const SUPPLY = (() => {
                     : "One belt comes in, and the other one goes out.",
               ]
             : C.out
-              ? ["Turn every Utility Bridge with its belts away from the station."]
+              ? [
+                  C.turned
+                    ? "Turn every Utility Bridge with its belts away from the station."
+                    : "All belts run back here, away from the station, so use the versions with Back in their name.",
+                ]
               : []),
           ...(balance ? ["Put a Balancer between the exit and the aisle. All cars then fill up at the same speed, even if the miners don't make the same amount."] : []),
           `Run ${fluids.length ? "a belt or a pipe" : "a belt"} along the aisle for each bay. The bay nearest to the utility line takes the lane nearest to the bays, so nothing crosses.`,
