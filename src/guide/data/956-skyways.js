@@ -13,8 +13,10 @@ import { pip } from "./8-power.js";
 const LANE = [2, 4, 6],
   DECKUP = 4,
   TYPES = { Skyway: "Skyway", Two: "Two-Way Skyway", Belts: "Belt Deck", Pipes: "Pipe Deck" };
-// The lanes for n belts: the first ones, or the last ones if n is negative. A piece that is turned around needs the last ones.
-const laneSet = (n) => (n < 0 ? LANE.slice(n) : LANE.slice(0, n));
+// The lanes for n belts: the first ones, or the last ones if n is negative. A piece that is turned around needs the last ones. n can also be a list of lanes.
+// EVEN has lanes that are the same from both sides: the middle one, the two outer ones, or all three.
+const EVEN = { 1: [4], 2: [2, 6], 3: LANE };
+const laneSet = (n) => (Array.isArray(n) ? n : n < 0 ? LANE.slice(n) : LANE.slice(0, n));
 let SKY, skyChain, skyEnd;
 {
   const SHOP = "From the AWESOME Shop",
@@ -155,9 +157,12 @@ let SKY, skyChain, skyEnd;
       entry: { len: 8, box: [8, 8], rise: LEG },
       exit: { p: (t, n) => end(t, n, 1), len: 8, box: [8, 8], rise: LEG },
     },
-    // The name of a piece: the type, and then the shape.
+    // The name of a piece: the type, and then the shape. A Pipe Deck has no entry, because its exit is the same if you turn it by half.
     SHAPE = { straight: "", short: "", up: " Slope Up", down: " Slope Down", corner: " Corner", entry: " Entry", exit: " Exit" },
-    named2 = (shape, type) => (shape === "short" ? "Short " : type === "Double" ? "Double " : "") + (type === "Double" ? "Skyway" : TYPES[type]) + SHAPE[shape];
+    named2 = (shape, type) =>
+      (shape === "short" ? "Short " : type === "Double" ? "Double " : "") +
+      (type === "Double" ? "Skyway" : TYPES[type]) +
+      SHAPE[type === "Pipes" && shape === "entry" ? "exit" : shape];
   // The entry is the exit, reflected along x, because its belts come in on the ground side.
   const mirrorX = (p, w) =>
     p.map(([t, ...a]) =>
@@ -359,6 +364,64 @@ let SKY, skyChain, skyEnd;
         ["In", -8, G + 3, 4],
         ["Out", last[0], last[1] + 3, last[2]],
       ],
+    };
+  };
+  // The same over a short gap: an entry, one or two decks and an exit, with n belts or pipes on each deck. Two decks are 64 m, thus no Leg is necessary.
+  const crossing = (what, n, m) => {
+    const types = { Belts: ["Belts"], Pipes: ["Pipes"], "Belts and pipes": ["Belts", "Pipes"] }[what],
+      gap = 32 * m,
+      chains = types.map((t, i) => skyChain([["entry", t, EVEN[n]], ...Array(m).fill(["straight", t, EVEN[n]]), ["exit", t, EVEN[n]]], [-8, 0, 4 + 8 * i], 0)),
+      wide = 8 * types.length;
+    return {
+      n: "Gap Crossing",
+      ex: 1,
+      open: 0,
+      routes: 0,
+      az: 0.6,
+      el: 0.3,
+      dist: 85 + 30 * m,
+      cx: gap / 2,
+      cy: 4,
+      cz: wide / 2,
+      opts: [
+        ["Carries", ["Belts", "Pipes", "Belts and pipes"], what],
+        ["On each deck", [1, 2, 3], n, 1],
+        ["Decks long", [1, 2], m, 1],
+      ],
+      make: (a, b, c) => crossing(a, +b, +c),
+      use: "Takes belts and pipes over a road or a gap.",
+      uses: count(chains.flatMap((c) => c.names)),
+      facts: [
+        ["Gap", `${gap} m`],
+        ["Carries", types.map((t) => many(n, t === "Pipes" ? "pipe" : "belt")).join(", ")],
+        ["Room underneath", "16 m"],
+        ["Unlocks at", "Tier 4"],
+      ],
+      steps: [
+        ...(n < 3
+          ? [
+              `Leave out the ${types.length > 1 ? "belts and pipes" : what.toLowerCase()} you don't need before you save the blueprints, and keep the ${n > 1 ? "two outer ones" : "middle one"}.`,
+            ]
+          : []),
+        `Put ${types.length > 1 ? "a Belt Deck Entry and a Pipe Deck Exit side by side" : types[0] === "Pipes" ? "a Pipe Deck Exit" : "a Belt Deck Entry"} on one side of the gap.`,
+        `Snap ${m > 1 ? "two decks" : "a deck"} to the top${types.length > 1 ? " of each" : ""}, with <a href="#auto-connect">Auto Connect</a> on.`,
+        `Finish with ${types.length > 1 ? "an Exit on each deck" : "an Exit"}.`,
+        ...(types.includes("Pipes") ? ["Put a pump on each pipe where it goes up."] : []),
+      ],
+      how:
+        "This is a short skyway, from the same blueprints, so you can make it longer later. For more belts or pipes, add a deck beside it. If you also want a hypertube and power, use the Skyway pieces." +
+        (types.includes("Belts") ? " A belt from a rack comes down to the ground with a lift first." : ""),
+      p: [
+        ["b", -32, -2, -8, 0, 0, wide + 8, "soil"],
+        ["b", 0, -10, -8, gap, -8, wide + 8, "soil"],
+        ["b", gap, -2, -8, gap + 32, 0, wide + 8, "soil"],
+        ...chains.flatMap((c) => c.p),
+      ],
+      l: [],
+      t: types.flatMap((t, i) => [
+        [t === "Pipes" ? "Pipes" : "Belts In", -8, 3, 4 + 8 * i],
+        [t === "Pipes" ? "Pipes" : "Belts Out", gap + 8, 3, 4 + 8 * i],
+      ]),
     };
   };
   // Up to three miners, each with its own belt, and the start of their skyway. The mines are in a row, 40 m apart. Their belts turn into an aisle in front of the gates: the one that is nearest to the skyway is the nearest to the gates, thus no belt crosses a different one.
@@ -609,8 +672,9 @@ let SKY, skyChain, skyEnd;
     Pipes: { straight: "pdeck", short: "pdshort", up: "pdup", corner: "pdcorner", exit: "pdexit" },
   };
   for (const type in KEYS) for (const shape in KEYS[type]) GENERAL[KEYS[type][shape]] = card(shape, type);
+  GENERAL.skygap = crossing("Belts and pipes", 3, 1);
   GENERAL.longsky = longSky(4, "Belt Deck", "Nothing");
   GENERAL.farmine = farMine(3);
 }
 
-export { LANE, TYPES, SKY, skyChain };
+export { EVEN, LANE, TYPES, SKY, skyChain };

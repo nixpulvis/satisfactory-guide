@@ -231,7 +231,7 @@ def quick(browser, width):
     p.click("#power-bars [data-t=fuelplant]")
     if p.inner_text("#plants-name h2") != "Fuel Plant":
         say(f"the power bars do not open a plant at {width}")
-    for name in ("rotor", "computer", "steel-ingot", "design:computer", "platform", "junction", "upper", "coal", "turboplant", "load", "port", "roundabout", "quarter", "spacer", "valley", "spill", "feed", "rfloor", "phase2", "smeltb", "wiringb", "bsplit", "fullrow", "bridgeline", "rackline"):
+    for name in ("rotor", "computer", "steel-ingot", "design:computer", "platform", "junction", "upper", "coal", "turboplant", "load", "port", "roundabout", "quarter", "spacer", "valley", "spill", "feed", "rfloor", "phase2", "smeltb", "wiringb", "bsplit", "fullrow", "skygap", "rackline"):
         plates(p, name)
     # Each button under each model must work.
     if p.locator(".v:not(.bare)").count():

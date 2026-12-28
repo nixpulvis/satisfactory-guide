@@ -46,9 +46,8 @@ const CHAPTERS = {
     first: "fullrow",
     groups: [
       ["Rack blueprints", ["brack", "bshort", "bsplit", "bmerge", "bturn"]],
-      ["Belt Bridges", ["bridge", "bridge2", "bridge3"]],
       ["Extra blueprints", ["spill", "sink"]],
-      ["Designs", ["fullrow", "rackline", "bridgeline"]],
+      ["Designs", ["fullrow", "rackline"]],
     ],
   },
   balancers: {
@@ -83,7 +82,7 @@ const CHAPTERS = {
       ["Two-Way blueprints", ["twsky", "twshort", "twup", "twdown", "twcorner", "twentry", "twexit"]],
       ["Belt Deck blueprints", ["bdeck", "bdshort", "bdup", "bddown", "bdcorner", "bdentry", "bdexit"]],
       ["Pipe Deck blueprints", ["pdeck", "pdshort", "pdup", "pdcorner", "pdexit"]],
-      ["Designs", ["longsky"]],
+      ["Designs", ["skygap", "longsky"]],
     ],
   },
   track: {

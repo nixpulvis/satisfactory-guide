@@ -553,6 +553,8 @@ if (
   )
     say("DILUTED FUEL BALANCE");
 }
+// Each version of the Gap Crossing: what it carries, how many on a deck, and how many decks long.
+const CROSSINGS = X.GENERAL.skygap.opts.reduce((l, [, values]) => l.flatMap((q) => values.map((v) => [...q, v])), [[]]);
 // Trains: each blueprint must fit in the 32 m designer, solid parts must not overlap, and each end of a track must meet a different end.
 {
   // A piece is found by its key, thus two data files must not use the same key.
@@ -582,7 +584,8 @@ if (
   delete R.spacer;
   // Each number of lanes and belts in the designs of the racks.
   for (const n of [1, 2, 3, 4]) R["fullrow " + n] = R.fullrow.make(n);
-  for (const n of [1, 2, 3]) for (const m of [1, 2, 3]) R[["bridgeline", n, m].join(" ")] = R.bridgeline.make(n, m);
+  // Each version of the Gap Crossing.
+  for (const [t, n, m] of CROSSINGS) R[["skygap", t, n, m].join(" ")] = R.skygap.make(t, n, m);
   // One floor has the same height everywhere: a leg, the stairs and the storage hub.
   {
     const up = (l) => Math.max(...l.filter((q) => q[0] === "b").map((q) => q[5]));
@@ -985,18 +988,17 @@ if (
       say("WRONG COUNT BY HAND", k, P("station"), P("item"), P("fluid"), sg, J.length - sg, F);
   }
 }
-// The factory for Phase 2, the Rack Line, the Full Row and the Bridge Line: each belt must join something at both ends, each lane that a blueprint uses must have a belt, and no belt is faster than Mk.3. The only open ends are the ores, the ingots of a single building, and the storage belt.
+// The factory for Phase 2, the Rack Line, the Full Row and the Gap Crossing: each belt must join something at both ends, each lane that a blueprint uses must have a belt, and no belt is faster than Mk.3. The only open ends are the ores, the ingots of a single building, and the storage belt.
 const LINES = { ...X.PHASE2, rackline: X.GENERAL.rackline },
   // The Full Row has one open end for each of the lanes 1 and 4, and one for the product. A splitter has no belt at its end.
   ROWS = Object.fromEntries([1, 2, 3, 4].map((n) => ["fullrow " + n, Math.min(n, 2) + 1]));
 for (const k in ROWS) LINES[k] = { ...X.GENERAL.fullrow.make(k.at(-1)), make: 0 };
-// The Bridge Line has two open ends for each of its belts: the starts and the ends of its racks.
-for (const n of [1, 2, 3])
-  for (const m of [1, 2, 3]) {
-    const k = `bridgeline ${n} ${m}`;
-    LINES[k] = { ...X.GENERAL.bridgeline.make(n, m), make: 0 };
-    ROWS[k] = 2 * n * m;
-  }
+// Each belt of a Gap Crossing has two open ends, on the ground at both sides.
+for (const [t, n, m] of CROSSINGS) {
+  const k = ["skygap", t, n, m].join(" ");
+  LINES[k] = { ...X.GENERAL.skygap.make(t, n, m), make: 0 };
+  ROWS[k] = t === "Pipes" ? 0 : 2 * n;
+}
 for (const k in LINES)
   for (const show of k === "phase2" ? ["Machines", "Roofs"] : ["Machines"]) {
     const b = LINES[k].make ? LINES[k].make(show) : LINES[k],
@@ -1046,7 +1048,7 @@ for (const k in LINES)
     walk(b.p, (p) => p);
     const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.05,
       // The belts inside the storage hub show the fastest belt (1200). They are not a part of this check.
-      open = ends.filter(([p, v], i) => (v !== 1200 || k.startsWith("bridgeline")) && !ports.some((q) => near(p, q)) && !ends.some(([q], j) => i !== j && near(p, q))),
+      open = ends.filter(([p, v], i) => (v !== 1200 || k.startsWith("skygap")) && !ports.some((q) => near(p, q)) && !ends.some(([q], j) => i !== j && near(p, q))),
       dry = need.filter(([p], i) => !ends.some(([q]) => near(p, q)) && ports.filter((q) => near(p, q)).length < 2);
     // The open ends that must be there.
     const want = { phase2: 5, smeltb: 11, platingb: 3, frameworkb: 3, wiringb: 4, basicb: 4, rackline: 3, ...ROWS }[k];
