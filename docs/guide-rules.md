@@ -309,6 +309,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - A lift that goes through a floor needs a Conveyor Lift Floor Hole, in the models and in the files (the owner). It comes from the AWESOME Shop. In the game, a lift stops at the hole, in the middle of the floor, and a second lift goes on from there. (blueprints saved by the game) `addHoles` in `src/guide/js/2-viewer.js` draws the holes, and `problemsOf` in `tools/to-blueprint.mjs` finds a lift without one.
 - Each factory file has the icon of its machine, each General file has the icon of a building, and the color of its category. The category itself is only in the save file, so files that a player copies always start in the category Undefined. The owner decided to send people to satisfactory-tools, a tool of somebody else, to sort them (see the README).
 - The Refinery: seen from its input side, the pipes are on the left and the belts on the right, thus on opposite sides of the back too. The guide had it as a mirror image before 2026-12-27.
+- A lift that joins a machine stands 3 m from its opening, measured to the middle of the lift. The game puts it there. (save of the owner: Assembler, Foundry, Miner, Coal Generator, Storage Container) Closer, it stands inside the machine, as in the Assembler before 2026-12-28 (the owner saw it on the AI Limiter).
 - A bend of a belt has a radius of at least 2 m, so two bends in a row need 4 m between them.
 - Two junctions need more than 2 m between them. The pipe that crosses a different one goes up 3 m.
 
