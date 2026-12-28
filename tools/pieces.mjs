@@ -1,8 +1,10 @@
-// The blueprints of the General part as files for the game: foundations, walkways and lights. Each one is a list of buildings, because
+// The blueprints of the General part as files for the game: foundations, walkways and lights. The Belt Elevators are here too. Each one is a list of buildings, because
 // nothing here depends on a recipe. The places are the same as in the model of the guide: 0 is a corner of the piece, on the ground.
 // The directions and the origins of the buildings are measured in a save of the owner.
-import { iconOf } from "satisfactory-blueprint-viewer/blueprint";
-import { PIECES } from "../src/guide/data/98-chapters.js";
+import { iconOf, roundedSpline } from "satisfactory-blueprint-viewer/blueprint";
+import { FLOOR } from "../src/guide/data/91-storage.js";
+import { ELEVATOR } from "../src/guide/data/958-elevator.js";
+import { PIECES, versionsOf } from "../src/guide/data/98-chapters.js";
 import { saveAs } from "../src/guide/data/93-folders.js";
 
 const TILE = 8,
@@ -243,18 +245,50 @@ const GENERAL = {
   },
 };
 
-/** The blueprints of the General part: for each one its key in PIECES, its folder, and the blueprint. */
+/** Joins an end of a belt or a lift to an end of another one. */
+function join(a, end, b, otherEnd) {
+  a.ends.push({ name: end, pipe: false, to: [b.id, otherEnd] });
+  b.ends.push({ name: otherEnd, pipe: false, to: [a.id, end] });
+}
+/** The Belt Elevator for n belts. The model (958-elevator.js) says why it has this form. All belts are Mk.1, as in the factory blueprints. */
+const elevator = (n) => ({
+  icon: "ConveyorLiftMk1",
+  build({ add, beam, metal, floor }) {
+    const { IN, OUT, MIDDLE, lanes } = ELEVATOR,
+      line = (type, at, turn, more) => add(type, at, turn, { ends: [], ...more }),
+      lift = (x, z, from, to, turn, more) => line("ConveyorLiftMk1", [x, from, z], turn, { top: [0, to - from, 0], ...more });
+    for (const x of [0.5, 7.5]) for (const z of [0.5, 7.5]) metal([x, 0, z], [x, FLOOR - 1, z]);
+    for (const z of [0.5, 7.5]) beam([1, MIDDLE - 1, z], [7, MIDDLE - 1, z]);
+    beam([4, MIDDLE - 1, 1], [4, MIDDLE - 1, 7]);
+    floor(8, 8, FLOOR);
+    for (const z of lanes[n]) {
+      const inFloor = FLOOR - 0.5,
+        hole = add("FoundationPassthrough_Lift", [OUT, inFloor, z], 0, { length: 1 }),
+        spline = roundedSpline([[0, 0, 0], [OUT - IN, 0, 0]]), // prettier-ignore
+        // A lift is open toward its +x: the first one toward -x, where the belts come from, and the second one toward +x.
+        first = lift(IN, z, 1, MIDDLE, 2),
+        back = line("ConveyorBeltMk1", [IN, MIDDLE, z], 0, { spline, path: spline.map((p) => p.at) }),
+        // A lift stops at a floor hole, and another one goes on from there.
+        second = lift(OUT, z, MIDDLE, inFloor, 0, { holes: [undefined, hole.id] }),
+        last = lift(OUT, z, inFloor, FLOOR + 1, 0, { holes: [hole.id] });
+      for (const [a, b] of [[first, back], [back, second], [second, last]]) join(a, "ConveyorAny1", b, "ConveyorAny0"); // prettier-ignore
+    }
+  },
+});
+const ALL = [...Object.entries(GENERAL).map(([key, how]) => [PIECES[key], how]), ...versionsOf(PIECES.elevator).map((piece) => [piece, elevator(...piece.version)])];
+
+/** The blueprints of the General part: for each one its piece, its folder, and the blueprint. */
 export const generalBlueprints = () =>
-  Object.entries(GENERAL).map(([key, { icon, build }]) => {
-    const { name, text, code, folder } = saveAs(PIECES[key]),
+  ALL.map(([piece, { icon, build }]) => {
+    const { name, text, code, folder } = saveAs(piece),
       b = builder();
     build(b);
     // The middle of the designer is at 0. A move by whole tiles keeps the floors on its grid.
-    const [w, l] = PIECES[key].size.match(/\d+/g).map(Number),
+    const [w, l] = piece.size.match(/\d+/g).map(Number),
       move = [w, l].map((v) => (v > TILE ? -TILE : 0));
     for (const q of b.buildings) q.position = [q.position[0] + move[0], q.position[1], q.position[2] + move[1]];
     return {
-      key,
+      piece,
       folder,
       blueprint: { name, description: text.join("\n"), color: code, icon: iconOf(`Build_${icon}`), designer: [4, 4, 4], cost: [], buildings: b.buildings, gameBuild: 0 },
     };

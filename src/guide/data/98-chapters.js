@@ -13,6 +13,7 @@ import "./95-mines.js";
 import "./955-racks.js";
 import "./956-bridges.js";
 import "./957-supply.js";
+import "./958-elevator.js";
 import "./96-feed.js";
 import { late } from "../late.js";
 
@@ -46,8 +47,8 @@ const CHAPTERS = {
     first: "fullrow",
     groups: [
       ["Rack blueprints", ["brack", "bshort", "bsplit", "bmerge", "bturn"]],
-      ["Extra blueprints", ["spill", "sink"]],
-      ["Designs", ["fullrow", "rackline"]],
+      ["Extra blueprints", ["elevator", "spill", "sink"]],
+      ["Designs", ["fullrow", "rackline", "elevators"]],
     ],
   },
   balancers: {
