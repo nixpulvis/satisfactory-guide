@@ -5,9 +5,10 @@ import { iconOf, roundedSpline } from "satisfactory-blueprint-viewer/blueprint";
 import { FLOOR } from "../src/guide/data/91-storage.js";
 import { ELEVATOR } from "../src/guide/data/958-elevator.js";
 import { PIECES, versionsOf } from "../src/guide/data/98-chapters.js";
-import { saveAs } from "../src/guide/data/93-folders.js";
+import { FOLDERS, saveAs } from "../src/guide/data/93-folders.js";
 import { flip } from "../src/guide/data/9-trains.js";
-import { along, both, buildingsOf, join, minus, quarter, size } from "./from-model.mjs";
+import { buildingsOf } from "./from-model.mjs";
+import { along, both, join, minus, quarter, size } from "./geometry.mjs";
 
 const TILE = 8,
   WALL = 1, // The game puts what is on a wall 0.5 m from its middle.
@@ -257,12 +258,21 @@ const elevator = (n) => ({
 });
 
 /**
- * The pieces that have a file from their model. A Utility Bridge has a file with 1, 2 and 3 belts. The card in the guide has many more versions of it, and a menu with
- * a file for each of them would be too long.
+ * The pieces that have a file from their model: all that the Folders chapter lists, but not those above. A Utility Bridge has a file with 1, 2 and 3 belts. The card in the
+ * guide has many more versions of it, and a menu with a file for each of them would be too long. The Hub pieces are blueprints that the owner built in the game, so a
+ * file from here would take the place of a better one.
  */
+export const NO_FILE = ["court", "shop", "deckup", "gate"];
 const BRIDGES = ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit"],
-  MODELS = BRIDGES.flatMap((key) => [1, 2, 3].map((belts) => PIECES[key].make(belts)));
+  MODELS = FOLDERS.flatMap(([, , , subs]) => Object.values(subs).flatMap((list) => (Array.isArray(list) ? [] : Object.keys(list))))
+    .filter((key) => !(key in GENERAL) && key !== "elevator" && !NO_FILE.includes(key))
+    .flatMap((key) => (BRIDGES.includes(key) ? [1, 2, 3].map((belts) => PIECES[key].make(belts)) : [PIECES[key]]));
+/** What goes on a floor that the player builds first has none in its file. */
+const withoutFloor = (buildings) =>
+  buildings.filter((b) => !b.type.startsWith("Foundation_")).map((b) => (b.type === "PowerLine" ? b : { ...b, position: b.position.with(1, b.position[1] - 1) }));
 
+/** The width and the depth of a piece. */
+const sizeOf = (piece) => piece.size.match(/\d+/g).slice(0, 2).map(Number);
 /** A file for each piece, and for both sides of a piece that a player can't flip. */
 const sidesOf = (piece) => (piece.flip ? [["Right", piece], ["Left", flip(piece)]] : [[undefined, piece]]); // prettier-ignore
 const ALL = [
@@ -273,11 +283,43 @@ const ALL = [
       return { piece, icon, buildings: b.buildings };
     },
   ),
-  ...MODELS.flatMap((piece) => sidesOf(piece).map(([side, { p }]) => ({ piece, side, buildings: buildingsOf(p, (key) => PIECES[key]) }))),
+  ...MODELS.flatMap((piece) =>
+    sidesOf(piece).map(([side, { p }]) => ({ piece, side, buildings: (piece.yourFloor ? withoutFloor : (b) => b)(buildingsOf(p, (key) => PIECES[key], sizeOf(piece))) })),
+  ),
 ];
 
 /** The numbers of the icons that the cards name. */
-const ICONS = { "Hypertube Support": "PipeHyperSupport", "Conveyor Lift": "ConveyorLiftMk1" };
+const ICONS = {
+  "AWESOME Sink": "ResourceSink",
+  "Block Signal": "RailroadBlockSignal",
+  "Coal-Powered Generator": "GeneratorCoal",
+  "Conveyor Belt": "ConveyorBeltMk1",
+  "Conveyor Lift": "ConveyorLiftMk1",
+  "Conveyor Merger": "ConveyorAttachmentMerger",
+  "Conveyor Splitter": "ConveyorAttachmentSplitter",
+  "Fluid Freight Platform": "TrainDockingStationLiquid",
+  "Frame Window": "Wall_Concrete_8x4_Window_02",
+  "Freight Platform": "TrainDockingStation",
+  "Fuel-Powered Generator": "GeneratorFuel",
+  "Hypertube Entrance": "PipeHyperStart",
+  "Hypertube Support": "PipeHyperSupport",
+  "Industrial Fluid Buffer": "IndustrialTank",
+  "Industrial Storage Container": "StorageContainerMk2",
+  "Metal Beam": "Beam",
+  "Miner Mk.1": "MinerMk1",
+  "Modern Railing": "Railing_01",
+  "Painted Beam": "Beam_Painted",
+  "Path Signal": "RailroadPathSignal",
+  "Power Pole": "PowerPoleMk1",
+  "Power Shard": "PipeHyperSupport",
+  Railway: "RailroadTrack",
+  Ramp: "Ramp_8x1_01",
+  Sign: "StandaloneWidgetSign_Large",
+  "Small Metal Pillar": "Pillar_Small_Metal",
+  "Smart Splitter": "ConveyorAttachmentSplitterSmart",
+  "Catwalk Stairs": "CatwalkStairs",
+  "Train Station": "TrainStation",
+};
 
 /** The blueprints that are not for a recipe: for each one its piece, its folder, and the blueprint. */
 export const generalBlueprints = () =>

@@ -281,7 +281,7 @@ const STOPS = {
       "Hypertube Regulator (mod)",
       "Hypertube support",
       `2 foundations of 1 m, one of them ${PAINTED} with a Straight Arrow`,
-      "7 metal beams, for the posts and the roof",
+      "9 metal beams, for the posts, the roof and above the door",
       "4 Painted Beams in orange, for the door and the front",
       "Flat FICSIT Roof in glass",
       "Power pole",
@@ -306,7 +306,7 @@ const STOPS = {
       ...[1, 6].map((z) => ["b", 5, 1, z, 6, 5, z + 1, "or"]),
       ["b", 5, 4.5, 1, 6, 5.5, 7, "or"],
       ["b", 5, 5.5, 1, 6, 7.5, 7, "slate"],
-      ["sign", 6.15, 6.5, 4, 5, 1.5, "STOP NAME"],
+      ["sign", 6.15, 6.5, 4, 4, 0.5, "STOP NAME"],
       // Four posts, and the beams of the roof on top.
       ...[5, 15].flatMap((x) => [0, 7].map((z) => ["b", x, 1, z, x + 1, 8, z + 1, "slate"])),
       ...[0, 7].map((z) => ["b", 5, 7.5, z, 16, 8.5, z + 1, "slate"]),

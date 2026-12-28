@@ -321,6 +321,12 @@ The names of the sources are in brackets. The files are those of the public modd
 - One file of a layout makes the models of all its items (`tools/variant.mjs`). The Rotor Assembler Mk.2 in Upgrades is also a file in the download.
 - The foundations, walkways and lights of the General part are files too, because the owner expected them. `tools/pieces.mjs` has them. The places and directions of their buildings are measured in a save of the owner. These are guesses: the railings follow the slope of the Walkway Ramp, and the flood lights have their usual angle. Signs have no text yet.
 - Every blueprint of the guide must be a real file (the owner, 2026-12-28, who looked for the Utility Bridges in the game). `tools/from-model.mjs` makes a file from the parts of its model, thus the two can't be different. A part without a rule there is an error. The Utility Bridges have files with the hypertube and 1, 2 or 3 belts. The card has many more versions, and a file for each one would make the menu of the game too long.
+- All other pieces have files in the same way, except the four of the Hub (`NO_FILE` in `tools/pieces.mjs`): the owner built those in the game, and a file from here would replace a better one. Designs have no files, because they are several blueprints. Miners, extractors and the Hypertube Regulator (a mod) are not in the files: a player places them.
+- `tools/model-lines.mjs` joins the belts, lifts and pipes of a model to the connectors, and gives each splitter the direction that its belts need. `tools/model-tubes.mjs` does the hypertubes and the railways.
+- The Coal Generator and the Fuel Generator have no floor in the file, as the factory blueprints. The model shows it (`yourFloor`).
+- Signs in the models have the sizes of real signs, because each one is a sign in the file. The files have no text on them.
+- A belt that changes its lane by 2 m needs 4 m for that (`laneChange` in `952-balancers.js`). Before 2026-12-28, six balancers had two bends 2 m apart, which the game does not permit.
+- The belt and the pipe of a coal generator go into its low end. (save of the owner) The model had it the other way around.
 - A hypertube ends 1.75 m above the bottom of its support. (save of the owner) The game makes no lower support.
 - A belt, a pipe or a tube on a slope starts and ends level, so that it joins the next one. The models show a straight line.
 - A building has the paint that the game gives a new one: concrete, the dark grey of FICSIT Foundation, and the color of pipes. (save) Before 2026-12-28, the files had floors and pipes in orange.
@@ -338,6 +344,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - The factory blueprints without a floor and with whole lanes: if each one snaps to a floor on the grid, runs, and if two ends at the same place join, with Auto Connect and without it. The owner built the old, bigger Smelter once.
 - The lines in front of rows and floors ("Lines to build by hand"): if a splitter snaps to the end of a lift and to the lift behind it, and if a pipe goes up through its floor hole.
 - The height of the coal blueprint. It is exactly 32 m.
+- The files of the racks, balancers, buildings, power, transport and sites: if each one can be built. Most to look at: if the switch works where two tracks start at the edge of a blueprint (Switch, Port Merge, Roundabout Quarter), if signals work at once, if a second platform joins the first one, and if the belts of a bay join a freight platform.
 - If a support snaps to a floor from below.
 - The Utility Bridge Entry and the Utility Bridge Exit: if three lifts fit side by side in the frame, 2 m apart, on the ends of the belts, if the half foundation snaps to the deck, and if the game permits the posts in the ground and in a foundation.
 - The bend of 1 m in the Load Bay and the Unload Bay.

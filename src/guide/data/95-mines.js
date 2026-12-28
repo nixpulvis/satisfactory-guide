@@ -202,7 +202,7 @@ import { tiles } from "./7-hypertubes.js";
         ["b", 14, 1, 7, 15, 5, 7.5, "slate"],
         ...[0, 7].map((z) => ["b", 0, 8.5, z, 16, 9.5, z + 1, "or"]),
         ["b", 0, 9, 1, 16, 9.5, 7, "roof"],
-        ["signz", 8, 7, 7.7, 9, 2.4, "ORE NAME"],
+        ["signz", 8, 7, 8.13, 8, 4, "ORE NAME"],
       ],
       l: [],
       t: [

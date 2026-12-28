@@ -272,6 +272,228 @@
   ],
   "Utility Bridge Exit x3": [
    "79114c103e0a480b"
+  ],
+  "Belt Rack": [
+   "935e9f2bd69e6348"
+  ],
+  "Short Belt Rack": [
+   "0fc515cd44eb86b1"
+  ],
+  "Rack Splitter": [
+   "61905df40e974ecd"
+  ],
+  "Rack Merger": [
+   "17e3dffe6f99dfa1"
+  ],
+  "Rack Corner Right": [
+   "466931c6b8a05f5d"
+  ],
+  "Rack Corner Left": [
+   "e3b21a72f7da58aa"
+  ],
+  "Overflow Splitter": [
+   "6e79fec4d978c1c7"
+  ],
+  "Sink": [
+   "2f9fbc7165d14f2c"
+  ],
+  "Balancer 2-2": [
+   "8eeb9272ae6ffcf6"
+  ],
+  "Balancer 2-3": [
+   "262778f0b83e7651"
+  ],
+  "Balancer 2-4": [
+   "03173be63ce8437c"
+  ],
+  "Balancer 3-2": [
+   "7109111c82775c71"
+  ],
+  "Balancer 3-3": [
+   "6368680a80c00f78"
+  ],
+  "Balancer 3-4": [
+   "65818d6e0b4db45a"
+  ],
+  "Balancer 4-2": [
+   "1de7cbccfe92f8fb"
+  ],
+  "Balancer 4-3": [
+   "1062d6a9efc777e6"
+  ],
+  "Balancer 4-4": [
+   "94ce5db8b8cc3bac"
+  ],
+  "Factory Wall": [
+   "250b97c0660a8a68"
+  ],
+  "Factory Corner": [
+   "3f76ff1ab0718c1d"
+  ],
+  "Factory Gate": [
+   "eaff3da8c0af8e38"
+  ],
+  "Factory Roof": [
+   "bc24adce9db61b79"
+  ],
+  "Coal Generator": [
+   "f5caeb8b91eef59f"
+  ],
+  "Fuel Generator": [
+   "c1f689e71700b3e4"
+  ],
+  "Pylon": [
+   "b286682832049749"
+  ],
+  "Junction": [
+   "0f45e11c82361129"
+  ],
+  "Booster": [
+   "77edaa06c1ccbb00"
+  ],
+  "Hypertube Stop": [
+   "41a9bd9cccb9e430"
+  ],
+  "End Stop": [
+   "2f171bbf4c0396c5"
+  ],
+  "Side Deck": [
+   "70106941ef8a16f0"
+  ],
+  "Double Track": [
+   "ef5efb4a25a4c9b9"
+  ],
+  "Double Curve": [
+   "59d29602e7e0a4a8"
+  ],
+  "Wide Double Curve": [
+   "f7528b952c0e2353"
+  ],
+  "Double Side Step Right": [
+   "e73af9ca2e18a601"
+  ],
+  "Double Side Step Left": [
+   "5b40c49f3f94ed1f"
+  ],
+  "Double Diagonal Right": [
+   "bdeff060636d8023"
+  ],
+  "Double Diagonal Left": [
+   "56b85e0fb3fe0a6e"
+  ],
+  "Tube Exit": [
+   "2a3b38159302a385"
+  ],
+  "Line Signals": [
+   "6c3f5f01b66ba54d"
+  ],
+  "Junction Signals": [
+   "7d30e1d8867c2024"
+  ],
+  "Straight Track": [
+   "1af47df2f4bd5488"
+  ],
+  "Curve": [
+   "4bf78109b886cdfc"
+  ],
+  "Switch Right": [
+   "36ad97da49e030cd"
+  ],
+  "Switch Left": [
+   "5c14cc44dcdd2eb0"
+  ],
+  "Roundabout Quarter": [
+   "ab91a0a32f511db5"
+  ],
+  "One-Way Quarter Right": [
+   "1cb647a83b1ed43e"
+  ],
+  "One-Way Quarter Left": [
+   "f5602c2ad426f0b4"
+  ],
+  "Closed Quarter": [
+   "37a00373afba8159"
+  ],
+  "Crossing": [
+   "308bb6e96ee2053a"
+  ],
+  "Tube Hub": [
+   "2592774399f183e3"
+  ],
+  "Tube Hub, 3 Ways": [
+   "8fc8d95ad43770fe"
+  ],
+  "Tube Loop": [
+   "5d828d34063b6ea0"
+  ],
+  "Flat Top": [
+   "b9f58ba6d5b76518"
+  ],
+  "Slope Up": [
+   "5b4e5d2b36c0274b"
+  ],
+  "Slope Down": [
+   "edd6665a6bb43dbe"
+  ],
+  "Station and First Platform": [
+   "60aa1536f7c8b6a5"
+  ],
+  "Station and First Platform, Fluid": [
+   "ca64aa7eb661ea2b"
+  ],
+  "Freight Platform": [
+   "0be42cbc73ee7de6"
+  ],
+  "Freight Platform, Fluid": [
+   "29aa0f25c7f9318a"
+  ],
+  "Station Entrance": [
+   "e07dfde24adb2c11"
+  ],
+  "Load Bay": [
+   "a0a896de76dac994"
+  ],
+  "Unload Bay": [
+   "ebad6ed810c4501a"
+  ],
+  "Fluid Bay": [
+   "b8114ca19ca6f82c"
+  ],
+  "Port Turnoff": [
+   "146266d096d413d8"
+  ],
+  "Port Merge": [
+   "2cf193ee2568ccae"
+  ],
+  "Port Hypertube Stop": [
+   "c965b7f17a1645b7"
+  ],
+  "Port Walkway": [
+   "5365243654d6b1c3"
+  ],
+  "Port Stairs": [
+   "88570073b397c8bb"
+  ],
+  "Mine Floor": [
+   "2d5325ec58aaf189"
+  ],
+  "Mine Frame": [
+   "842be78f8139215e"
+  ],
+  "Mine Gate": [
+   "3eda6a8c176e0e06"
+  ],
+  "Storage Bay Right": [
+   "ae8d41d2633373d2"
+  ],
+  "Storage Bay Left": [
+   "9808897de7594293"
+  ],
+  "Storage Entrance": [
+   "d91c2bba9a3294b7"
+  ],
+  "Storage Roof": [
+   "0399451b219f6d8d"
   ]
  }
 }

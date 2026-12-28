@@ -353,6 +353,9 @@ export function problemsOf({ buildings, designer }, { corner = false, grid = TIL
         return { at: placed(b, p), way: unit(turned(b.rotation, s ?? minus(p, before))) };
       }
       if (b.top) return { at: placed(b, i ? b.top : [0, 0, 0]), way: turned(b.rotation, turned((i && b.topTurn) || quarter(0), [1, 0, 0])), lift: true };
+      // The connectors of the railways. A platform has one at each end of its track, and a signal and a switch stand right at the end of a track.
+      if (name.startsWith("Platform")) return { at: placed(b, [i ? -TILE : TILE, 0, 0]) };
+      if (/^(Guarded|Observed|Controlled)Connection$/.test(name)) return { at: b.position };
       return connectors(b).find((c) => c.name === name);
     };
   const holeAt = (b, name) => b.holes?.[+name.at(-1)],
@@ -368,8 +371,12 @@ export function problemsOf({ buildings, designer }, { corner = false, grid = TIL
     if (new Set(names).size < names.length) found.push(`${b.id} has two things at one end`);
     for (const { name, to } of b.ends ?? []) {
       const one = at(b, name),
-        two = at(byId.get(to[0]), to[1]),
-        way = minus(two.at, one.at),
+        two = at(byId.get(to[0]), to[1]);
+      if (!one?.way || !two?.way) {
+        if (!one || !two || !same(one.at, two.at)) found.push(`${b.id} ${name} is not at ${to.join(" ")}`);
+        continue;
+      }
+      const way = minus(two.at, one.at),
         hole = holeAt(b, name),
         far = dot(way, one.way),
         reach = one.lift !== two.lift && !(b.path || byId.get(to[0]).path) ? REACH : 0;
@@ -383,8 +390,8 @@ export function problemsOf({ buildings, designer }, { corner = false, grid = TIL
         found.push(`${b.id} ${name} is not at ${to.join(" ")}: ${way.map((v) => +v.toFixed(2))}`);
       if (dot(one.way, two.way) > -0.999) found.push(`${b.id} ${name} does not face ${to.join(" ")}`);
     }
-    // A belt or a pipe is only open at the side of the blueprint. A hypertube ends at its supports.
-    if ((b.path || b.top) && b.type !== "PipeHyper")
+    // A belt or a pipe is only open at the side of the blueprint. A hypertube ends at its supports, and a railway can end at an angle.
+    if ((b.path || b.top) && !/^(PipeHyper|RailroadTrack)/.test(b.type))
       for (const name of (b.path && /Pipe/.test(b.type) ? ["PipelineConnection0", "PipelineConnection1"] : ["ConveyorAny0", "ConveyorAny1"]).filter((n) => !names.includes(n))) {
         const { at: place, way } = at(b, name),
           atSide = (v) => Math.abs((v + side) % grid) < NEAR && Math.abs(v) < side + NEAR;

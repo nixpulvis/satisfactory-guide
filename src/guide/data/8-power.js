@@ -87,7 +87,7 @@ const coalP = (v) =>
         ],
       ],
       ...[7, 17].flatMap((x) => [
-        ["coal", x, 1, 18.5],
+        ["coal", x, 1, 18.5, 2],
         ["split4", x - 2, 6, 2],
         ["lift", x - 2, 5, 2, 0, 15],
         [
@@ -142,7 +142,8 @@ const POWER = {
       ["Blueprints per belt", "2 on " + mkb(1) + ", 4 on " + mkb(2)],
       ["Unlocks at", "Tier 3"],
     ],
-    how: "By the game's own numbers, a generator is exactly as tall as the designer. Try one first, straight on the designer's floor. Leave the foundations out, and stamp it onto ones you've already placed. If it won't go in, make a blueprint of just the belt, splitters, lifts and pipe, and place the generators by hand.",
+    how: "By the game's own numbers, a generator is exactly as tall as the designer. That's why the blueprint has no floor. Stamp it onto foundations you've already placed. If it doesn't work, make a blueprint of just the belt, splitters, lifts and pipe, and place the generators by hand.",
+    yourFloor: true,
     parts: ["2 coal-powered generators", "2 splitters", "2 conveyor lifts", "2 pipeline junctions", "1 power pole"],
     p: [...tiles(0, 0, 24, 32, 1), ...coalP(30)],
     l: [
@@ -160,7 +161,7 @@ const POWER = {
     ...pcam(84, 12, 11, 12),
     size: "24 × 24 × 28 m",
     gens: ["fuel", 1],
-    use: "One generator with a fuel pipe past its front. Stamp as many as you need in a row.",
+    use: "One generator with a fuel pipe past its front. Stamp as many as you need in a row, on foundations you've already placed.",
     facts: [
       ["Makes", "250 MW"],
       ["Lane 1: Fuel In", "20 m³/min " + pip],
@@ -168,10 +169,12 @@ const POWER = {
       ["Unlocks at", "Tier 5"],
     ],
     how: "Turn a second row around so the two pipes run next to each other. The same blueprint burns turbofuel, at 7.5 m³/min.",
-    parts: ["1 fuel-powered generator", "9 foundations of 1 m", "1 pipeline junction", "1 power pole"],
+    yourFloor: true,
+    parts: ["1 fuel-powered generator", "1 pipeline junction", "1 power pole"],
     p: fuelP,
     l: [
       ["Fuel Generator", "250 MW", 12, 17, 14],
+      ["Your floor", "not in the blueprint", 23.5, 1, 23],
       ["Power pole", "", 2.7, 8, 4.8],
     ],
     t: [["Lane 1: Fuel In", 1, 3, 2]],

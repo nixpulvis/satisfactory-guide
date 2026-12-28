@@ -66,7 +66,7 @@ const onRack = (k, x, z, ...q) => ["use", rack(...q), x, RACKUP * (k - 1), z];
       t: [],
       ...o,
       facts: [...(o.facts || []), ["Next rack", "6 m higher"], [SHOP, "Structural Beam Pack"], ["Unlocks at", "Tier 4"]],
-      parts: [...o.parts, "4 metal beams for the posts, 4 m and 2 m on each side", "1 Painted Beam in orange across, where the two meet"],
+      parts: [...o.parts, "2 metal beams for the posts, 6 m", "1 Painted Beam in orange across, where the two meet"],
     }),
     count = (list, by = {}) => {
       for (const [t, ...a] of list)
@@ -250,25 +250,25 @@ const onRack = (k, x, z, ...q) => ["use", rack(...q), x, RACKUP * (k - 1), z];
       use: "Carries one belt, 5 m above the floor. Stack more on top for more belts.",
       facts: [["The belt", TOPT]],
       how: "Turn the piece around to send the belt the other way. Each rack in a stack can go its own way and carry anything: ingots, parts, or what's going to storage. If you need a rack only to hold up the next one, leave its belt out.",
-      parts: ["Conveyor belt, 16 m", "4 half foundations of 1 m"],
+      parts: ["Conveyor belt, 16 m", "2 half foundations of 1 m"],
     }),
     bshort: piece("short", {
       use: "Half a Belt Rack, for the places where a row starts or ends and this belt just goes past.",
       facts: [["The belt", TOPT]],
       how: "To send a belt both ways, leave out the belt here and put a splitter in its place, turned sideways. Where two belts meet head-on, do the same with a merger.",
-      parts: ["Conveyor belt, 8 m", "2 half foundations of 1 m"],
+      parts: ["Conveyor belt, 8 m", "1 half foundation of 1 m"],
     }),
     bsplit: piece("split", {
       use: "Lets you take items off a belt, on either side, for any lane.",
       facts: [["Goes in front of", "The start of a row"]],
       how: "It has two splitters, so one is always in front of the lane, whichever way the belt runs. Pull a lift from the side of that one to the lane. The other one just passes everything on. When the row is full, its lift backs up and the rest goes past, so you never have to balance anything.",
-      parts: ["2 splitters, one behind the other", "2 half foundations of 1 m"],
+      parts: ["2 splitters, one behind the other", "1 half foundation of 1 m"],
     }),
     bmerge: piece("merge", {
       use: "Lets you put items onto a belt, on either side.",
       facts: [["Goes in front of", "The end of a row"]],
       how: "Bring the product in from the side with a lift. If it leaves on lane 6, it can also go straight onto rack 2. Different rows mix their items on the belt. That's fine on the way to storage, but a belt that feeds machines should only carry one item.",
-      parts: ["2 mergers, one behind the other", "2 half foundations of 1 m"],
+      parts: ["2 mergers, one behind the other", "1 half foundation of 1 m"],
     }),
     bturn: piece("turn", {
       flip: 1,
