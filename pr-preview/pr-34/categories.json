@@ -3,7 +3,7 @@
   {
    "name": "General",
    "any": [
-    "re:^(Leg|Floor Pillar|Pillar Middle|Pillar Bottom|Floor Truss|Floor Base|Yard Edge|Yard Edge Light|Yard Corner|Yard Corner Light|Yard Opening)$",
+    "re:^(Leg|Floor Pillar|Pillar Middle|Pillar Bottom|Floor Truss|Floor Base|Yard Edge|Yard Edge Light|Yard Corner|Yard Corner Light|Yard Inner Corner|Yard Inner Corner Light|Yard Opening)$",
     "re:^(Walkway|Walkway Corner|Walkway Crossing|Walkway Ramp|Stairs)$",
     "re:^(Lamp Post|Flood Light|Sign Tower)$"
    ]
@@ -52,7 +52,7 @@
    "name": "Foundations",
    "cat": "General",
    "any": [
-    "re:^(Leg|Floor Pillar|Pillar Middle|Pillar Bottom|Floor Truss|Floor Base|Yard Edge|Yard Edge Light|Yard Corner|Yard Corner Light|Yard Opening)$"
+    "re:^(Leg|Floor Pillar|Pillar Middle|Pillar Bottom|Floor Truss|Floor Base|Yard Edge|Yard Edge Light|Yard Corner|Yard Corner Light|Yard Inner Corner|Yard Inner Corner Light|Yard Opening)$"
    ]
   },
   {
