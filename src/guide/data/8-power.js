@@ -44,7 +44,7 @@ const net = (k, shards = 0) => {
 const mkb = (n) => `<span class="mk mk${n}">Mk.${n}</span>`,
   pip = '<span class="mk mkp">Pipe</span>',
   beltFor = (v) => mkb(markFor(v)),
-  pipeFor = (v) => (markFor(v, true) > 1 ? '<span class="mk mkp">Mk.2 pipe</span>' : pip),
+  pipeFor = (v) => (markFor(v, true) > 1 ? '<span class="mk mkp mkp2">Mk.2 pipe</span>' : pip),
   solid = (v) => `${round(v)}/min ${beltFor(v)}`,
   fluid = (v) => `${round(v)} m³/min ${pipeFor(v)}`;
 // Two coal generators. v is the coal that comes in on lane 4, and k is the clock speed. The top is 32 m above the floor, thus this blueprint has no foundations.
