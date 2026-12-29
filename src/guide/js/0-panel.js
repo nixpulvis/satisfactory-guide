@@ -1,4 +1,4 @@
-import { MAT, cssColor } from "satisfactory-blueprint-viewer/model";
+import { MAT, cssColor, pipeMaterial } from "satisfactory-blueprint-viewer/model";
 import { state } from "../state.js";
 
 // Makes the panels. A chapter only has <div class="wd"></div>, and this file puts all the parts of a panel in it.
@@ -8,7 +8,8 @@ import { state } from "../state.js";
 // data-shards adds the number of Power Shards in each machine. There is one number for all factory machines, one for the power plants and one for the mines,
 // because a person does not have enough shards for everything. Another part of a chapter can have <div data-shards="factory"></div> too.
 // A chapter can put its own .pick or .info in the panel. If not, the panel makes an empty one. The Upgrades chapter has one blueprint, thus it has no list.
-const color = (material) => cssColor(MAT[material].color.getHex());
+const colorOf = (material) => cssColor(material.color.getHex()),
+  color = (name) => colorOf(MAT[name]);
 // The parts that a legend can show: the name and the color. The viewer notes each part that it draws, and shows only those (PART in 2-viewer.js).
 // Parts with the same color share one entry. The machines of a factory blueprint are not here. They have icons (KIND in 1-ui.js).
 // The belts have the colors of the Mk. tags (theme.css, and .mk5 and .mk6 in 01-shared.html), which are lighter so that a text on them is easy to read.
@@ -19,7 +20,8 @@ const PARTS = {
   mk4: ["Mk.4 belt", "#ff8a80"],
   mk5: ["Mk.5 belt", "#7bea6d"],
   mk6: ["Mk.6 belt", "#5cd6e8"],
-  pipe: ["Pipe", color("pipe")],
+  pipe1: ["Pipe", colorOf(pipeMaterial(1))],
+  pipe2: ["Mk.2 pipe", colorOf(pipeMaterial(2))],
   splitter: ["Splitter", color("splitter")],
   merger: ["Merger", color("splitter")],
   smart: ["Smart Splitter", color("splitter")],
