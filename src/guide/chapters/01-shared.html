@@ -125,6 +125,10 @@ td:first-child{font-weight:600}
 .set .step label{margin-inline-end:8px}
 .step b{min-width:34px;text-align:center}
 .step button{min-width:38px;font-size:20px}
+/* A stepper that is not in a panel. */
+.shards:not(.wd *){align-items:center;gap:0;margin:12px 0}
+.shards:not(.wd *) label{font-weight:600;margin-inline-end:10px}
+.shards:not(.wd *) button{padding:0;line-height:1}
 .step button:disabled,.tools button:disabled{opacity:.4;cursor:default}
 /* Columns × rows × floors: each number is one box with its buttons, below its name. */
 .set .sizes{align-self:flex-end}

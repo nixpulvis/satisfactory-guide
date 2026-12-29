@@ -1,5 +1,6 @@
-import { BELTS, PIPES, Stack } from "satisfactory-blueprint-viewer/plan";
+import { BELTS, PIPES, Stack, shardsFor } from "satisfactory-blueprint-viewer/plan";
 import { BLUEPRINTS, CARRY, HIGH, carried, deepOf, wide } from "./1-blueprints.js";
+import { clock } from "./3-items.js";
 import { product } from "./35-alternates.js";
 import { RC, isFluid, makes } from "./2-recipes.js";
 
@@ -35,6 +36,32 @@ function flow(it) {
   }
   return { i, out, net };
 }
+// The same blueprint with all its machines k times as fast. boost is how fast it is, from the item as it is in the data.
+const atRate = (it, k) =>
+  k === 1
+    ? it
+    : {
+        ...it,
+        s: Object.fromEntries(Object.entries(it.s).map(([id, [r, o]]) => [id, [r, o * k]])),
+        o: it.o * k,
+        by: it.by && [it.by[0], it.by[1] * k],
+        boost: (it.boost ?? 1) * k,
+      };
+// The clock speed that a machine can have with some Power Shards: 50% more for each one. (wiki)
+const speedWith = (shards) => 1 + shards / 2;
+// The lane or the belt inside that is the first to be too slow when the machines of a blueprint get faster, and how much faster they can be before that.
+// The game keeps four digits after the point of a percentage.
+const roomOf = (it) => {
+  const K = CARRY[it.c],
+    inside = Math.max(...[...K.b, ...K.l].map((q) => carried(q, it, {}))),
+    ways = [...lanesOf(it).map((q) => ({ item: q.item, n: q.n, v: q.v, most: (isFluid(q.item) ? PIPES : BELTS).at(-1) })), { v: inside, most: BELTS.at(-1) }],
+    way = ways.reduce((a, b) => (b.most / b.v < a.most / a.v ? b : a));
+  return { ...way, k: Math.floor((way.most / way.v) * 1e6 + 1e-3) / 1e6 };
+};
+// A blueprint with up to this number of Power Shards in each machine. A machine that has less to do than the others stays slower than them, and needs fewer shards.
+const faster = (it, shards) => (shards ? atRate(it, Math.min(speedWith(shards), roomOf(it).k)) : it);
+// All the Power Shards of a blueprint. share is the part of its full output that it makes.
+const shardsIn = (it, share = 1) => Object.values(it.s).reduce((n, u) => n + shardsFor(clock(u) * share), 0);
 // The pipes of a blueprint: the lane of each one. A pipe has the lane of the pipes that it touches.
 const LANES = {};
 function pipesOf(id) {
@@ -168,4 +195,25 @@ const gatesOf = (it, stack, q) => {
   return { at, rows: Math.ceil(stack.rows / new Set(at.map((g) => g.row)).size), floors: Math.ceil(stack.floors / new Set(at.map((g) => g.floor)).size) };
 };
 
-export { MOST, frontOf, gatesOf, hasUpper, isFront, isRaised, lanesOf, laneMap, flow, longest, middleOf, openingOf, partsOf, rowOf, stackOf };
+export {
+  MOST,
+  atRate,
+  faster,
+  roomOf,
+  shardsIn,
+  speedWith,
+  frontOf,
+  gatesOf,
+  hasUpper,
+  isFront,
+  isRaised,
+  lanesOf,
+  laneMap,
+  flow,
+  longest,
+  middleOf,
+  openingOf,
+  partsOf,
+  rowOf,
+  stackOf,
+};

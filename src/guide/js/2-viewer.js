@@ -8,7 +8,7 @@ import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js
 import { RC, isFluid, recipeOf } from "../data/2-recipes.js";
 import { sized } from "../data/3-items.js";
 import { product } from "../data/35-alternates.js";
-import { isFront, isRaised, laneMap, lanesOf, middleOf, rowOf, stackOf } from "../data/4-lanes.js";
+import { atRate, isFront, isRaised, laneMap, lanesOf, middleOf, rowOf, stackOf } from "../data/4-lanes.js";
 import { besides, madeIn, rowsOf, stamped } from "../data/5-designs.js";
 import { STOPS } from "../data/7-hypertubes.js";
 import { POWER } from "../data/8-power.js";
@@ -134,9 +134,10 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
   if (!whole) {
     for (const { b, shape } of machines) {
       const { w: width, l: length, h: height, kind } = shape,
-        name = recipeOf(b.recipeClass);
+        name = recipeOf(b.recipeClass),
+        speed = (b.clock ?? 1) * (it.boost ?? 1);
       model.label(name, inGroup(b, machineTip({ kind, at: [0, 0, 0], width, length, height })), {
-        sub: num(RC[name][1] * (b.clock ?? 1)) + "/min" + atSpeed(b.clock ?? 1),
+        sub: num(RC[name][1] * speed) + "/min" + atSpeed(speed),
         deck: +(b.position[1] >= HIGH[1]),
         color: KIND[NAMES[b.type]][1],
       });
@@ -164,8 +165,9 @@ const DRAW = {
     ),
   lift: (model, g, x, z, a, b, v) => addLift(model, g, x, z, a, b, v),
   // tall is the height of the thin box, for a blueprint inside a building. n is the number of machines, for a blueprint that comes in sizes.
-  blueprint(model, g, id, x, z, lanes, tall, n, near) {
-    const it = sized(byId(id), n);
+  // speed is how fast its machines are, from the item as it is in the data.
+  blueprint(model, g, id, x, z, lanes, tall, n, near, speed = 1) {
+    const it = atRate(sized(byId(id), n), speed);
     floorBelow(g, it, x, z);
     addBlueprint(model, g, x, z, it, { whole: true, lanes: lanes || undefined, tall, near });
   },

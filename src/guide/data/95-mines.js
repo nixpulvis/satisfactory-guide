@@ -1,5 +1,7 @@
 import { around } from "./94-buildings.js";
 import { TOP, TOPT } from "./9-trains.js";
+import { powerAt } from "satisfactory-blueprint-viewer/plan";
+import { speedWith } from "./4-lanes.js";
 import { GENERAL } from "./92-general.js";
 import { tiles } from "./7-hypertubes.js";
 
@@ -12,8 +14,8 @@ import { tiles } from "./7-hypertubes.js";
     ROOM = 4,
     POWER_MW = { 1: 5, 2: 15, 3: 45 },
     SHOP = "From the AWESOME Shop";
-  // The mine. m is the mark of the miner, and off is how far the node is from the middle of the square, to the side. along is the same toward the belt, and only check.js uses it.
-  const mine = (m, off, along = 0) => {
+  // The mine. m is the mark of the miner, and off is how far the node is from the middle of the square, to the side. along is the same toward the belt, and only check.js uses it. shards is the number of Power Shards in the miner.
+  const mine = (m, off, along = 0, shards = 0) => {
     const x = MID[0] + off,
       z = MID[1] + along,
       q = around(16, 32, -3),
@@ -37,7 +39,8 @@ import { tiles } from "./7-hypertubes.js";
         ["Miner Mk.", [1, 2, 3], m, 1],
         ["Off center", [-4, -3, -2, -1, 0, 1, 2, 3], off, 1],
       ],
-      make: (...a) => mine(...a),
+      make: (mark, side, on = 0) => mine(mark, side, on, shards),
+      withShards: (n) => mine(m, off, along, n),
       use: "A miner in the open, whose floor, frame and belt are all on your grid. The belt bends at the front of the floor, to make up for the place of the miner.",
       uses: [
         [1, "Mine Floor"],
@@ -47,14 +50,15 @@ import { tiles } from "./7-hypertubes.js";
         [2, "Yard Opening"],
       ],
       hand: [
-        [1, `Miner Mk.${m}`],
+        [1, `Miner Mk.${m}${shards ? `, at ${100 * speedWith(shards)}%` : ""}`],
         [1, "Foundation, 1 m, to close the gap beside the miner"],
         [1, "Conveyor belt, from the miner to the end of the yard"],
         [1, "Power line, from the outlet to the miner"],
       ],
       facts: [
         ["The belt", TOPT],
-        ["Power", `${POWER_MW[m]} MW, plus lights`],
+        ["Power", `${Math.round(powerAt(POWER_MW[m], speedWith(shards)))} MW, plus lights`],
+        ...(shards ? [["Power Shards", String(shards)]] : []),
         ["This node is", off ? `${Math.abs(off)} m to the ${off > 0 ? "right" : "left"} of the middle, seen from the front` : "right in the middle"],
         ["Ground you need", "32 × 48 m"],
         ["Unlocks at", "Tier 4"],

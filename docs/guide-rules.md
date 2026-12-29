@@ -186,6 +186,18 @@ Read this before you change the guide. These are the decisions that the owner of
 - Call the signals Block Signal and Path Signal. The game adds the Railroad Switch Control by itself, so do not list it.
 - Raised track has a top, a middle and a bottom, with angled beams. The idea is from the Route 66 blueprint set.
 
+### Power Shards
+- The owner wants Power Shards in the numbers and the layouts of all sections (2026-12-29). A stepper, Shards per machine, goes from 0 to 3. It starts at 0, and the browser remembers it.
+- There are three settings, because a person does not have shards for everything: `factory` for all factory machines, `power` for the plants, and `mines`. A panel gets the stepper with `data-shards` (`src/guide/js/0-panel.js`).
+- In a blueprint, all machines get faster by the same part, so the ratios stay right. The fastest belt or pipe can stop this before the shards do, and the card then says so (`speedWith`, `roomOf` and `faster` in `src/guide/data/4-lanes.js`). A machine that runs below the others needs fewer shards.
+- A design works out its steps again: fewer blueprints for the same rate, and no step that needs more than the fastest belt or pipe.
+- A plant also has a stepper for the number of generators. The extractors and the machines for its fuel get only the shards that they need, and the pipes and the model follow. Without shards, each plant starts at the size that it always had.
+- The Factory for Phase 2 keeps its layout. Its rates, belts and power change.
+- A blueprint file has no shards in it. A person puts them in the machines in the game.
+- These stay at 100% on purpose: the line from a factory to the storage, the smelters at a station, and the numbers in the Belts chapter.
+- The Mine shows only the power and the clock speed of the miner, because it does not mention the rate (see General).
+- `checks/check.mjs` looks at every item, every step of a design, every size of a plant and the Factory for Phase 2, with 0 to 3 shards.
+
 ### The page
 - The guide is a reference. Each chapter has one or two sentences, then the panel, then short notes. The heading of a note is a few words that name its subject. The last note is "Test first".
 - Each fact has one place, and other places only have a link to it. Examples: the overflow is in Storage, the clock speed is in Blueprints, the sizes of the designers are in Planning, the tube above a railway is in Track, and the labels, the colors and the controls of a model are in the help of the 3D view.
@@ -317,7 +329,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - A raised curve of 90 degrees is one track between two tops, 7 foundations forward and 6 to the side.
 
 ### Power
-- Show the net power of a plant: what the generators make, minus what the plant uses to run itself (`OWN` in `src/guide/data/8-power.js`). Show the two other numbers next to it.
+- Show the net power of a plant: what the generators make, minus what the plant uses to run itself (`supplies` in `src/guide/data/8-power.js`). Show the two other numbers next to it.
 - A Mk.2 miner uses 15 MW, a water extractor 20 MW and an oil extractor 40 MW. (wiki)
 - Three water extractors supply eight coal generators.
 

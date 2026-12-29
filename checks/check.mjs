@@ -406,7 +406,8 @@ for (const it of ITEMS) {
   if (!quiet) console.log(it.id.padEnd(28), L.map((q) => `${q.n}:${q.item} ${+q.v.toFixed(2)} ${q.way}`).join(" | "), " inside Mk" + markFor(ins));
 }
 // The designs, and the same designs with extra machines for the storage.
-for (const [id, steps] of Object.keys(DESIGNS).flatMap((k) => (X.PLAN[k].even ? [0] : [0, 1, 2, 3, X.EXTRA]).map((e) => [k, X.stepsOf(k, e)])))
+// With Power Shards too: each machine then has 3 at most, and no lane needs more than the fastest belt or pipe.
+for (const [id, steps, shards] of Object.keys(DESIGNS).flatMap((k) => (X.PLAN[k].even ? [0] : [0, 1, 2, 3, X.EXTRA]).flatMap((e) => [0, 1, 2, 3].map((n) => [k, X.stepsOf(k, e, n), n]))))
   for (const s of steps) {
     const it = ITEMS.find((i) => i.id === id),
       N = X.needs(id, s),
@@ -428,7 +429,12 @@ for (const [id, steps] of Object.keys(DESIGNS).flatMap((k) => (X.PLAN[k].even ? 
         if (a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3]) say("BLUEPRINTS", id, s.n);
       }),
     );
-    for (const k in N) if (N[k] > (cap[k] || 0) + 1e-9) say("SHORT", id, s.n, k, N[k], cap[k]);
+    for (const r of X.rowsOf(id, s)) {
+      // Without Power Shards, the card of a design says so if a lane needs two pipes.
+      for (const l of r.list) if (!markFor(l.v, X.isFluid(l.item)) && (shards || !X.isFluid(l.item))) say("A LANE IS TOO SLOW", id, s.n, l.item, l.v);
+      for (const sub of r.sub) for (const u of Object.values(sub.s)) if (X.clock(u) * r.speed > X.speedWith(shards) + 1e-6) say("TOO FEW POWER SHARDS", id, s.n, r.t.id);
+    }
+    for (const k in N) if (N[k] > (cap[k] || 0) + 1e-6) say("SHORT", id, s.n, k, N[k], cap[k]);
     const x = [];
     if (s.more)
       boxes({
@@ -470,6 +476,23 @@ for (const [id, steps] of Object.keys(DESIGNS).flatMap((k) => (X.PLAN[k].even ? 
           .map((r) => r.t.id + " " + r.list.map((q) => q.n + ":" + +q.v.toFixed(2)).join(" "))
           .join(" | "),
       );
+  }
+for (const id in DESIGNS) for (const n of [1, 2, 3]) if (!X.stepsOf(id, 0, n).length) say("A DESIGN HAS NO STEPS WITH POWER SHARDS", id, n);
+// Each blueprint with Power Shards makes that much more, or as much as its lanes and its belts inside can carry.
+for (const it of ITEMS)
+  for (const n of [1, 2, 3]) {
+    const f = X.faster(it, n),
+      k = f.boost,
+      K = X.CARRY[f.c],
+      room = (v, pipe) => v <= (pipe ? PIPES : BELTS).at(-1) + 1e-6,
+      full = (m) => {
+        const g = X.atRate(it, m);
+        return !X.lanesOf(g).every((q) => room(q.v, X.isFluid(q.item))) || ![...K.b, ...K.l].every((q) => room(X.carried(q, g, X.laneMap(X.lanesOf(g))), false));
+      };
+    if (!(k > 1 && k <= 1 + n / 2) || Math.abs(flow(f).out - flow(it).out * k) > 1e-3) say("POWER SHARDS", it.id, n, k);
+    if (full(k) || (k < 1 + n / 2 && !full(k * 1.001))) say("POWER SHARDS AND BELTS", it.id, n, k);
+    if (X.longest(f).n < 1) say("NOT EVEN ONE FITS", it.id, n);
+    for (const u of Object.values(f.s)) if (X.clock(u) > 2.5 + 1e-9) say("OVER 250%", it.id, n);
   }
 // Each hypertube piece must fit in the 32 m designer. The long tubes and wires are drawn by hand, thus they do not count.
 for (const k in X.STOPS) {
@@ -532,16 +555,25 @@ const P = X.POWER,
     }
     return B;
   };
-for (const k in P) {
-  const b = P[k],
-    B = solid(b.p),
+// Each plant with each number of generators and of Power Shards.
+const plants = Object.entries(P).flatMap(([k, b]) =>
+  [0, 1, 2, 3].flatMap((shards) => {
+    const q = b.withShards(shards);
+    return q.opts ? q.opts[0][1].map((n) => [k, q.make(n), shards]) : [[k, q, shards]];
+  }),
+);
+for (const [k, b, shards] of plants) {
+  const B = solid(b.p),
+    facts = JSON.stringify(b.facts),
     [kind, n] = b.gens,
     G = X.GEN[kind],
-    mw = (n * G.mw).toLocaleString("en");
+    fast = 1 + shards / 2,
+    text = (v) => String(+v.toFixed(2)),
+    mw = (n * G.mw * fast).toLocaleString("en");
   B.forEach((u, i) =>
     B.slice(i + 1).forEach((v) => {
       if (u[0].split(" ")[0] === v[0].split(" ")[0] && u[0][0] === "f" && Math.hypot(u[3] + u[4] - v[3] - v[4], u[5] + u[6] - v[5] - v[6]) < 2 * 20) return;
-      if (hit(u, v) && !(u[0].startsWith("coal") && v[0].startsWith("coal") && u[2] === v[1])) say("POWER HIT", k, u, v);
+      if (hit(u, v) && !(u[0].startsWith("coal") && v[0].startsWith("coal") && u[2] === v[1])) say("POWER HIT", k, n, shards, u, v);
     }),
   );
   if (!b.ex) {
@@ -551,8 +583,37 @@ for (const k in P) {
       if (u[3] < 0 || u[4] > w || u[5] < 0 || u[6] > l || u[2] - floor > h || h > 32 || w > 32) say("POWER OUT", k, u);
     });
   }
-  if (!all(k).includes(mw + " MW")) say("POWER MW", k, mw);
-  for (const f of [kind === "coal" ? G.burn * n + "/min" : G.burn * n + " m³/min", ...(G.water ? [G.water * n + " m³/min"] : [])]) if (!all(k).includes(f)) say("POWER RATE", k, f);
+  // The cards round the power of a plant to 5 MW.
+  if (!facts.includes(mw + " MW") && !facts.includes(X.mwText(n * G.mw * fast))) say("POWER MW", k, n, shards, mw);
+  for (const f of [text(G.burn * n * fast) + (kind === "coal" ? "/min" : " m³/min"), ...(G.water ? [text(G.water * n * fast) + " m³/min"] : [])])
+    if (!facts.includes(f)) say("POWER RATE", k, n, shards, f);
+  if (!b.ex) continue;
+  // The number of generators in the model is the one on the card. No machine is faster than its shards permit.
+  const count = (l) => l.reduce((a, [t, q]) => a + (t === "use" ? (q === "gas" ? 1 : Array.isArray(q) ? count(q) : 0) : t === "coal" ? 1 : 0), 0);
+  if (count(b.p) !== n) say("GENERATORS IN THE MODEL", k, n, count(b.p));
+  for (const q of b.supplies) if (!(q.n > 0) || q.clock > fast + 1e-9) say("TOO FEW POWER SHARDS", k, n, shards, q);
+  if (b.opts[0][2] !== n) say("THE CHOICE OF GENERATORS", k, n);
+  // The factory blueprints make enough. Each belt and pipe can carry what is on it.
+  const made = {};
+  for (const [t, id, , , , , , , speed] of b.p) if (t === "blueprint") made[id] = (made[id] ?? 0) + speed * flow(ITEMS.find((i) => i.id === id)).out;
+  const burnt = G.burn * n * fast,
+    needs = (recipe, v) => Object.entries(RC[recipe][0]).map(([item, q]) => [item, (q * v) / RC[recipe][1]]),
+    want =
+      k === "fuelplant"
+        ? { fuel: burnt }
+        : k === "turboplant"
+          ? { turbofuel: burnt, ...Object.fromEntries(needs("Turbofuel", burnt).map(([item, v]) => [item === "Fuel" ? "fuel" : "compacted-coal", v])) }
+          : k === "dilutedplant"
+            ? { "diluted-fuel": burnt, "heavy-oil-residue": needs("Diluted Fuel", burnt).find(([item]) => item === "Heavy Oil Residue")[1] }
+            : {};
+  for (const id in want) if (!(made[id] >= want[id] - 1e-6)) say("THE PLANT IS SHORT", k, n, shards, id, made[id], want[id]);
+  for (const id in made) if (!(id in want)) say("NOT USED", k, id);
+  const water = b.supplies.filter((q) => /water/.test(q.name)).reduce((a, q) => a + q.n * q.clock * X.EXT.water.out, 0),
+    wet = k === "coalplant" ? G.water * n * fast : k === "dilutedplant" ? needs("Diluted Fuel", burnt).find(([item]) => item === "Water")[1] : 0;
+  if (Math.abs(water - wet) > 1e-6) say("WATER", k, n, shards, water, wet);
+  for (const [name, rate] of b.facts) for (const [, v] of rate.matchAll(/^([\d.]+) m³\/min/g)) if (+v > (k === "coalplant" ? 2 : 1) * PIPES.at(-1)) say("PIPE IS TOO SLOW", k, n, shards, name, v);
+  // Each pipe by hand starts and ends at another one, at a lane of a blueprint or at the end of the plant. A pipe is never a point.
+  for (const [t, , path] of b.p) if (t === "pipe" && path.some((p, i) => i && p.join() === path[i - 1].join())) say("A PIPE WITHOUT A LENGTH", k, n, shards, path);
 }
 if (
   P.coalplant.gens[1] * X.GEN.coal.water !== 3 * X.EXT.water.out ||
@@ -561,6 +622,22 @@ if (
   6 * X.GEN.fuel.burn !== flow(ITEMS.find((i) => i.id === "fuel")).out
 )
   say("POWER PLANT BALANCE");
+// The factory for Phase 2 with Power Shards: the same parts, and each belt can carry what is on it.
+{
+  const walk = (l, k) => {
+    for (const [t, ...a] of l) {
+      if (t === "use" && Array.isArray(a[0])) walk(a[0], k);
+      else if ((t === "belt" || t === "lift") && !markFor(a.at(-1))) say("PHASE 2 BELT", k, a.at(-1));
+      else if (t === "blueprint") for (const v of Object.values(a[3])) if (!markFor(v)) say("PHASE 2 LANE", k, a[0], v);
+    }
+  };
+  for (const [k, b] of Object.entries(X.PHASE2))
+    for (const n of [1, 2, 3]) {
+      const q = b.withShards(n);
+      walk(q.p, k + " " + n);
+      if (JSON.stringify(q.uses) !== JSON.stringify(b.uses) || q.p.length !== b.p.length) say("PHASE 2 CHANGES WITH POWER SHARDS", k, n);
+    }
+}
 {
   const n = P.turboplant.gens[1] * X.GEN.turbo.burn,
     of = (id, k) => P.turboplant.p.filter((q) => q[0] === "blueprint" && q[1] === id).length * flow(ITEMS.find((i) => i.id === id)).out,

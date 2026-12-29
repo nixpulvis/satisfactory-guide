@@ -1,6 +1,7 @@
 // Opens the built site in a real browser: the guide.
 //
 //   npm run build && node tools/browser-test.mjs
+//   node tools/browser-test.mjs shards      only the visits with this word in their name
 import fs from "node:fs";
 import path from "node:path";
 import { unzipSync } from "fflate";
@@ -30,6 +31,7 @@ const inView = (page, q) =>
   }, q);
 const browser = await launch();
 const visit = async (what, address, options, f) => {
+  if (!what.includes(process.argv[2] ?? "")) return;
   const s = await open(browser, files, { address: "http://site.test/" + address, ...options });
   try {
     await f(s.page);
@@ -46,6 +48,38 @@ await Promise.all([
     await page.waitForTimeout(500);
     check("link to a blueprint: opens the page at its model", await inView(page, "#blueprints-view"));
     check("link to a blueprint: picks it", (await page.locator('#blueprints-pick [data-i="alumina-solution"]').getAttribute("aria-pressed")) === "true");
+  }),
+  visit("shards", "", {}, async (page) => {
+    const more = (id) => page.locator(`#${id} .shards button`).last(),
+      count = (id) => page.locator(`#${id} .shards b`).first().innerText(),
+      text = (id) => page.locator(`#${id}-info`).innerText();
+    await page.evaluate(() => (location.hash = "reinforced-plate"));
+    await page.waitForTimeout(300);
+    check("shards: starts without them", (await count("blueprints")) === "0" && !(await text("blueprints")).includes("Power Shards"));
+    for (let i = 0; i < 2; i++) await more("blueprints").click();
+    const card = (await text("blueprints")).replace(/\s+/g, " ");
+    check(`shards: two in each machine double a blueprint: ${card.slice(0, 160)}`, /In 120\/min.* Out 10\/min/.test(card) && /Power Shards 8/.test(card));
+    check(
+      "shards: the other factory panels follow, the plants and the mines do not",
+      (await Promise.all(["designs", "inputs", "phases", "plants", "mines"].map(count))).join() === "2,2,2,0,0",
+    );
+    await page.locator('#plants-pick [data-t="coalplant"]').click();
+    const plant = page.locator("#plants-view canvas"),
+      coal = async () => (await text("plants")).replace(/\s+/g, " ");
+    await plant.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const [picture, before] = [await plant.evaluate((c) => c.toDataURL()), await coal()];
+    for (let i = 0; i < 3; i++) await more("plants").click();
+    check("shards: a plant makes 2.5 times the power", before.includes("600 MW") && (await coal()).includes("1,500 MW"));
+    await page.locator("#plants-set button").first().click();
+    await page.waitForTimeout(300);
+    check("shards: fewer generators change the numbers and the model", !(await coal()).includes("1,500 MW") && (await plant.evaluate((c) => c.toDataURL())) !== picture);
+    check("shards: three is the most", await more("plants").isDisabled());
+    await page.reload();
+    check("shards: the browser remembers each setting", (await Promise.all(["blueprints", "plants", "mines"].map(count))).join() === "2,3,0");
+  }),
+  visit("shards on a phone", "", { width: 390, height: 844 }, async (page) => {
+    check("shards on a phone: the page is not wider than the screen", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }),
   visit("guide", "", {}, async (page) => {
     await page.locator("#blueprints-view").scrollIntoViewIfNeeded();

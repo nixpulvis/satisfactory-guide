@@ -1,11 +1,12 @@
 import { sized, slots } from "./3-items.js";
 import { itemOf, product } from "./35-alternates.js";
 import { BLUEPRINTS, CARRY, SIZES, deepOf, wide } from "./1-blueprints.js";
-import { flow, laneMap, lanesOf } from "./4-lanes.js";
-import { RC, makes } from "./2-recipes.js";
+import { atRate, faster, flow, laneMap, lanesOf } from "./4-lanes.js";
+import { RC, isFluid, makes } from "./2-recipes.js";
+import { markFor } from "satisfactory-blueprint-viewer/plan";
 
-// The factory designs. A stamp is one blueprint in a design: [x, z, item id, n]. n is the number of machines, for a blueprint that comes in sizes.
-const stamped = ([, , id, n]) => sized(itemOf(id), n);
+// The factory designs. A stamp is one blueprint in a design: [x, z, item id, n, k]. n is the number of machines, for a blueprint that comes in sizes. k is how fast they are, if they have Power Shards.
+const stamped = ([, , id, n, k = 1]) => atRate(sized(itemOf(id), n), k);
 // The copies that touch a stamp in its row: [the one before, the one after].
 const besides = (l, [x, z, id, n]) => {
   const w = (q) => wide(stamped(q).c),
@@ -38,9 +39,14 @@ const row = (x, z, id, n) => {
   }
   return o;
 };
+// How fast each blueprint of a design is, from its id, with up to this number of Power Shards in each machine.
+const speeds =
+  (shards = 0) =>
+  (id) =>
+    faster(itemOf(id), shards).boost ?? 1;
 // The smallest row that ends at x and makes v of an item each minute. If it can make more, all its machines run slower (speed in rowsOf).
-const fill = (x, z, id, v) => {
-  const t = itemOf(id),
+const fill = (x, z, id, v, fast) => {
+  const t = atRate(itemOf(id), fast(id)),
     up = (k) => Math.ceil(k - 1e-9);
   if (SIZES[t.c]) return row(x, z, id, up((v / t.o) * slots(t)));
   return Array.from({ length: up(v / t.o) }, (_, i) => [x - wide(t.c) * (i + 1), z, id]);
@@ -65,12 +71,12 @@ const linkParts = ({ x, z, to, level = 0, from = 0 }, v, spilled) => {
   if (level) return { b: [...(spilled ? [] : [[0, [x, z], [x + 4, z], v]]), [level, [x + 5, z + way], [x + 5, to], [x + 8, to], v]], l: [[x + 5, z, 0, level, v]] }; // prettier-ignore
   return { b: [way ? [0, [start, z], [x + 6, z], [x + 6, to], [x + 8, to], v] : [0, [start, z], [x + 8, z], v]], l: [] };
 };
-// Each design is a function of n, the number of machines at its end. 'need' gives the flow of each item for that number. The last stamp in the list is the one at the end.
+// Each design is a function of n, the number of machines at its end. 'need' gives the flow of each item for that number, and 'fast' the speed of each blueprint (speeds). The last stamp in the list is the one at the end.
 // Two rows, one behind the other, that feed the last row.
-const pair2 = (a, b, end) => (n, need) => {
+const pair2 = (a, b, end) => (n, need, fast) => {
   const z = deep(a);
   return {
-    stamps: [...fill(64, 0, a, need[a]), ...fill(64, z, b, need[b]), ...rowFrom(72, z, end, n)],
+    stamps: [...fill(64, 0, a, need[a], fast), ...fill(64, z, b, need[b], fast), ...rowFrom(72, z, end, n)],
     links: [
       { id: a, x: 64, z: outZ(a, 0), to: z + 2 },
       { id: b, x: 64, z: outZ(b, z), to: z + 2, level: 2 },
@@ -88,17 +94,17 @@ const PLAN = {
     goal: 100,
     max: 8,
     rows: ["steel-pipe", "wire", "stator", "cable"],
-    at: (n, need) => {
+    at: (n, need, fast) => {
       const z = deep("steel-pipe"),
         y = z + deep("stator"),
-        s = rowFrom(40, z, "stator", Math.ceil(need.stator / 5)),
+        s = rowFrom(40, z, "stator", Math.ceil(need.stator / (5 * fast("stator")) - 1e-9)),
         e = endOf(s);
       return {
         stamps: [
-          ...fill(32, 0, "steel-pipe", need["steel-pipe"]),
-          ...fill(32, z, "wire", need.wire),
+          ...fill(32, 0, "steel-pipe", need["steel-pipe"], fast),
+          ...fill(32, z, "wire", need.wire, fast),
           ...s,
-          ...fill(e, y, "cable", need.cable),
+          ...fill(e, y, "cable", need.cable, fast),
           ...rowFrom(e + 8, y, "automated-wiring", n),
         ],
         links: [
@@ -120,22 +126,23 @@ const PLAN = {
     rows: ["copper-sheet", "plastic", "circuit-board", "cable"],
     note: "Plastic splits in the aisle. Some of it goes on between the circuit board row and the cable row, to reach the computers.",
     // y is the start of the computers. The plastic goes to them in the 8 m between the two rows.
-    at: (n, need, store) => {
+    at: (n, need, fast, store) => {
       const z = deep("copper-sheet"),
         y = z + deep("circuit-board"),
-        s = fill(0, z, "circuit-board", need["circuit-board"]),
+        s = fill(0, z, "circuit-board", need["circuit-board"], fast),
         e = 40 - s.at(-1)[0],
         w = outZ("plastic", z),
-        p = 40 * n,
+        // One computer takes 16 plastic.
+        p = 16 * need.computer,
         // The rest of the plastic, for the circuit boards.
         c = store ? store.plastic - p : p,
         all = need.plastic;
       return {
         stamps: [
-          ...fill(32, 0, "copper-sheet", need["copper-sheet"]),
-          ...fill(24, z, "plastic", need.plastic),
+          ...fill(32, 0, "copper-sheet", need["copper-sheet"], fast),
+          ...fill(24, z, "plastic", need.plastic, fast),
           ...s.map(([x, ...q]) => [x + e, ...q]),
-          ...fill(e, y + 8, "cable", need.cable),
+          ...fill(e, y + 8, "cable", need.cable, fast),
           ...Array.from({ length: n }, (_, i) => [e + 8 + 32 * i, y, "computer"]),
         ],
         links: [
@@ -168,14 +175,14 @@ const PLAN = {
     max: 8,
     rows: ["reinforced-plate", "quartz-crystal", "cable"],
     note: "The reinforced plates go over the belt of the quartz crystals to reach lane 4.",
-    at: (n, need) => {
+    at: (n, need, fast) => {
       const z = deep("reinforced-plate"),
         y = z + deep("quartz-crystal");
       return {
         stamps: [
-          ...fill(32, 0, "reinforced-plate", need["reinforced-plate"]),
-          ...fill(32, z, "quartz-crystal", need["quartz-crystal"]),
-          ...fill(32, y, "cable", need.cable),
+          ...fill(32, 0, "reinforced-plate", need["reinforced-plate"], fast),
+          ...fill(32, z, "quartz-crystal", need["quartz-crystal"], fast),
+          ...fill(32, y, "cable", need.cable, fast),
           ...Array.from({ length: n }, (_, i) => [40 + 32 * i, y, "crystal-oscillator"]),
         ],
         links: [
@@ -226,19 +233,31 @@ const withLinks = ({ links, more }, flows, spilled) => {
   for (const q of links) for (const [k, l] of Object.entries(linkParts(q, flows[q.id], spilled))) m[k].push(...l);
   return m;
 };
-// DESIGNS gives the steps of each design: one machine at the end, then two, and so on.
-const DESIGNS = Object.fromEntries(
-  Object.entries(PLAN).map(([id, { goal, max, rows, note, at, by = 1 }]) => [
-    id,
-    Array.from({ length: max }, (_, i) => {
-      const t = itemOf(id),
-        rate = (t.o / slots(t)) * by * (i + 1),
-        need = needs(id, { rate, stamps: [...rows, id].map((q) => [0, 0, q]) }),
-        s = at(i + 1, need);
-      return { n: rate + "/min", ends: by * (i + 1), rate, goal, note, ...s, more: withLinks(s, need) };
-    }),
-  ]),
-);
+// How fast the blueprints of a design are. If its rows must stay in balance, all of them are as fast as the slowest one.
+const speedsOf = (id, shards) => {
+  const fast = speeds(shards),
+    { even, rows } = PLAN[id];
+  return even ? () => Math.min(...[...rows, id].map(fast)) : fast;
+};
+// The stamps with their speed. A blueprint at 100% needs none.
+const withSpeed = (stamps, fast) => stamps.map((q) => (fast(q[2]) === 1 ? q : [...q.slice(0, 3), q[3], fast(q[2])]));
+// If a belt or a pipe is fast enough for each flow of a step.
+const fits = (id, s) =>
+  [...rowsOf(id, s).flatMap((r) => r.list.map((l) => [l.v, isFluid(l.item)])), ...s.more.b.map((q) => [q.at(-1)])].every(([v, fluid]) => v === "pipe" || markFor(v, fluid) > 0);
+// The steps of a design: one machine at the end, then two, and so on. With Power Shards, a design ends at the step where a lane needs more than the fastest belt or pipe.
+const plan = (id, shards) => {
+  const { goal, max, rows, note, at, by = 1 } = PLAN[id],
+    t = itemOf(id),
+    fast = speedsOf(id, shards);
+  return Array.from({ length: max }, (_, i) => {
+    const rate = +((t.o / slots(t)) * by * (i + 1) * fast(id)).toFixed(6),
+      need = needs(id, { rate, stamps: [...rows, id].map((q) => [0, 0, q]) }),
+      s = at(i + 1, need, fast);
+    return { n: +rate.toFixed(2) + "/min", ends: by * (i + 1), rate, goal, note, shards, ...s, stamps: withSpeed(s.stamps, fast), more: withLinks(s, need) };
+  }).filter((s) => !shards || fits(id, s));
+};
+// The steps of each design at 100%.
+const DESIGNS = Object.fromEntries(Object.keys(PLAN).map((id) => [id, plan(id, 0)]));
 // An Overflow Splitter at the end of a row. x is the start of the aisle, and z is the lane where the product leaves. v comes in, and w goes to the storage.
 // The Smart Splitter is on the floor, so the next row gets its items straight from it. A lift right on its side takes the overflow up to the storage belt, which
 // is 11 m above the floor (level 1). It is over the aisle, at x + SPILL, so that a person and all belts to the next row go below it.
@@ -276,16 +295,17 @@ function gather(m, outs, front, dir) {
   });
   return { v: sum, at: [xs.at(-1) + SPILL + 6 * dir, front] };
 }
-// The same design with extra machines in each row before the last one, and their overflow to the storage. All machines run at 100%.
+// The same design with extra machines in each row before the last one, and their overflow to the storage. All machines run at 100%, or as fast as their Power Shards let them.
 // extra is one number for all rows, or an object with a number for some of them.
-function withStorage(id, i, extra) {
+function withStorage(id, i, extra, shards = 0) {
   const { rows, at } = PLAN[id],
-    base = DESIGNS[id][i],
+    fast = speedsOf(id, shards),
+    base = stepsOf(id, 0, shards)[i],
     ids = [...rows, id],
     n = { [id]: base.rate },
     store = {};
   for (const k of [...ids].reverse()) {
-    const t = itemOf(k),
+    const t = atRate(itemOf(k), fast(k)),
       one = SIZES[t.c] ? t.o / slots(t) : t.o;
     if (k !== id) {
       store[k] = n[k];
@@ -297,7 +317,8 @@ function withStorage(id, i, extra) {
       if (p) n[p] = (n[p] || 0) + (v * n[k]) / RC[t.n][1];
     }
   }
-  const s = { ...base, more: undefined, ...at(i + 1, n, store), full: n, extra, used: store },
+  const laid = at(i + 1, n, fast, store),
+    s = { ...base, more: undefined, ...laid, stamps: withSpeed(laid.stamps, fast), full: n, extra, used: store },
     // The links take what the next rows use, and the Overflow Splitters the rest.
     m = withLinks(s, store, true),
     outs = [...s.links, ...(s.outs || [])].map(({ x, z, id }) => ({ x, z, id, v: n[id], w: n[id] - store[id] })),
@@ -324,9 +345,18 @@ function withStorage(id, i, extra) {
     aisle,
   };
 }
-// The steps of a design with this number of extra machines. 0 is the design without the storage.
+// The steps of a design with this number of extra machines, and with up to this number of Power Shards in each machine. 0 extra is the design without the storage.
 const EXTRA = 4,
-  stepsOf = (id, extra) => (extra && !PLAN[id].even ? (stepsOf[id + extra] ||= DESIGNS[id].map((_, i) => withStorage(id, i, extra))) : DESIGNS[id]);
+  known = {};
+function stepsOf(id, extra = 0, shards = 0) {
+  if (PLAN[id].even) extra = 0;
+  if (!shards && !extra) return DESIGNS[id];
+  return (known[[id, extra, shards]] ??= extra
+    ? stepsOf(id, 0, shards)
+        .map((_, i) => withStorage(id, i, extra, shards))
+        .filter((s) => !shards || fits(id, s))
+    : plan(id, shards));
+}
 // How much of each item a design moves: the rate at the end, then what each blueprint before it needs to keep up.
 function needs(id, s) {
   if (s.full) return s.full;
@@ -377,8 +407,8 @@ function demand(item, rate, made, all = {}) {
 }
 
 // The lanes that a design shows as it grows: each lane that goes into a row, and each output that does not go into one row with the same flow. The flow is a list with one value for each step.
-function growth(id, extra = 0) {
-  const S = stepsOf(id, extra).map((s) => rowsOf(id, s)),
+function growth(id, extra = 0, shards = 0) {
+  const S = stepsOf(id, extra, shards).map((s) => rowsOf(id, s)),
     last = S.at(-1),
     ins = last.flatMap((r) => r.list.filter((l) => l.way === "In"));
   return S[0].map((r) => ({
