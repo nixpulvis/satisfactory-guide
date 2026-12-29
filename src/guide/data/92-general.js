@@ -66,7 +66,7 @@ const GENERAL = {
     size: "8 × 8 × 12 m",
     use: "Joins up to four walkways, with a lamp and a sign so you know where each one goes.",
     facts: [["Power", "Only the lamp"]],
-    how: "For three ways, put a railing across the side you don't use. It's also the way out of a floor with a Yard Edge around it.",
+    how: "For three ways, put a railing across the side you don't use. It's also the way out of a floor with a Yard around it.",
     parts: ["1 glass frame foundation of 1 m", "3 Painted Beams in orange, 1 m high, at the corners", "Street lamp", "Sign"],
     p: [
       ["b", 0, 0, 0, 8, 1, 8, "glassf"],

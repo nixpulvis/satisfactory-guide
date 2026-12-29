@@ -7,6 +7,7 @@ import { ELEVATOR } from "../src/guide/data/958-elevator.js";
 import { PIECES, versionsOf } from "../src/guide/data/98-chapters.js";
 import { FOLDERS, saveAs } from "../src/guide/data/93-folders.js";
 import { flip } from "../src/guide/data/9-trains.js";
+import { apart } from "./faces.mjs";
 import { buildingsOf } from "./from-model.mjs";
 import { along, both, join, minus, quarter, size } from "./geometry.mjs";
 
@@ -51,6 +52,24 @@ function mast({ add, beam, floor }) {
   for (const y of range(4, 3, 4)) add("Pillar_Small_Metal", [4, y, 4]);
   beam([0, 17, 4], [8, 17, 4]);
 }
+/** The edge of a yard, 16 m, with the low wall. */
+function yardEdge({ add, beam, floor }) {
+  floor(16, 8, 4, "Foundation_Concrete_8x4", 4);
+  for (const x of range(4, 2, 4)) add("Concrete_Barrier_01", [x, 4, 0.5], 1);
+  beam([0, 3.6, 0.5], [16, 3.6, 0.5]);
+}
+/** The corner of a yard, with the low wall on two sides. */
+function yardCorner({ add, beam, floor }) {
+  floor(8, 8, 4, "Foundation_Concrete_8x4", 4);
+  for (const q of [2, 6]) {
+    add("Concrete_Barrier_01", [q, 4, 0.5], 1);
+    // A little lower, because the tops of two barriers would flicker where they cross.
+    add("Concrete_Barrier_01", [0.5, 3.98, q]);
+  }
+  // Both beams go around the corner and come out of the floor as far as those of the edges, so that no gap stays.
+  beam([-0.03, 3.6, 0.47], [8, 3.6, 0.47]);
+  beam([0.47, 3.6, -0.03], [0.47, 3.6, 8]);
+}
 /** The four angled beams of a big pillar. */
 const CORNERS = [1, -1].flatMap((i) => [1, -1].map((k) => [i, k]));
 
@@ -58,13 +77,14 @@ const CORNERS = [1, -1].flatMap((i) => [1, -1].map((k) => [i, k]));
 const GENERAL = {
   leg: {
     icon: "PillarMiddle",
-    build({ add, beam, floor }) {
-      floor(8, 8, 1);
-      // The last pillar of a stack goes into the one below it, because there are only 14 m between the floors.
-      for (const z of [1, 7]) for (const y of [3, 7, 11, 13]) add("Pillar_Small_Metal", [4, y, z]);
+    build({ add, beam }) {
+      for (const z of [1, 7]) for (const y of range(4, 2, 4)) add("Pillar_Small_Metal", [4, y, z]);
       beam([4, 1.6, 2], [4, 14.4, 6]);
       beam([4, 1.6, 6], [4, 14.4, 2]);
-      floor(8, 8, 16);
+      beam([4, 15, 2], [4, 15, 6]);
+      // From 1 m up to the floor of the deck above, thus the ladders of two Legs join. The game puts a ladder 0.1 m from its wall.
+      add("Ladder", [4, 1, -0.1], 1, { length: 16 });
+      add("Ladder", [4, 1, 8.1], 3, { length: 16 });
     },
   },
   fpillar: {
@@ -74,9 +94,10 @@ const GENERAL = {
       // The wide side is up.
       add("PillarBase", [8, 6, 8], [1, 0, 0, 0]);
       for (const [i, k] of CORNERS) metal([8 + 2 * i, 0.9, 8 + 2 * k], [8 + 7 * i, 7.6, 8 + 7 * k]);
-      for (const q of [0.5, 15.5]) {
-        beam([0, 8, q], [16, 8, q]);
-        beam([q, 8, 1], [q, 8, 15]);
+      // All four go around the corners and come a little out of the floor, so that no gap stays.
+      for (const q of [0.47, 15.53]) {
+        beam([-0.03, 8, q], [16.03, 8, q]);
+        beam([q, 8, -0.03], [q, 8, 16.03]);
       }
       floor(16, 16, 9);
     },
@@ -123,25 +144,28 @@ const GENERAL = {
       floor(16, 8, 9);
     },
   },
-  yedge: {
-    icon: "Concrete_Barrier_01",
-    build({ add, beam, floor }) {
-      floor(16, 8, 4, "Foundation_Concrete_8x4", 4);
-      for (const x of range(4, 2, 4)) add("Concrete_Barrier_01", [x, 4, 0.5], 1);
-      beam([0, 3.6, 0.5], [16, 3.6, 0.5]);
-      add("StreetLight", [8, 4, 1]);
+  yedge: { icon: "Concrete_Barrier_01", build: yardEdge },
+  yedgelit: {
+    icon: "StreetLight",
+    build(b) {
+      yardEdge(b);
+      b.add("StreetLight", [8, 4, 1]);
     },
   },
-  ycorner: {
-    icon: "Concrete_Barrier_01",
-    build({ add, beam, floor }) {
+  ycorner: { icon: "Concrete_Barrier_01", build: yardCorner },
+  ycornerlit: {
+    icon: "StreetLight",
+    build(b) {
+      yardCorner(b);
+      // The arm goes in at 45 degrees.
+      b.add("StreetLight", [1.6, 4, 1.6], 0.5);
+    },
+  },
+  yopen: {
+    icon: "Beam_Painted",
+    build({ beam, floor }) {
       floor(8, 8, 4, "Foundation_Concrete_8x4", 4);
-      for (const q of [2, 6]) {
-        add("Concrete_Barrier_01", [q, 4, 0.5], 1);
-        add("Concrete_Barrier_01", [0.5, 4, q]);
-      }
       beam([0, 3.6, 0.5], [8, 3.6, 0.5]);
-      beam([0.5, 3.6, 1], [0.5, 3.6, 8]);
     },
   },
   walk: {
@@ -231,28 +255,25 @@ const GENERAL = {
   },
 };
 
-/** The Belt Elevator for n belts. The model (958-elevator.js) says why it has this form. All belts are Mk.1, as in the factory blueprints. */
-const elevator = (n) => ({
+/** The Belt Elevator for n belts. The model (958-elevator.js) says why it has this form, and has the frame. All belts are Mk.1, as in the factory blueprints. */
+const elevator = (n, go) => ({
   icon: "ConveyorLiftMk1",
-  build({ add, beam, metal, floor }) {
-    const { IN, OUT, MIDDLE, lanes } = ELEVATOR,
-      line = (type, at, turn, more) => add(type, at, turn, { ends: [], ...more }),
-      lift = (x, z, from, to, turn, more) => line("ConveyorLiftMk1", [x, from, z], turn, { top: [0, to - from, 0], ...more });
-    for (const x of [0.5, 7.5]) for (const z of [0.5, 7.5]) metal([x, 0, z], [x, FLOOR - 1, z]);
-    for (const z of [0.5, 7.5]) beam([1, MIDDLE - 1, z], [7, MIDDLE - 1, z]);
-    beam([4, MIDDLE - 1, 1], [4, MIDDLE - 1, 7]);
-    floor(8, 8, FLOOR);
-    for (const z of lanes[n]) {
-      const inFloor = FLOOR - 0.5,
-        hole = add("FoundationPassthrough_Lift", [OUT, inFloor, z], 0, { length: 1 }),
-        spline = roundedSpline([[0, 0, 0], [OUT - IN, 0, 0]]), // prettier-ignore
-        // A lift is open toward its +x: the first one toward -x, where the belts come from, and the second one toward +x.
-        first = lift(IN, z, 1, MIDDLE, 2),
-        back = line("ConveyorBeltMk1", [IN, MIDDLE, z], 0, { spline, path: spline.map((p) => p.at) }),
-        // A lift stops at a floor hole, and another one goes on from there.
-        second = lift(OUT, z, MIDDLE, inFloor, 0, { holes: [undefined, hole.id] }),
-        last = lift(OUT, z, inFloor, FLOOR + 1, 0, { holes: [hole.id] });
-      for (const [a, b] of [[first, back], [back, second], [second, last]]) join(a, "ConveyorAny1", b, "ConveyorAny0"); // prettier-ignore
+  build({ buildings, add }) {
+    const { LOW, HIGH, MIDDLE, lanes, frame } = ELEVATOR,
+      line = (type, at, turn, more) => add(type, at, turn, { ends: [], ...more });
+    buildings.push(...buildingsOf(frame, (key) => PIECES[key], [TILE, TILE]));
+    for (const z of lanes(n)) {
+      // The points where the lifts and the belt between them start and end, in the direction of the items.
+      const points = [[LOW, 1, z], [LOW, MIDDLE, z], [HIGH, MIDDLE, z], [HIGH, FLOOR + 1, z]], // prettier-ignore
+        [a, b, c, d] = go === "Down" ? points.reverse() : points,
+        // A lift is open toward its +x. Both look into the frame, because the belts to the other elevators are there.
+        lift = (from, to) => line("ConveyorLiftMk1", from, from[0] === LOW ? 2 : 0, { top: minus(to, from) }),
+        spline = roundedSpline([[0, 0, 0], minus(c, b)]),
+        first = lift(a, b),
+        between = line("ConveyorBeltMk1", b, 0, { spline, path: spline.map((p) => p.at) }),
+        last = lift(c, d);
+      join(first, "ConveyorAny1", between, "ConveyorAny0");
+      join(between, "ConveyorAny1", last, "ConveyorAny0");
     }
   },
 });
@@ -271,6 +292,24 @@ const BRIDGES = ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", 
 const withoutFloor = (buildings) =>
   buildings.filter((b) => !b.type.startsWith("Foundation_")).map((b) => (b.type === "PowerLine" ? b : { ...b, position: b.position.with(1, b.position[1] - 1) }));
 
+/** Floors in the Concrete material with the FICSIT Foundation Swatch, as the owner wants them in a mine. */
+const inConcrete = (buildings) =>
+  buildings.map((b) => (b.type.startsWith("Foundation_8x") ? { ...b, type: b.type.replace(/_01$/, "").replace("Foundation", "Foundation_Concrete"), paint: "Slot16" } : b));
+
+const APART = 0.04;
+/**
+ * The Factory Roof stands on the beams at the top of the walls, in the same place. Thus those beams go out and up a little, and the lowest beams of the roof get shorter and go to the
+ * side, so that no faces of two blueprints share a plane (faces.mjs only looks at one blueprint).
+ */
+const forRoof = (key, buildings) =>
+  buildings.map((b) => {
+    const [x, y, z] = b.position;
+    if (key === "froof" && b.type === "Beam" && b.length > 8) return { ...b, position: [x - APART, y - APART, z + 1.5 * APART], length: b.length - 3 * APART };
+    if (!["fwall", "fgate", "fcorner"].includes(key) || b.type !== "Beam_Painted" || y !== FLOOR) return b;
+    // The outer edge is at 0. A beam along x has its middle at 0.5 on z, and the other way around.
+    return { ...b, position: [x === 0.5 ? x - APART : x, y + APART, z === 0.5 ? z - APART : z] };
+  });
+
 /** The width and the depth of a piece. */
 const sizeOf = (piece) => piece.size.match(/\d+/g).slice(0, 2).map(Number);
 /** A file for each piece, and for both sides of a piece that a player can't flip. */
@@ -280,11 +319,20 @@ const ALL = [
     ([piece, { icon, build }]) => {
       const b = builder();
       build(b);
-      return { piece, icon, buildings: b.buildings };
+      return { piece, icon, buildings: apart(b.buildings) };
     },
   ),
   ...MODELS.flatMap((piece) =>
-    sidesOf(piece).map(([side, { p }]) => ({ piece, side, buildings: (piece.yourFloor ? withoutFloor : (b) => b)(buildingsOf(p, (key) => PIECES[key], sizeOf(piece))) })),
+    sidesOf(piece).map(([side, { p }]) => ({
+      piece,
+      side,
+      buildings: apart(
+        forRoof(
+          Object.keys(PIECES).find((key) => PIECES[key] === piece),
+          (piece.yourFloor ? withoutFloor : piece.concrete ? inConcrete : (b) => b)(buildingsOf(p, (key) => PIECES[key], sizeOf(piece))),
+        ),
+      ),
+    })),
   ),
 ];
 

@@ -123,8 +123,8 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
         if (!["or", "slate"].includes(m)) return false;
         if (m === "slate" && sides[0] === 4 && sides[2] === 4) return sides[1] === 4 && add("PillarMiddle", at(middle), turn());
         if (sides[0] === 2 && sides[2] === 2) {
-          // The last pillar of a stack goes into the one above it, if the height is not a multiple of 4 m.
-          return rows(y0, y1, WALL).map((y) => add("Pillar_Small_Metal", at(middle.with(1, Math.max(y1 - 2 - (y - y0), y0 + 2))), turn()));
+          // If the height is not a multiple of 4 m, the lowest pillar of a stack goes into the floor. Two pillars never overlap, because that shows.
+          return rows(y0, y1, WALL).map((y) => add("Pillar_Small_Metal", at(middle.with(1, y1 - 2 - (y - y0))), turn()));
         }
         const axis = sides.indexOf(Math.max(...sides)),
           thin = sides.filter((_, k) => k !== axis),
@@ -134,7 +134,7 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
               beamType(m),
               ...[(axis === 1 ? middle : middle.with(1, y)).with(axis, [x0, y0, z0][axis]), (axis === 1 ? middle : middle.with(1, y)).with(axis, [x1, y1, z1][axis])].map(at),
             );
-        // Only for the eye: the bars of a window, and what closes the gap beside a fan. The blueprint has a whole window there.
+        // Only for the eye: the bars of a window. The blueprint has a whole window there.
         if (m === "slate" && Math.min(...thin) <= 0.5 && (Math.max(...thin) <= 0.5 || axis === 1)) return true;
         if (sides[1] === 2 && axis !== 1 && Math.min(...thin) === 1) return [y0 + 0.5, y1 - 0.5].map(line);
         // A beam that is partly in the floor, such as a bench, has its top at the same height.
@@ -180,8 +180,10 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
       sign: sign(1),
       signz: sign(0),
       lamp: (x, y, z, way) => add("StreetLight", at([x, y, z]), turn(1 - way)),
-      fan: (x, y, z) => add("LargeFan", at([x, y, z]), turn(3)),
       pole: (x, y, z) => add("PowerPoleMk1", at([x, y, z])),
+      // An outlet on a side of a beam. side is the direction that it looks to, along x. The place in the beam is from the save of the owner.
+      outlet: (x, y, z, axis, side) => axis === "x" && !!side && add("PowerPoleWall", at([x - 0.3 * side, y, z]), turn(side > 0 ? 0 : 2)),
+      joint: (p, way, double) => add(double ? "Beam_Connector_Double" : "Beam_Connector", at(p), along(minus(at(plus(p, way)), at(p)))),
       coal: machine("GeneratorCoal"),
       fuel: machine("GeneratorFuel"),
       tank: machine("IndustrialTank", 0),
@@ -308,5 +310,14 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
     const near = poles.reduce((p, q) => (size(minus(q.position, b.position)) < size(minus(p.position, b.position)) ? q : p));
     buildings.push(make("PowerLine", [0, 0, 0], quarter(0), { wire: [near.id, b.id] }));
   }
+  // The outlets of a piece are one chain, and each lamp is on the nearest one.
+  const outlets = buildings.filter((b) => b.type === "PowerPoleWall"),
+    wire = (a, b) => buildings.push(make("PowerLine", [0, 0, 0], quarter(0), { wire: [a.id, b.id] }));
+  outlets.slice(1).forEach((b, i) => wire(outlets[i], b));
+  for (const b of outlets.length ? buildings.filter((q) => q.type === "StreetLight") : [])
+    wire(
+      outlets.reduce((p, q) => (size(minus(q.position, b.position)) < size(minus(p.position, b.position)) ? q : p)),
+      b,
+    );
   return buildings;
 }

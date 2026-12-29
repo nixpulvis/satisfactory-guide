@@ -624,7 +624,7 @@ if (
   for (const n of [1, 2, 3, 4]) for (const f of [1, 2]) for (const r of f > 1 ? [1, 2] : [1, 2, 3, 4]) R[["hall", n, r, f].join(" ")] = R.fhall.make(n, r, f, "On");
   R["phase2 roofs"] = X.PHASE2.phase2.make("Roofs");
   // The same for each miner, at each place in the orange square.
-  for (const m of [1, 2, 3]) for (const x of [-4, 0, 4]) for (const z of [-4, 0, 4]) R[["mine", m, x, z].join(" ")] = R.mine.make(m, x, z);
+  for (const m of [1, 2, 3]) for (const x of [-4, 0, 3]) for (const z of [-4, 0, 4]) R[["mine", m, x, z].join(" ")] = R.mine.make(m, x, z);
   const find = (n) => R[n] || X.STOPS[n] || X.POWER[n],
     spin = ([x, z], q) => {
       const t = (q * Math.PI) / 2,
@@ -706,8 +706,7 @@ if (
         const [x, y, z, m] = a;
         add("miner", x - 3, x + 3, y, y + (m === 3 ? 6 : 4), z - 5, z + 9);
         add("tower", x - 3, x + 3, y, y + 18.5, z - 5, z + 5);
-      } else if (t === "fan") add("fan", a[0] - 2, a[0] + 2, a[1] - 2, a[1] + 2, a[2] - 1, a[2] + 0.4);
-      else if (t === "cont") add("cont", a[0] - 2.5, a[0] + 2.5, a[1], a[1] + 8, a[2] - 5.5, a[2] + 5.5);
+      } else if (t === "cont") add("cont", a[0] - 2.5, a[0] + 2.5, a[1], a[1] + 8, a[2] - 5.5, a[2] + 5.5);
       else if (t === "tank") add("tank", a[0] - 7, a[0] + 7, a[1], a[1] + 12, a[2] - 7, a[2] + 7);
       else if (t === "split4" || t === "merge4") add("split", a[0] - 2, a[0] + 2, a[1], a[1] + 2, a[2] - 2, a[2] + 2);
       else if (t === "lift") add("lift", a[0] - 1, a[0] + 1, Math.min(X.HIGH[a[2]], X.HIGH[a[3]]) + 0.6, Math.max(X.HIGH[a[2]], X.HIGH[a[3]]) + 1.6, a[1] - 0.9, a[1] + 0.9);
@@ -725,7 +724,7 @@ if (
       // The lights: a street light is a pole and a long arm, and a flood light is one wide box.
       if (t === "lamp" || t === "flood") {
         const [x, y, z, d] = a,
-          [u, v] = DIR[t === "lamp" ? d : 1],
+          [u, v] = t === "lamp" ? [Math.cos((d * Math.PI) / 2), Math.sin((d * Math.PI) / 2)] : DIR[1],
           part = (s0, s1, w, y0, y1) => {
             const p = at(x + u * s0 - v * w, z + v * s0 - u * w),
               r = at(x + u * s1 + v * w, z + v * s1 + u * w);
@@ -746,6 +745,30 @@ if (
     }
     return W;
   };
+  // In a Far Mine, each belt goes on where the one of its mine ends.
+  for (const n of [1, 2, 3]) {
+    const p = R["farmine " + n].p,
+      ends = p
+        .filter(([t, q]) => t === "use" && Array.isArray(q))
+        .flatMap(([, q, x, , z]) => q.filter(([t]) => t === "belt").map(([, , l]) => [l.at(-1)[0] + x, l.at(-1)[1] + z].join()));
+    for (const e of ends.slice(0, n)) if (!p.some(([t, , l]) => t === "belt" && l[0].join() === e)) say("A BELT OF A MINE ENDS", n, e);
+  }
+  // The belt of a miner turns with a radius of 2 m or more, and it is straight and in the middle where the Mine Floor ends. The lights of the yard stay away from the frame and the floor. The frame has one lamp of its own, beside the miner.
+  for (const k in R)
+    if (/^mine /.test(k)) {
+      const { p } = R[k],
+        path = p.find(([t]) => t === "belt")[2],
+        way = ([a, b], [c, d]) => Math.atan2(c - a, d - b);
+      if (path.some(([x, z]) => z > 30.1 && Math.abs(x - 8) > 0.01)) say("THE BELT OF A MINE IS NOT IN THE MIDDLE", k);
+      path.slice(1, -1).forEach((q, i) => {
+        const [a, b] = [path[i], path[i + 2]],
+          turn = Math.abs(way(a, q) - way(q, b)),
+          long = (Math.hypot(q[0] - a[0], q[1] - a[1]) + Math.hypot(b[0] - q[0], b[1] - q[1])) / 2;
+        if (i && i < path.length - 3 && turn > 0.001 && long / turn < 1.95) say("A BELT TURNS TOO TIGHT", k, (long / turn).toFixed(2));
+      });
+      for (const [, , , x0, x1, z0, z1] of walk(p, [0, 0], 0, { S: [], G: [], J: [], U: {}, C: [], T: [], O: [] }).L)
+        if (!(x0 > 14.1 && x1 < 14.9 && z0 > 8 && z1 < 17.1) && x1 > -1 && x0 < 17 && z1 > -1 && z0 < 33) say("A LIGHT IS TOO CLOSE TO THE MINE", k);
+    }
   // No light goes through a wall, a roof, a floor or a machine. A beam and a sloped roof are not in this check.
   for (const all of [R, X.STOPS])
     for (const k in all) {
@@ -1625,7 +1648,9 @@ for (const L of [2, 3, 4]) {
         base = b.base ?? 1;
       for (const [q] of l) if (q[0] === "beam" && q[3] > 0.25 && q[3] < 0.8) say("A BEAM IS TOO THIN", k, q);
       for (const [n, lo, hi, , , mid] of b.heights || []) {
-        const parts = l.filter(([q]) => q[0] === "b" && !["dark", "light"].includes(q[7])),
+        const parts = l
+            .map(([q, y]) => [q[0] === "ladder" ? ["b", q[1], q[2], q[3], q[1], q[2] + q[4], q[3]] : q, y])
+            .filter(([q]) => q[0] === "b" && !["dark", "light"].includes(q[7])),
           ends = (i, v) => parts.some(([q, y]) => Math.abs(q[i] + y - base - v) < 0.01);
         // An outlet is not a solid part, thus only its middle counts.
         if (/outlet/.test(n)) {
@@ -1685,6 +1710,7 @@ GAME_PROBLEMS.forEach((p) => say(...p));
   for (const all of [X.STORE, X.GENERAL, X.POWER, X.PHASE2]) for (const [name, { p }] of Object.entries(all)) if (p) walk(p, name);
 }
 // The files of the Belt Elevators: all is joined inside, and in a stack each way out looks at the way in of the next one, with room for a belt between them.
+// They have the frame of the Entry and the Exit, without a floor, and their belts are in the same lanes. Thus they go on below one.
 for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
   const file = GAME_FILES.find((f) => f.name === name);
   if (!file) {
@@ -1705,19 +1731,30 @@ for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
     },
     open = (i) => lifts.filter((b) => !b.ends?.some((e) => e.name === "ConveyorAny" + i)).map((b) => endOf(b, i)).sort((a, b) => a.at[2] - b.at[2]), // prettier-ignore
     [ins, outs] = [open(0), open(1)],
+    // How far away the next elevator is, in the direction of the items.
+    next = version[1] === "Down" ? -X.FLOOR : X.FLOOR,
+    [lower, upper] = next > 0 ? [ins, outs] : [outs, ins],
     whole = problemsOf({ buildings, designer }).filter((p) => !/ConveyorAny\d is open$/.test(p)),
-    two = [0, X.FLOOR].flatMap((up) => linesIn(buildings).belts.map((path) => path.map(([x, y, z]) => [x, y + up, z])));
+    two = [0, next].flatMap((up) => linesIn(buildings).belts.map((path) => path.map(([x, y, z]) => [x, y + up, z])));
   if (whole.length) say("NOT RIGHT IN THE GAME", name, whole.join("; "));
   if (ins.length !== version[0] || outs.length !== version[0]) say("AN ELEVATOR HAS THE WRONG NUMBER OF ENDS", name, ins.length, outs.length);
   outs.forEach((out, i) => {
-    const way = ins[i].at.map((v, k) => v + (k === 1 ? X.FLOOR : 0) - out.at[k]),
+    const way = ins[i].at.map((v, k) => v + (k === 1 ? next : 0) - out.at[k]),
       far = Math.hypot(...way),
       dot = (a, b) => a.reduce((sum, v, k) => sum + v * b[k], 0);
     // In line, level, and between 1 m and the 16 m of Auto Connect.
     if (far < 1 || far > 16 || dot(way, out.way) < far - 0.01 || dot(out.way, ins[i].way) > -0.999) say("ELEVATORS DO NOT JOIN", name, JSON.stringify([out, ins[i]]));
-    two.push([out.at, ins[i].at.map((v, k) => v + (k === 1 ? X.FLOOR : 0))]);
+    two.push([out.at, ins[i].at.map((v, k) => v + (k === 1 ? next : 0))]);
   });
   clashes({ belts: two }).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
+  if (buildings.some((b) => /Foundation|QuarterPipe/.test(b.type))) say("AN ELEVATOR HAS A FLOOR", name);
+  const post = Math.min(...buildings.filter((b) => b.type === "Beam").map((b) => b.position[2])) - 0.5,
+    lanes = (l) => l.map((e) => Math.round(e.at[2] - post)).join();
+  for (const [l, y] of [
+    [lower, 1],
+    [upper, X.FLOOR + 1],
+  ])
+    if (lanes(l) !== X.deckLanes(version[0], 0).join() || l.some((e) => Math.abs(e.at[1] - y) > 0.01)) say("AN ELEVATOR DOES NOT FIT BELOW A UTILITY LINE", name, lanes(l));
 }
 // The files of the Utility Bridges: all is joined inside, and nothing stands in something else. Each belt starts and ends in a lane at the edge of its piece, 1 m above
 // the floor of a deck or of the ground, thus two pieces always meet.

@@ -6,7 +6,7 @@ import VERSIONS from "./versions.json" with { type: "json" };
 // How to save each blueprint in the game: its folder, name, description, icon and color. The cards and the Folders chapter use this.
 // [category, icon color, color code, { subcategory: blueprints }]. The categories are the parts of the guide.
 // A list has keys of BLUEPRINTS. The name and the description come from the layout, and the icon is its machine.
-// In the other ones, each blueprint has [icon, what it does], and {n} is the number of belts or pipes, such as "2 belts". The key is the key of the piece, and the name is n of the piece. check.js finds a blueprint that is not here.
+// In the other ones, each blueprint has [icon, what it does], and {n} is the number of belts or pipes, such as "2 belts". {way} is "up" or "down". The key is the key of the piece, and the name is n of the piece. check.js finds a blueprint that is not here.
 const FOLDERS = [
   [
     "General",
@@ -20,8 +20,11 @@ const FOLDERS = [
         bottom: ["Big Pillar Support", "The foot of a pillar."],
         ftruss: ["Metal Beam", "The edge of a raised floor between two pillars, 16 m."],
         fbase: ["Concrete Wall", "The edge of a floor down to the ground, 16 m."],
-        yedge: ["Road Barrier", "The edge of an open floor, 16 m, with a lamp."],
+        yedge: ["Road Barrier", "The edge of an open floor, 16 m."],
+        yedgelit: ["Street Light", "The edge of an open floor, 16 m, with a lamp."],
         ycorner: ["Road Barrier", "The corner of an open floor."],
+        ycornerlit: ["Street Light", "The corner of an open floor, with a lamp."],
+        yopen: ["Painted Beam", "A way into an open floor, 8 m."],
       },
       Walkways: {
         walk: ["Straight Walkway", "A straight walkway, 16 m, with a lamp."],
@@ -53,7 +56,7 @@ const FOLDERS = [
         bsplit: ["Conveyor Splitter", "Takes items off the belt of a rack, on either side."],
         bmerge: ["Conveyor Merger", "Puts items onto the belt of a rack, on either side."],
         bturn: ["Conveyor Belt", "Takes the belt of a rack around a corner."],
-        elevator: ["Conveyor Lift", "Takes {n} up one floor, 16 m. Stacks."],
+        elevator: ["Conveyor Lift", "Takes {n} {way} one floor, 16 m. Stacks."],
         spill: ["Smart Splitter", "Feeds the next row first and sends the rest to storage."],
         sink: ["AWESOME Sink", "Sits in a belt line and sinks what backs up."],
       },
@@ -151,9 +154,8 @@ const FOLDERS = [
     "#b48ae0",
     {
       Mines: {
-        mfloor: ["Miner Mk.1", "The floor under a miner. The node goes in the orange square."],
-        mframe: ["Metal Beam", "The frame around a miner. Goes on the Mine Floor."],
-        mgate: ["Miner Mk.1", "Where the belt of a miner bends onto the grid."],
+        mfloor: ["Miner Mk.1", "The floor under a miner and its belt. The node goes in the orange square, which has a gap for you to aim through."],
+        mframe: ["Metal Beam", "The open frame around a miner, with a sign, a lamp and wall outlets. Goes on the Mine Floor."],
       },
       Storage: {
         bay: ["Industrial Storage Container", "Stores one item and sends some of it to the Dimensional Depot."],
@@ -196,7 +198,7 @@ const saveAs = (b, side, chained = state.chained) => {
       return {
         name: name + (side ? " " + side : ""),
         text: [
-          made ? made.note : list[k][1].replace("{n}", b.carries),
+          made ? made.note : list[k][1].replace("{n}", b.carries).replace("{way}", b.goes),
           ...lanes,
           ...(made && chained ? ["Chained power: needs Upgraded Power Connectors from the MAM"] : []),
           `Designer: Mk.${mk}`,

@@ -38,6 +38,116 @@ const around = (W, D, y) => ({
   const top = (x0, x1) => ["b", x0, TOPW - 0.5, 0.02, x1, TOPW + 0.5, 0.98, "or"],
     post = (x) => ["b", x, 1, 0, x + 1, TOPW, 1, "slate"];
   const steps = (a, b, s) => Array.from({ length: (b - a) / s }, (_, i) => a + i * s);
+  // The pieces of a yard. Each one is there with and without a lamp. A lamp stands behind the low wall, and its arm goes in over the path: straight at an edge, and
+  // at 45 degrees in a corner. Thus each piece is the same when it is reflected, and no left or right version is necessary.
+  const LIT = { facts: [["Power", "1 MW, for the lamp"]], shop: "Road Barrier, Street Light and Structural Beam Pack", parts: ["Street lamp"] },
+    DARK = { facts: [], shop: "Road Barrier and Structural Beam Pack", parts: [] };
+  const yardEdge = (lit) => {
+    const more = lit ? LIT : DARK;
+    return {
+      n: lit ? "Yard Edge Light" : "Yard Edge",
+      az: -2.4,
+      el: 0.34,
+      dist: lit ? 52 : 40,
+      cx: 8,
+      cy: lit ? 7 : 3,
+      cz: 4,
+      size: `16 × 8 × ${lit ? 15 : 5} m`,
+      use: `The edge of an open floor: a path and a low wall${lit ? ", with a lamp over the path" : ""}. Its side goes 4 m down, to hide the ground under your foundations.`,
+      facts: [["Covers a drop of", "Up to 4 m"], ...more.facts, [SHOP, more.shop], ["Unlocks at", "Tier 4"]],
+      how: `The top is level with your floor. For a deeper drop, see <a href="#foundations">Foundations</a>. ${
+        lit
+          ? "The arm of the lamp is 10 m up and ends right at your floor. If something tall stands there, use a plain Yard Edge."
+          : "Use it where something tall stands right at the path, or where you want fewer lamps. Everywhere else, take the Yard Edge Light."
+      }`,
+      parts: [`2 foundations, 4 m high, ${PAINTED}`, "4 Road Barriers", "Painted Beam in orange, sunk into the outer edge", ...more.parts],
+      p: [
+        ["b", 0, 0, 0, 8, 4, 8, "path"],
+        ["b", 8, 0, 0, 16, 4, 8, "path"],
+        ["b", 0, 3.1, 0, 16, 4.1, 1, "or"],
+        ...[0, 4, 8, 12].map((x) => ["b", x + 0.1, 4, 0.25, x + 3.9, 5, 0.75, "path"]),
+        ...(lit ? [["lamp", 8, 4, 0.98, 1]] : []),
+      ],
+      l: [],
+      t: [["Level with your floor", 8, 4.4, 8]],
+    };
+  };
+  const yardCorner = (lit) => {
+    const more = lit ? LIT : DARK;
+    return {
+      n: lit ? "Yard Corner Light" : "Yard Corner",
+      az: -2.3,
+      el: 0.38,
+      dist: lit ? 46 : 28,
+      cx: 4,
+      cy: lit ? 7 : 2.5,
+      cz: 4,
+      size: `8 × 8 × ${lit ? 15 : 5} m`,
+      use: `The corner of a yard, with the low wall on two sides${lit ? " and a lamp" : ""}.`,
+      facts: [["Covers a drop of", "Up to 4 m"], ...more.facts, [SHOP, more.shop], ["Unlocks at", "Tier 4"]],
+      how: `It does all four corners, so turn it to fit.${lit ? " The arm of the lamp goes in at 45° and stays over the corner, so it fits next to anything." : ""}`,
+      parts: [`1 foundation, 4 m high, ${PAINTED}`, "4 Road Barriers", "2 Painted Beams in orange, sunk into the outer edges", ...more.parts],
+      p: [
+        ["b", 0, 0, 0, 8, 4, 8, "path"],
+        ["b", 0, 3.1, 0, 8, 4.1, 1, "or"],
+        ["b", 0, 3.1, 1, 1, 4.1, 8, "or"],
+        ...[0.25, 4.1].map((x) => ["b", x, 4, 0.25, x + 3.8, 5, 0.75, "path"]),
+        ...[0.8, 4.4].map((z) => ["b", 0.25, 4, z, 0.75, 5, z + 3.5, "path"]),
+        ...(lit ? [["lamp", 1.6, 4, 1.6, 0.5]] : []),
+      ],
+      l: [],
+      t: [],
+    };
+  };
+  // A yard around a floor of W by D pieces of 16 m, with a way in at the front.
+  const yard = (W, D, lights) => {
+    const [w, d] = [16 * W, 16 * D],
+      q = around(w, d, -3),
+      [edge, corner] = lights === "On" ? ["yedgelit", "ycornerlit"] : ["yedge", "ycorner"],
+      way = 16 * Math.floor((W - 1) / 2),
+      edges = [
+        ...steps(0, w, 16).flatMap((s) => [q.front(edge, s), ...(s === way ? [] : [q.back(edge, s, 16)])]),
+        ...steps(0, d, 16).flatMap((s) => [q.left(edge, s, 16), q.right(edge, s)]),
+      ],
+      name = (k) => ({ yedgelit: "Yard Edge Light", ycornerlit: "Yard Corner Light", yedge: "Yard Edge", ycorner: "Yard Corner" })[k];
+    return {
+      n: "Yard",
+      ex: 1,
+      open: 0,
+      routes: 0,
+      az: 0.6,
+      el: 0.5,
+      dist: 62 + 26 * Math.max(W, D),
+      cx: w / 2,
+      cy: 2,
+      cz: d / 2,
+      opts: [
+        ["Wide", [1, 2, 3, 4], W, 1],
+        ["Deep", [1, 2, 3, 4], D, 1],
+        ["Lights", ["On", "Off"], lights],
+      ],
+      make: (a, b, c) => yard(+a, +b, c),
+      use: "A path with a low wall around any open floor, such as a power plant, a mine or a parking lot.",
+      uses: [
+        [edges.length, name(edge)],
+        [4, name(corner)],
+        [2, "Yard Opening"],
+      ],
+      hand: [[(w * d) / 64, "Foundation, 1 m, for your floor"], ...(lights === "On" ? [[edges.length + 3, "Power line, from lamp to lamp"]] : [])],
+      facts: [["Your floor", `${w} × ${d} m`], ["Ground you need", `${w + 16} × ${d + 16} m`], ...(lights === "On" ? [["Power", `${edges.length + 4} MW, for the lamps`]] : [])],
+      steps: [
+        "Build your floor first, with each side a multiple of 8 m.",
+        "Put a corner at each corner of it.",
+        "Fill the sides with edges, and leave out 8 or 16 m for each way in.",
+        "Put a Yard Opening in each gap.",
+        ...(lights === "On" ? ["Connect the lamps in a ring, and leave one gap in it for the line from your grid. A lamp takes two power lines."] : []),
+      ],
+      how: "Lamps are at most 16 m apart, so the whole path is lit. The plain pieces fit in the same places. Take those where something tall stands right at the path.",
+      p: [...tiles(0, 0, w, d, 1), ...q.corners(corner), ...edges, ...[0, 8].map((s) => q.back("yopen", way + s, 8)), ["man", way + 8, 1, d + 4]],
+      l: [],
+      t: [["Way in", way + 8, 1.4, d + 8]],
+    };
+  };
   // The hall. N is the number of blueprints in a row, R is the number of rows, and F is the number of floors of the walls.
   const hall = (N, R, F, roof) => {
     const W = 32 * N,
@@ -299,61 +409,35 @@ const around = (W, D, y) => ({
       l: [],
       t: [],
     },
-    yedge: {
-      n: "Yard Edge",
+    yedge: yardEdge(false),
+    yedgelit: yardEdge(true),
+    ycorner: yardCorner(false),
+    ycornerlit: yardCorner(true),
+    yopen: {
+      n: "Yard Opening",
       az: -2.4,
-      el: 0.34,
-      dist: 52,
-      cx: 8,
-      cy: 7,
-      cz: 4,
-      size: "16 × 8 × 15 m",
-      use: "The edge of an open floor: a path, a low wall and a lamp. Its side goes 4 m down, to hide the ground under your foundations.",
-      facts: [
-        ["Covers a drop of", "Up to 4 m"],
-        ["Power", "1 MW, for the lamp"],
-        [SHOP, "Road Barrier, Street Light and Structural Beam Pack"],
-        ["Unlocks at", "Tier 4"],
-      ],
-      how: 'The top is level with your floor. For a deeper drop, see <a href="#foundations">Foundations</a>. Start with a Yard Corner at each corner. If a side then has 8 m left over, that\'s your way out. Put a plain foundation there, 4 m high.',
-      parts: [`2 foundations, 4 m high, ${PAINTED}`, "4 Road Barriers", "Painted Beam in orange, sunk into the outer edge", "Street lamp"],
-      p: [
-        ["b", 0, 0, 0, 8, 4, 8, "path"],
-        ["b", 8, 0, 0, 16, 4, 8, "path"],
-        ["b", 0, 3.1, 0, 16, 4.1, 1, "or"],
-        ...[0, 4, 8, 12].map((x) => ["b", x + 0.1, 4, 0.25, x + 3.9, 5, 0.75, "path"]),
-        ["lamp", 8, 4, 0.98, 1],
-      ],
-      l: [],
-      t: [["Level with your floor", 8, 4.4, 8]],
-    },
-    ycorner: {
-      n: "Yard Corner",
-      az: -2.3,
       el: 0.38,
       dist: 28,
       cx: 4,
       cy: 2.5,
       cz: 4,
-      size: "8 × 8 × 5 m",
-      use: "The corner of a yard, with the low wall on two sides.",
+      size: "8 × 8 × 4 m",
+      use: "A way in or out of a yard, 8 m wide, for you, a belt, a pipe or a vehicle. It has the same edge, without the wall.",
       facts: [
         ["Covers a drop of", "Up to 4 m"],
-        [SHOP, "Road Barrier and Structural Beam Pack"],
+        [SHOP, "Structural Beam Pack"],
         ["Unlocks at", "Tier 4"],
       ],
-      how: "It does all four corners, so turn it to fit.",
-      parts: [`1 foundation, 4 m high, ${PAINTED}`, "4 Road Barriers", "2 Painted Beams in orange, sunk into the outer edges"],
+      how: "Put two next to each other for 16 m. It also fills the last 8 m of a side.",
+      parts: [`1 foundation, 4 m high, ${PAINTED}`, "Painted Beam in orange, sunk into the outer edge"],
       p: [
         ["b", 0, 0, 0, 8, 4, 8, "path"],
         ["b", 0, 3.1, 0, 8, 4.1, 1, "or"],
-        ["b", 0, 3.1, 1, 1, 4.1, 8, "or"],
-        ...[0.25, 4.1].map((x) => ["b", x, 4, 0.25, x + 3.8, 5, 0.75, "path"]),
-        ...[0.8, 4.4].map((z) => ["b", 0.25, 4, z, 0.75, 5, z + 3.5, "path"]),
       ],
       l: [],
-      t: [],
+      t: [["Level with your floor", 4, 4.4, 8]],
     },
+    yard: yard(2, 2, "On"),
     fhall: hall(2, 1, 1, "On"),
   });
 }

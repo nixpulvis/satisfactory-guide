@@ -27,8 +27,8 @@ const CHAPTERS = {
     first: "leg",
     groups: [
       ["Support blueprints", ["leg", "fpillar", "middle", "bottom", "ftruss", "fbase"]],
-      ["Edge blueprints", ["yedge", "ycorner"]],
-      ["Designs", ["rfloor"]],
+      ["Edge blueprints", ["yedge", "yedgelit", "ycorner", "ycornerlit", "yopen"]],
+      ["Designs", ["yard", "rfloor"]],
     ],
   },
   walkways: {
@@ -80,7 +80,7 @@ const CHAPTERS = {
     first: "longbridge",
     groups: [
       ["Blueprints", ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit"]],
-      ["Designs", ["longbridge", "ubend"]],
+      ["Designs", ["longbridge", "ubend", "ubhigh"]],
     ],
   },
   track: {
@@ -114,7 +114,7 @@ const CHAPTERS = {
   mines: {
     first: "mine",
     groups: [
-      ["Blueprints", ["mfloor", "mframe", "mgate"]],
+      ["Blueprints", ["mfloor", "mframe"]],
       ["Designs", ["mine", "farmine"]],
     ],
   },

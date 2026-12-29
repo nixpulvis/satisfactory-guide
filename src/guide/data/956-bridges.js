@@ -2,6 +2,7 @@ import { TOP, TOPT, flip } from "./9-trains.js";
 import { noodle, tiles } from "./7-hypertubes.js";
 import { GENERAL } from "./92-general.js";
 import { pip } from "./8-power.js";
+import "./95-mines.js";
 
 // The Utility Bridges chapter: belts, pipes, a hypertube and a power line on Legs, for two places that are far apart. The pieces are a part of GENERAL, thus they use the same format. The design Far Mine is here too, because it uses the same functions, but it shows in the Mines chapter.
 // A deck is one foundation wide and carries three belts or three pipes, 2 m apart (LANE). Three is the most that fits between the posts, and a line of a port has three cars.
@@ -26,13 +27,28 @@ const PLACES = [[], [4], [2, 6], LANE],
   };
 // The lanes of the belts and then of the pipes, for the designs.
 const deckLanes = (belts, pipes) => Object.values(lanesOf({ belts, pipes })).flat();
+// One side of the frame of an Entry or an Exit, below its deck, between two posts. The Belt Elevator has the same frame, thus it can go on below them.
+const LEG = 16,
+  CROSS = Math.hypot(6, LEG - 2),
+  crossed = (z) => [
+    ["b", 1, LEG - 1, z, 7, LEG, z + 1, "slate"],
+    ["beam", [1, 0.6, z + 0.5], [7, LEG - 1.4, z + 0.5], 0.8, "or"],
+    ["beam", [7, 0.6, z + 0.5], [1, LEG - 1.4, z + 0.5], 0.8, "or"],
+    // The owner put these by hand where the angled beams meet the posts, and at the free end of the top beams (2026-12-29).
+    ...[1, -1].flatMap((s) => {
+      const way = [(s * 6) / CROSS, (LEG - 2) / CROSS, 0];
+      return [
+        ["joint", [4 - 3 * s, 0.6, z + 0.5], way, 1],
+        ["joint", [4 + 2.9 * s, LEG - 1.62, z + 0.5], way, 1],
+      ];
+    }),
+  ];
 let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
 {
   const SHOP = "From the AWESOME Shop",
     UP = 8,
     XS = [0, 10, 21, 31],
     TY = 5.8,
-    LEG = 16,
     on = (y, ...l) => ["use", l, 0, y, 0],
     // All lines of a piece. belt and pipe make the parts of one lane.
     lines = (c, belt, pipe) => {
@@ -144,12 +160,7 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
         ["b", 0, LEG, 0, 4, LEG + 1, 8, "conc"],
         ...[0, 7].flatMap((x) => [0, 7].map((z) => ["b", x, 0, z, x + 1, LEG + 4, z + 1, "slate"])),
         ["b", 3, LEG - 1, 1, 4, LEG, 7, "slate"],
-        ...[0, 7].flatMap((z) => [
-          ["b", 0, LEG + 3.5, z, 8, LEG + 4.5, z + 1, "or"],
-          ["b", 1, LEG - 1, z, 7, LEG, z + 1, "slate"],
-          ["beam", [1, 0.6, z + 0.5], [7, LEG - 1.4, z + 0.5], 0.8, "or"],
-          ["beam", [7, 0.6, z + 0.5], [1, LEG - 1.4, z + 0.5], 0.8, "or"],
-        ]),
+        ...[0, 7].flatMap((z) => [["b", 0, LEG + 3.5, z, 8, LEG + 4.5, z + 1, "or"], ...crossed(z), ["joint", [7.5, LEG + 4, z + 0.5], [0, 1, 0]]]),
         ...holders(c, [1, 7], () => LEG),
         ...pipe.map((z) => [
           "pipeup",
@@ -241,13 +252,15 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
         ? [t, w - a[3], a[1], a[2], w - a[0], a[4], a[5], a[6]]
         : t === "beam"
           ? [t, [w - a[0][0], a[0][1], a[0][2]], [w - a[1][0], a[1][1], a[1][2]], ...a.slice(2)]
-          : t === "belt" || t === "pipe"
-            ? [t, a[0], a[1].map(([x, z]) => [w - x, z]), ...a.slice(2)]
-            : t === "pipeup"
-              ? [t, a[0].map(([x, y, z]) => [w - x, y, z])]
-              : t === "use"
-                ? [t, mirrorX(a[0], w), ...a.slice(1)]
-                : [t, w - a[0], ...a.slice(1)],
+          : t === "joint"
+            ? [t, [w - a[0][0], a[0][1], a[0][2]], [-a[1][0], a[1][1], a[1][2]], ...a.slice(2)]
+            : t === "belt" || t === "pipe"
+              ? [t, a[0], a[1].map(([x, z]) => [w - x, z]), ...a.slice(2)]
+              : t === "pipeup"
+                ? [t, a[0].map(([x, y, z]) => [w - x, y, z])]
+                : t === "use"
+                  ? [t, mirrorX(a[0], w), ...a.slice(1)]
+                  : [t, w - a[0], ...a.slice(1)],
     );
   SHAPES.entry.p = (c) => mirrorX(end(c, -1), 8);
   SHAPES.entry.hand = (c) => mirrorX(shaft(c, -1), 8);
@@ -516,6 +529,11 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
           : []),
         ...(c.pipes ? ["Put a pipeline junction on the end of each pipe, and run a pipe straight down to a second one."] : []),
         "Draw the tube down to an End Stop, and pull a wire to it.",
+        ...(high >= LEG + 4 && !c.pipes
+          ? [
+              '<a href="#logistics" data-go="logistics elevator ">Belt Elevators</a> can go below the frame instead of longer posts, as in the <a href="#bridges" data-go="bridges ubhigh ">High Utility Line End</a>.',
+            ]
+          : []),
       ],
       how: "Less than 4 m to go? Then leave out the Exit and the lifts, and slope the belts down.",
       p: [["b", x0, Math.min(-2, high - LEG - 1), -12, x1, 0, 20, "soil"], ...C.p, ...S.p, ...tubes.map((t) => ["path", t]), ["ride", tubeWay(tubes)], ...wires],
@@ -523,7 +541,7 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
       t: [],
     };
   };
-  // Up to three miners, each with its own belt, and the start of their utility line. The mines are in a row, 40 m apart. Their belts turn into an aisle in front of the gates: the one that is nearest to the utility line is the nearest to the gates, thus no belt crosses a different one.
+  // Up to three miners, each with its own belt, and the start of their utility line. The mines are in a row, 40 m apart. Their belts turn into an aisle in front of the mines: the one that is nearest to the utility line is the nearest to the mines, thus no belt crosses a different one.
   const farMine = (N) => {
     const M = GENERAL.mine.make(1, 0),
       X = 16,
@@ -560,7 +578,7 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
       uses: [...M.uses.map(([q, n]) => [q * N, n]), [1, `Utility Bridge Entry x${N}`], [1, `Utility Bridge x${N}`, "the first one"], [1, "End Stop"]],
       hand: [
         ...M.hand.map(([q, n]) => [q * N, n]),
-        [N, "Conveyor belt, from a gate to its lift"],
+        [N, "Conveyor belt, from a mine to its lift"],
         ...bridgeHand([specOf("Full", N)], 1),
         [floor.length, "Foundation, 1 m, under the belts"],
         [1, "Hypertube, from the End Stop up to the utility line"],
@@ -572,9 +590,9 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
         ["Unlocks at", "Tier 4"],
       ],
       steps: [
-        "Build the mines first, with their gates in one line.",
-        `Put a Utility Bridge Entry at the end of the aisle in front of the gates, and <a href="#bridges" data-go="bridges ubend Up,16,${N},0">pull a lift up</a> to each belt at its top.`,
-        "Run each belt out of its gate and along the aisle. The mine nearest to the utility line takes the lane nearest to the gates, so nothing crosses.",
+        "Build the mines first, with their fronts in one line.",
+        `Put a Utility Bridge Entry at the end of the aisle in front of the mines, and <a href="#bridges" data-go="bridges ubend Up,16,${N},0">pull a lift up</a> to each belt at its top.`,
+        "Run each belt out of its yard and along the aisle. The mine nearest to the utility line takes the lane nearest to the mines, so nothing crosses.",
         "Draw the tube down to an End Stop, and connect the stop and the miners to the pole on the utility line.",
       ],
       how: "Nodes are never this tidy, so expect longer belts to the aisle. Bring the power along from your factory first, because the miners and the End Stop both need it.",
@@ -725,11 +743,11 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
       ...goods(c, "4 m"),
       "4 metal beams, 20 m high, at the corners",
       "3 metal beams below the foundation",
-      "4 angled Painted Beams, crossed",
-      "2 Painted Beams in orange, along the top",
+      "4 angled Painted Beams, crossed, with a Double Beam Connector at each end",
+      "2 Painted Beams in orange, along the top, with a Beam Connector at the free end",
     ],
     sunk = (c) => [
-      "Sink it into the ground until its top is level with the deck. For more than 16 m, make its posts longer with metal beams.",
+      `Sink it into the ground until its top is level with the deck. Higher than 16 m, ${c.pipes || !c.belts ? "make its posts longer with metal beams" : '<a href="#bridges" data-go="bridges ubhigh ">put Belt Elevators below it</a>'}.`,
       ...(c.belts || c.pipes ? [`Then <a href="#bridges" data-go="bridges ubend ">bring each line down</a>.`] : []),
     ],
     stack = [["Next deck", "4 m higher, on the top beams"]];
@@ -831,4 +849,4 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
   GENERAL.farmine = farMine(3);
 }
 
-export { LANE, TYPES, BRIDGE, bridgeChain, bridgeHand, deckLanes };
+export { LANE, TYPES, BRIDGE, crossed, bridgeChain, bridgeHand, deckLanes };
