@@ -23,6 +23,7 @@ const PAINTED = '<a href="#painting">painted light</a>';
 // Every beam in the game is 1 m thick, and a small metal pillar is 2 x 2 x 4 m. The line of a beam goes through its middle and snaps to the end of a post, thus that line is at a whole meter. check.js looks at this.
 // heights is the list of a card and of the Show heights button: [name, from, to, x, z, the middle of a beam]. The meters are from the top of the floor. base is the height of that floor in the model, and it is 1 if it is not there.
 // The part that is the same on a pylon, a booster and a junction: two small pillars and a beam.
+// They stand in a foundation of their own, because a Leg has none.
 const headPil = [0, 6].map((z) => ["b", 3, 0, z, 5, 4, z + 2, "slate"]),
   head = [...headPil, ["b", 3.5, 3.5, 0, 4.5, 4.5, 8, "or"]],
   headH = [
@@ -88,15 +89,18 @@ const STOPS = {
       ["Top is at", "16 m"],
       ["Power", "None"],
     ],
-    how: "The top is a normal foundation, so any other piece snaps onto it.",
-    parts: ["2 foundations of 1 m", "8 Small Metal Pillars, in two stacks", "2 Painted Beams in orange, crossed"],
-    heights: [["Pillars", 0, 14, 4, 7]],
+    how: "It has no foundation, so nothing sticks out under a deck. Build the deck first and snap the Leg under it, in the middle of a foundation.",
+    parts: ["8 Small Metal Pillars, in two stacks", "3 Painted Beams in orange, two crossed and one along the top"],
+    base: 0,
+    heights: [
+      ["Pillars", 0, 16, 4, 7],
+      ["Top beam", 14.5, 15.5, 4, 4, 15],
+    ],
     p: [
-      ...tiles(0, 0, 8, 8, 1),
-      ...[0, 6].map((z) => ["b", 3, 1, z, 5, 15, z + 2, "slate"]),
+      ...[0, 6].map((z) => ["b", 3, 0, z, 5, 16, z + 2, "slate"]),
       ["beam", [4, 1.6, 2], [4, 14.4, 6], 0.8, "or"],
       ["beam", [4, 1.6, 6], [4, 14.4, 2], 0.8, "or"],
-      ...tiles(0, 0, 8, 8, 16),
+      ["b", 3.5, 14.5, 2, 4.5, 15.5, 6, "or"],
     ],
     l: [["Snap the next piece here", "", 4, 16, 4]],
     t: [],
@@ -117,10 +121,11 @@ const STOPS = {
       ["Power", "None"],
     ],
     how: "At a bend, turn it halfway into the corner and the tube curves through it.",
-    parts: ["Hypertube support", "2 Small Metal Pillars", "Painted Beam in orange", "Power pole"],
+    parts: ["1 foundation of 1 m", "Hypertube support", "2 Small Metal Pillars", "Painted Beam in orange", "Power pole"],
     base: 0,
     heights: headH,
     p: [
+      ...tiles(0, 0, 8, 8, 1),
       ...head,
       ...wire(4, 4.5, 1),
       ["ring", 4, 5.8, 4, "slate"],
@@ -160,6 +165,7 @@ const STOPS = {
     ],
     how: "For a stop, turn it so the single opening faces the stop. The bends and their supports are inside the blueprint.",
     parts: [
+      "1 foundation of 1 m",
       "Hypertube junction",
       "3 hypertube supports",
       "2 Small Metal Pillars",
@@ -170,6 +176,7 @@ const STOPS = {
     base: 0,
     heights: headH,
     p: [
+      ...tiles(0, 0, 8, 8, 1),
       ...headPil,
       ["b", 7, 0, 0, 8, 4.5, 1, "slate"],
       ...wire(7.5, 4.5, 0.5),
@@ -231,10 +238,11 @@ const STOPS = {
       ["Power", "20 MW"],
     ],
     how: "If you're already going faster, it leaves you alone. It has no gap, so Hypertube Stations still finds its way through.",
-    parts: ["Hypertube Regulator (mod)", "2 hypertube supports", "2 Small Metal Pillars", "Painted Beam in orange", "Power pole"],
+    parts: ["1 foundation of 1 m", "Hypertube Regulator (mod)", "2 hypertube supports", "2 Small Metal Pillars", "Painted Beam in orange", "Power pole"],
     base: 0,
     heights: headH,
     p: [
+      ...tiles(0, 0, 8, 8, 1),
       ...head,
       ...wire(4, 4.5, 1),
       [

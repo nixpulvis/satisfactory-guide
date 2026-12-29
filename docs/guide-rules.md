@@ -57,6 +57,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - Workflow of the owner: keep the utility line level, with one Leg at each second joint, and put more Legs below them at the end, where the ground is lower. A deck at the side of a different one has no Legs, because they only take time. Utility Line shows this over a valley.
 - The tube and the pole are as high above the deck as on a Pylon. Thus a Utility Bridge on a Leg can go on over Pylons, or into a Junction.
 - The tube ends at its supports, 4 m before the edge, so that two supports are never in one place. Only the wire is by hand.
+- A Leg is only pillars and beams (the owner, 2026-12-29, who did not like the look of its two foundations). The Pylon, the Junction and the Booster have a foundation of their own instead, at the height of the floor of a deck. Two pillars of a stack never overlap and never stand a few centimeters apart, because the owner saw both in the game.
 - A Leg is below each second joint, 64 m apart, and below each corner. A slope is 8 m, thus two slopes are one Leg.
 - The name is Utility Bridge (the owner, 2026-12-28), because it must say that people, items and fluids move on it. The name was Skyway before, and Lines before that.
 - A utility line is the whole way between two places, such as from a miner to a factory (the owner, 2026-12-28). In general, each utility line has one hypertube. This is also true for a line of a port with only fluids: a Utility Bridge with three pipes (the owner, 2026-12-28).
@@ -359,7 +360,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - The Belt Elevator: if the next one snaps to the foundation on top, exactly 16 m up, if Auto Connect puts a belt between two lifts that look at each other, and if three floor holes fit side by side.
 - If a rack stands on the posts of the rack below it.
 - Auto Connect: if the free side of a splitter or a merger counts as an end, which mark of belt it uses, and if it joins the tubes and the tracks of two blueprints. Also how frequently it joins a wrong side. In the Belt and Pipe Refinery (1 m) and the Blender (9 m), a free arm of a junction of the pipe that goes out faces one of the pipe that comes in, in the next copy.
-- The Leg: if a second one snaps below the first one.
+- The Leg: if it snaps below a deck and below a second Leg without a foundation of its own.
 - The files of the Utility Bridges: if the tube snaps to its two supports, and if Auto Connect closes the 8 m to the tube of the next piece.
 - The Utility Bridge pieces: if three belts fit side by side 2 m apart, if two pieces snap level, if a deck stands on the top beams of the one below it, if a slope of ramps snaps to a deck, and if the items go below the beams for the tube.
 - The first belt of lane 4 in the Belt and Pipe Refinery, which is only 1 m long. The shortest belt in the save of the owner is 2 m.

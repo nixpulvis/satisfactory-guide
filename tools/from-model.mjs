@@ -123,8 +123,8 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
         if (!["or", "slate"].includes(m)) return false;
         if (m === "slate" && sides[0] === 4 && sides[2] === 4) return sides[1] === 4 && add("PillarMiddle", at(middle), turn());
         if (sides[0] === 2 && sides[2] === 2) {
-          // The last pillar of a stack goes into the one above it, if the height is not a multiple of 4 m.
-          return rows(y0, y1, WALL).map((y) => add("Pillar_Small_Metal", at(middle.with(1, Math.max(y1 - 2 - (y - y0), y0 + 2))), turn()));
+          // If the height is not a multiple of 4 m, the lowest pillar of a stack goes into the floor. Two pillars never overlap, because that shows.
+          return rows(y0, y1, WALL).map((y) => add("Pillar_Small_Metal", at(middle.with(1, y1 - 2 - (y - y0))), turn()));
         }
         const axis = sides.indexOf(Math.max(...sides)),
           thin = sides.filter((_, k) => k !== axis),

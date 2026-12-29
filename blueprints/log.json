@@ -3,7 +3,9 @@
  "published": {
   "Leg": [
    "764f5e414c5d3cc1",
-   "901beaa4af422df0"
+   "901beaa4af422df0",
+   "ab054b1352ef1dbf",
+   "fec4a5bbe7306bd7"
   ],
   "Floor Pillar": [
    "47dc0165ae6812bb",
@@ -399,7 +401,8 @@
   "Factory Corner": [
    "3f76ff1ab0718c1d",
    "7007671947612064",
-   "0666615d65cba425"
+   "0666615d65cba425",
+   "ba0786ed63e213f7"
   ],
   "Factory Gate": [
    "eaff3da8c0af8e38",
@@ -420,14 +423,17 @@
   ],
   "Pylon": [
    "b286682832049749",
-   "cad0cbc1c0f96b26"
+   "cad0cbc1c0f96b26",
+   "3f4c14d4d22f28fc"
   ],
   "Junction": [
-   "0f45e11c82361129"
+   "0f45e11c82361129",
+   "f8942cb65a72c96b"
   ],
   "Booster": [
    "77edaa06c1ccbb00",
-   "d8950d928182f4c6"
+   "d8950d928182f4c6",
+   "9a5108473ae635bc"
   ],
   "Hypertube Stop": [
    "41a9bd9cccb9e430",

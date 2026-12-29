@@ -77,13 +77,11 @@ const CORNERS = [1, -1].flatMap((i) => [1, -1].map((k) => [i, k]));
 const GENERAL = {
   leg: {
     icon: "PillarMiddle",
-    build({ add, beam, floor }) {
-      floor(8, 8, 1);
-      // The last pillar of a stack goes into the one below it, because there are only 14 m between the floors.
-      for (const z of [1, 7]) for (const y of [3, 7, 11, 13]) add("Pillar_Small_Metal", [4, y, z]);
+    build({ add, beam }) {
+      for (const z of [1, 7]) for (const y of range(4, 2, 4)) add("Pillar_Small_Metal", [4, y, z]);
       beam([4, 1.6, 2], [4, 14.4, 6]);
       beam([4, 1.6, 6], [4, 14.4, 2]);
-      floor(8, 8, 16);
+      beam([4, 15, 2], [4, 15, 6]);
     },
   },
   fpillar: {

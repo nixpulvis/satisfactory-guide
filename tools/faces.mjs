@@ -80,6 +80,10 @@ const sharedOf = (solids) => solids.flatMap((s, i) => solids.slice(i + 1).flatMa
 /** Each pair of buildings with faces in one plane. */
 export const sharedFaces = (buildings) => sharedOf(buildings.filter(boxOf).map(solidOf)).map(({ solids: [a, b], faces: [{ way }], area }) => ({ a: a.b, b: b.b, way, area }));
 
+/** A stack of pillars moves as one, because a person sees if one of them is a few centimeters to the side. */
+const stackOf = (s, solids) =>
+  s.b.type.startsWith("Pillar") ? solids.filter(({ b }) => b.type === s.b.type && [0, 2].every((k) => Math.abs(b.position[k] - s.b.position[k]) < 0.001)) : [s];
+
 /** What moves first: a beam, then a pillar, then a wall. A floor and a roof stay, because all else is on their grid. */
 const RANK = [/^(Foundation|QuarterPipe|Roof)/, /^Wall/, /^Pillar/, /^Beam/],
   rank = ({ b }) => RANK.findIndex((r) => r.test(b.type));
@@ -107,7 +111,8 @@ export function apart(buildings) {
           f = faces[i],
           // A beam that is sunk into a floor comes out of it. All else goes toward the middle of the piece.
           out = rank(pair[1 - i]) === 0 ? 1 : dot(f.way, minus(s.middle, middle)) > 0 ? -1 : 1,
-          before = all(s, solids);
+          group = stackOf(s, solids),
+          before = group.reduce((sum, m) => sum + all(m, solids), 0);
         for (const sign of [out, -out])
           for (const d of MOVES) {
             if (best?.after <= before - 0.7 * area) break;
@@ -116,19 +121,23 @@ export function apart(buildings) {
               b = end
                 ? { ...s.b, length: +(s.b.length + sign * d).toFixed(4), position: f.side < 0 ? plus(s.b.position, times(f.way, sign * d)) : s.b.position }
                 : { ...s.b, position: plus(s.b.position, times(f.way, sign * d)) },
-              t = solidOf(b),
-              after = all(t, solids.map((o) => (o === s ? t : o))); // prettier-ignore
-            if (after < before - LEAST / 2 && (!best || after < best.after - LEAST / 2)) best = { s, t, after };
+              move = minus(b.position, s.b.position),
+              next = new Map(group.map((m) => [m, solidOf(m === s ? b : { ...m.b, position: plus(m.b.position, move) })])),
+              others = solids.map((o) => next.get(o) ?? o),
+              after = [...next.values()].reduce((sum, t) => sum + all(t, others), 0);
+            if (after < before - LEAST / 2 && (!best || after < best.after - LEAST / 2)) best = { next, after };
           }
         if (best?.after <= before - 0.7 * area) break;
       }
       if (!best) continue;
-      solids[solids.indexOf(best.s)] = best.t;
+      const old = [...best.next.keys()],
+        now = [...best.next.values()];
+      old.forEach((s, i) => (solids[solids.indexOf(s)] = now[i]));
       // Only the pairs of what moved are looked at again. The part can also hide more or less of the others now, thus all pairs are looked at in the end.
-      found = [...found.filter((q) => !q.solids.includes(best.s)), ...solids.flatMap((o) => (o === best.t ? [] : shared(best.t, o, solids)))];
+      found = [...found.filter((q) => !q.solids.some((s) => old.includes(s))), ...now.flatMap((t) => solids.flatMap((o) => (now.includes(o) ? [] : shared(t, o, solids))))];
       fresh = !found.length;
       if (fresh) found = sharedOf(solids);
-      moved.set(best.t.b.id, best.t.b);
+      for (const { b } of now) moved.set(b.id, b);
       done = true;
       break;
     }
