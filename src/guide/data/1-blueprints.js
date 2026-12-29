@@ -25,14 +25,16 @@ const lane = (d, z, xs, W) => {
 const upto = (n, k, f) => Array.from({ length: n }, (_, i) => f(k * i, i));
 // The smallest layouts have one floor. The splitters and the mergers are as near to the machines as players put them in the game, and the product
 // leaves on the floor at the back (lane 3). A second input comes in 5 m above the first one (lane 4), with a lift right on each machine.
+// That lift hangs right on its splitter, 1 m from the middle, so that a player can change it easily (the owner). Thus lane 4 is 2 m behind lane 1.
 // xs are the places of the machines. Each of the parts in b and l has what it carries, which goes to CARRY below.
+const UPPER = 4;
 const compact = ({ of, note, k, box, xs, W, deep, z, ends: [front, back], two, out = 0, poles }) => {
   const ids = xs.map((_, i) => k + (i + 1)),
     one = two ? -2 : 0,
     far = deep - 2,
     lanes = [
       ...lane(0, 2, xs.map((x) => x + one), W).map((q) => [q, "L1"]), // prettier-ignore
-      ...(two ? lane(2, 2, xs.map((x) => x + 2), W).map((q) => [q, "L4"]) : []), // prettier-ignore
+      ...(two ? lane(2, UPPER, xs.map((x) => x + 2), W).map((q) => [q, "L4"]) : []), // prettier-ignore
       ...lane(0, far, xs.map((x) => x + out), W).map((q) => [q, "O"]), // prettier-ignore
     ],
     parts = xs.flatMap((x, i) => [
@@ -44,16 +46,16 @@ const compact = ({ of, note, k, box, xs, W, deep, z, ends: [front, back], two, o
     note,
     w: W,
     deep,
-    lanes: { belt: [1, 4], made: 3 },
+    lanes: { belt: [1, 4], made: 3, ...(two && { at: { 4: UPPER } }) },
     m: [
       ...xs.map((x, i) => ({ id: ids[i], k, d: 0, x, z, ...box })),
       ...xs.map((x) => spl(0, x + one, 2)),
-      ...(two ? xs.map((x) => spl(2, x + 2, 2)) : []),
+      ...(two ? xs.map((x) => spl(2, x + 2, UPPER)) : []),
       ...xs.map((x) => mer(0, x + out, far)),
       ...poles.map((p) => pole(0, ...p)),
     ],
     b: [...lanes, ...parts].map(([q]) => q),
-    l: two ? xs.map((x) => [x + 2, 5, 2, 0]) : [],
+    l: two ? xs.map((x) => [x + 2, UPPER + 1, 2, 0]) : [],
     carry: { b: [...lanes, ...parts].map(([, flow]) => flow), l: two ? ids.map((id) => `in ${id} 1`) : [] },
   };
 };
@@ -71,9 +73,12 @@ const conRow = (n) => ({
 const asmRow = (n) => ({
   ...compact({
     of: "Assembler x" + n,
-    note: (n > 1 ? "Two assemblers" : "One assembler") + " with a lane for each part. The second lane is 5 m above the first one, with a lift right on each machine.",
-    ...{ k: "a", box: { w: 9, l: 16, h: 11 }, xs: n > 1 ? [6, 18] : [8], W: 8 * n + 8, deep: 24, z: 14, ends: [6, 5], two: true },
-    poles: [n > 1 ? [12, 12] : [1.5, 12]],
+    note:
+      (n > 1 ? "Two assemblers" : "One assembler") +
+      " with a lane for each part. The second lane is 5 m above the first one and 2 m behind it, with a lift right on each splitter.",
+    ...{ k: "a", box: { w: 9, l: 16, h: 11 }, xs: n > 1 ? [5, 15] : [5], W: 10 * n, deep: 24, z: 14, ends: [6, 5], two: true },
+    // One assembler has no room at its side, thus its pole is in front of the lane.
+    poles: [n > 1 ? [10, 12] : [0.5, 0.5]],
   }),
   of: "Assembler",
 });
@@ -89,11 +94,11 @@ const BLUEPRINTS = {
   }),
   found: compact({
     of: "Foundry",
-    note: "Three foundries with a lane for each input. The second lane is 5 m above the first one, with a lift right on each machine.",
-    ...{ k: "f", box: { w: 10, l: 10, h: 9 }, xs: [6, 16, 26], W: 32, deep: 24, z: 11, ends: [3, 2], two: true, out: -2 },
+    note: "Three foundries with a lane for each input. The second lane is 5 m above the first one and 2 m behind it, with a lift right on each splitter.",
+    ...{ k: "f", box: { w: 10, l: 10, h: 9 }, xs: [5, 15, 25], W: 30, deep: 20, z: 11, ends: [3, 2], two: true, out: -2 },
     poles: [
-      [11, 18.5],
-      [21, 18.5],
+      [10, 16.5],
+      [20, 16.5],
     ],
   }),
   one: conRow(4),
@@ -110,8 +115,8 @@ const BLUEPRINTS = {
       con("u1", 1, 8, 21),
       con("u2", 1, 24, 21),
       ...row4.map((x) => spl(0, x, 2)),
-      mer(0, 8, 24),
-      mer(0, 24, 24),
+      mer(0, 8, 26),
+      mer(0, 24, 26),
       mer(1, 16, 11),
       mer(0, 16, 30),
       pole(0, 8, 7),
@@ -121,20 +126,20 @@ const BLUEPRINTS = {
     b: [
       ...lane(0, 2, row4, 32),
       ...row4.map((x) => [0, [x, 4], [x, 10]]),
-      [0, [4, 20], [4, 24], [6, 24]],
-      [0, [12, 20], [12, 24], [10, 24]],
-      [0, [20, 20], [20, 24], [22, 24]],
-      [0, [28, 20], [28, 24], [26, 24]],
+      [0, [4, 20], [4, 26], [6, 26]],
+      [0, [12, 20], [12, 26], [10, 26]],
+      [0, [20, 20], [20, 26], [22, 26]],
+      [0, [28, 20], [28, 26], [26, 26]],
       [1, [8, 16], [8, 11], [14, 11]],
       [1, [24, 16], [24, 11], [18, 11]],
-      [1, [16, 13], [16, 26]],
+      [1, [16, 13], [16, 28]],
       [0, [0, 30], [14, 30]],
       [0, [18, 30], [32, 30]],
     ],
     l: [
       [8, 27],
       [24, 27],
-      [16, 27, 1, 0],
+      [16, 29, 1, 0],
     ],
   },
   screw: {
@@ -151,7 +156,7 @@ const BLUEPRINTS = {
       asm("a1", 1, 8.5, 16),
       spl(0, 15, 2),
       spl(0, 15, 7),
-      mer(0, 6.5, 24),
+      mer(0, 6.5, 26),
       spl(1, 23, 8),
       mer(1, 17, 26),
       mer(0, 3, 30),
@@ -166,8 +171,8 @@ const BLUEPRINTS = {
       [0, [15, 9], [15, 10]],
       [0, [13, 7], [6.5, 7], [6.5, 10]],
       [0, [17, 7], [23, 7], [23, 10]],
-      [0, [6.5, 20], [6.5, 22]],
-      [0, [15, 20], [15, 24], [8.5, 24]],
+      [0, [6.5, 20], [6.5, 24]],
+      [0, [15, 20], [15, 26], [8.5, 26]],
       [1, [6.5, 26], [6.5, 24]],
       [1, [23, 20], [23, 10]],
       [1, [21, 8], [17, 8], [17, 13]],
@@ -175,14 +180,14 @@ const BLUEPRINTS = {
       [1, [17, 23], [17, 24]],
       [1, [28, 23], [28, 26], [19, 26]],
       [1, [15, 26], [10.5, 26], [10.5, 24]],
-      [1, [8.5, 8], [8.5, 4.5], [3, 4.5], [3, 26]],
+      [1, [8.5, 8], [8.5, 4.5], [3, 4.5], [3, 28]],
       [0, [0, 30], [1, 30]],
       [0, [5, 30], [32, 30]],
     ],
     l: [
       [6.5, 27],
       [23, 21],
-      [3, 27, 1, 0],
+      [3, 29, 1, 0],
     ],
   },
   frame: {
@@ -416,13 +421,13 @@ const BLUEPRINTS = {
       [1, [25, 6], [20, 6]],
       [1, [18, 16], [18, 8]],
       [1, [16, 6], [4.5, 6], [4.5, 12]],
-      [1, [6.5, 28], [6.5, 34]],
+      [1, [6.5, 28], [6.5, 36]],
       [0, [0, 38], [4.5, 38]],
       [0, [8.5, 38], [40, 38]],
     ],
     l: [
       [36, 35],
-      [6.5, 35, 1, 0],
+      [6.5, 37, 1, 0],
     ],
   },
 };

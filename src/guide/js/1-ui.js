@@ -455,7 +455,7 @@ function designInfo() {
 <h3>Blueprints to stamp</h3><ul class="stamp">${Object.values(by)
       .map((b) => `<li><b>${b.q}</b><span>${goItem(b.t.id, blueprintName(b.t))}${setting(b.t)}</span></li>`)
       .join("")}${s.spills ? `<li><b>${s.spills.length}</b><span>${late.blueprintLink("Overflow Splitter")}</span></li>` : ""}</ul>
-<ul><li><span>Floor to build first</span><span class="wrap">${floorTiles(s)} foundations, 1 m</span></li><li><span>Power</span><span class="wrap">${powerText(mw)}</span></li>${s.goal ? `<li><span>Time to make ${s.goal.toLocaleString("en-US")}</span><span>${time(s.goal / s.rate)}</span></li>` : ""}</ul>`;
+<ul><li><span>Floor to build first</span><span class="wrap">${floorTiles(s).length - (s.spills ?? []).length} foundations, 1 m</span></li><li><span>Power</span><span class="wrap">${powerText(mw)}</span></li>${s.goal ? `<li><span>Time to make ${s.goal.toLocaleString("en-US")}</span><span>${time(s.goal / s.rate)}</span></li>` : ""}</ul>`;
   // The control above the model, and below it one strip for each lane. A strip shows the belt that the lane needs at each step.
   const N = DESIGNS[state.design].length,
     S = stepsOf(state.design, state.extra),

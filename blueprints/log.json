@@ -95,12 +95,14 @@
   "Screw and Cable Constructor": [
    "beeaa95d8118f202",
    "4a810b38e0954926",
-   "d1e58ff71a2c6c12"
+   "d1e58ff71a2c6c12",
+   "44d17b22d3eaaaa8"
   ],
   "Plate and Rotor Assembler": [
    "20e52949b84ce450",
    "171809e2c0405e4c",
-   "74a6da4ccc4ffdde"
+   "74a6da4ccc4ffdde",
+   "16700ba8161f3c82"
   ],
   "Modular Frame Assembler": [
    "0877dcc2a522baee",
@@ -111,13 +113,15 @@
    "90553b2c8c20cbe3",
    "2f86f46db41d2f58",
    "4d9aedd2648edbc0",
-   "02c1009991768d07"
+   "02c1009991768d07",
+   "a059e5cb1acccc0f"
   ],
   "Assembler x2": [
    "41fe250c1b21e3e4",
    "36dcb00344c8985c",
    "71e8b3039c50f244",
-   "4d1ca994067e436a"
+   "4d1ca994067e436a",
+   "00845bceb00ea90d"
   ],
   "Refinery": [
    "e7621961a7db75f0",
@@ -135,7 +139,8 @@
   "Foundry": [
    "575bc4aa2f264be7",
    "0adbd87a3961d521",
-   "7d1210c79bf1d475"
+   "7d1210c79bf1d475",
+   "d06cb256a69046ed"
   ],
   "Belt and Pipe Refinery": [
    "5e520be6a9a7620c",
@@ -149,7 +154,8 @@
   "Rotor Assembler Mk.2": [
    "3c2634acdc510e4d",
    "cba18f8e3d7dc4c2",
-   "b1bc0ddd865649bd"
+   "b1bc0ddd865649bd",
+   "5e02815b4b604839"
   ],
   "Constructor x1 (chained power)": [
    "4fd11bfc2ec97ef3",
@@ -169,11 +175,13 @@
   ],
   "Screw and Cable Constructor (chained power)": [
    "7bcb15e6bbfe8f84",
-   "91ec2e9f368bfd2a"
+   "91ec2e9f368bfd2a",
+   "0beb9c58f44f5c46"
   ],
   "Plate and Rotor Assembler (chained power)": [
    "4b60d87fcd1029eb",
-   "4650fa0331e961e3"
+   "4650fa0331e961e3",
+   "af25871bda323728"
   ],
   "Modular Frame Assembler (chained power)": [
    "6e1917903db9919a",
@@ -181,11 +189,13 @@
   ],
   "Assembler x1 (chained power)": [
    "38a4657b6b704658",
-   "a6cd837ce474144c"
+   "a6cd837ce474144c",
+   "ce212397d140f32e"
   ],
   "Assembler x2 (chained power)": [
    "61d4e74daff8055b",
-   "0f0c3456ca48bc87"
+   "0f0c3456ca48bc87",
+   "d541520d081ac3a4"
   ],
   "Refinery (chained power)": [
    "1c794d16cd58d42a",
@@ -201,7 +211,8 @@
   ],
   "Foundry (chained power)": [
    "7ae487444ba0d10c",
-   "90f81a88be18ad3e"
+   "90f81a88be18ad3e",
+   "eadd87b5bd577e5a"
   ],
   "Belt and Pipe Refinery (chained power)": [
    "979a61b80b6fa183",
@@ -213,7 +224,8 @@
   ],
   "Rotor Assembler Mk.2 (chained power)": [
    "3465509ae74742df",
-   "a43312a8a498a637"
+   "a43312a8a498a637",
+   "7ea005917a8a2a72"
   ],
   "Belt Elevator x1": [
    "8e044e2af39b640b",
@@ -365,7 +377,8 @@
    "d62475e7ead7b90f"
   ],
   "Overflow Splitter": [
-   "6e79fec4d978c1c7"
+   "6e79fec4d978c1c7",
+   "bc2ceb8a7b17cd63"
   ],
   "Sink": [
    "2f9fbc7165d14f2c"

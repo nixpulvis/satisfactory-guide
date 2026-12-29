@@ -222,12 +222,12 @@ const STORE = {
         ...l.map(([x, z, a, b, v]) => ["lift", x, z, a, b, v]),
       ])(spillAt(0, 6, TOP, TOP)),
       ["belt", 0, [[4, 6], [8, 6]], TOP], // prettier-ignore
-      ["belt", 1, [[SPILL, 8], [SPILL, 5]], TOP], // prettier-ignore
-      ["belt", 1, [[SPILL, 1], [SPILL, 0]], TOP], // prettier-ignore
+      ["belt", 1, [[SPILL, 8], [SPILL, 7]], TOP], // prettier-ignore
+      ["belt", 1, [[SPILL, 3], [SPILL, 0]], TOP], // prettier-ignore
     ],
     l: [
       ["Smart Splitter", "Any straight on, Overflow to the side", 2, 3.4, 6],
-      ["Merger", "onto the storage belt", SPILL, 14, 3],
+      ["Merger", "onto the storage belt", SPILL, 14, 5],
     ],
     t: [
       ["Product In", 0.3, 2.6, 6],

@@ -3,7 +3,7 @@ import { BLUEPRINTS, HIGH, MW, SIZES, deepOf, wide } from "./1-blueprints.js";
 import { clock, sized } from "./3-items.js";
 import { itemOf, product } from "./35-alternates.js";
 import { flow, laneMap, lanesOf } from "./4-lanes.js";
-import { SPILL, floorUnder, gather, rowsOf, stamped, withStorage } from "./5-designs.js";
+import { SPILL, floorOf, gather, onGrid, rowsOf, stamped, withStorage } from "./5-designs.js";
 import { around } from "./94-buildings.js";
 import { FLOOR, STORE, hub } from "./91-storage.js";
 import { blueprintName } from "./93-folders.js";
@@ -94,10 +94,10 @@ const PHASE2 = {};
   };
   // The parts to build by hand: all that is not in a blueprint. A row of foundations is one long box.
   const byHand = (list, by = { floor: 0, lift: 0, split4: 0, merge4: 0 }) => {
+    by.floor += floorOf(list).length;
     for (const [t, ...a] of list) {
       if (t === "use" && Array.isArray(a[0]) && !a[0].nm) byHand(a[0], by);
       else if (t === "b") by.floor++;
-      else if (t === "blueprint") by.floor += floorUnder([[0, 0, a[0], a[5]]])[0];
       else if (t in by) by[t]++;
       else if (t === "riser") by.lift++;
     }
@@ -119,19 +119,19 @@ const PHASE2 = {};
     way = (x, v) => [belt(1, v, [x, -4], [-3, -4]), lift(-4, -4, 1, 2, v), belt(2, v, [-4, -3], [-4, OUTZ], [-RIM, OUTZ])],
     // A side of a building is made of pieces of 16 m.
     whole = (v) => 16 * Math.ceil(v / 16);
-  // A building with one of the factory designs. The last aisle is 8 m, and the end product goes up there to the storage belt.
+  // A building with one of the factory designs, moved by whole foundations. The last aisle is 8 m, and the end product goes up there to the storage belt.
   const building = (id, i, extra) => {
     const base = withStorage(id, i, extra),
       end = base.stamps.at(-1),
       ex = end[0] + wide(stamped(end).c),
-      W = whole(ex + 8 - Math.min(...base.stamps.map((u) => u[0]))),
+      W = whole(onGrid(ex) + 8 - Math.min(...base.stamps.map((u) => u[0]))),
       D = whole(Math.max(...base.stamps.map((u) => u[1] + deepOf(stamped(u).c)))),
-      dx = W - 8 - ex,
+      dx = W - 8 - onGrid(ex),
       made = base.rate,
       z = end[1] + deepOf(stamped(end).c) - 2,
       // The parts by hand in the aisles, but not the storage belt of the design. That one goes to the other side here.
       m = { b: [...base.aisle.b, [0, [ex, z], [ex + SPILL - 1, z], made]], s: [...base.aisle.s], l: [...base.aisle.l, [ex + SPILL, z, 0, 1, made]] },
-      trunk = gather(m, [...base.outs.map((o) => ({ ...o, a: o.z - 1, b: o.z - 5 })), { x: ex, w: made, b: z - 1 }], -4, -1),
+      trunk = gather(m, [...base.outs.map((o) => ({ ...o, a: o.z + 1, b: o.z - 3 })), { x: ex, w: made, b: z - 1 }], -4, -1),
       { stamps, ins } = fromDesign(id, base, dx),
       spills = base.spills.map(([x, q]) => spillFloor(x + dx, q));
     return {
@@ -172,7 +172,7 @@ const PHASE2 = {};
         v = it.o,
         // The product goes up beside the storage belt and joins it from the side. The last row starts the belt.
         last = k === rows.length - 1,
-        up = ax + (last ? SPILL : SPILL - 3);
+        up = ax + (last ? SPILL : SPILL - 1);
       p.push(stamp(id, x, D, n));
       ins.push({ item: "Iron Ingot", v: flow(it).i["Iron Ingot"], z: D + 2, x });
       m.b.push([0, [ax, z], [up - 1, z], v]);
@@ -216,8 +216,8 @@ const PHASE2 = {};
     leftP = [stamp("iron-ingot", SX, 0, 4, IRON.plating / 120), stamp("iron-ingot", SX, 64, 4, IRON.basic / 120)],
     rightP = [
       stamp("iron-ingot", SX, 0, 4, IRON.framework / 120),
-      stamp("steel-ingot", FX, 16, 3, STEEL / 240),
-      stamp("steel-ingot", FX, 40, 3, STEEL / 240),
+      stamp("steel-ingot", FX, 20, 3, STEEL / 240),
+      stamp("steel-ingot", FX, 44, 3, STEEL / 240),
       stamp("copper-ingot", SX, 64, 4, COPPER / 120),
     ],
     smeltP = [...rightP, turnedTo(leftP, 0, DEEP, 2)],
@@ -225,14 +225,14 @@ const PHASE2 = {};
     oreP = [
       belt(0, COPPER, [10, BACK], [10, 66], [SX, 66]),
       // The coal is 5 m up, the same as lane 4 of the foundries. Thus it goes over the iron ore.
-      belt(2, STEEL, [6, BACK], [6, 44]),
-      split(6, 2, 42),
-      belt(2, STEEL / 2, [8, 42], [FX, 42]),
-      belt(2, STEEL / 2, [6, 40], [6, 18], [FX, 18]),
-      belt(0, STEEL, [2, BACK], [2, 44]),
-      split(2, 0, 42),
-      belt(0, STEEL / 2, [4, 42], [FX, 42]),
-      belt(0, STEEL / 2, [2, 40], [2, 18], [FX, 18]),
+      belt(2, STEEL, [6, BACK], [6, 50]),
+      split(6, 2, 48),
+      belt(2, STEEL / 2, [8, 48], [FX, 48]),
+      belt(2, STEEL / 2, [6, 46], [6, 24], [FX, 24]),
+      belt(0, STEEL, [2, BACK], [2, 48]),
+      split(2, 0, 46),
+      belt(0, STEEL / 2, [4, 46], [FX, 46]),
+      belt(0, STEEL / 2, [2, 44], [2, 22], [FX, 22]),
       belt(0, IRON.framework, [-2, BACK], [-2, 2], [SX, 2]),
       belt(0, LEFT, [-8, BACK], [-8, 80]),
       split(-8, 0, 78),

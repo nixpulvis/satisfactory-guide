@@ -41,7 +41,7 @@ const GAME_FILES = makeAll();
 const GAME_PROBLEMS = [];
 for (const it of [...factoryLayouts(), ...factoryItems()])
   try {
-    problemsOf(toBlueprint(it)).forEach((p) => GAME_PROBLEMS.push(["NOT RIGHT IN THE GAME", it.id, p]));
+    problemsOf(toBlueprint(it), { grid: 1 }).forEach((p) => GAME_PROBLEMS.push(["NOT RIGHT IN THE GAME", it.id, p]));
   } catch (e) {
     GAME_PROBLEMS.push(["CAN'T BE BUILT IN THE GAME", it.id, it.c, e.message]);
   }
@@ -77,10 +77,20 @@ for (const { name, title, dir, sbp } of GAME_FILES.filter((f) => f.dir !== GENER
     // The free arms of a junction inside the blueprint lead nowhere, and they do not stick out.
     W = Math.max(...open.map((e) => e.at[0])) - Math.min(...open.map((e) => e.at[0])),
     lanes = open.filter((e) => !e.arm || Math.abs(Math.abs(e.at[0]) - W / 2) < 0.001);
-  if (!lanes.length || W % 8 > 0.001) say("NO WHOLE LANE", W);
+  // A blueprint takes only the room that its parts need, in steps of 2 m. One with an upper floor has whole foundations.
+  if (!lanes.length || W % (buildings.some((b) => b.type.startsWith("Foundation_")) ? 8 : 2) > 0.001) say("NO WHOLE LANE", W);
   for (const { at, arm } of lanes)
     if (!arm && !lanes.some((o) => Math.abs(Math.abs(o.at[0] - at[0]) - W) < 0.001 && [1, 2].every((k) => Math.abs(o.at[k] - at[k]) < 0.001)))
       say("A LANE DOES NOT MEET THE NEXT COPY", at.map((v) => +v.toFixed(2)).join());
+  // A lift hangs right on its splitter or merger, so that a player can change it easily. In the Belt and Pipe Refinery it is right on the machine, and
+  // there is no room for both.
+  if (!title.startsWith("Belt and Pipe Refinery"))
+    for (const lift of buildings.filter((b) => b.top))
+      for (const { to } of lift.ends ?? []) {
+        const joint = to && buildings.find((b) => b.id === to[0] && b.type.startsWith("ConveyorAttachment")),
+          far = joint && Math.hypot(...[0, 2].map((i) => joint.position[i] - lift.position[i]));
+        if (joint && Math.abs(far - 1) > 0.01) say("A LIFT IS NOT RIGHT ON ITS SPLITTER", lift.id, far);
+      }
   if (buildings.some((b) => b.type.startsWith("Foundation") && b.position[1] < 6)) say("A FOUNDATION ON THE GROUND");
   const low = Math.min(...buildings.filter((b) => b.type !== "PowerLine").map((b) => b.position[1]));
   if (Math.abs(low) > 0.001) say("NOT ON THE FLOOR", low);
@@ -139,7 +149,7 @@ for (const it of ITEMS) {
     }
   });
   const S = X.deepOf(it.c),
-    at = { 1: [0, 1.5], 2: [0, S - 6], 3: [0, S - 2], 4: [2, 2], 5: [2, S - 2], 6: [1, S - 2] };
+    at = { 1: [0, 1.5], 2: [0, S - 6], 3: [0, S - 2], 4: [2, X.laneZ(it.c, 4)], 5: [2, S - 2], 6: [1, S - 2] };
   for (const [n, [d, z]] of Object.entries(at)) {
     const has =
       b.some(([[e, ...q]]) => e === d && q.filter(Array.isArray).some((p) => (p[0] === 0 || p[0] === W) && Math.abs(p[1] - z) < 0.6)) ||
@@ -246,6 +256,13 @@ const tucked = (a, b) => {
     deep = { "joint,machine": 2, "machine,way": lift ? 0 : 3, "joint,way": 1 }[pair] ?? 0;
   return Math.min(Math.min(a[6], b[6]) - Math.max(a[5], b[5]), isEnd(a, b) ? Math.min(a[4], b[4]) - Math.max(a[3], b[3]) : Infinity) <= deep + 1e-6;
 };
+/** If the two are a splitter or a merger and a lift that hangs right on it, 1 m from its middle. */
+const hangs = (a, b) => {
+  const isJoint = (q) => /^(m )?([sm]\d|split)/.test(q[0]),
+    [joint, lift] = isJoint(a) ? [a, b] : [b, a],
+    far = [3, 5].map((i) => Math.abs(joint[i] + joint[i + 1] - lift[i] - lift[i + 1]) / 2);
+  return isJoint(joint) && /^(m )?lift/.test(lift[0]) && Math.min(...far) < 1e-6 && Math.abs(Math.max(...far) - 1) < 1e-6;
+};
 /** If the two are a belt and a splitter or a merger. In the game, a belt ends 1 m from the middle of those. */
 const isEnd = (a, b) => [a, b].some((q) => q[0].startsWith("belt")) && [a, b].some((q) => /^[sm]\d/.test(q[0]));
 function boxes(c) {
@@ -281,7 +298,7 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
     const air = a[0].startsWith("belt") && c.l.some(([x, z]) => x === (a[3] + a[4]) / 2 && z + 1 === a[5]) && a[6] > z0;
     if (a[1] === 12 && a[5] < z0 - 1e-6 && a[0] !== "pipe" && !air) say("NOFLOOR", id, a);
     for (const b of [...B.slice(i + 1), slab])
-      if (a[0] !== b[0] && !(b[0] === "slab" && a[0].startsWith("lift")) && hit(a, b) && !((c.carry || isEnd(a, b)) && tucked(a, b))) say("HIT", id, a, b);
+      if (a[0] !== b[0] && !(b[0] === "slab" && a[0].startsWith("lift")) && hit(a, b) && !hangs(a, b) && !((c.carry || isEnd(a, b)) && tucked(a, b))) say("HIT", id, a, b);
   });
   // A Mk.1 power pole has 4 connections. Each machine uses one, each link between two poles uses two, and the blueprint needs one in and one out.
   const poles = c.m.filter((m) => m.k === "p").length,
@@ -318,7 +335,7 @@ for (const [id, c] of Object.entries(BLUEPRINTS)) {
       z = b[1][1];
     if (pipe !== (q.b[i] === "pipe")) say("PIPE", id, i);
     if (/^(L\d|O)$/.test(q.b[i])) {
-      const w = { L1: [0, 2], L3: [0, S - 2], L4: [2, 2], L5: [2, S - 2], O: c.lanes?.made === 3 ? [0, S - 2] : [1, S - 2] }[q.b[i]];
+      const w = { L1: [0, 2], L3: [0, S - 2], L4: [2, X.laneZ(id, 4)], L5: [2, S - 2], O: c.lanes?.made === 3 ? [0, S - 2] : [1, S - 2] }[q.b[i]];
       if (b[0] !== w[0] || z !== w[1]) say("WRONG LANE", id, i, q.b[i]);
     } else if (!pipe && (b[1][0] === 0 || b.at(-1)[0] === WD)) say("LANE", id, i, q.b[i]);
   });
@@ -441,7 +458,7 @@ for (const [id, steps] of Object.keys(DESIGNS).flatMap((k) => (X.PLAN[k].even ? 
     const onLine = (a, b) => a[0] === "m pipe" && /:pipe$/.test(b[0]) && [1, 2, 5, 6].every((k) => a[k] === b[k]);
     x.forEach((a, i) =>
       [...x.slice(i + 1), ...B].forEach((b) => {
-        if (a[0] !== b[0] && !onLine(a, b) && hit(a, b)) say("AISLE", id, s.n, a, b);
+        if (a[0] !== b[0] && !onLine(a, b) && hit(a, b) && !hangs(a, b)) say("AISLE", id, s.n, a, b);
       }),
     );
     // A pipe that ends in a blueprint must meet the end of one of its lanes there.
@@ -820,7 +837,7 @@ if (
       S.slice(i + 1).forEach((v) => {
         if (u[0][0] === "b" && v[0][0] === "b") return;
         if (u[0].startsWith("miner") && v[0].startsWith("tower")) return;
-        if (hit(u, v)) say("TRAIN HIT", k, u, v);
+        if (hit(u, v) && !hangs(u, v)) say("TRAIN HIT", k, u, v);
       }),
     );
     // Track: length, radius, and the direction into the track at its two ends.
@@ -1061,7 +1078,7 @@ if (
       // The mines of a Far Mine and the ends of a utility line are lists without a name, and their foundations count too.
       conc = (p) => p.reduce((n, q) => n + (q[0] === "b" && q[7] === "conc") + (!k.startsWith("phase2") && q[0] === "use" && Array.isArray(q[1]) && !q[1].nm ? conc(q[1]) : 0), 0),
       // The factory blueprints have no floor of their own.
-      under = X.floorUnder(b.p.filter((q) => q[0] === "blueprint").map(([, id, x, z, , , n]) => [x, z, id, n]))[0],
+      under = X.floorOf(b.p).length,
       F = conc(b.p) + under;
     if (
       h("Train station") !== P("station") ||
@@ -1116,7 +1133,7 @@ for (const k in LINES)
               w = X.wide(it.c);
             for (const q of X.lanesOf(it)) {
               const back = X.deepOf(it.c) - 2,
-                [y, z] = { 1: [1, 2], 3: [1, back], 4: [6, 2], 5: [6, back], 6: [12, back] }[q.n];
+                [y, z] = { 1: [1, 2], 3: [1, back], 4: [6, X.laneZ(it.c, 4)], 5: [6, back], 6: [12, back] }[q.n];
               const p = [0, w].map((x) => at(a[1] + x, y, a[2] + z));
               ports.push(...p);
               // The start of an input and the end of an output.

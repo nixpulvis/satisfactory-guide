@@ -1,11 +1,12 @@
 import { tiles } from "./7-hypertubes.js";
 import { TOP, TOPT } from "./9-trains.js";
 import { blueprintName } from "./93-folders.js";
-import { floorUnder } from "./5-designs.js";
+import { floorUnder, onGrid } from "./5-designs.js";
 import { itemOf } from "./35-alternates.js";
-import { flow, isFront, isRaised, laneMap, lanesOf } from "./4-lanes.js";
+import { flow, isFront, isRaised, laneMap, laneZ, lanesOf } from "./4-lanes.js";
 import { HIGH, deepOf, wide } from "./1-blueprints.js";
 import { GENERAL } from "./92-general.js";
+import { laneChange } from "./952-balancers.js";
 
 // The Logistics chapter: the belt racks. A rack carries one belt, and racks stack. The pieces are a part of GENERAL, thus they use the same format.
 // A rack is 6 m higher than the one below it, because the lanes of a factory blueprint have the same steps: lanes 4 and 5 are at the height of the first rack, and lane 6, which only the largest blueprints have, is at the height of the second one.
@@ -84,11 +85,14 @@ const onRack = (k, x, z, ...q) => ["use", rack(...q), x, RACKUP * (k - 1), z];
     fullRow = (N) => {
       const it = itemOf(ROWOF[N]),
         [W, Q] = [wide(it.c), deepOf(it.c)],
+        // The racks stand on whole foundations. A row that is not as long has room for a belt in front of it, which a Rack Splitter needs to reach lane 4.
+        E = onGrid(W),
+        G = E - W,
         lanes = lanesOf(it).filter((q) => q.way === "In"),
         // The product leaves on the floor, or on the upper deck from the largest blueprints.
         made = lanesOf(it).find((q) => q.way === "Out").n,
         back = Q - 2,
-        ground = [...tiles(-8, 0, 0, Q, 1), ...tiles(W, 0, W + 8, Q, 1)],
+        ground = [...tiles(-8, 0, 0, Q, 1), ...tiles(E, 0, E + 8, Q, 1)],
         // Belt Racks from z to the end of the row. A short one goes at the end if a whole one does not fit.
         racks = (k, x, z, v) => Array.from({ length: Math.ceil((Q - z) / 16) }, (_, i) => z + 16 * i).map((a) => onRack(k, x, a, Q - a < 16 ? "short" : "rack", -1, v)),
         far = (n) => lanes.some((q) => isRaised(q.n) && !isRaised(n) && isFront(q.n) === isFront(n)),
@@ -97,22 +101,29 @@ const onRack = (k, x, z, ...q) => ["use", rack(...q), x, RACKUP * (k - 1), z];
         // Rack 1 is at the height of lane 4, thus Auto Connect can join the two with a belt.
         level = (n) => isRaised(n) && on(n) === 1,
         p = [
-          ["blueprint", it.id, 0, 0, laneMap(lanesOf(it)), 14],
+          ["blueprint", it.id, G, 0, laneMap(lanesOf(it)), 14],
           ...ground,
           ...lanes.flatMap(({ n, v }) => {
             const first = isFront(n),
               z = first ? 2 : back,
+              at = laneZ(it.c, n),
+              // From the splitter to the lane.
+              path = at === z ? [[G, z]] : laneChange([-2, z], [G, at]),
               k = on(n),
               y = RACKY[k - 1],
               to = isRaised(n) ? 2 : 0;
             return [
               ...(first ? [...racks(k, -8, 8, v), onRack(k, -8, 0, "split", -1)] : [onRack(k, -8, Q - 8, "split", -1)]),
-              ...(level(n) ? [straight(to, v, [-2, z], [0, z])] : far(n) ? [lift(-7, z, y, to, v), straight(to, v, [-6, z], [0, z])] : [lift(-1, z, y, to, v)]),
+              ...(level(n)
+                ? [straight(to, v, [-2, z], ...path)]
+                : far(n)
+                  ? [lift(-7, z, y, to, v), straight(to, v, [-6, z], [G, z])]
+                  : [lift(-1, z, y, to, v), ...(G ? [straight(to, v, [0, z], [G, z])] : [])]),
             ];
           }),
-          onRack(1, W, Q - 8, "merge", -1),
-          ...(Q === 16 ? ["short"] : Q === 24 ? ["rack"] : ["short", "rack"]).map((kind, i) => onRack(1, W, 8 * i, kind, -1, it.o)),
-          lift(W + 1, back, made === 6 ? 1 : 0, 2, it.o),
+          onRack(1, E, Q - 8, "merge", -1),
+          ...(Q === 16 ? ["short"] : Q === 24 ? ["rack"] : ["short", "rack"]).map((kind, i) => onRack(1, E, 8 * i, kind, -1, it.o)),
+          lift(E + 1, back, made === 6 ? 1 : 0, 2, it.o),
         ];
       return {
         n: "Full Row",
@@ -131,7 +142,8 @@ const onRack = (k, x, z, ...q) => ["use", rack(...q), x, RACKUP * (k - 1), z];
         uses: count(p),
         hand: [
           ...lanes.filter(({ n }) => !level(n)).map(({ n }) => [1, `Conveyor lift, ${HIGH[RACKY[on(n) - 1]] - (isRaised(n) ? 6 : 1)} m, from rack ${on(n)} to lane ${n}`]),
-          ...(lanes.some(({ n }) => far(n)) ? [[lanes.filter(({ n }) => far(n)).length, "Conveyor belt, 6 m, under the racks"]] : []),
+          ...(lanes.some(({ n }) => far(n)) ? [[lanes.filter(({ n }) => far(n)).length, `Conveyor belt, ${6 + G} m, under the racks`]] : []),
+          ...(G ? [[1, `Conveyor belt, ${G + 2} m, from rack 1 to lane 4, which is 2 m further back`]] : []),
           [1, made === 6 ? "Conveyor lift, 6 m, from lane 6 down to a rack" : "Conveyor lift, 5 m, from lane 3 up to a rack"],
           [ground.length, "Foundation, 1 m, under the racks"],
           floorUnder([[0, 0, it.id]]),
@@ -150,8 +162,8 @@ const onRack = (k, x, z, ...q) => ["use", rack(...q), x, RACKUP * (k - 1), z];
         l: [],
         t: [
           ...lanes.map(({ n, item }) => [`${item} In`, -4, HIGH[RACKY[on(n) - 1]] + 1, Q]),
-          ...lanes.map(({ n }) => [`Lane ${n}`, 0, isRaised(n) ? 7.6 : 2.6, isFront(n) ? 2 : back]),
-          [`${it.n} Out`, W + 4, 7, 0],
+          ...lanes.map(({ n }) => [`Lane ${n}`, G, isRaised(n) ? 7.6 : 2.6, laneZ(it.c, n)]),
+          [`${it.n} Out`, E + 4, 7, 0],
         ],
       };
     };
