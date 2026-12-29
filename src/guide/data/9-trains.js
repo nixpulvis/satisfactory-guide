@@ -154,7 +154,7 @@ const unloadP = named(
   "Unload Bay",
 );
 // The pillar of the walkway in a port. The floor is 9 m up and 8 m wide.
-const walkPil = (x, z) => [["b", x - 1, 0, z - 1, x + 1, 8, z + 1, "slate"], ...[1, -1].map((k) => ["beam", [x + k * 0.8, 4.6, z], [x + k * 3.4, 7.7, z], 0.8, "or"])];
+const walkPil = (x, z) => [["b", x - 1, 0, z - 1, x + 1, 8, z + 1, "slate"], ...[1, -1].map((k) => ["beam", [x + k * 0.3, 4.3, z], [x + k * 3.4, 8.5, z], 0.8, "or"])];
 const trk = (x0, x1, z) => [
   "rails",
   [
@@ -277,7 +277,7 @@ const PITCH = 112,
   GAP = PITCH - 16,
   STEP = PITCH / 8;
 const topP = (e) => [
-  ...[1, -1].flatMap((i) => [1, -1].map((k) => ["beam", [8 + i * 2, 0.9, 8 + k * 2], [8 + i * 7, 8, 8 + k * 7], 1, "or"])),
+  ...[1, -1].flatMap((i) => [1, -1].map((k) => ["beam", [8 + i, 0.9, 8 + k], [8 + i * 7, 8.5, 8 + k * 7], 1, "or"])),
   ["b", 6, 0, 6, 10, 4, 10, "slate"],
   ["frus", 8, 4, 8, 4, 4, 8, "slate"],
   ...[0.5, 14.5].map((z) => ["b", 0.5, 7.5, z, 15.5, 8.5, z + 1, "or"]),
@@ -306,10 +306,10 @@ const MID = [
     ["b", 5, 6.5, k, 11, 7.5, k + 1, "or"],
     ["b", k, 6.5, 6, k + 1, 7.5, 10, "or"],
   ]),
-  ...[5.6, 10.4].map((x) => ["beam", [x, 0.4, 6.2], [x, 7, 9.8], 0.8, "or"]),
+  ...[1, -1].map((i) => ["beam", [8 + i * 1.3, 0.6, 6.8], [8 + i * 2.4, 7, 9.4], 0.8, "or"]),
 ];
 const BOT = [
-  ...[1, -1].flatMap((i) => [1, -1].map((k) => ["beam", [8 + i * 7.3, 0.3, 8 + k * 7.3], [8 + i * 2, 7.4, 8 + k * 2], 1, "or"])),
+  ...[1, -1].flatMap((i) => [1, -1].map((k) => ["beam", [8 + i * 7.3, 0.3, 8 + k * 7.3], [8 + i, 7.4, 8 + k], 1, "or"])),
   ["b", 6, 4, 6, 10, 8, 10, "slate"],
   ["frus", 8, 0, 8, 4, 8, 4, "slate"],
 ];
@@ -662,7 +662,7 @@ const RAILS = {
       ...tiles(0, 8, 8, 16, 9, "path"),
       ["arrow", 4, 9, 12, 1],
       ...[8, 32].flatMap((x) => [
-        ...[1, -1].flatMap((i) => [1, -1].map((k) => ["beam", [x + i * 2, 0.9, 24 + k * 2], [x + i * 7, 8, 24 + k * 7], 1, "or"])),
+        ...[1, -1].flatMap((i) => [1, -1].map((k) => ["beam", [x + i, 0.9, 24 + k], [x + i * 7, 8.5, 24 + k * 7], 1, "or"])),
         ["b", x - 2, 0, 22, x + 2, 4, 26, "slate"],
         ["frus", x, 4, 24, 4, 4, 8, "slate"],
       ]),

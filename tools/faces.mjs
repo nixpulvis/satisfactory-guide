@@ -148,3 +148,35 @@ export function apart(buildings) {
   }
   return buildings.map((b) => moved.get(b.id) ?? b);
 }
+
+const local = (b, p) => turned([-b.rotation[0], -b.rotation[1], -b.rotation[2], b.rotation[3]], minus(p, b.position)),
+  CONNECTOR = 0.55; // Half of a Beam Connector.
+/** A big pillar support gets narrower toward its top, from 8 m to 4 m. All its sides are taken as straight. */
+const inSupport = (b, p) => {
+  const [x, y, z] = local(b, p);
+  return Math.abs(y) < 2 && Math.max(Math.abs(x), Math.abs(z)) < 3 - y / 2;
+};
+
+/**
+ * The ends of angled beams that a person can see: b is the beam, and at is the place. Such an end is cut straight, thus all its corners must be in the pillar, the beam or the
+ * floor that it meets. apart moves parts by a few centimeters, thus the corners are a little closer to the middle here.
+ */
+export function openEnds(buildings) {
+  const solids = buildings.filter(boxOf).map(solidOf),
+    supports = buildings.filter((b) => b.type === "PillarBase"),
+    connectors = buildings.filter((b) => b.type.startsWith("Beam_Connector"));
+  return solids
+    .filter(({ b, axes }) => b.type.startsWith("Beam") && axes[0].filter((v) => Math.abs(v) > 0.01).length > 1)
+    .flatMap((s) => {
+      const { b } = s,
+        others = solids.filter((o) => o !== s && near(o, s)),
+        [low, high] = boxOf(b),
+        hidden = (p) => others.some((o) => inside(o, p)) || supports.some((q) => inSupport(q, p)) || connectors.some((q) => local(q, p).every((v) => Math.abs(v) < CONNECTOR)),
+        point = (...p) => plus(b.position, turned(b.rotation, p));
+      return [0.02, b.length - 0.02]
+        .filter((x) => ![low[1], high[1]].every((y) => [low[2], high[2]].every((z) => hidden(point(x, 0.9 * y, 0.9 * z)))))
+        .map((x) => ({ b, at: point(x, 0, 0) }));
+    });
+}
+/** The angled beams that also turn around themselves. Their sides are not in line with those of a pillar. */
+export const twisted = (buildings) => buildings.filter((b) => b.type.startsWith("Beam") && b.length && Math.abs(turned(b.rotation, [0, 0, 1])[1]) > 0.01);

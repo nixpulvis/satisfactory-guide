@@ -14,12 +14,19 @@ export const size = (v) => Math.hypot(...v),
   same = (a, b, near = NEAR) => size(minus(a, b)) < near,
   /** Turns around the vertical axis by quarters: one turn takes the front of a building from +z to +x. */
   quarter = (n) => [0, Math.sin((n * Math.PI) / 4), 0, Math.cos((n * Math.PI) / 4)],
-  /** The turn that takes +x to a direction. A beam goes along its x. */
+  /**
+   * The turn that takes +x to a direction. A beam goes along its x. Its z stays level, as in all 4,000 angled beams in a save of the owner: a beam that also turns around itself
+   * looks wrong beside a pillar.
+   */
   along = ([x, y, z]) => {
     const length = size([x, y, z]),
       half = [length + x, y, z],
       k = size([half[0], z, y]);
-    return k < 1e-6 ? [0, 1, 0, 0] : [0, -z / k, y / k, half[0] / k];
+    // The shortest turn keeps the z level if the direction is level, or goes up or down along x.
+    if (!y || (!z && x >= 0)) return k < 1e-6 ? [0, 1, 0, 0] : [0, -z / k, y / k, half[0] / k];
+    const around = Math.atan2(-z, x) / 2,
+      up = Math.asin(y / length) / 2;
+    return [Math.sin(around) * Math.sin(up), Math.sin(around) * Math.cos(up), Math.cos(around) * Math.sin(up), Math.cos(around) * Math.cos(up)];
   },
   /** Two turns, first b and then a. */
   both = ([ax, ay, az, aw], [bx, by, bz, bw]) => [

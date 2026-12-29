@@ -164,8 +164,8 @@ import { tiles } from "./7-hypertubes.js";
           ["b", x, 14.5, 0, x + 1, 15.5, 23, "or"],
           ...[1, 12].map((z) => ["b", x, 7.5, z, x + 1, 8.5, z + 10, "slate"]),
           // The diagonals are only above the head of a person, thus you can walk in from the sides.
-          ["beam", [x + 0.5, 8.9, 1], [x + 0.5, 14.1, 11], 0.8, "slate"],
-          ["beam", [x + 0.5, 14.1, 12], [x + 0.5, 8.9, 22], 0.8, "slate"],
+          ["beam", [x + 0.5, 8.9, 0.6], [x + 0.5, 14.1, 11.5], 0.8, "slate"],
+          ["beam", [x + 0.5, 14.1, 11.5], [x + 0.5, 8.9, 22.4], 0.8, "slate"],
         ]),
         ...[0, 22].map((z) => ["b", 1, 14.5, z, 15, 15.5, z + 1, "or"]),
         // The sign is between two beams, high above the front of a miner.

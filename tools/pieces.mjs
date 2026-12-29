@@ -79,8 +79,8 @@ const GENERAL = {
     icon: "PillarMiddle",
     build({ add, beam }) {
       for (const z of [1, 7]) for (const y of range(4, 2, 4)) add("Pillar_Small_Metal", [4, y, z]);
-      beam([4, 1.6, 2], [4, 14.4, 6]);
-      beam([4, 1.6, 6], [4, 14.4, 2]);
+      beam([4, 0.8, 1.2], [4, 15.2, 6.8]);
+      beam([4, 0.8, 6.8], [4, 15.2, 1.2]);
       beam([4, 15, 2], [4, 15, 6]);
       // From 1 m up to the floor of the deck above, thus the ladders of two Legs join. The game puts a ladder 0.1 m from its wall.
       add("Ladder", [4, 1, -0.1], 1, { length: 16 });
@@ -93,7 +93,7 @@ const GENERAL = {
       add("PillarMiddle", [8, 2, 8]);
       // The wide side is up.
       add("PillarBase", [8, 6, 8], [1, 0, 0, 0]);
-      for (const [i, k] of CORNERS) metal([8 + 2 * i, 0.9, 8 + 2 * k], [8 + 7 * i, 7.6, 8 + 7 * k]);
+      for (const [i, k] of CORNERS) metal([8 + i, 0.9, 8 + k], [8 + 7 * i, 8.5, 8 + 7 * k]);
       // All four go around the corners and come a little out of the floor, so that no gap stays.
       for (const q of [0.47, 15.53]) {
         beam([-0.03, 8, q], [16.03, 8, q]);
@@ -110,7 +110,7 @@ const GENERAL = {
         beam([5, 7, q], [11, 7, q]);
         beam([q, 7, 6], [q, 7, 10]);
       }
-      for (const x of [5.6, 10.4]) beam([x, 0.4, 6.2], [x, 7, 9.8]);
+      for (const i of [1, -1]) beam([8 + 1.3 * i, 0.6, 6.8], [8 + 2.4 * i, 7, 9.4]);
     },
   },
   bottom: {
@@ -118,7 +118,7 @@ const GENERAL = {
     build({ add, beam }) {
       add("PillarBase", [8, 2, 8]);
       add("PillarMiddle", [8, 6, 8]);
-      for (const [i, k] of CORNERS) beam([8 + 7.3 * i, 0.3, 8 + 7.3 * k], [8 + 2 * i, 7.4, 8 + 2 * k]);
+      for (const [i, k] of CORNERS) beam([8 + 7.3 * i, 0.3, 8 + 7.3 * k], [8 + i, 7.4, 8 + k]);
     },
   },
   ftruss: {
@@ -383,6 +383,8 @@ export const generalBlueprints = () =>
     return {
       piece,
       folder,
+      // The two corners of the piece on the ground.
+      area: [move, [move[0] + w, move[1] + l]],
       blueprint: { name, description: text.join("\n"), color: code, icon: iconOf(`Build_${type}`), designer: [designer, designer, designer], cost: [], buildings, gameBuild: 0 },
     };
   });
