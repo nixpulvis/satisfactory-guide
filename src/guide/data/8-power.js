@@ -47,92 +47,55 @@ const net = (k) => {
 };
 const mkb = (n) => `<span class="mk mk${n}">Mk.${n}</span>`,
   pip = '<span class="mk mkp">Pipe</span>';
-// Two coal generators. v is the coal that comes in on lane 1. The top is 32 m above the floor, thus this blueprint has no foundations.
+// Two coal generators. v is the coal that comes in on lane 4. The top is 32 m above the floor, thus this blueprint has no foundations.
+// The generators touch, and so do two copies side by side: one generator each 10 m. The coal comes in at x = 20, and what is left over goes out at x = 0.
+// The power line joins a generator at its back. The pole stands there, so that no wire goes through a generator.
 const coalP = (v) =>
   Object.assign(
     [
-      [
-        "belt",
-        2,
-        [
-          [0, 2],
-          [3, 2],
-        ],
-        v,
-      ],
-      [
-        "belt",
-        2,
-        [
-          [7, 2],
-          [13, 2],
-        ],
-        v - 15,
-      ],
-      [
-        "belt",
-        2,
-        [
-          [17, 2],
-          [24, 2],
-        ],
-        v - 30,
-      ],
-      [
-        "pipe",
-        0,
-        [
-          [0, 2],
-          [24, 2],
-        ],
-      ],
-      ...[7, 17].flatMap((x) => [
+      ["belt", 2, [[20, 2], [15, 2]], v], // prettier-ignore
+      ["belt", 2, [[11, 2], [5, 2]], v - 15], // prettier-ignore
+      ["belt", 2, [[1, 2], [0, 2]], v - 30], // prettier-ignore
+      ["pipe", 0, [[0, 2], [20, 2]]], // prettier-ignore
+      ...[5, 15].flatMap((x) => [
         ["coal", x, 1, 18.5, 2],
         ["split4", x - 2, 6, 2],
         ["lift", x - 2, 5, 2, 0, 15],
-        [
-          "pipe",
-          0,
-          [
-            [x + 2, 2],
-            [x + 2, 7],
-          ],
-        ],
+        ["pipe", 0, [[x + 2, 2], [x + 2, 7]]], // prettier-ignore
+        ["wire", [10, 8, 32.5], [x + 2.65, 10.4, 31.6]],
       ]),
-      ["pole", 1, 1, 24, 7],
-      ["wire", [1, 8, 24], [7, 6, 25]],
-      ["wire", [1, 8, 24], [17, 6, 25]],
+      ["pole", 10, 1, 32.5, 7],
     ],
-    { nm: "Coal Generator", box: [24, 32, 32] },
+    { nm: "Coal Generator", box: [20, 34, 32] },
   );
 const fuelP = [
   ...tiles(0, 0, 24, 24, 1),
-  ["fuel", 12, 1, 14],
+  ["fuel", 10, 1, 14],
   [
     "pipe",
     0,
     [
       [0, 2],
-      [24, 2],
+      [20, 2],
     ],
   ],
   [
     "pipe",
     0,
     [
-      [12, 2],
-      [12, 6],
+      [10, 2],
+      [10, 6],
     ],
   ],
-  ["pole", 2.7, 1, 4.8, 7],
-  ["wire", [2.7, 8, 4.8], [12, 12, 14]],
+  ["pole", 0.7, 1, 23.2, 7],
+  ["wire", [0.7, 8, 23.2], [10, 10.2, 19.4]],
 ];
 const pcam = (dist, cx, cy, cz, az = -2.45, el = 0.5) => ({ az, el, dist, cx, cy, cz });
 const POWER = {
   coal: {
     n: "Coal Generator",
-    ...pcam(96, 12, 14, 16),
-    size: "24 × 32 × 32 m",
+    ...pcam(96, 10, 14, 16),
+    size: "20 × 33 × 32 m",
     gens: ["coal", 2],
     use: "Two generators side by side, with the water pipe on the floor in front and the coal belt above it. Four of these run on three water extractors.",
     facts: [
@@ -142,26 +105,26 @@ const POWER = {
       ["Blueprints per belt", "2 on " + mkb(1) + ", 4 on " + mkb(2)],
       ["Unlocks at", "Tier 3"],
     ],
-    how: "By the game's own numbers, a generator is exactly as tall as the designer. That's why the blueprint has no floor. Stamp it onto foundations you've already placed. If it doesn't work, make a blueprint of just the belt, splitters, lifts and pipe, and place the generators by hand.",
+    how: "Stamp one every 20 m on foundations you've already placed, and the belts and pipes join. The poles stand behind the generators. Connect them from copy to copy. If it doesn't work, make a blueprint of just the belt, splitters, lifts and pipe, and place the generators by hand.",
     yourFloor: true,
     parts: ["2 coal-powered generators", "2 splitters", "2 conveyor lifts", "2 pipeline junctions", "1 power pole"],
-    p: [...tiles(0, 0, 24, 32, 1), ...coalP(30)],
+    p: [...tiles(0, 0, 24, 40, 1), ...coalP(30)],
     l: [
-      ["Coal Generator", "75 MW", 7, 10, 12],
-      ["Coal Generator", "75 MW", 17, 10, 12],
-      ["Your floor", "not in the blueprint", 23.5, 1, 4.5],
+      ["Coal Generator", "75 MW", 5, 10, 12],
+      ["Coal Generator", "75 MW", 15, 10, 12],
+      ["Your floor", "not in the blueprint", 23, 1, 36],
     ],
     t: [
       ["Lane 1: Water In", 1, 3, 2],
-      ["Lane 4: Coal In", 1, 8.5, 2],
+      ["Lane 4: Coal In", 19, 8.5, 2],
     ],
   },
   gas: {
     n: "Fuel Generator",
-    ...pcam(84, 12, 11, 12),
-    size: "24 × 24 × 28 m",
+    ...pcam(84, 10, 11, 12),
+    size: "20 × 24 × 28 m",
     gens: ["fuel", 1],
-    use: "One generator with a fuel pipe past its front. Stamp as many as you need in a row, on foundations you've already placed.",
+    use: "One generator with a fuel pipe past its front. Stamp as many as you need in a row, one every 20 m, on foundations you've already placed.",
     facts: [
       ["Makes", "250 MW"],
       ["Lane 1: Fuel In", "20 m³/min " + pip],
@@ -173,16 +136,16 @@ const POWER = {
     parts: ["1 fuel-powered generator", "1 pipeline junction", "1 power pole"],
     p: fuelP,
     l: [
-      ["Fuel Generator", "250 MW", 12, 17, 14],
+      ["Fuel Generator", "250 MW", 10, 17, 14],
       ["Your floor", "not in the blueprint", 23.5, 1, 23],
-      ["Power pole", "", 2.7, 8, 4.8],
+      ["Power pole", "", 0.7, 8, 23.2],
     ],
     t: [["Lane 1: Fuel In", 1, 3, 2]],
   },
   coalplant: {
     n: "Coal Plant",
     ex: 1,
-    ...pcam(215, 46, 10, 4, -2.62, 0.62),
+    ...pcam(200, 38, 10, 4, -2.62, 0.62),
     gens: ["coal", 8],
     use: "Eight generators on three water extractors, with no coal or water left over.",
     uses: [[4, "Coal Generator"]],
@@ -196,31 +159,15 @@ const POWER = {
     ],
     how: "Feed the water pipe from both ends: two extractors at one end and one at the other. All three together are too much for one basic pipe. An extractor only pushes water 10 m up, so a plant on higher ground needs a pump.",
     p: [
-      ...tiles(0, 0, 96, 32, 1),
-      ...[0, 1, 2, 3].map((k) => ["use", coalP(120 - 30 * k), 24 * k, 0, 0]),
-      [
-        "belt",
-        0,
-        [
-          [-22, 2],
-          [-14, 2],
-        ],
-        120,
-      ],
-      ["lift", -13, 2, 0, 2, 120],
-      [
-        "belt",
-        2,
-        [
-          [-12, 2],
-          [0, 2],
-        ],
-        120,
-      ],
-      ["b", -22, 0, -0.5, -11, 1, 4.5, "conc"],
-      ...[0, 24, 48].map((x) => ["wire", [x + 1, 8, 24], [x + 25, 8, 24]]),
-      ["b", -8, -0.6, -42, 108, -0.2, -12, "water"],
-      ...[10, 62, 86].flatMap((x) => [
+      ...tiles(0, 0, 80, 40, 1),
+      ...[0, 1, 2, 3].map((k) => ["use", coalP(30 + 30 * k), 20 * k, 0, 0]),
+      ["belt", 0, [[102, 2], [94, 2]], 120], // prettier-ignore
+      ["lift", 93, 2, 0, 2, 120],
+      ["belt", 2, [[92, 2], [80, 2]], 120], // prettier-ignore
+      ["b", 91, 0, -0.5, 102, 1, 4.5, "conc"],
+      ...[10, 30, 50].map((x) => ["wire", [x, 8, 32.5], [x + 20, 8, 32.5]]),
+      ["b", -8, -0.6, -42, 92, -0.2, -12, "water"],
+      ...[10, 46, 70].flatMap((x) => [
         ["ext", x, 0, -18, 2],
         [
           "pipe",
@@ -245,21 +192,21 @@ const POWER = {
         "pipe",
         0,
         [
-          [62, -7],
-          [100, -7],
-          [100, 2],
-          [96, 2],
+          [46, -7],
+          [84, -7],
+          [84, 2],
+          [80, 2],
         ],
       ],
     ],
     l: [
       ["Water extractor", "120 m³", 10, 12, -19],
-      ["Water extractors", "240 m³", 74, 12, -19],
+      ["Water extractors", "240 m³", 58, 12, -19],
     ],
     t: [
-      ["Lane 4: Coal In", -20, 3, 2],
+      ["Lane 4: Coal In", 100, 3, 2],
       ["Lane 1: Water In", -4, 3, -5],
-      ["Lane 1: Water In", 100, 3, -5],
+      ["Lane 1: Water In", 84, 3, -5],
     ],
   },
   fuelplant: {
@@ -281,8 +228,8 @@ const POWER = {
     how: "Get rid of the polymer resin, or the refineries stop and the power goes with them. One Residual Plastic Refinery takes up to 120/min, and a sink works too.",
     p: [
       ["blueprint", "fuel", -40, -6],
-      ...[0, 24, 48].flatMap((x) => [
-        ["use", "gas", x + 24, 0, 24, 2],
+      ...[0, 20, 40].flatMap((x) => [
+        ["use", "gas", x + 20, 0, 24, 2],
         ["use", "gas", x, 0, 24],
       ]),
       ["b", -8, 0, 18, 0, 1, 30, "conc"],
@@ -336,9 +283,9 @@ const POWER = {
         ],
         90,
       ],
-      ...[0, 24].flatMap((x) => [
-        ["wire", [x + 2.7, 8, 28.8], [x + 26.7, 8, 28.8]],
-        ["wire", [x + 21.3, 8, 19.2], [x + 45.3, 8, 19.2]],
+      ...[0, 20].flatMap((x) => [
+        ["wire", [x + 0.7, 8, 47.2], [x + 20.7, 8, 47.2]],
+        ["wire", [x + 19.3, 8, 0.8], [x + 39.3, 8, 0.8]],
       ]),
     ],
     l: [],
@@ -375,7 +322,7 @@ const POWER = {
     how: "Keep the whole Fuel Plant. Move the pipe from its Fuel blueprint to the turbofuel blueprints, bring the turbofuel back to the same generators, and add seven more. The turbofuel blueprints can run at 87%.",
     p: [
       ["blueprint", "fuel", -40, -6],
-      ...[0, 24, 48, 72, 96, 120, 144].flatMap((x, i) => [["use", "gas", x, 0, 24], ...(i < 6 ? [["use", "gas", x + 24, 0, 24, 2]] : [])]),
+      ...[0, 20, 40, 60, 80, 100, 120].flatMap((x, i) => [["use", "gas", x, 0, 24], ...(i < 6 ? [["use", "gas", x + 20, 0, 24, 2]] : [])]),
       // Their product leaves in line with lane 4 of the turbofuel blueprints.
       ["blueprint", "compacted-coal", -64, -76, { L1: 78, L4: 78, O: 78 }],
       ["blueprint", "compacted-coal", -40, -76, { L1: 78, L4: 78, O: 78 }],
@@ -427,21 +374,21 @@ const POWER = {
         0,
         [
           [112, -26],
-          [174, -26],
-          [174, 26],
-          [168, 26],
+          [146, -26],
+          [146, 26],
+          [140, 26],
         ],
       ],
       [
         "pipe",
         0,
         [
-          [174, 22],
-          [144, 22],
+          [146, 22],
+          [120, 22],
         ],
       ],
-      ...[0, 24, 48, 72, 96, 120].map((x) => ["wire", [x + 2.7, 8, 28.8], [x + 26.7, 8, 28.8]]),
-      ...[0, 24, 48, 72, 96].map((x) => ["wire", [x + 21.3, 8, 19.2], [x + 45.3, 8, 19.2]]),
+      ...[0, 20, 40, 60, 80, 100].map((x) => ["wire", [x + 0.7, 8, 47.2], [x + 20.7, 8, 47.2]]),
+      ...[0, 20, 40, 60, 80].map((x) => ["wire", [x + 19.3, 8, 0.8], [x + 39.3, 8, 0.8]]),
     ],
     l: [],
     t: [
@@ -475,9 +422,9 @@ const POWER = {
     how: "Keep the whole Fuel Plant. Set its three refineries to Heavy Oil Residue, move the pipe to the blenders, bring the fuel back to the same generators, and add six more. Run the blenders at 80%. Get rid of the polymer resin, or everything stops.",
     p: [
       ["blueprint", "heavy-oil-residue", -40, -6],
-      ...[0, 24, 48, 72, 96, 120].flatMap((x) => [
+      ...[0, 20, 40, 60, 80, 100].flatMap((x) => [
         ["use", "gas", x, 0, 24],
-        ["use", "gas", x + 24, 0, 24, 2],
+        ["use", "gas", x + 20, 0, 24, 2],
       ]),
       ...[16, 48, 80].map((x) => ["blueprint", "diluted-fuel", x, -56]),
       [
@@ -511,17 +458,17 @@ const POWER = {
         0,
         [
           [112, -30],
-          [150, -30],
-          [150, 26],
-          [144, 26],
+          [126, -30],
+          [126, 26],
+          [120, 26],
         ],
       ],
       [
         "pipe",
         0,
         [
-          [150, 22],
-          [144, 22],
+          [126, 22],
+          [120, 22],
         ],
       ],
       [
@@ -534,9 +481,9 @@ const POWER = {
         ],
         60,
       ],
-      ...[0, 24, 48, 72, 96].flatMap((x) => [
-        ["wire", [x + 2.7, 8, 28.8], [x + 26.7, 8, 28.8]],
-        ["wire", [x + 21.3, 8, 19.2], [x + 45.3, 8, 19.2]],
+      ...[0, 20, 40, 60, 80].flatMap((x) => [
+        ["wire", [x + 0.7, 8, 47.2], [x + 20.7, 8, 47.2]],
+        ["wire", [x + 19.3, 8, 0.8], [x + 39.3, 8, 0.8]],
       ]),
     ],
     l: [],

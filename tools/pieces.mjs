@@ -376,8 +376,8 @@ export const generalBlueprints = () =>
       [w, l, h] = piece.size.match(/\d+/g).map(Number),
       designer = [4, 5].find((n) => Math.max(w, l) <= n * TILE),
       type = icon ?? ICONS[iconName],
-      // The middle of the designer is at 0. The floors stay on its grid.
-      move = [w, l].map((v) => TILE * (Math.ceil((designer - Math.ceil(v / TILE)) / 2) - designer / 2));
+      // The middle of the designer is at 0. The floors stay on its grid. A blueprint without a floor is in its middle.
+      move = [w, l].map((v) => (piece.yourFloor ? -Math.ceil(v / 2) : TILE * (Math.ceil((designer - Math.ceil(v / TILE)) / 2) - designer / 2)));
     if (!designer || !type || h > 40) throw new Error(`${name} has no designer or no icon: ${iconName}`);
     for (const q of buildings) q.position = [q.position[0] + move[0], q.position[1], q.position[2] + move[1]];
     return {

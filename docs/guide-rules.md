@@ -320,6 +320,11 @@ The names of the sources are in brackets. The files are those of the public modd
 - Show the net power of a plant: what the generators make, minus what the plant uses to run itself (`OWN` in `src/guide/data/8-power.js`). Show the two other numbers next to it.
 - A Mk.2 miner uses 15 MW, a water extractor 20 MW and an oil extractor 40 MW. (wiki)
 - Three water extractors supply eight coal generators.
+- A blueprint takes only the room that its parts need, and not the whole designer (the owner, 2026-12-29). Its lanes end where its machines end, so that close copies join.
+- The Fuel Generator blueprint is 20 m wide, as the generator.
+- The Coal Generator blueprint is as narrow as it can be: 20 m, with one generator each 10 m, also from copy to copy (the owner, 2026-12-29, who places blueprints closer than whole foundations). At 24 m, the belts and pipes of close copies did not meet.
+- The coal comes in at the side where the owner needed it in their own plant. They had turned the belt of the older file around by hand.
+- The power line joins a coal generator at the back, 9.4 m up and 13.1 m behind the middle, and a fuel generator behind the middle. (saves of the owner) Thus the pole stands behind the generators. The Coal Generator is 33 m deep because of that, 1 m more than the Mk.1 designer, so it needs the Mk.2. Between generators that touch there is no place for a pole.
 
 - Chained power is one setting for the whole guide, and it starts off (the owner, 2026-12-28). It needs Upgraded Power Connectors, a Caterium research of game version 1.2 that gives each building two power connections in place of one. (wiki) The poles go away and nothing else changes. One line joins all machines of a blueprint, and both of its ends are free for the next copy. The standalone viewer has no such setting, because it shows what is in a file.
 
@@ -353,7 +358,8 @@ The names of the sources are in brackets. The files are those of the public modd
 - The files of the factory blueprints (`tools/blueprints.mjs`): the game lists them (the owner, 2026-12-28), but not if one can be built, and if the belts, the pipes and the power work at once.
 - The factory blueprints without a floor and with whole lanes: if each one snaps to a floor on the grid, runs, and if two ends at the same place join, with Auto Connect and without it. The owner built the old, bigger Smelter once.
 - The lines in front of rows and floors ("Lines to build by hand"): if a splitter snaps to the end of a lift and to the lift behind it, and if a pipe goes up through its floor hole.
-- The height of the coal blueprint. It is exactly 32 m.
+- If two Coal Generators at 20 m join their belts and pipes with Auto Connect.
+- If the power lines between fuel generators touch the low arms of the generators.
 - The files of the racks, balancers, buildings, power, transport and sites: if each one can be built. Most to look at: if the switch works where two tracks start at the edge of a blueprint (Switch, Port Merge, Roundabout Quarter), if signals work at once, if a second platform joins the first one, and if the belts of a bay join a freight platform.
 - If a support snaps to a floor from below.
 - The Utility Bridge Entry and the Utility Bridge Exit: if three lifts fit side by side in the frame, 2 m apart, on the ends of the belts, if the half foundation snaps to the deck, and if the game permits the posts in the ground and in a foundation.

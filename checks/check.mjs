@@ -31,6 +31,7 @@ import { beltIn, fileOf, portsOf } from "../src/guide/data/99-files.js";
 import { linesOf, splitterPorts } from "../src/guide/js/16-ports.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
+import { wireCurve } from "satisfactory-blueprint-viewer/model";
 import { placed, readBlueprint } from "satisfactory-blueprint-viewer/blueprint";
 import { BELTS, PIPES, clashes, linesIn, markFor } from "satisfactory-blueprint-viewer/plan";
 
@@ -532,12 +533,44 @@ const P = X.POWER,
     }
     return B;
   };
+// Each line of a power blueprint that comes to one of its sides goes out at the same place on the other side, so that copies side by side join.
+for (const k of Object.keys(P).filter((k) => !P[k].ex)) {
+  const [w] = P[k].size.match(/\d+/g).map(Number),
+    ends = P[k].p.flatMap(([t, y, q]) => (t === "belt" || t === "pipe" ? [q[0], q.at(-1)].map(([x, z], i) => ({ x, at: [t, y, z].join(), in: t === "pipe" ? 0 : i })) : [])),
+    [low, high] = [0, w].map((x) => ends.filter((e) => e.x === x));
+  if (!low.length || low.length !== high.length || low.some((e) => !high.some((f) => f.at === e.at && (e.at.startsWith("pipe") || f.in !== e.in))))
+    say("POWER COPIES DO NOT JOIN", k);
+}
+// The power lines of a design, as [from, to]. None of them goes through a machine. A socket is up to IN meters inside the size of its machine.
+const IN = 0.5;
+const wiresIn = (ps, ox = 0, oz = 0, q = 0) =>
+  ps.flatMap(([t, ...a]) =>
+    t === "use"
+      ? wiresIn(Array.isArray(a[0]) ? a[0] : P[a[0]].p, a[1], a[3], a[4])
+      : t === "wire"
+        ? [a.slice(0, 2).map(([x, y, z]) => (q === 2 ? [ox - x, y, oz - z] : [ox + x, y, oz + z]))]
+        : [],
+  );
 for (const k in P) {
   const b = P[k],
     B = solid(b.p),
     [kind, n] = b.gens,
     G = X.GEN[kind],
     mw = (n * G.mw).toLocaleString("en");
+  // The lines between the poles of fuel generators hang over the low arms, and nobody measured in the game if they touch them.
+  for (const [from, to] of wiresIn(b.p).filter((w) => kind === "coal" || w[1][1] !== w[0][1])) {
+    const curve = wireCurve({ from, to }),
+      long = curve.v0.distanceTo(curve.v2);
+    for (let i = 1; i < 60; i++) {
+      const { x, y, z } = curve.getPoint(i / 60),
+        end = Math.min(i, 60 - i) * (long / 60) < 1;
+      const u = end ? undefined : B.find(([n, y0, y1, x0, x1, z0, z1]) => !n.startsWith("pole") && x > x0 + IN && x < x1 - IN && y > y0 && y < y1 && z > z0 + IN && z < z1 - IN);
+      if (u) {
+        say("POWER LINE IN A MACHINE", k, from, to, u);
+        break;
+      }
+    }
+  }
   B.forEach((u, i) =>
     B.slice(i + 1).forEach((v) => {
       if (u[0].split(" ")[0] === v[0].split(" ")[0] && u[0][0] === "f" && Math.hypot(u[3] + u[4] - v[3] - v[4], u[5] + u[6] - v[5] - v[6]) < 2 * 20) return;
@@ -1786,8 +1819,12 @@ for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utili
     listed = X.FOLDERS.flatMap(([, , , subs]) => Object.values(subs).flatMap((l) => (Array.isArray(l) ? [] : Object.keys(l)))).filter((key) => !NO_FILE.includes(key));
   for (const key of listed) if (!GAME_FILES.some((f) => f.dir === GENERAL && f.name.startsWith(X.PIECES[key].n))) say("NO FILE", key);
   for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && !isChecked(f.name))) {
+    // The generators are 20 m wide, and all others end on the grid of the floors.
     const { buildings, designer } = readBlueprint(name, sbp.slice().buffer),
-      wrong = problemsOf({ designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) }, { corner: true, grid: 4 });
+      wrong = problemsOf(
+        { designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) },
+        { corner: true, grid: [X.POWER.coal.n, X.POWER.gas.n].includes(name) ? 2 : 4 },
+      );
     if (wrong.length) say("NOT RIGHT IN THE GAME", name, wrong.join("; "));
     clashes(linesIn(buildings)).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
   }
