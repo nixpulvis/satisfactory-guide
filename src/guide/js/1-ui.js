@@ -6,7 +6,7 @@ import { MOST, flow, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.
 import { BLUEPRINTS, CARRY, MW, SIZES, carried, deepOf, wide } from "../data/1-blueprints.js";
 import { DESIGNS, EXTRA, PLAN, demand, floorTiles, growth, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
 import { POWER, mwText, net } from "../data/8-power.js";
-import { blueprintName, saveAs } from "../data/93-folders.js";
+import { blueprintName, layoutName, saveAs } from "../data/93-folders.js";
 import { isFluid, makes } from "../data/2-recipes.js";
 import { late } from "../late.js";
 import { fileOf, portsOf } from "../data/99-files.js";
@@ -234,7 +234,7 @@ function rowBox(item) {
     fastest = isFluid(full.item) ? "Mk.2 pipe" : "Mk.6 belt";
   if (N === 1) return `<h3>In a row</h3><p>Only one fits, because two are too much for a ${fastest} on lane ${full.n}. Give each copy its own.</p>${stackText(item)}`;
   return `<h3>${n > 1 ? n + " in a row" : "In a row"}</h3>
-<p>${n > 1 ? "The belts and pipes of each copy meet those of the next one." : "Use + above the model to add copies."} The strips show what each lane needs as the row grows.</p>
+<p>${n > 1 ? "The belts and pipes of each copy meet those of the next one." : "Add columns above the model to see more copies."} The strips show what each lane needs as the row grows.</p>
 <div class="grow" style="--n:${N}">${lanesOf(item)
     .map((l) => strip({ ...l, flow: Array.from({ length: N }, (_, i) => l.v * (i + 1)) }, n - 1))
     .join("")}</div>
@@ -291,12 +291,35 @@ function stackText(item) {
       : ""
   }`;
 }
-// A number with a - and a + button, for the state with the same name.
-const stepper = (name, label, most) => {
-  const n = state[name],
-    button = (to, off, text, sign) => `<button data-c="${to}"${off ? " disabled" : ""} aria-label="${label}: ${text}">${sign}</button>`;
-  return `<div class="ctl step" id="${name === "copies" ? name : "stack-" + name}" data-state="${name}" role="group" aria-label="${label}"><label>${label}</label>${button(n - 1, n < 2, "less", "&minus;")}<b aria-live="polite">${n}</b>${button(n + 1, n >= most, "more", "+")}</div>`;
+// Rows × columns × floors. Each is a number that you can type, with a - and a + button.
+const DIMS = [
+  ["rows", "Rows"],
+  ["copies", "Columns"],
+  ["floors", "Floors"],
+];
+// The largest number that fits next to the other two.
+const mostOf = (name, item) => {
+  const others = DIMS.reduce((n, [q]) => (q === name ? n : n * state[q]), 1),
+    most = Math.floor(MOST / others);
+  return name === "copies" ? Math.min(longest(item).n, most) : most;
 };
+const dimsBox = () =>
+  `<div class="dims">${DIMS.map(
+    ([name, label]) =>
+      `<div class="dim" id="dim-${name}" data-state="${name}" role="group" aria-label="${label}"><span aria-hidden="true">${label}</span><div><button data-by="-1" aria-label="${label}: less">&minus;</button><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" role="spinbutton" aria-label="${label}" aria-valuemin="1"><button data-by="1" aria-label="${label}: more">+</button></div></div>`,
+  ).join('<i aria-hidden="true">&times;</i>')}</div>`;
+// The numbers change in place, so that the focus and a press on a button are not lost.
+const drawDims = (item) =>
+  DIMS.forEach(([name]) => {
+    const [less, more] = $("dim-" + name).querySelectorAll("button"),
+      input = $("dim-" + name).querySelector("input"),
+      most = mostOf(name, item);
+    input.value = state[name];
+    input.setAttribute("aria-valuenow", state[name]);
+    input.setAttribute("aria-valuemax", most);
+    less.disabled = state[name] < 2;
+    more.disabled = state[name] >= most;
+  });
 function card(item, id) {
   const c = BLUEPRINTS[item.c],
     base = byId(item.id),
@@ -318,8 +341,9 @@ function card(item, id) {
     two = ls.filter((q) => q.way === "Out").length > 1,
     inside = Math.max(...[...K.b, ...K.l].map((q) => carried(q, item, {})));
   // id is the chapter that has the panel. The name and the number of machines go in the bar at the top of the panel.
-  $(id + "-name").innerHTML =
-    `<h2>${blueprintName(item)}</h2><span class="tag${base && general(base.c) ? "" : " solo"}">${base && general(base.c) ? "General blueprint" : "Single-item blueprint"}: ${c.name}</span>${dz(c.size)}`;
+  // The second name is the blueprint in the game. It is left out if it is the same.
+  const [name, saved] = [blueprintName(item), layoutName(item.c)];
+  $(id + "-name").innerHTML = `<h2>${name}</h2>${name === saved ? "" : `<span class="tag">${saved}</span>`}${dz(c.size)}`;
   const sizes = many
     ? `<label>${kinds(2, c.m[0].k)
         .slice(2)
@@ -330,9 +354,12 @@ function card(item, id) {
   // The Upgrades chapter has one blueprint and no rows.
   const rows = id === "blueprints",
     each = rows && state.copies > 1 ? " each" : "";
-  $(id + "-set").innerHTML = rows
-    ? `${sizes && `<div class="ctl">${sizes}</div>`}<div class="ctl steps">${stepper("copies", "In a row", Math.min(longest(item).n, Math.floor(MOST / (state.rows * state.floors))))}${stepper("rows", "Rows", Math.floor(MOST / (state.copies * state.floors)))}${stepper("floors", "Floors", Math.floor(MOST / (state.copies * state.rows)))}</div>`
-    : sizes;
+  const set = $(id + "-set");
+  if (rows) {
+    if (!set.querySelector(".dims")) set.innerHTML = `<div class="ctl sizes"></div>${dimsBox()}`;
+    set.querySelector(".sizes").innerHTML = sizes;
+    drawDims(item);
+  } else set.innerHTML = sizes;
   $(id + "-info").innerHTML = `<small>${c.note}</small>
 
 <div class="io"><div>In${each}${rates(side("In"), 1)}</div><div>Out${each}${rates(
@@ -486,6 +513,7 @@ const metersUp = (lo, hi, mid) => (mid ? `middle at ${mid} m` : lo ? `from ${lo}
 
 export {
   viewOf,
+  mostOf,
   KIND,
   kinds,
   icon,

@@ -71,7 +71,6 @@ td:first-child{font-weight:600}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:15px;color:var(--sub)}
 .key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-inline-end:6px;border:1px solid #77797f}
 .tag{display:inline-block;font-size:14px;font-weight:600;line-height:1.3;padding:4px 10px;border-radius:4px;margin:8px 0 6px;background:#fff;color:var(--dk)}
-.tag.solo{background:none;color:#fff;box-shadow:inset 0 0 0 1px #fff}
 .info .lead{margin:12px 0 6px}
 .pick button,.ctl button{background:var(--deep);color:#fff;border:1px solid #5f668c}
 .pick button[aria-pressed=true],.ctl button[aria-pressed=true]{background:var(--kind);color:var(--dk);border-color:var(--kind)}
@@ -108,7 +107,6 @@ td:first-child{font-weight:600}
 .nm h2{font-size:26px}
 .nm .tag{margin:0;background:var(--ink);color:var(--card)}
 .nm .tag.dsg{background:var(--kind);color:var(--dk)}
-.nm .tag.solo{background:none;color:inherit;box-shadow:inset 0 0 0 1px currentColor}
 .set .ctl{gap:8px 16px}
 .set .ctl label{display:flex;align-items:center;gap:8px;font-weight:600}
 .set .ctl button{background:var(--card);color:var(--ink);border-color:var(--edge)}
@@ -126,6 +124,19 @@ td:first-child{font-weight:600}
 .step b{min-width:34px;text-align:center}
 .step button{min-width:38px;font-size:20px}
 .step button:disabled,.tools button:disabled{opacity:.4;cursor:default}
+/* Rows × columns × floors: each number is one box with its buttons, below its name. */
+.set .sizes{align-self:flex-end}
+.sizes:empty{display:none}
+.dims{display:flex;align-items:flex-end;gap:8px}
+.dims i{font-style:normal;color:var(--sub);line-height:38px}
+.dim>span{display:block;margin-bottom:3px;font-size:13px;font-weight:600;line-height:1;text-align:center;color:light-dark(#5d5d5d,#b3b5be)}
+.dim>div{display:flex;border:1px solid var(--edge);border-radius:6px;background:var(--card);overflow:hidden}
+.dim>div:focus-within{border-color:var(--kind)}
+.set .dim button{min-width:34px;min-height:36px;padding:0;border:0;border-radius:0;background:none;font-size:20px}
+.set .dim button:hover:enabled{background:var(--bar)}
+.dim button:disabled{opacity:.4;cursor:default}
+.dim input{width:38px;padding:0;border:0;background:none;color:inherit;font:700 17px Barlow,Arial,sans-serif;text-align:center}
+.dim :is(input,button):focus-visible{outline:2px solid var(--kind);outline-offset:-2px}
 .set button,.tools button{min-height:38px}
 .wd .stage{margin:0;display:grid;grid-template-columns:minmax(0,1fr) 372px}
 .stage>div:first-child{display:flex;flex-direction:column}

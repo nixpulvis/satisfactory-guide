@@ -1,6 +1,6 @@
 import { setPower } from "./0-panel.js";
 import { viewer } from "./2-viewer.js";
-import { $, DESIGN_TAG, PACES, byId, card, designInfo, drawPhase, drawPick, dz, follow, goLink, info, metersUp, plural, press, saveBox, viewOf } from "./1-ui.js";
+import { $, DESIGN_TAG, PACES, byId, card, designInfo, drawPhase, drawPick, dz, follow, goLink, info, metersUp, mostOf, plural, press, saveBox, viewOf } from "./1-ui.js";
 import { UP } from "../data/6-upgrades.js";
 import { ITEMS, sized, slots } from "../data/3-items.js";
 import { MOST, longest } from "../data/4-lanes.js";
@@ -86,16 +86,30 @@ $("blueprints-set").onclick = (e) => {
   drawBlueprint();
   $("blueprints-set").querySelector(`[data-n="${state.howMany}"]`).focus({ preventScroll: true });
 };
-// The number of copies in a row, of rows and of floors. A press on a strip in the card goes to that number of copies.
-$("blueprints-set").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-c]");
-  if (!b || b.disabled) return;
-  const { id, dataset } = b.closest(".step"),
-    up = +b.dataset.c > state[dataset.state];
-  state[dataset.state] = +b.dataset.c;
+// The rows, columns and floors. A number that is too large becomes the largest one that fits.
+const setDim = (box, n) => {
+  const name = box.dataset.state;
+  if (!Number.isNaN(n)) state[name] = Math.max(1, Math.min(n, mostOf(name, sized(state.item, state.howMany))));
   drawBlueprint();
-  focusStep($(id), up);
+};
+const dimOf = (e) => e.target.closest(".dim");
+$("blueprints-set").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-by]"),
+    box = dimOf(e);
+  if (!b) return;
+  setDim(box, state[box.dataset.state] + +b.dataset.by);
+  // At the end of the range, the focus goes to the other button.
+  if (b.disabled) box.querySelector("button:enabled")?.focus({ preventScroll: true });
 });
+$("blueprints-set").addEventListener("change", (e) => dimOf(e) && setDim(dimOf(e), parseInt(e.target.value, 10)));
+$("blueprints-set").addEventListener("focusin", (e) => e.target.matches(".dim input") && e.target.select());
+$("blueprints-set").addEventListener("keydown", (e) => {
+  const by = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+  if (!by || !e.target.matches(".dim input")) return;
+  e.preventDefault();
+  setDim(dimOf(e), Math.max(1, (parseInt(e.target.value, 10) || state[dimOf(e).dataset.state]) + by));
+});
+// A press on a strip in the card goes to that number of columns.
 $("blueprints-info").addEventListener("click", (e) => {
   const bar = e.target.closest(".bar");
   if (!bar) return;
