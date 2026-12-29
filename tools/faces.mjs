@@ -44,9 +44,12 @@ const inside = ({ axes, half, middle }, p) => {
 };
 const near = (a, b) => size(minus(a.middle, b.middle)) < a.reach + b.reach + 0.1;
 
+/** Two beams of the same kind can overlap in the game without a flicker. The owner tried it. */
+const alike = (a, b) => a.type === b.type && a.type.startsWith("Beam");
+
 /** The faces that two solids share, with their square meters that no other solid hides. */
 function shared(s, t, solids) {
-  if (!near(s, t)) return [];
+  if (alike(s.b, t.b) || !near(s, t)) return [];
   const found = [],
     // What stands on a wall hides its top.
     walls = [s, t].some(({ b }) => b.type.startsWith("Wall_"));
@@ -108,10 +111,10 @@ export function apart(buildings) {
         for (const sign of [out, -out])
           for (const d of MOVES) {
             if (best?.after <= before - 0.7 * area) break;
-            // The end of a beam gets shorter. All other faces move with their building.
+            // The end of a beam moves, and the beam gets longer or shorter. All other faces move with their building.
             const end = s.b.length && f.axis === 0,
               b = end
-                ? { ...s.b, length: +(s.b.length - d).toFixed(4), position: f.side < 0 ? minus(s.b.position, times(f.way, d)) : s.b.position }
+                ? { ...s.b, length: +(s.b.length + sign * d).toFixed(4), position: f.side < 0 ? plus(s.b.position, times(f.way, sign * d)) : s.b.position }
                 : { ...s.b, position: plus(s.b.position, times(f.way, sign * d)) },
               t = solidOf(b),
               after = all(t, solids.map((o) => (o === s ? t : o))); // prettier-ignore

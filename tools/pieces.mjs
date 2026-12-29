@@ -66,8 +66,9 @@ function yardCorner({ add, beam, floor }) {
     // A little lower, because the tops of two barriers would flicker where they cross.
     add("Concrete_Barrier_01", [0.5, 3.98, q]);
   }
-  beam([0, 3.6, 0.5], [8, 3.6, 0.5]);
-  beam([0.5, 3.6, 1], [0.5, 3.6, 8]);
+  // Both beams go around the corner and come out of the floor as far as those of the edges, so that no gap stays.
+  beam([-0.03, 3.6, 0.47], [8, 3.6, 0.47]);
+  beam([0.47, 3.6, -0.03], [0.47, 3.6, 8]);
 }
 /** The four angled beams of a big pillar. */
 const CORNERS = [1, -1].flatMap((i) => [1, -1].map((k) => [i, k]));
@@ -92,9 +93,10 @@ const GENERAL = {
       // The wide side is up.
       add("PillarBase", [8, 6, 8], [1, 0, 0, 0]);
       for (const [i, k] of CORNERS) metal([8 + 2 * i, 0.9, 8 + 2 * k], [8 + 7 * i, 7.6, 8 + 7 * k]);
-      for (const q of [0.5, 15.5]) {
-        beam([0, 8, q], [16, 8, q]);
-        beam([q, 8, 1], [q, 8, 15]);
+      // All four go around the corners and come a little out of the floor, so that no gap stays.
+      for (const q of [0.47, 15.53]) {
+        beam([-0.03, 8, q], [16.03, 8, q]);
+        beam([q, 8, -0.03], [q, 8, 16.03]);
       }
       floor(16, 16, 9);
     },
