@@ -142,9 +142,16 @@ await Promise.all([
     for (let i = 0; i < 4; i++) await more.click();
     const front = page.locator("#blueprints-info .front").first(),
       shown = (await front.innerText()).replace(/\s+/g, " ");
-    check(`guide: the card shows the belts in front: ${shown}`, shown.endsWith("In Floors 2 and 4 Mk.2 Mk.3 Mk.4 Mk.5 Floors 1 and 3 Mk.6 Mk.5 Row 1 Row 5"));
-    check("guide: the card says which rows each belt serves", (await text()).includes("Lane 3: Screws Out needs 8 belts: one for rows 1 to 3 and one for rows 4 and 5, on each floor."));
-    check("guide: equal floors show once", (await page.locator("#blueprints-info .front").last().innerText()).includes("Floors 1 to 4"));
+    check(
+      `guide: the card shows the belts in front: ${shown}`,
+      shown.endsWith("In Floor 4 Mk.2 Mk.3 Mk.4 Mk.5 Floor 3 Mk.6 Mk.5 Floor 2 Mk.2 Mk.3 Mk.4 Mk.5 Floor 1 Mk.6 Mk.5 Row 1 Row 5"),
+    );
+    check(
+      "guide: the card says which rows each belt serves",
+      (await text()).includes("Lane 3: Screws Out needs 8 belts: one for rows 1 to 3 and one for rows 4 and 5, on each floor."),
+    );
+    const lefts = await page.locator("#blueprints-info .front .bar").evaluateAll((l) => l.map((b) => b.getBoundingClientRect().left));
+    check("guide: each floor has a line, and all lines start at the same place", lefts.length === 8 && Math.max(...lefts) - Math.min(...lefts) < 1);
     await front.locator(".bar").first().click();
     check("guide: a click on these belts changes nothing", (await text()).includes("5 in a row"));
     // The slowest items have the longest rows, and the camera is then very far away.

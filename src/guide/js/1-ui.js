@@ -294,10 +294,7 @@ function stackText(item) {
       .filter(({ q, grid }) => grid.flat().some((v) => v > q.v * n + 1e-3))
       .map(({ q, out, grid }) => {
         const ends = [1, rows].map((r) => `<span>Row ${r}</span>`),
-          looks = grid.map((l) => belts(q.item, out ? [...l].reverse() : l)),
-          // Floors with the same belts show once.
-          same = [...new Set(looks)].map((look) => ({ look, floors: looks.flatMap((o, f) => (o === look ? [f + 1] : [])) })),
-          bars = same.map(({ look, floors: l }) => `${floors > 1 ? `<span>${numbered("Floor", l)}</span>` : ""}<div class="bar" style="--n:${rows}">${look}</div>`);
+          bars = grid.map((l, f) => `${floors > 1 ? `<span>Floor ${f + 1}</span>` : ""}<div class="bar" style="--n:${rows}">${belts(q.item, out ? [...l].reverse() : l)}</div>`);
         const html = `<div class="front${floors > 1 ? " tall" : ""}"><b>${lane(q.n, q.item, q.way)}</b>${bars.reverse().join("")}${rows > 1 ? `<div class="ends">${(out ? ends.reverse() : ends).join("")}</div>` : ""}</div>`;
         return { html, fluid: isFluid(q.item) };
       }),
