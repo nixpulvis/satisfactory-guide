@@ -139,9 +139,10 @@ await Promise.all([
     await page.waitForTimeout(300);
     for (const [what, times] of Object.entries({ rows: 4, floors: 3 })) for (let i = 0; i < times; i++) await add(what).click();
     for (let i = 0; i < 4; i++) await more.click();
-    const lines = page.locator("#blueprints-info .lines");
-    check("guide: the card shows the belts of the lines in front", /2 × Lane 1: Iron Ingot In\s*1000\/min\s*Mk\.6\s*Mk\.5/.test(await lines.first().innerText()));
-    await lines.first().locator(".bar").click();
+    const front = page.locator("#blueprints-info .front").first(),
+      shown = (await front.innerText()).replace(/\s+/g, " ");
+    check(`guide: the card shows the belts in front: ${shown}`, shown.endsWith("Floor 2 Mk.2 Mk.3 Mk.4 Mk.5 Floor 1 Mk.6 Mk.5 Row 1 Row 5"));
+    await front.locator(".bar").first().click();
     check("guide: a click on these belts changes nothing", (await text()).includes("5 in a row"));
     // The slowest items have the longest rows, and the camera is then very far away.
     await page.evaluate(() => (location.hash = "assembly-director-system"));

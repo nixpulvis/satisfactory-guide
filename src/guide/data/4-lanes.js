@@ -139,10 +139,27 @@ const stackOf = (it, { n, rows = 1, floors = 1 }, ports = lanesOf(it).map((q) =>
     },
   );
 };
-// What a line that joins rows and floors carries: at its outer end first, and then after each row that it serves. The model draws its belts from the same shares.
-const lineFlows = (stack, q, feed) => {
-  const all = q.v * stack.columns * stack.lines;
-  return [...new Set(feed.parts.map((p) => +(p.share * all).toFixed(6)))].sort((a, b) => b - a);
+// What the belt or the pipe that comes to each row carries, or the one that leaves it for an output: a list of rows for each floor. The model draws its lines from the same shares.
+const frontOf = (it, stack, q) => {
+  const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
+    deep = deepOf(it.c),
+    low = stack.gate(port).at[1],
+    grid = Array.from({ length: stack.floors }, () => Array(stack.rows).fill(q.v * stack.columns));
+  const put = (row, floor, v) => (grid[floor][row] = Math.max(grid[floor][row], +v.toFixed(6)));
+  // In front of the rows, a line has its joints at the rows, and the part that carries the most is the one that comes to the row.
+  for (const { port: own, parts } of stack.feeds)
+    if (own === port)
+      for (const { path, share } of parts)
+        for (const [, y, z] of [path[0], path.at(-1)]) {
+          // The end of a pipe inside the blueprints can be between two rows, and then it belongs to neither.
+          if (z % deep) put(Math.floor(z / deep), Math.max(0, Math.round((y - low) / stack.floorHeight)), share * q.v * stack.columns * stack.lines);
+        }
+  // Inside the blueprints, the pipe goes on from copy to copy.
+  for (let i = 0; i < stack.columns * stack.lines; i++) {
+    const [, row, floor] = stack.spot(i);
+    for (const { copies } of stack.taps(port, i)) if (copies < 0) put(row, floor, -copies * q.v);
+  }
+  return grid;
 };
 
-export { MOST, hasUpper, isFront, isRaised, lanesOf, lineFlows, laneMap, flow, longest, middleOf, openingOf, partsOf, rowOf, stackOf };
+export { MOST, frontOf, hasUpper, isFront, isRaised, lanesOf, laneMap, flow, longest, middleOf, openingOf, partsOf, rowOf, stackOf };

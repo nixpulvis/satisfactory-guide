@@ -172,13 +172,16 @@ for (const it of ITEMS) {
       if (gates.reduce((sum, g) => sum + g.copies, 0) !== c * rows * floors) say("STACK COPIES", it.id, q.n);
       if (gates.length > 1 && q.v * c * rows * floors <= most) say("STACK SPLITS TOO EARLY", it.id, q.n);
       if (gates.some((g) => q.v * g.copies > most + 1e-6)) say("STACK LINE TOO SLOW", it.id, q.n);
-      // The strips on the card show what the lines in the model carry.
-      const feeds = stack.feeds.filter((f) => f.port === port);
-      feeds.forEach((f) => {
-        const flows = X.lineFlows(stack, q, f);
-        if (!gates.some((g) => Math.abs(q.v * g.copies - flows[0]) < 1e-3)) say("STRIP STARTS WRONG", it.id, q.n, flows);
-        if (f.line && flows.length !== f.line.rows) say("STRIP LENGTH", it.id, q.n, flows.length, f.line);
-      });
+      // The card shows what the lines in the model carry: each line starts with all that it serves, and each flow of a line in the model is on the card.
+      const flows = X.frontOf(it, stack, q).flat(),
+        has = (v) => flows.some((f) => Math.abs(f - v) < 1e-3);
+      if (gates.some((g) => !has(q.v * g.copies))) say("FRONT WITHOUT A START", it.id, q.n, flows);
+      stack.feeds.forEach((f) => f.port === port && f.parts.some((p) => !has(p.share * q.v * c * rows * floors)) && say("FRONT WITHOUT A BELT", it.id, q.n, flows));
+      // A line of k rows carries k, k - 1, and so on down to 1.
+      if (!port.through) {
+        const want = gates.flatMap((g) => Array.from({ length: Math.round(g.copies / c) }, (_, i) => q.v * c * (i + 1)));
+        if (want.sort((a, b) => a - b).some((v, i) => Math.abs(v - flows.sort((a, b) => a - b)[i]) > 1e-3)) say("FRONT", it.id, q.n, flows, want);
+      }
     });
   }
 }

@@ -5,7 +5,12 @@
 .hero a{color:#fff}
 .grow+p,#blueprints-info h3+p{margin-bottom:14px}
 .grow+p{margin-top:8px}
-.lines .bar{cursor:default}
+.front{display:grid;gap:3px 10px;align-items:center;font-size:14px;margin-bottom:16px}
+.front.tall{grid-template-columns:auto minmax(0,1fr)}
+.front>b{grid-column:1/-1}
+.front span{color:var(--soft)}
+.front .bar{grid-row:auto;grid-column:-2/-1;cursor:default}
+.front .ends{grid-column:-2/-1;display:flex;justify-content:space-between}
 .sz{background:none;color-scheme:dark;margin-top:44px;padding-top:28px;border-top:1px solid #43454f}
 .sz h4{font:700 21px/1.1 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;margin:0}
 .sz .st{stroke:#1f2024;stroke-width:2;fill:none}

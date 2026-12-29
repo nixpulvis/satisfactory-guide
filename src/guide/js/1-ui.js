@@ -2,7 +2,7 @@ import { MACHINE_COLORS, cssColor } from "satisfactory-blueprint-viewer/model";
 import { BELTS, PIPES, markFor, powerAt, wiringOf, wiringSteps } from "satisfactory-blueprint-viewer/plan";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
-import { MOST, flow, lanesOf, lineFlows, longest, partsOf, stackOf } from "../data/4-lanes.js";
+import { MOST, flow, frontOf, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
 import { BLUEPRINTS, CARRY, MW, SIZES, carried, deepOf, wide } from "../data/1-blueprints.js";
 import { DESIGNS, EXTRA, PLAN, demand, floorTiles, growth, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
 import { POWER, mwText, net } from "../data/8-power.js";
@@ -206,10 +206,13 @@ document.addEventListener("click", async (e) => {
   b.textContent = "Copied";
   setTimeout(() => (b.textContent = "Copy"), 1500);
 });
-// One strip for a lane: the belt that it needs at each step. l.flow has the flow at each step, and now is the step that shows. Without now, no step is marked, and the rate is the first one.
-function strip(l, now) {
+// One strip for a lane: the belt that it needs at each step. l.flow has the flow at each step, and now is the step that shows.
+const strip = (l, now) =>
+  `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now])}${unit(l.item)}</span><div class="bar">${belts(l.item, l.flow)}<u style="left:${(100 * now) / l.flow.length}%;width:${100 / l.flow.length}%"></u></div></div>`;
+// The belts or pipes for a list of flows, as colored pieces. The same ones side by side are one piece.
+function belts(item, flows) {
   const runs = [],
-    N = l.flow.length;
+    N = flows.length;
   // A short run only has room for the number of the mark, or for its color.
   const name = ({ b, n }) =>
     n / N >= 0.1
@@ -220,12 +223,12 @@ function strip(l, now) {
             .replace(/pipes?/i, "")
             .trim()
         : "";
-  l.flow.forEach((v) => {
-    const b = speedOf(l.item, v);
+  flows.forEach((v) => {
+    const b = speedOf(item, v);
     if (runs.at(-1)?.b === b) runs.at(-1).n++;
     else runs.push({ b, n: 1, v });
   });
-  return `<div class="fr"><span>${l.lines > 1 ? l.lines + " × " : ""}${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now ?? 0])}${unit(l.item)}</span><div class="bar">${runs.map((u) => `<i class="mk mk${isFluid(l.item) ? "p" : markFor(u.v)}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("")}${now === undefined ? "" : `<u style="left:${(100 * now) / N}%;width:${100 / N}%"></u>`}</div></div>`;
+  return runs.map((u) => `<i class="mk mk${isFluid(item) ? "p" : markFor(u.v)}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("");
 }
 // The part of a card about a row of copies: the belt that each lane needs, and why the row ends.
 function rowBox(item) {
@@ -268,12 +271,17 @@ function stackText(item) {
         kinds = [...new Set(each.filter(Boolean))];
       return kinds.map((text) => [q, (each.length > 1 ? `${each.filter((t) => t === text).length} × ` : "") + text]);
     }),
-    // The belts of each line that joins rows or floors. Lines of a lane with the same belts are one strip.
-    strips = lanesOf(item).flatMap((q) => {
-      const flows = stack.feeds.filter((f) => f.port.id === "L" + q.n).map((f) => lineFlows(stack, q, f)),
-        kinds = new Map(flows.map((flow) => [flow.join(), flow]));
-      return [...kinds].filter(([, flow]) => flow.length > 1).map(([key, flow]) => ({ ...q, flow, lines: flows.filter((o) => o.join() === key).length }));
-    }),
+    // The lines in front, as you see them when you stand there: the top floor first, and an output from the other side.
+    fronts = lanesOf(item)
+      .map((q) => ({ q, out: q.way === "Out", grid: frontOf(item, stack, q) }))
+      .filter(({ q, grid }) => grid.flat().some((v) => v > q.v * n + 1e-3))
+      .map(({ q, out, grid }) => {
+        const ends = [1, rows].map((r) => `<span>Row ${r}</span>`),
+          floor = (l, f) => `${floors > 1 ? `<span>Floor ${f + 1}</span>` : ""}<div class="bar" style="--n:${rows}">${belts(q.item, out ? [...l].reverse() : l)}</div>`;
+        const html = `<div class="front${floors > 1 ? " tall" : ""}"><b>${lane(q.n, q.item, q.way)}</b>${grid.map(floor).reverse().join("")}${rows > 1 ? `<div class="ends">${(out ? ends.reverse() : ends).join("")}</div>` : ""}</div>`;
+        return { html, fluid: isFluid(q.item) };
+      }),
+    what = list([fronts.some((f) => !f.fluid) && "belts", fronts.some((f) => f.fluid) && "pipes"].filter(Boolean)).replace(/^./, (c) => c.toUpperCase()),
     some = counted.filter((o) => o.lines > 1 && o.lines < stack.lines),
     made = product(item);
   return `<h3>${[rows > 1 && rows + " rows", floors > 1 && floors + " floors"].filter(Boolean).join(", ")}</h3>
@@ -290,8 +298,8 @@ function stackText(item) {
     (o) => o.hole,
     (l) => `From floor to floor, a pipe goes up through a Pipeline Floor Hole for ${l}.`,
   )}${stack.feeds.length && !lines.length ? " You build these pipes by hand." : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>${
-    strips.length
-      ? `<p>A line that joins ${each}s carries more than one ${each}. These strips show what it needs, from its outer end to the last ${each}.</p>${strips.map((l) => `<div class="grow lines" style="--n:${l.flow.length}">${strip(l)}</div>`).join("")}`
+    fronts.length
+      ? `<h3>${what} between ${each}s</h3><p>This is the view when you stand in front of a lane, the same as in the model. Each color is what you build at that ${each}.</p>${fronts.map((f) => f.html).join("")}`
       : ""
   }${
     lines.length
