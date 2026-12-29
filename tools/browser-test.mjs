@@ -117,6 +117,20 @@ await Promise.all([
     check("guide: + adds a copy to the row", (await picture()) !== single && (await page.locator("#blueprints-info").innerText()).includes("2 columns"));
     for (let i = 0; i < 60 && (await more.isEnabled()); i++) await more.click();
     check("guide: the row stops at the fastest belt", (await page.locator("#blueprints-info").innerText()).includes("The most is 20."));
+    check(
+      "guide: names the machines, the input and the power at these speeds",
+      /2 Iron Plate Constructors.*1 Iron Rod Constructor1.*Power30\sMWLogistics.*Input1 Iron Ingot Blueprint/s.test(
+        await page
+          .locator("#blueprints-info .part")
+          .first()
+          .evaluate((e) => e.textContent.replace(/\n\s*/g, "")),
+      ),
+    );
+    // Every machine has its clock speed, also at 100%.
+    check(
+      "guide: each machine has its clock speed",
+      await page.locator("#blueprints-info .wrap2 + span").evaluateAll((l) => l.length > 0 && l.every((e) => / each, \d+%$/.test(e.textContent))),
+    );
     // The number below each belt is how many columns it is enough for: 60/min for each blueprint, so 1 on Mk.1 and 20 on Mk.6.
     check(
       "guide: the strips say how many columns each belt is enough for",

@@ -41,6 +41,8 @@ const num = (v) => String(Math.round(v * 100) / 100),
       r = Math.round(m % 60);
     return (h ? h + " h " : "") + (r ? r + " min" : "");
   };
+// A number of machines or blueprints with what they make, such as 4 Iron Rod Constructors.
+const madeBy = (n, item, one) => `${n} ${item} ${one[0].toUpperCase()}${n === 1 ? one.slice(1) : one.slice(1).replace(/y$/, "ie") + "s"}`;
 const suppliers = (it) =>
   Object.entries(flow(it).i).map(([n, v]) => {
     // Some inputs of an alternate recipe only come from another alternate.
@@ -48,16 +50,12 @@ const suppliers = (it) =>
     // A blueprint that comes in sizes counts in machines. A different one counts in blueprints.
     const one = s && SIZES[s.c] ? KIND[BLUEPRINTS[s.c].m[0].k][0] : "blueprint",
       k = s ? Math.ceil(v / (one === "blueprint" ? s.o : s.o / slots(s)) - 1e-9) : 0;
-    return { n, v, k, t: plural(k, n.replace(/[A-Z](?=[a-z])/g, (c) => c.toLowerCase()) + " " + one) };
+    return { n, v, k, t: madeBy(k, n, one) };
   });
 // The speed of a machine that is slower than 100%, as text.
 const atSpeed = (v) => (v < 0.995 ? `, ${Math.round(v * 100)}%` : "");
-// The power of a list of machines, [MW, speed]. Before the reader can change the speed, they all run at 100%.
-const powerText = (l) => {
-  const low = Math.round(l.reduce((a, [mw, v]) => a + powerAt(mw, v), 0)),
-    high = l.reduce((a, [mw]) => a + mw, 0);
-  return low < high ? `${low} MW, or ${high} at 100%` : `${high} MW`;
-};
+// The power of a list of machines, [MW, speed], at the clock speeds of the card.
+const powerText = (l) => `${Math.round(l.reduce((a, [mw, v]) => a + powerAt(mw, v), 0))} MW`;
 const power = (c, k) => MW[BLUEPRINTS[c].m.find((m) => m.id === k).k],
   press = (sel, key, val) => document.querySelectorAll(sel).forEach((b) => b.setAttribute("aria-pressed", b.dataset[key] === String(val)));
 // Lanes are numbered by place: 1 to 3 on the floor from the front to the back, then 4 and 5 above those, and 6 on the upper deck. A solid goes out on lane 3, or on lane 6 of a refinery, a blender or a manufacturer. A fluid goes out on lane 3 of a refinery and lane 2 of a blender.
@@ -392,10 +390,10 @@ function card(item, id) {
 <div class="part"><h3>One blueprint</h3><ul>${Object.entries(cnt)
     .map(([k, n]) => {
       const [r, o, t] = k.split("|");
-      return `<li><span class="wrap2">${kinds(n, t)}: ${r}</span><span>${num(+o)}${unit(makes(r))} each${atSpeed(clock([r, +o]))}</span></li>`;
+      return `<li><span class="wrap2">${madeBy(n, r, KIND[t][0])}</span><span>${num(+o)}${unit(makes(r))} each, ${Math.round(clock([r, +o]) * 100)}%</span></li>`;
     })
     .join("")}
-<li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift inside</span><span>${badge(inside)}</span></li><li><span>Size (width × depth)</span><span>${wide(item.c)} × ${deepOf(item.c)} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${feeds.length ? `<li><span>Feed it with</span><span class="wrap">${feeds.map((x) => x.t).join("<br>")}</span></li>` : ""}${others(item)}</ul>${notes.map((t) => `<p>${t}</p>`).join("")}</div>
+<li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Logistics</span><span>${badge(inside)}</span></li><li><span>Size (width × depth)</span><span>${wide(item.c)} × ${deepOf(item.c)} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${feeds.length ? `<li><span>Input</span><span class="wrap">${feeds.map((x) => x.t).join("<br>")}</span></li>` : ""}${others(item)}</ul>${notes.map((t) => `<p>${t}</p>`).join("")}</div>
 <div class="part">${columnsBox(item, rows ? state.copies : undefined)}</div>
 ${rows && state.rows * state.floors > 1 ? `<div class="part">${stackBox(item)}</div>` : ""}
 ${saveBox(saveAs(item))}
