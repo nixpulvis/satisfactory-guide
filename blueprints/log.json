@@ -20,7 +20,8 @@
    "77efd0965d911555"
   ],
   "Yard Edge": [
-   "40c11bc2fe802d6f"
+   "40c11bc2fe802d6f",
+   "3d4aeaf141d8b365"
   ],
   "Yard Corner": [
    "b0a3d3e35e9c678c"
@@ -475,7 +476,8 @@
    "88570073b397c8bb"
   ],
   "Mine Floor": [
-   "2d5325ec58aaf189"
+   "2d5325ec58aaf189",
+   "4bbfa57ea47d3f75"
   ],
   "Mine Frame": [
    "842be78f8139215e"
@@ -494,6 +496,12 @@
   ],
   "Storage Roof": [
    "0399451b219f6d8d"
+  ],
+  "Mine Gate Right": [
+   "93482ddb2343c6f1"
+  ],
+  "Mine Gate Left": [
+   "417e7e4a3b3410f5"
   ]
  }
 }

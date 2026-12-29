@@ -322,7 +322,8 @@ const around = (W, D, y) => ({
         ["b", 8, 0, 0, 16, 4, 8, "path"],
         ["b", 0, 3.1, 0, 16, 4.1, 1, "or"],
         ...[0, 4, 8, 12].map((x) => ["b", x + 0.1, 4, 0.25, x + 3.9, 5, 0.75, "path"]),
-        ["lamp", 8, 4, 0.98, 1],
+        // The arm goes along the edge, thus it stays away from what is on the floor, such as the Mine Frame.
+        ["lamp", 5.4, 4, 0.98, 0],
       ],
       l: [],
       t: [["Level with your floor", 8, 4.4, 8]],

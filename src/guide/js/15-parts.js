@@ -18,7 +18,6 @@ const PARTS = {
   fuel: ["fuelGenerator", turnedAt],
   ext: ["waterExtractor", turnedAt],
   miner: ["miner", (x, y, z, mark) => ({ at: [x, y, z], mark })],
-  fan: ["fan", at],
   b: ["block", (x0, y0, z0, x1, y1, z1, m) => ({ from: [x0, y0, z0], to: [x1, y1, z1], material: material(m) })],
   path: ["hypertube", (points) => ({ points })],
   // The axis of the tube, x or y.

@@ -526,6 +526,8 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
   // Up to three miners, each with its own belt, and the start of their utility line. The mines are in a row, 40 m apart. Their belts turn into an aisle in front of the gates: the one that is nearest to the utility line is the nearest to the gates, thus no belt crosses a different one.
   const farMine = (N) => {
     const M = GENERAL.mine.make(1, 0),
+      // Where the belt of a mine leaves its gate.
+      OUT = M.p.find(([t]) => t === "belt")[2].at(-1)[0],
       X = 16,
       C = bridgeChain(
         [
@@ -585,8 +587,8 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
           "belt",
           0,
           [
-            [x + 8, 40],
-            [x + 8, 40 + deckLanes(N, 0)[i]],
+            [x + OUT, 40],
+            [x + OUT, 40 + deckLanes(N, 0)[i]],
             [X, 40 + deckLanes(N, 0)[i]],
           ],
           TOP,

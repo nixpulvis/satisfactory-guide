@@ -1,5 +1,5 @@
 import { around } from "./94-buildings.js";
-import { TOP, TOPT } from "./9-trains.js";
+import { TOP, TOPT, flip } from "./9-trains.js";
 import { GENERAL } from "./92-general.js";
 import { tiles } from "./7-hypertubes.js";
 
@@ -11,16 +11,82 @@ import { tiles } from "./7-hypertubes.js";
   const MID = [8, 10],
     ROOM = 4,
     POWER_MW = { 1: 5, 2: 15, 3: 45 },
-    SHOP = "From the AWESOME Shop";
+    SHOP = "From the AWESOME Shop",
+    SWATCH = "in the Concrete material and the FICSIT Foundation Swatch",
+    // The front of the Mine Gate has two walls of 8 m: one with a hole for the belt, and one with a door. These are their middles.
+    WALLS = [4, 12],
+    // The gate comes in two sides, because the hole is never in the middle. out is the wall with the hole.
+    gate = (out) => ({
+      p: [
+        ...tiles(0, 0, 16, 8, 1),
+        ...[0, 15].flatMap((x) => [0, 7].map((z) => ["b", x, 1, z, x + 1, 9, z + 1, "slate"])),
+        ...[0.25, 15.25].flatMap((x) => [
+          ["b", x, 1, 1, x + 0.5, 5, 7, "conc"],
+          ["b", x + 0.15, 5, 1, x + 0.35, 9, 7, "glass"],
+        ]),
+        ["b", 1, 5, 7, 15, 9, 7.5, "conc"],
+        ...WALLS.map((x) => ["wallz", x, 1, 7.25, x < 8 ? 1 : 8, x < 8 ? 8 : 15, x === out ? "belt" : "door"]),
+        ...[0, 7].map((z) => ["b", 0, 8.5, z, 16, 9.5, z + 1, "or"]),
+        ["b", 0, 9, 1, 16, 9.5, 7, "roof"],
+        ["signz", 8, 7, 8.13, 8, 4, "ORE NAME"],
+      ],
+      t: [
+        ["Ore In, anywhere here", 8, 3, 0],
+        ["Ore Out", out, 2.4, 8],
+        ["Door", 16 - out, 2.4, 8],
+      ],
+    });
+  const MGATE = {
+    n: "Mine Gate",
+    concrete: 1,
+    flip: 1,
+    // The text on the sign must stay, thus the piece makes its left version itself.
+    mirror: () => gate(WALLS[0]),
+    az: 0.6,
+    el: 0.24,
+    dist: 46,
+    cx: 8,
+    cy: 4.5,
+    cz: 4,
+    size: "16 × 8 × 10 m",
+    use: "Where the belt of the miner bends onto your grid. The ore comes in anywhere on the wide side and leaves through a hole in the front wall. The door next to it is your way in.",
+    facts: [
+      ["Moves the belt by", "Up to 4 m"],
+      ["Way in", "14 m wide"],
+      ["Way out", "4 m to the side of the middle"],
+      [SHOP, "Conveyor Walls, Door Walls, Windowed Walls and Structural Beam Pack"],
+      ["Unlocks at", "Tier 4"],
+    ],
+    how: "Take the side where the node is, seen from the front. If the node is right in the middle, both work. You draw the belt by hand, because the bend is different for each node. Put the name of the ore on the sign.",
+    heights: [
+      ["Posts", 0, 8, 15.5, 7.5],
+      ["Roof beams", 7.5, 8.5, 13, 7.5, 8],
+    ],
+    parts: [
+      `2 foundations of 1 m, ${SWATCH}`,
+      "Conveyor Wall x1, for the belt",
+      "Center Door Wall",
+      "2 Concrete Walls, 4 m, above them",
+      "2 Concrete Walls and 2 Frame Windows, for the sides",
+      "4 metal beams at the corners",
+      "2 Painted Beams in orange",
+      "2 flat FICSIT Roofs in dark metal",
+      "Sign",
+    ],
+    l: [],
+    ...gate(WALLS[1]),
+  };
   // The mine. m is the mark of the miner, and off is how far the node is from the middle of the square, to the side. along is the same toward the belt, and only check.js uses it.
   const mine = (m, off, along = 0) => {
     const x = MID[0] + off,
       z = MID[1] + along,
       q = around(16, 32, -3),
-      // The bend in the Mine Gate: from the place of the miner to the middle.
+      left = off < 0,
+      out = WALLS[left ? 0 : 1],
+      // The bend in the Mine Gate: from the place of the miner to the hole. No belt turns with a radius of less than 2 m.
       bend = Array.from({ length: 13 }, (_, i) => {
         const t = i / 12;
-        return [x + (MID[0] - x) * t * t * (3 - 2 * t), 24.6 + 5.4 * t];
+        return [x + (out - x) * t * t * (3 - 2 * t), 22.8 + 7.4 * t];
       });
     return {
       n: "Mine",
@@ -42,7 +108,7 @@ import { tiles } from "./7-hypertubes.js";
       uses: [
         [1, "Mine Floor"],
         [1, "Mine Frame"],
-        [1, "Mine Gate"],
+        [1, `Mine Gate ${left ? "Left" : "Right"}`],
         [5, "Yard Edge"],
         [4, "Yard Corner"],
       ],
@@ -62,8 +128,8 @@ import { tiles } from "./7-hypertubes.js";
         "Clear the rock off the node, if there is one.",
         "Bring your grid to the node with a few foundations, and snap the Mine Floor to them. The middle of the node has to be inside the orange square. If it isn't, move the floor over by one foundation.",
         "Build the miner through the floor: aim at the node, and turn it so the belt comes out toward the gate.",
-        "Snap the Mine Gate to the front, and put the Mine Frame on top of the floor.",
-        "Run a straight belt from the miner into the gate. From there to the opening on the other side, use the default belt mode, which makes the bend for you.",
+        "Snap a Mine Gate to the front, and put the Mine Frame on top of the floor. Take the gate with its hole on the same side as the node.",
+        "Run a belt from the miner through the hole in the gate. The default belt mode makes the bend for you.",
         "Connect the power pole to the plug on top of the miner.",
         "Put the Yard Edge and the Yard Corner around it if the ground isn't flat.",
       ],
@@ -71,23 +137,24 @@ import { tiles } from "./7-hypertubes.js";
       p: [
         ["use", "mfloor", 0, 0, 0],
         ["use", "mframe", 0, 1, 0],
-        ["use", "mgate", 0, 0, 24],
+        ["use", left ? flip(MGATE).p : "mgate", 0, 0, 24],
         ["miner", x, 1, z, m],
-        ["belt", 0, [[x, z + 8.6], ...bend, [MID[0], 40]], TOP],
+        ["belt", 0, [[x, z + 8.6], ...bend, [out, 40]], TOP],
         ["wire", [0.6, 8, 23.5], [x + 1.3, 19, z + 0.2]],
         ...q.corners("ycorner"),
         q.front("yedge", 0),
         ...[0, 16].flatMap((s) => [q.left("yedge", s, 16), q.right("yedge", s)]),
         ...[0, 8].map((s) => ["b", s, -3, 32, s + 8, 1, 40, "conc"]),
-        ["man", 13.6, 1, 35],
+        ["man", 16 - out, 1, 34],
       ],
       l: [["Miner", "built by hand", x, 19, z]],
-      t: [["Ore Out", 8, 3, 39.5]],
+      t: [["Ore Out", out, 3, 39.5]],
     };
   };
   Object.assign(GENERAL, {
     mfloor: {
       n: "Mine Floor",
+      concrete: 1,
       az: 0.72,
       el: 0.6,
       dist: 56,
@@ -102,7 +169,7 @@ import { tiles } from "./7-hypertubes.js";
         ["Unlocks at", "Tier 4"],
       ],
       how: "Keep it as low as you can, because a miner only goes through foundations that are close to its node. You can move the floor by 8 m at a time, so the orange square reaches any node.",
-      parts: ["6 foundations of 1 m", "Painted Beams in orange, sunk into the floor, for the square", "Power pole"],
+      parts: [`6 foundations of 1 m, ${SWATCH}`, "Painted Beams in orange, sunk into the floor, for the square", "Power pole"],
       p: [
         ...tiles(0, 0, 16, 24, 1),
         ...[5, 14].map((z) => ["b", 3, 1, z, 13, 1.1, z + 1, "or"]),
@@ -157,59 +224,7 @@ import { tiles } from "./7-hypertubes.js";
       l: [],
       t: [],
     },
-    mgate: {
-      n: "Mine Gate",
-      az: 0.6,
-      el: 0.24,
-      dist: 46,
-      cx: 8,
-      cy: 4.5,
-      cz: 4,
-      size: "16 × 8 × 10 m",
-      use: "Where the belt of the miner bends onto your grid. The ore comes in anywhere on the wide side and leaves in the middle of the other.",
-      facts: [
-        ["Moves the belt by", "Up to 4 m to each side"],
-        ["Way in", "14 m wide"],
-        ["Way out", "4 m wide, in the middle"],
-        [SHOP, "Ventilation Bundle, Windowed Walls and Structural Beam Pack"],
-        ["Unlocks at", "Tier 4"],
-      ],
-      how: "You draw the belt by hand, because the bend is different for each node. There's room next to it to walk through. Put the name of the ore on the sign.",
-      heights: [
-        ["Posts", 0, 8, 15.5, 7.5],
-        ["Roof beams", 7.5, 8.5, 13, 7.5, 8],
-      ],
-      parts: [
-        "2 foundations of 1 m",
-        "2 Large Fans, on both sides of the way out",
-        "2 Concrete Walls, 4 m, above the fans",
-        "2 Concrete Walls and 2 Frame Windows, for the sides",
-        "4 metal beams at the corners",
-        "2 Painted Beams in orange",
-        "2 flat FICSIT Roofs in dark metal",
-        "Sign",
-      ],
-      p: [
-        ...tiles(0, 0, 16, 8, 1),
-        ...[0, 15].flatMap((x) => [0, 7].map((z) => ["b", x, 1, z, x + 1, 9, z + 1, "slate"])),
-        ...[0.25, 15.25].flatMap((x) => [
-          ["b", x, 1, 1, x + 0.5, 5, 7, "conc"],
-          ["b", x + 0.15, 5, 1, x + 0.35, 9, 7, "glass"],
-        ]),
-        ["b", 1, 5, 7, 15, 9, 7.5, "conc"],
-        ...[4, 12].map((x) => ["fan", x, 3, 7.2]),
-        ["b", 1, 1, 7, 2, 5, 7.5, "slate"],
-        ["b", 14, 1, 7, 15, 5, 7.5, "slate"],
-        ...[0, 7].map((z) => ["b", 0, 8.5, z, 16, 9.5, z + 1, "or"]),
-        ["b", 0, 9, 1, 16, 9.5, 7, "roof"],
-        ["signz", 8, 7, 8.13, 8, 4, "ORE NAME"],
-      ],
-      l: [],
-      t: [
-        ["Ore In, anywhere here", 8, 3, 0],
-        ["Ore Out, in the middle", 8, 2.4, 8],
-      ],
-    },
+    mgate: MGATE,
     mine: mine(1, 3),
   });
 }

@@ -129,7 +129,7 @@ const GENERAL = {
       floor(16, 8, 4, "Foundation_Concrete_8x4", 4);
       for (const x of range(4, 2, 4)) add("Concrete_Barrier_01", [x, 4, 0.5], 1);
       beam([0, 3.6, 0.5], [16, 3.6, 0.5]);
-      add("StreetLight", [8, 4, 1]);
+      add("StreetLight", [5.4, 4, 1], 1);
     },
   },
   ycorner: {
@@ -271,6 +271,10 @@ const BRIDGES = ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", 
 const withoutFloor = (buildings) =>
   buildings.filter((b) => !b.type.startsWith("Foundation_")).map((b) => (b.type === "PowerLine" ? b : { ...b, position: b.position.with(1, b.position[1] - 1) }));
 
+/** Floors in the Concrete material with the FICSIT Foundation Swatch, as the owner wants them in a mine. */
+const inConcrete = (buildings) =>
+  buildings.map((b) => (b.type.startsWith("Foundation_8x") ? { ...b, type: b.type.replace(/_01$/, "").replace("Foundation", "Foundation_Concrete"), paint: "Slot16" } : b));
+
 /** The width and the depth of a piece. */
 const sizeOf = (piece) => piece.size.match(/\d+/g).slice(0, 2).map(Number);
 /** A file for each piece, and for both sides of a piece that a player can't flip. */
@@ -284,7 +288,11 @@ const ALL = [
     },
   ),
   ...MODELS.flatMap((piece) =>
-    sidesOf(piece).map(([side, { p }]) => ({ piece, side, buildings: (piece.yourFloor ? withoutFloor : (b) => b)(buildingsOf(p, (key) => PIECES[key], sizeOf(piece))) })),
+    sidesOf(piece).map(([side, { p }]) => ({
+      piece,
+      side,
+      buildings: (piece.yourFloor ? withoutFloor : piece.concrete ? inConcrete : (b) => b)(buildingsOf(p, (key) => PIECES[key], sizeOf(piece))),
+    })),
   ),
 ];
 

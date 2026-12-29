@@ -134,7 +134,7 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
               beamType(m),
               ...[(axis === 1 ? middle : middle.with(1, y)).with(axis, [x0, y0, z0][axis]), (axis === 1 ? middle : middle.with(1, y)).with(axis, [x1, y1, z1][axis])].map(at),
             );
-        // Only for the eye: the bars of a window, and what closes the gap beside a fan. The blueprint has a whole window there.
+        // Only for the eye: the bars of a window. The blueprint has a whole window there.
         if (m === "slate" && Math.min(...thin) <= 0.5 && (Math.max(...thin) <= 0.5 || axis === 1)) return true;
         if (sides[1] === 2 && axis !== 1 && Math.min(...thin) === 1) return [y0 + 0.5, y1 - 0.5].map(line);
         // A beam that is partly in the floor, such as a bench, has its top at the same height.
@@ -180,7 +180,8 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
       sign: sign(1),
       signz: sign(0),
       lamp: (x, y, z, way) => add("StreetLight", at([x, y, z]), turn(1 - way)),
-      fan: (x, y, z) => add("LargeFan", at([x, y, z]), turn(3)),
+      // Walls that belts and people go through.
+      wallz: (x, y, z, x0, x1, hole) => add({ belt: "Wall_Concrete_8x4_ConveyorHole_01", door: "Wall_Concrete_CDoor_8x4" }[hole], at([x, y, z]), turn(1)),
       pole: (x, y, z) => add("PowerPoleMk1", at([x, y, z])),
       coal: machine("GeneratorCoal"),
       fuel: machine("GeneratorFuel"),
