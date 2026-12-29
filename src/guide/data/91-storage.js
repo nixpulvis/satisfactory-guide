@@ -1,7 +1,7 @@
 import { PAINTED, tiles } from "./7-hypertubes.js";
 import { TOP, TOPT, named, straightBelt } from "./9-trains.js";
 import { BELTS } from "satisfactory-blueprint-viewer/plan";
-import { HIGH } from "./1-blueprints.js";
+import { HIGH, inFoundations } from "./1-blueprints.js";
 import { SPILL, spillAt } from "./5-designs.js";
 
 // Storage blueprints. They use the same format as 7-hypertubes.js. This file is after 9-trains.js, because it uses parts from that file.
@@ -326,7 +326,7 @@ const hub = (N, F) => {
     facts: [
       ["Items", `${N} of ${HUBMAX}`],
       ["Holds", "48 stacks of each"],
-      ["Ground you need", `${A + 24} × 64 m`],
+      ["Ground you need", inFoundations(A + 24, 64)],
       ["Height", `${FLOOR * F + 5} m`],
       ["The shared belt", TOPT],
       ["To the depot", "Each item, 15/min, up to 240/min"],

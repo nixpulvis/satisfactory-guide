@@ -924,6 +924,8 @@ if (
     const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
     return s(a, b, c) * s(a, b, d) < -1e-6 && s(c, d, a) * s(c, d, b) < -1e-6;
   };
+  // The ground of a design is in foundations, and the size of a blueprint is in meters.
+  for (const [k, b] of Object.entries({ ...R, ...X.STOPS, ...X.POWER })) for (const [name, v] of (b.ex && b.facts) || []) if (/\d × \d+ m\b/.test(v) || /NaN/.test(v)) say("A GROUND IN METERS", k, name, v);
   for (const k in R) {
     const b = R[k],
       W = walk(b.p, [0, 0], 0, { S: [], G: [], J: [], U: {}, C: [], T: [], O: [] }),

@@ -1,3 +1,4 @@
+import { inFoundations } from "./1-blueprints.js";
 import { PAINTED, tiles } from "./7-hypertubes.js";
 import { FLOOR, hub } from "./91-storage.js";
 import { late } from "../late.js";
@@ -490,7 +491,7 @@ late.GENERAL = GENERAL;
     uses: [[1, "Hub Floor"], [1, "Hub Deck"], [1, "Hub Entrance"], [1, "Hub Workshop"], ...s.uses.filter(([, n]) => n !== "Hypertube Stop"), [1, "Hypertube Stop"]],
     hand: [[1, "The HUB"], ...s.hand.filter(([, n]) => !/Railing/.test(n))],
     facts: [
-      ["Ground you need", `${long[0] + 40} × ${long[1]} m`],
+      ["Ground you need", inFoundations(8 * long[0] + 40, 8 * long[1])],
       ["Second floor", "16 m up, on both sides"],
       ["Storage shown", `${items} items on 2 floors`],
       ["Unlocks at", "Tier 4"],

@@ -1,5 +1,5 @@
 import { BELTS, markFor, powerAt, shardsFor } from "satisfactory-blueprint-viewer/plan";
-import { BLUEPRINTS, HIGH, MW, SIZES, deepOf, wide } from "./1-blueprints.js";
+import { BLUEPRINTS, HIGH, MW, SIZES, deepOf, inFoundations, wide } from "./1-blueprints.js";
 import { clock, sized } from "./3-items.js";
 import { itemOf, product } from "./35-alternates.js";
 import { flow, laneMap, lanesOf, speedWith } from "./4-lanes.js";
@@ -498,7 +498,7 @@ const PHASE2 = {};
         ...Object.entries(b.ins.reduce((o, q) => ({ ...o, [q.item]: (o[q.item] || 0) + q.v }), {})).map(([n, v]) => [`${n} In`, `${num2(v * fast)}/min`]),
         ...b.store.map(([n, v]) => [`${n} to storage`, `${num2(v * fast)}/min`]),
         ...powerFacts(b.p, fast),
-        ["Ground you need", `${b.W + 16} × ${b.D + 16} m`],
+        ["Ground you need", inFoundations(b.W + 16, b.D + 16)],
         ["Unlocks at", k === "motor" ? "Tier 4" : "Tier 4, and caterium research in the MAM"],
       ],
       p: [...boosted(b.p, fast), ...sh.seen],
@@ -536,7 +536,7 @@ const PHASE2 = {};
       n: "Basic Parts Hall",
       use: "Iron plates, iron rods and screws for building. The other buildings use up their own.",
       steps: ["Stamp the three rows, with their ends in line.", "Join their products to one belt along the aisle.", "Bring in the iron ingots at the gates where the rows start."],
-      how: "For more parts, put another row behind these three and make the building 16 m longer. Concrete and copper sheets have buildings of their own.",
+      how: "For more parts, put another row behind these three and make the building two foundations longer. Concrete and copper sheets have buildings of their own.",
     }),
     motor: (b, fast) => ({
       n: "Motor Hall",
@@ -590,7 +590,7 @@ const PHASE2 = {};
         ["Steel ingots", `${rate(STEEL)}/min`],
         ["Copper ingots", `${rate(COPPER)}/min`],
         ...powerFacts(p, fast),
-        ["Ground you need", `${2 * HALF + 16} × ${DEEP + 16} m`],
+        ["Ground you need", inFoundations(2 * HALF + 16, DEEP + 16)],
         ["Unlocks at", "Tier 4"],
       ],
       steps: [
@@ -888,7 +888,10 @@ const PHASE2 = {};
         ["Fastest belt in the factory", `Mk.${markFor(busiest(core) * fast)}`],
         [
           "Ground you need",
-          `${2 * HX + 2 * RIM + Math.max(...R.map((b) => b.W)) + Math.max(...L.map((b) => b.W))} × ${PITCH + BUILT.wiring.D + RIM + Math.max(40 + 8 * Math.ceil(bays / 4), motor ? RIM - MX : 0)} m`,
+          inFoundations(
+            2 * HX + 2 * RIM + Math.max(...R.map((b) => b.W)) + Math.max(...L.map((b) => b.W)),
+            PITCH + BUILT.wiring.D + RIM + Math.max(40 + 8 * Math.ceil(bays / 4), motor ? RIM - MX : 0),
+          ),
         ],
         ["Unlocks at", "Tier 4, and caterium research in the MAM"],
       ],

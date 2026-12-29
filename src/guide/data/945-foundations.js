@@ -1,3 +1,4 @@
+import { inFoundations } from "./1-blueprints.js";
 import { GENERAL } from "./92-general.js";
 import { tiles } from "./7-hypertubes.js";
 import { around } from "./94-buildings.js";
@@ -149,9 +150,9 @@ const UNDER = 9;
         ],
         hand: hall ? hall.hand : [[floor.length, "Foundation, 1 m, for your floor"]],
         facts: [
-          ["Floor", `${W + 16} × ${D + 16} m`],
+          ["Floor", inFoundations(W + 16, D + 16)],
           ["Drop here", `${Math.round(ground(-8))} to ${Math.round(ground(W + 8))} m`],
-          ["Between pillars", "16 m, or 32 m from middle to middle"],
+          ["Between pillars", "2 foundations, or 4 from middle to middle"],
           ["Unlocks at", "Tier 4"],
         ],
         steps: [
