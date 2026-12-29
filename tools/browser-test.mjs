@@ -109,7 +109,7 @@ await Promise.all([
     await power("blueprints", "Poles").click();
     check("guide: the poles come back", (await shows("blueprints")).includes("Power pole"));
 
-    const more = page.locator('#copies [aria-label="In a row: more"]'),
+    const more = page.locator('#dim-copies [aria-label="Columns: more"]'),
       picture = () => page.locator("#blueprints-view canvas").evaluate((c) => c.toDataURL()),
       single = await picture();
     await more.click();
@@ -119,7 +119,8 @@ await Promise.all([
     check("guide: the row stops at the fastest belt", (await page.locator("#blueprints-info").innerText()).includes("The most is 20."));
     // Rows and floors. The two decks cannot move apart below another floor.
     const text = () => page.locator("#blueprints-info").innerText(),
-      add = (what) => page.locator(`#stack-${what} button`).last(),
+      sizes = () => page.locator("#blueprints-set .dim input").evaluateAll((l) => l.map((i) => i.value).join()),
+      add = (what) => page.locator(`#dim-${what} button`).last(),
       row = await picture();
     await add("rows").click();
     await page.waitForTimeout(300);
@@ -142,6 +143,7 @@ await Promise.all([
     const front = page.locator("#blueprints-info .front").first(),
       shown = (await front.innerText()).replace(/\s+/g, " ");
     check(`guide: the card shows the belts in front: ${shown}`, shown.endsWith("In Floors 2 and 4 Mk.2 Mk.3 Mk.4 Mk.5 Floors 1 and 3 Mk.6 Mk.5 Row 1 Row 5"));
+    check("guide: the card says which rows each belt serves", (await text()).includes("Lane 3: Screws Out needs 8 belts: one for rows 1 to 3 and one for rows 4 and 5, on each floor."));
     check("guide: equal floors show once", (await page.locator("#blueprints-info .front").last().innerText()).includes("Floors 1 to 4"));
     await front.locator(".bar").first().click();
     check("guide: a click on these belts changes nothing", (await text()).includes("5 in a row"));
@@ -151,9 +153,30 @@ await Promise.all([
     check("guide: the link of a blueprint goes to its model", await inView(page, "#blueprints-view"));
     for (let i = 0; i < 60 && (await more.isEnabled()); i++) await more.click();
     await page.waitForTimeout(300);
-    check("guide: draws the longest row", (await page.locator("#copies b").innerText()) === "50" && (await colors(page, "#blueprints-view canvas")) > 20);
+    check("guide: draws the longest row", (await page.locator("#dim-copies input").inputValue()) === "50" && (await colors(page, "#blueprints-view canvas")) > 20);
     await page.locator("#blueprints-pick [data-i][aria-pressed=false]").first().click();
-    check("guide: another item starts with one blueprint", (await page.locator("#blueprints-set .step b").allInnerTexts()).join() === "1,1,1");
+    check("guide: another item starts with one blueprint", (await sizes()) === "1,1,1");
+    // The numbers can be typed.
+    const type = async (what, n) => {
+      await page.locator(`#dim-${what} input`).fill(n);
+      await page.keyboard.press("Enter");
+    };
+    await type("floors", "2");
+    await type("rows", "3");
+    check("guide: a typed number of rows and floors counts", (await sizes()) === "3,1,2");
+    check("guide: the focus stays in the number", await page.evaluate(() => document.activeElement.closest("#dim-rows") !== null));
+    await page.keyboard.press("ArrowUp");
+    check("guide: the arrow keys change the number", (await sizes()) === "4,1,2");
+    await type("rows", "999");
+    check("guide: a number that is too large becomes the largest one", (await sizes()) === "50,1,2");
+    await type("rows", "");
+    check("guide: an empty number changes nothing", (await sizes()) === "50,1,2");
+    await type("rows", "0");
+    check("guide: the smallest number is 1", (await sizes()) === "1,1,2");
+    // A press on a button right after typing counts too.
+    await page.locator("#dim-rows input").fill("5");
+    await add("rows").click();
+    check("guide: + adds to the typed number", (await sizes()) === "6,1,2");
     for (const [item, upper] of [
       ["turbofuel", false],
       ["computer", true],
