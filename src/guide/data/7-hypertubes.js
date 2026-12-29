@@ -89,7 +89,7 @@ const STOPS = {
       ["Top is at", "16 m"],
       ["Power", "None"],
     ],
-    how: "It has no foundation, so nothing sticks out under a deck. Build the deck first and snap the Leg under it, in the middle of a foundation. The ladders are in the AWESOME Shop, as Factory Ladder.",
+    how: "Build the deck first, then snap the Leg under the middle of a foundation. The ladders are the Factory Ladder from the AWESOME Shop.",
     parts: ["8 Small Metal Pillars, in two stacks", "3 Painted Beams in orange, two crossed and one along the top", "2 Ladders of 16 m, up to the floor of the deck"],
     base: 0,
     heights: [

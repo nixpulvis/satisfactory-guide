@@ -747,7 +747,7 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
       "2 Painted Beams in orange, along the top, with a Beam Connector at the free end",
     ],
     sunk = (c) => [
-      "Sink it into the ground until its top is level with the deck. For more than 16 m, make its posts longer with metal beams.",
+      `Sink it into the ground until its top is level with the deck. Higher than 16 m, ${c.pipes || !c.belts ? "make its posts longer with metal beams" : '<a href="#bridges" data-go="bridges ubhigh ">put Belt Elevators below it</a>'}.`,
       ...(c.belts || c.pipes ? [`Then <a href="#bridges" data-go="bridges ubend ">bring each line down</a>.`] : []),
     ],
     stack = [["Next deck", "4 m higher, on the top beams"]];

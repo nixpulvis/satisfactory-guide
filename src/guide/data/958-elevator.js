@@ -69,7 +69,7 @@ const ELEVATOR = {
           ["Frame", 0, FLOOR, 7.5, 7.5],
           ["Middle beam", FLOOR / 2 - 0.5, FLOOR / 2 + 0.5, 4, 4, FLOOR / 2],
         ],
-        how: "It has no foundations, so put it on your floor. In a building, leave one foundation out of each floor for it.",
+        how: `Put it on your floor, and the next one exactly on top, turned the same way. A <a href="#logistics" data-go="logistics elevators ">short belt</a> joins the two. In a building, leave one foundation out of each floor for it.`,
         parts: [
           `${2 * n} conveyor lifts, 2 for each belt`,
           `${many(n, "short belt")}, halfway up`,
@@ -95,9 +95,9 @@ const ELEVATOR = {
       ]);
     },
     stackSteps = (n) => [
-      "Put the first elevator on your floor, with the lifts that start at the bottom on the far side from your belts.",
-      'Turn on <a href="#auto-connect">Auto Connect</a>, and put the next one exactly on top. Turn it the same way as the first one.',
-      `Look for the ${n > 1 ? "short belts" : "short belt"} between the two before you click. If ${n > 1 ? "they aren't" : "it isn't"} there, draw ${n > 1 ? "them" : "it"} by hand, from lift to lift.`,
+      "Put the first elevator on your floor. Your belts join its low lifts, on the far side.",
+      'Turn on <a href="#auto-connect">Auto Connect</a>, and put the next one exactly on top, turned the same way.',
+      `Look for the ${n > 1 ? "short belts" : "short belt"} between the two. If ${n > 1 ? "they aren't" : "it isn't"} there, draw ${n > 1 ? "them" : "it"} by hand.`,
     ],
     design = { ex: 1, open: 0, routes: 0, az: -0.55, el: 0.2, cz: 4, l: [] },
     options = (n, floors, go) => [
@@ -172,9 +172,9 @@ const ELEVATOR = {
           ["Unlocks at", "Tier 4"],
         ],
         steps: [
-          ...stackSteps(n),
-          `Put the <a href="#bridges" data-go="${down ? "bridges ubexit " : "bridges ubentry "}">${end}</a> on top. If the heights don't match, let its frame go down over the top elevator, by up to 12 m.`,
-          `Pull a lift from each belt of the ${end} down to 1 m above the frame of the elevator, with its open side toward the elevator's lift. Then draw a short belt between the two.`,
+          `Snap the <a href="#bridges" data-go="${down ? "bridges ubexit " : "bridges ubentry "}">${end}</a> to the ${down ? "end" : "start"} of the utility line.`,
+          `<a href="#logistics" data-go="logistics elevators ">Stack elevators</a> on the floor below it, with their high lifts on the side of the deck. Stop when the top one reaches the frame of the ${end}. The two can overlap by up to 12 m.`,
+          `Pull a lift from each belt of the ${end} down to 1 m above the top elevator's frame, and draw a short belt between the two lifts.`,
         ],
         how: `The belts at the bottom ${down ? "leave" : "come in"} on the side below the utility line. <a href="#bridges" data-go="bridges ubend ">Utility Line End</a> has the hypertube and the wire.`,
         p: [
