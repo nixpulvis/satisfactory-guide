@@ -109,6 +109,8 @@ $("blueprints-set").addEventListener("keydown", (e) => {
   e.preventDefault();
   setDim(dimOf(e), Math.max(1, (parseInt(e.target.value, 10) || state[dimOf(e).dataset.state]) + by));
 });
+// The steps for the lines stay open or closed when the card changes.
+$("blueprints-info").addEventListener("toggle", (e) => (state.steps = e.target.open), true);
 // A press on a strip in the card goes to that number of columns.
 $("blueprints-info").addEventListener("click", (e) => {
   const bar = e.target.closest(".grow .bar");

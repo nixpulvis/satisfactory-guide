@@ -7,7 +7,8 @@
 .grow+p{margin-top:8px}
 .front{display:grid;grid-template-columns:minmax(0,1fr);gap:9px 10px;align-items:center;font-size:14px;margin-bottom:16px}
 .front.tall{grid-template-columns:auto minmax(0,1fr)}
-.front>b{grid-column:1/-1}
+.front>:is(b,p){grid-column:1/-1}
+.front>p{margin:0;color:var(--soft)}
 .front span{color:var(--soft)}
 .front .bar{grid-row:auto;grid-column:-2/-1;cursor:default}
 .front em{float:right;font-style:normal;font-size:13px;padding:1px 8px;border-radius:3px;background:var(--kind);color:var(--dk)}

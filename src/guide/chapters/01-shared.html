@@ -60,9 +60,6 @@ td:first-child{font-weight:600}
 .info .dz{margin-block:4px 8px}
 .stack .dz,.dzl .dz{justify-self:start}
 .io .mk{margin-inline-start:8px}
-.fit{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 14px}
-.fit div{border:1px solid var(--rule);border-radius:4px;padding:8px;text-align:center}
-.fit b{display:block;font:700 24px/1.1 "Barlow Semi Condensed",Arial,sans-serif;margin-top:4px}
 .key.mach{font-weight:600;font-size:16px;color:inherit;margin-top:12px}
 .key.mach span{display:inline-flex;align-items:center;gap:7px}
 .key.mach .big{width:18px;height:14px;margin:0}
@@ -85,6 +82,11 @@ td:first-child{font-weight:600}
 .info ul{list-style:none;margin:0 0 14px;padding:0}
 .info li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--rule)}
 .info li span:last-child{white-space:nowrap}
+/* The parts of a card: one blueprint, the columns, and the rows and floors. */
+.part{border-top:3px solid var(--rule);margin-top:20px}
+.info .part h3{margin-top:12px}
+.part li:first-child{border-top:0}
+.part li>span:last-child:not(.wrap){flex:none}
 .info li span.wrap{white-space:normal;text-align:end}
 .io strong small{font-size:18px;color:inherit}
 /* One panel for each model: what to show, its name and settings, the model with its view buttons, and the details at the side.

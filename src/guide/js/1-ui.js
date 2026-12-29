@@ -48,7 +48,7 @@ const suppliers = (it) =>
     // A blueprint that comes in sizes counts in machines. A different one counts in blueprints.
     const one = s && SIZES[s.c] ? KIND[BLUEPRINTS[s.c].m[0].k][0] : "blueprint",
       k = s ? Math.ceil(v / (one === "blueprint" ? s.o : s.o / slots(s)) - 1e-9) : 0;
-    return { n, v, k, t: plural(k, n.toLowerCase() + " " + one) };
+    return { n, v, k, t: plural(k, n.replace(/[A-Z](?=[a-z])/g, (c) => c.toLowerCase()) + " " + one) };
   });
 // The speed of a machine that is slower than 100%, as text.
 const atSpeed = (v) => (v < 0.995 ? `, ${Math.round(v * 100)}%` : "");
@@ -207,8 +207,14 @@ document.addEventListener("click", async (e) => {
   setTimeout(() => (b.textContent = "Copy"), 1500);
 });
 // One strip for a lane: the belt that it needs at each step. l.flow has the flow at each step, and now is the step that shows.
-const strip = (l, now) =>
-  `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now])}${unit(l.item)}</span><div class="bar">${belts(l.item, l.flow)}<u style="left:${(100 * now) / l.flow.length}%;width:${100 / l.flow.length}%"></u></div></div>`;
+const strip = (l, now, ticks) =>
+  `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now ?? 0])}${unit(l.item)}</span><div class="bar">${belts(l.item, l.flow)}${now === undefined ? "" : `<u style="left:${(100 * now) / l.flow.length}%;width:${100 / l.flow.length}%"></u>`}</div>${ticks ? lastSteps(l) : ""}</div>`;
+// Below each belt of a strip, the last step that it is fast enough for. A piece that is too narrow has no number.
+function lastSteps({ item, flow }) {
+  const N = flow.length,
+    last = flow.flatMap((v, i) => (i === N - 1 || speedOf(item, v) !== speedOf(item, flow[i + 1]) ? [i + 1] : []));
+  return `<div class="ticks">${last.map((n, i) => ((k) => `<span style="grid-column:span ${k}">${k / N > 0.025 * String(n).length ? n : ""}</span>`)(n - (last[i - 1] ?? 0))).join("")}</div>`;
+}
 // The belts or pipes for a list of flows, as colored pieces. The same ones side by side are one piece. starts says where a different line begins, with a gap before it.
 function belts(item, flows, starts = () => false) {
   const runs = [],
@@ -226,18 +232,17 @@ function belts(item, flows, starts = () => false) {
   });
   return runs.map((u) => `<i class="mk mk${isFluid(item) ? "p" : markFor(u.v)}${u.gap ? " gap" : ""}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("");
 }
-// The part of a card about a row of copies: the belt that each lane needs, and why the row ends.
-function rowBox(item) {
+// The part of a card about the columns: the belt that each lane needs, how many columns it is enough for, and why the row ends. n is the number that shows, if there is a choice.
+function columnsBox(item, n) {
   const { n: N, all, lane: full } = longest(item),
-    n = state.copies,
-    fastest = isFluid(full.item) ? "Mk.2 pipe" : "Mk.6 belt";
-  if (N === 1) return `<h3>In a row</h3><p>Only one fits, because two are too much for a ${fastest} on lane ${full.n}. Give each copy its own.</p>${stackText(item)}`;
-  return `<h3>${n > 1 ? n + " in a row" : "In a row"}</h3>
-<p>${n > 1 ? "The belts and pipes of each copy meet those of the next one." : "Add columns above the model to see more copies."} The strips show what each lane needs as ${state.rows * state.floors > 1 ? "one" : "the"} row grows.</p>
+    fastest = isFluid(full.item) ? "Mk.2 pipe" : "Mk.6 belt",
+    title = `<h3>${n > 1 ? n + " columns" : "Columns"}</h3>`;
+  if (N === 1) return `${title}<p>Only one fits, because two are too much for a ${fastest} on lane ${full.n}. Give each copy its own.</p>`;
+  return `${title}<p>Copies in a row join their belts and pipes. The number below each one is how many columns it is enough for.</p>
 <div class="grow" style="--n:${N}">${lanesOf(item)
-    .map((l) => strip({ ...l, flow: Array.from({ length: N }, (_, i) => l.v * (i + 1)) }, n - 1))
+    .map((l) => strip({ ...l, flow: Array.from({ length: N }, (_, i) => l.v * (i + 1)) }, n && n - 1, true))
     .join("")}</div>
-<p>${all > N ? `The guide stops at ${N}, but the lanes have room for ${all}.` : `The most is ${N}. One more is too much for a ${fastest} on lane ${full.n}.`}</p>${stackText(item)}`;
+<p>${all > N ? `The guide stops at ${N}, but the lanes have room for ${all}.` : `The most is ${N}. One more is too much for a ${fastest} on lane ${full.n}.`}</p>`;
 }
 // Words in a sentence: a, b and c.
 const list = (l) => (l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l.at(-1) : l.join());
@@ -254,28 +259,15 @@ function sharesOf(item, stack, q) {
   if (gates.rows === stack.rows) return parts("floor", stack.floors, gates.floors);
   return parts("row", stack.rows, gates.rows) + (gates.floors === stack.floors ? "" : gates.floors > 1 ? `, for every ${gates.floors} floors` : ", on each floor");
 }
-// What more than one row or floor makes, and which lanes one belt can carry for all of them.
-function stackText(item) {
+// What more than one row or floor makes, and the belts and pipes that join them, lane by lane.
+function stackBox(item) {
   const { copies: n, rows, floors } = state,
     all = n * rows * floors;
   if (rows * floors === 1) return "";
   const stack = stackOf(item, { n, rows, floors }, portsOf(item)),
     each = rows > 1 ? "row" : "floor",
-    // Per lane: how many belts or pipes it has, and the ways of its pipe through the blueprints.
-    counted = lanesOf(item).map((q) => {
-      const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
-        lines = stack.gates(port).length,
-        { row, floor } = port.through ?? {},
-        joins = stack.lines > lines;
-      return { q, lines, row: joins && rows > 1 && row, hole: joins && floors > 1 && floor };
-    }),
-    names = (of) => list(counted.filter(of).map(({ q }) => lane(q.n, q.item, q.way))),
-    say = (of, text) => {
-      const l = names(of);
-      return l && " " + text(l);
-    },
     // What each lane needs in front of the blueprints. A lane with more than one line says it once if they are all the same.
-    lines = counted.flatMap(({ q }) => {
+    lines = lanesOf(item).flatMap((q) => {
       const each = stack.feeds.filter((f) => f.port.id === "L" + q.n).map((f) => wiringOf(f, stack.floorHeight)),
         kinds = [...new Set(each.filter(Boolean))];
       return kinds.map((text) => [q, (each.length > 1 ? `${each.filter((t) => t === text).length} × ` : "") + text]);
@@ -284,41 +276,35 @@ function stackText(item) {
     fronts = lanesOf(item).map((q) => {
       const out = q.way === "Out",
         { at, rows: own } = gatesOf(item, stack, q),
+        fluid = isFluid(q.item),
+        // The ways of its pipe through the blueprints.
+        { row, floor } = stack.piece.ports.find((p) => p.id === "L" + q.n).through ?? {},
+        joins = stack.lines > at.length,
+        shares = sharesOf(item, stack, q),
+        notes = [
+          at.length > 1 &&
+            `${num(q.v * all)}${unit(q.item)} is too much for one ${fluid ? "Mk.2 pipe" : "Mk.6 belt"}, which carries ${num((fluid ? PIPES : BELTS).at(-1))}. Build ${shares}.`,
+          joins && rows > 1 && row && "From row to row, join the free ends of the junctions inside the blueprints.",
+          joins && floors > 1 && floor && "From floor to floor, a pipe goes up through a Pipeline Floor Hole.",
+        ].filter(Boolean),
         side = (r) => (out ? rows - 1 - r : r),
         ends = [1, rows].map((r) => `<span>Row ${r}</span>`),
         bars = frontOf(item, stack, q).map((l, f) => {
           const arrows = at.filter((g) => g.floor === f).map((g) => `<s style="left:${(100 * (side(g.row) + 0.5)) / rows}%"></s>`);
           return `${floors > 1 ? `<span>Floor ${f + 1}</span>` : ""}<div class="bar" style="--n:${rows}">${belts(q.item, out ? [...l].reverse() : l, (i) => i > 0 && side(out ? i - 1 : i) % own === 0)}${arrows.join("")}</div>`;
         }),
-        many = at.length > 1 ? `<em>${at.length} ${isFluid(q.item) ? "pipes" : "belts"} ${q.way.toLowerCase()}</em>` : "",
-        html = `<div class="front ${q.way.toLowerCase()}${floors > 1 ? " tall" : ""}"><b>${lane(q.n, q.item, q.way)}${many}</b>${bars.reverse().join("")}${rows > 1 ? `<div class="ends">${(out ? ends.reverse() : ends).join("")}</div>` : ""}</div>`;
-      return { html, fluid: isFluid(q.item) };
+        many = at.length > 1 ? `<em>${at.length} ${fluid ? "pipes" : "belts"} ${q.way.toLowerCase()}</em>` : "";
+      return `<div class="front ${q.way.toLowerCase()}${floors > 1 ? " tall" : ""}"><b>${lane(q.n, q.item, q.way)}${many}</b>${notes.length ? `<p>${notes.join(" ")}</p>` : ""}${bars.reverse().join("")}${rows > 1 ? `<div class="ends">${(out ? ends.reverse() : ends).join("")}</div>` : ""}</div>`;
     }),
-    what = list([fronts.some((f) => !f.fluid) && "belts", fronts.some((f) => f.fluid) && "pipes"].filter(Boolean)).replace(/^./, (c) => c.toUpperCase()),
-    some = counted.filter((o) => o.lines > 1 && o.lines < stack.lines),
     made = product(item);
   return `<h3>${[rows > 1 && rows + " rows", floors > 1 && floors + " floors"].filter(Boolean).join(", ")}</h3>
-<p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}.${say(
-    (o) => o.lines === 1,
-    (l) => `One line serves every ${each} for ${l}.`,
-  )}${some.map(({ q, lines }) => ` ${lane(q.n, q.item, q.way)} has ${num(q.v * all)}${unit(q.item)}, and one ${isFluid(q.item) ? "Mk.2 pipe" : "Mk.6 belt"} carries ${num((isFluid(q.item) ? PIPES : BELTS).at(-1))}. So it needs ${lines} ${isFluid(q.item) ? "pipes" : "belts"}: ${sharesOf(item, stack, q)}.`).join("")}${say(
-    (o) => o.lines === stack.lines,
-    (l) => `Every ${each} has its own ${l}, because one line can't carry more.`,
-  )}${say(
-    (o) => o.row,
-    (l) => `From row to row, join the free ends of the junctions inside the blueprints for ${l}.`,
-  )}${say(
-    (o) => o.hole,
-    (l) => `From floor to floor, a pipe goes up through a Pipeline Floor Hole for ${l}.`,
-  )}${stack.feeds.length && !lines.length ? " You build these pipes by hand." : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>${
-    fronts.length
-      ? `<h3>${what} between ${each}s</h3><p>This is the view when you stand in front of a lane, the same as in the model. Each color is what you build at that ${each}, and each arrow is a line that comes in or goes out.</p>${fronts.map((f) => f.html).join("")}`
-      : ""
-  }${
+<p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}. Below is the front of each lane, as in the model: what to build at each ${each}, with an arrow where a line comes in or goes out.${stack.feeds.length && !lines.length ? " You build these pipes by hand." : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>${fronts.join("")}${
     lines.length
-      ? `<h3>Lines to build by hand</h3><ol>${wiringSteps(stack)
+      ? `<details${state.steps ? " open" : ""}><summary>Lines to build by hand</summary><ol>${wiringSteps(stack)
           .map((step) => `<li>${step}</li>`)
-          .join("")}</ol>${lines.map(([q, text]) => `<p><b>${lane(q.n, q.item, q.way)}</b>: ${text}.</p>`).join("")}<p>Press Show labels to see where each lane starts.</p>`
+          .join(
+            "",
+          )}</ol>${lines.map(([q, text]) => `<p><b>${lane(q.n, q.item, q.way)}</b>: ${text}.</p>`).join("")}<p>Press Show labels to see where each lane starts.</p></details>`
       : ""
   }`;
 }
@@ -364,13 +350,19 @@ function card(item, id) {
     cnt[k] = (cnt[k] || 0) + 1;
   });
   const mw = powerText(Object.entries(item.s).map(([k, u]) => [power(item.c, k), clock(u)])),
-    mx = Math.max(...ls.filter((q) => !isFluid(q.item)).map((q) => q.v), 0),
-    per = (b) => Math.floor(b / mx + 1e-9),
     K = CARRY[item.c],
     // The build has belts or pipes that this recipe does not use.
     spare = partsOf(item).b.length < c.b.length,
     two = ls.filter((q) => q.way === "Out").length > 1,
-    inside = Math.max(...[...K.b, ...K.l].map((q) => carried(q, item, {})));
+    inside = Math.max(...[...K.b, ...K.l].map((q) => carried(q, item, {}))),
+    feeds = suppliers(item).filter((x) => x.k),
+    // An input that is not a raw material, and that no blueprint of the guide makes.
+    alone = feeds.length > 0 && suppliers(item).some((x) => !x.k && !/ Ore$|^(Limestone|Coal|Sulfur|Water|Crude Oil|Raw Quartz|Bauxite|Uranium|Nitrogen Gas|SAM)$/.test(x.n)),
+    notes = [
+      two && "It has two outputs, each on its own lane. Give both somewhere to go, because the machines stop when either one backs up.",
+      spare && "This recipe doesn't use every lane of the build, so the model leaves those belts and pipes out.",
+      alone && "Some of its inputs have no blueprint here.",
+    ].filter(Boolean);
   // id is the chapter that has the panel. The name and the number of machines go in the bar at the top of the panel.
   // The second name is the blueprint in the game. It is left out if it is the same.
   const [name, saved] = [blueprintName(item), layoutName(item.c)];
@@ -397,16 +389,17 @@ function card(item, id) {
     side("Out").sort((a, b) => (b[0] === product(item)) - (a[0] === product(item))),
     1,
   )}</div></div>
-${rows ? rowBox(item) : ""}<ul>${Object.entries(cnt)
+<div class="part"><h3>One blueprint</h3><ul>${Object.entries(cnt)
     .map(([k, n]) => {
       const [r, o, t] = k.split("|");
       return `<li><span class="wrap2">${kinds(n, t)}: ${r}</span><span>${num(+o)}${unit(makes(r))} each${atSpeed(clock([r, +o]))}</span></li>`;
     })
     .join("")}
-<li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>From the AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${others(item)}<li><span>Blueprint size (width × depth)</span><span>${wide(item.c)} × ${deepOf(item.c)} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift needed inside</span><span>${badge(inside)}</span></li></ul>
+<li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Fastest belt or lift inside</span><span>${badge(inside)}</span></li><li><span>Size (width × depth)</span><span>${wide(item.c)} × ${deepOf(item.c)} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${feeds.length ? `<li><span>Feed it with</span><span class="wrap">${feeds.map((x) => x.t).join("<br>")}</span></li>` : ""}${others(item)}</ul>${notes.map((t) => `<p>${t}</p>`).join("")}</div>
+<div class="part">${columnsBox(item, rows ? state.copies : undefined)}</div>
+${rows && state.rows * state.floors > 1 ? `<div class="part">${stackBox(item)}</div>` : ""}
 ${saveBox(saveAs(item))}
-${id === "blueprints" && general(base.c) ? "<p>Save it without recipes, and set the recipe and the clock speed of each machine after you stamp it.</p>\n" : ""}${two ? "<p>It has two outputs, each on its own lane. Give both somewhere to go, because the machines stop when either one backs up.</p>\n" : ""}${spare ? "<p>This recipe doesn't use every lane of the build, so the model leaves those belts and pipes out.</p>\n" : ""}${mx ? `<p class="lead">Blueprints per belt</p><div class="fit">${BELTS.map((v, i) => `<div><span class="mk mk${i + 1}">Mk.${i + 1}</span><b>${Math.min(per(v), 99)}</b></div>`).join("")}</div>` : ""}
-<p>${((q) => (q.length ? "Feed it with " + q.map((x) => x.t).join(", ") + "." + (suppliers(item).some((x) => !x.k && !/ Ore$|^(Limestone|Coal|Sulfur|Water|Crude Oil|Raw Quartz|Bauxite|Uranium|Nitrogen Gas|SAM)$/.test(x.n)) ? " Some of its other inputs have no blueprint here." : "") : ""))(suppliers(item).filter((x) => x.k))}</p>`;
+${rows && general(base.c) ? "<p>Save it without recipes, and set the recipe and the clock speed of each machine after you stamp it.</p>" : ""}`;
 }
 const viewOf = () => (state.floors > 1 && state.view === "split" ? "built" : state.view);
 function info() {
