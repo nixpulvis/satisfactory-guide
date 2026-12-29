@@ -5,6 +5,8 @@ import { state } from "../state.js";
 // The id of each part is the id of the chapter and one more word: stations-pick, -name, -set, -view and -info.
 // data-power adds the choice between power poles and chained power. It is one setting for the whole guide, and the browser remembers it.
 // data-decks adds the four buttons for the two decks of a factory blueprint
+// data-shards adds the number of Power Shards in each machine. There is one number for all factory machines, one for the power plants and one for the mines,
+// because a person does not have enough shards for everything. Another part of a chapter can have <div data-shards="factory"></div> too.
 // A chapter can put its own .pick or .info in the panel. If not, the panel makes an empty one. The Upgrades chapter has one blueprint, thus it has no list.
 const color = (material) => cssColor(MAT[material].color.getHex());
 // The parts that a legend can show: the name and the color. The viewer notes each part that it draws, and shows only those (PART in 2-viewer.js).
@@ -80,16 +82,53 @@ const setPower = (chained, after) => {
   showPower();
   after();
 };
+const SHARDS = "satisfactory-guide shards",
+  MOST_SHARDS = 3;
+state.shards = { factory: 0, power: 0, mines: 0 };
+try {
+  for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(SHARDS)) ?? {})) if (k in state.shards && [0, 1, 2, 3].includes(v)) state.shards[k] = v;
+} catch {
+  // Without storage, each visit starts without shards.
+}
+const showShards = () =>
+  document.querySelectorAll(".shards").forEach((box) => {
+    const n = state.shards[box.dataset.shards],
+      [less, more] = box.querySelectorAll("button");
+    box.querySelector("b").textContent = n;
+    less.disabled = !n;
+    more.disabled = n === MOST_SHARDS;
+  });
+const shardsBox = (group) =>
+  `<div class="ctl step shards" data-shards="${group}" role="group" aria-label="Power Shards in each machine" title="Up to this many Power Shards in each machine"><label>Shards per machine</label><button data-by="-1" aria-label="Power Shards: less">&minus;</button><b aria-live="polite">0</b><button data-by="1" aria-label="Power Shards: more">+</button></div>`;
+/** Calls after with the group (factory, power or mines) when a person changes its number of Power Shards. */
+const onShards = (after) =>
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".shards button");
+    if (!b) return;
+    const box = b.closest(".shards"),
+      { shards: group } = box.dataset;
+    state.shards[group] = Math.max(0, Math.min(MOST_SHARDS, state.shards[group] + +b.dataset.by));
+    try {
+      localStorage.setItem(SHARDS, JSON.stringify(state.shards));
+    } catch {
+      // The setting then only lasts for this visit.
+    }
+    showShards();
+    after(group);
+    // At the end of the range, the focus goes to the other button.
+    if (b.disabled) box.querySelector("button:enabled").focus({ preventScroll: true });
+  });
+document.querySelectorAll("div[data-shards]:not(.wd)").forEach((e) => (e.outerHTML = shardsBox(e.dataset.shards)));
 document.querySelectorAll(".wd").forEach((wd) => {
   const id = wd.closest("section").id,
-    { decks, power } = wd.dataset,
+    { decks, power, shards } = wd.dataset,
     own = (part, html) => wd.querySelector(":scope > ." + part)?.outerHTML ?? html;
   const deck = Object.entries({ split: "Decks apart", built: "As built", low: "Lower deck", up: "Upper deck" })
     .map(([v, name]) => `<button data-v="${v}" aria-pressed="${v === "split"}">${name}</button>`)
     .join("");
   wd.innerHTML = `
 ${own("pick", id === "upgrades" ? "" : `<div class="pick"><div id="${id}-pick"></div></div>`)}
-<div class="set"><div class="nm" id="${id}-name"></div><div class="ctl" id="${id}-set"></div></div>
+<div class="set"><div class="nm" id="${id}-name"></div><div class="ctl" id="${id}-set"></div>${shards ? shardsBox(shards) : ""}</div>
 <div class="stage">
 <div>
 <div class="v" id="${id}-view"></div>
@@ -104,6 +143,7 @@ ${own("info", `<div class="info" id="${id}-info" aria-live="polite"></div>`)}
 });
 
 showPower();
+showShards();
 
 // The help for all the 3D views. There is one, and the ? button of each panel opens it. The browser closes it with Escape or with a press outside of it.
 document.body.insertAdjacentHTML(
@@ -122,4 +162,4 @@ document.body.insertAdjacentHTML(
 </dl></div>`,
 );
 
-export { legend, setPower };
+export { MOST_SHARDS, legend, onShards, setPower };

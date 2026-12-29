@@ -1,8 +1,8 @@
-import { powerAt } from "satisfactory-blueprint-viewer/plan";
+import { BELTS, markFor, powerAt, shardsFor } from "satisfactory-blueprint-viewer/plan";
 import { BLUEPRINTS, HIGH, MW, SIZES, deepOf, wide } from "./1-blueprints.js";
 import { clock, sized } from "./3-items.js";
 import { itemOf, product } from "./35-alternates.js";
-import { flow, laneMap, lanesOf } from "./4-lanes.js";
+import { flow, laneMap, lanesOf, speedWith } from "./4-lanes.js";
 import { SPILL, floorUnder, gather, rowsOf, stamped, withStorage } from "./5-designs.js";
 import { around } from "./94-buildings.js";
 import { FLOOR, STORE, hub } from "./91-storage.js";
@@ -287,8 +287,26 @@ const PHASE2 = {};
   // A piece that hides its walls or its roof has a note, because the number on the card is then not the number in the model.
   const hide = (uses, show) =>
     uses.map(([q, n]) => [q, n, ...((show !== "Roofs" && n === "Factory Roof") || (show === "Machines" && /^Factory (Wall|Gate|Corner)$/.test(n)) ? ["hidden now"] : [])]);
-  const power = (list) => {
-    let mw = 0;
+  // The same parts with all machines k times as fast, and k times as much on each belt. The layout stays. A belt of the storage hub is already the fastest one.
+  const boosted = (list, k) =>
+    k === 1
+      ? list
+      : list.map((q) => {
+          const [t, ...a] = q,
+            up = (v) => (v < BELTS.at(-1) ? v * k : v);
+          if (t === "use" && Array.isArray(a[0])) return [t, Object.assign(boosted(a[0], k), { nm: a[0].nm, box: a[0].box }), ...a.slice(1)];
+          if (t === "belt" || t === "lift") return [t, ...a.slice(0, -1), up(a.at(-1))];
+          if (t !== "blueprint") return q;
+          const [id, x, z, lanes, tall, n] = a;
+          return [t, id, x, z, Object.fromEntries(Object.entries(lanes).map(([key, v]) => [key, v * k])), tall, n, undefined, k];
+        });
+  // The most that one belt carries, without the storage hub.
+  const busiest = (list) =>
+    Math.max(0, ...list.map(([t, ...a]) => (t === "use" && Array.isArray(a[0]) ? busiest(a[0]) : (t === "belt" || t === "lift") && a.at(-1) < BELTS.at(-1) ? a.at(-1) : 0)));
+  // The power and the Power Shards of a list, with all machines k times as fast.
+  const powerFacts = (list, k, more = "") => {
+    let mw = 0,
+      shards = 0;
     const add = (l) => {
       for (const [t, ...a] of l)
         if (t === "use" && Array.isArray(a[0])) add(a[0]);
@@ -297,16 +315,27 @@ const PHASE2 = {};
             c = BLUEPRINTS[it.c],
             // The part of its full output that a smelter blueprint makes.
             share = a[3].O / it.o;
-          for (const [k, u] of Object.entries(it.s)) mw += powerAt(MW[c.m.find((m) => m.id === k).k], clock(u) * (/ Ingot$/.test(it.n) ? share : 1));
+          for (const [id, u] of Object.entries(it.s)) {
+            const speed = +(clock(u) * (/ Ingot$/.test(it.n) ? share : 1) * k).toFixed(6);
+            mw += powerAt(MW[c.m.find((m) => m.id === id).k], speed);
+            shards += shardsFor(speed);
+          }
         }
     };
     add(list);
-    return Math.round(mw);
+    return [["Power", `${Math.round(mw)} MW${more}`], ...(shards ? [["Power Shards", String(shards)]] : [])];
   };
   const speed = (v) => Math.round(100 * v) + "%";
+  // The time to make n of a part, such as 4 h 10 min.
+  const timeFor = (n, rate) => {
+    const m = Math.round(n / rate),
+      h = Math.floor(m / 60);
+    return [h && h + " h", m % 60 && (m % 60) + " min"].filter(Boolean).join(" ");
+  };
   // One building as a design of its own.
-  const one = (k, show, text) => {
+  const one = (k, show, text, shards = 0) => {
     const b = BUILT[k],
+      fast = speedWith(shards),
       sh = sidesOf(b, show);
     return {
       ex: 1,
@@ -319,41 +348,42 @@ const PHASE2 = {};
       cy: 8,
       cz: b.D / 2,
       opts: [["Show", SHOW, show]],
-      make: (s) => one(k, s, text),
-      ...text(b),
+      make: (s) => one(k, s, text, shards),
+      withShards: (n) => one(k, show, text, n),
+      ...text(b, fast),
       ...((q) => ({ ...q, uses: hide(q.uses, show) }))(lists([...b.p, ...sh.all])),
       facts: [
-        ...Object.entries(b.ins.reduce((o, q) => ({ ...o, [q.item]: (o[q.item] || 0) + q.v }), {})).map(([n, v]) => [`${n} In`, `${num2(v)}/min`]),
-        ...b.store.map(([n, v]) => [`${n} to storage`, `${num2(v)}/min`]),
-        ["Power", `${power(b.p)} MW`],
+        ...Object.entries(b.ins.reduce((o, q) => ({ ...o, [q.item]: (o[q.item] || 0) + q.v }), {})).map(([n, v]) => [`${n} In`, `${num2(v * fast)}/min`]),
+        ...b.store.map(([n, v]) => [`${n} to storage`, `${num2(v * fast)}/min`]),
+        ...powerFacts(b.p, fast),
         ["Ground you need", `${b.W + 16} × ${b.D + 16} m`],
         ["Unlocks at", "Tier 4, and caterium research in the MAM"],
       ],
-      p: [...b.p, ...sh.seen],
+      p: [...boosted(b.p, fast), ...sh.seen],
       l: [],
       t: [...b.ins.map((q) => [`${q.item} In`, -RIM, 3, q.z]), ["Storage belt Out", -RIM, 8, OUTZ + 1]],
     };
   };
   const IRONNOTE = "What the next row doesn't take goes to storage, and so does the end product.";
   const TEXT = {
-    plating: (b) => ({
+    plating: (b, fast) => ({
       n: "Smart Plating Hall",
-      use: `Makes ${num2(b.made)} smart plating/min, 1,000 in a little over four hours.`,
+      use: `Makes ${num2(b.made * fast)} smart plating/min, 1,000 in ${fast > 1 ? timeFor(1000, b.made * fast) : "a little over four hours"}.`,
       steps: ["Stamp the last row first, then the aisle with its Overflow Splitters, then the two rows before it.", "Bring in the iron ingots at the gates where the rows start."],
       how: `${IRONNOTE} There's room for a second Reinforced Plate Assembler before the first one.`,
     }),
-    framework: (b) => ({
+    framework: (b, fast) => ({
       n: "Versatile Framework Hall",
-      use: `Makes ${num2(b.made)} versatile frameworks/min, 1,000 in a bit over three hours.`,
+      use: `Makes ${num2(b.made * fast)} versatile frameworks/min, 1,000 in ${fast > 1 ? timeFor(1000, b.made * fast) : "a bit over three hours"}.`,
       steps: [
         "Stamp the last row first, then the aisle with its Overflow Splitters, then the two rows before it.",
         "Bring in the iron ingots and the steel ingots at the gates where the rows start.",
       ],
       how: `${IRONNOTE} The steel beam row has one more constructor than it needs, because you build with a lot of them.`,
     }),
-    wiring: (b) => ({
+    wiring: (b, fast) => ({
       n: "Automated Wiring Hall",
-      use: `Makes ${num2(b.made)} automated wiring/min with one assembler, 100 in 40 minutes.`,
+      use: `Makes ${num2(b.made * fast)} automated wiring/min with one assembler, 100 in ${fast > 1 ? timeFor(100, b.made * fast) : "40 minutes"}.`,
       steps: [
         "Stamp the cable and the automated wiring first, then work back to the stator, the wire and the steel pipes.",
         "Bring in the steel ingots and the copper ingots at the gates where the rows start.",
@@ -367,7 +397,9 @@ const PHASE2 = {};
       how: "To add concrete or copper sheets, put another row behind these three and make the building 16 m longer.",
     }),
   };
-  const smelting = (show) => {
+  const smelting = (show, shards = 0) => {
+    const fast = speedWith(shards),
+      rate = (v) => num2(v * fast);
     const sh = smeltShell(show),
       p = [...smeltP, ...smeltFloor, ...oreP, ...smeltOut];
     return {
@@ -382,43 +414,46 @@ const PHASE2 = {};
       cy: 5,
       cz: DEEP / 2,
       opts: [["Show", SHOW, show]],
-      make: smelting,
+      make: (s) => smelting(s, shards),
+      withShards: (n) => smelting(show, n),
       use: "All the smelting, with the ore down the middle and the ingots out at both sides. Each building has its own iron, so nothing has to be balanced.",
       ...((q) => ({ ...q, uses: hide(q.uses, show) }))(lists([...p, ...sh.all])),
       facts: [
-        ["Iron Ore In", `${num2(LEFT + IRON.framework + STEEL)}/min, on 3 belts`],
-        ["Coal In", `${num2(STEEL)}/min`],
-        ["Copper Ore In", `${num2(COPPER)}/min`],
-        ["Iron ingots", `${num2(IRON.plating)}, ${num2(IRON.framework)} and ${num2(IRON.basic)}/min`],
-        ["Steel ingots", `${num2(STEEL)}/min`],
-        ["Copper ingots", `${num2(COPPER)}/min`],
-        ["Power", `${power(p)} MW`],
+        ["Iron Ore In", `${rate(LEFT + IRON.framework + STEEL)}/min, on 3 belts`],
+        ["Coal In", `${rate(STEEL)}/min`],
+        ["Copper Ore In", `${rate(COPPER)}/min`],
+        ["Iron ingots", `${rate(IRON.plating)}, ${rate(IRON.framework)} and ${rate(IRON.basic)}/min`],
+        ["Steel ingots", `${rate(STEEL)}/min`],
+        ["Copper ingots", `${rate(COPPER)}/min`],
+        ...powerFacts(p, fast),
         ["Ground you need", `${2 * HALF + 16} × ${DEEP + 16} m`],
         ["Unlocks at", "Tier 4"],
       ],
       steps: [
         "Stamp the smelters and foundries on both sides of the aisle, with their inputs toward it.",
-        `Set the smelters to these speeds: ${speed(IRON.plating / 120)} for smart plating, ${speed(IRON.framework / 120)} for the versatile frameworks, ${speed(IRON.basic / 120)} for the basic parts, and ${speed(COPPER / 120)} for the copper. Leaving them at 100% works too.`,
+        `Set the smelters to these speeds: ${speed((IRON.plating / 120) * fast)} for smart plating, ${speed((IRON.framework / 120) * fast)} for the versatile frameworks, ${speed((IRON.basic / 120) * fast)} for the basic parts, and ${speed((COPPER / 120) * fast)} for the copper.${shards ? "" : " Leaving them at 100% works too."}`,
         "Lay the ore belts in the order you see here. Each one turns off before the next, so they never cross. The coal runs 5 m up, over the iron ore.",
       ],
       how: "Two places next to the iron are free, for concrete or more ingots. When you get trains, only this building changes: bring the ore to the same five belts.",
-      p: [...p, ...sh.seen],
+      p: [...boosted(p, fast), ...sh.seen],
       l: [
         ["For the versatile frameworks", "", 32, 12, 8],
         ["For the smart plating", "", -32, 12, 72],
         ["For the basic parts", "", -32, 12, 8],
       ],
       t: [
-        [`Copper Ore In, ${num2(COPPER)}`, 10, 3, BACK],
-        [`Coal In, ${num2(STEEL)}`, 6, 8, BACK],
-        [`Iron Ore In, ${num2(STEEL)}`, 2, 3, BACK],
-        [`Iron Ore In, ${num2(IRON.framework)}`, -2, 3, BACK],
-        [`Iron Ore In, ${num2(LEFT)}`, -8, 3, BACK],
+        [`Copper Ore In, ${rate(COPPER)}`, 10, 3, BACK],
+        [`Coal In, ${rate(STEEL)}`, 6, 8, BACK],
+        [`Iron Ore In, ${rate(STEEL)}`, 2, 3, BACK],
+        [`Iron Ore In, ${rate(IRON.framework)}`, -2, 3, BACK],
+        [`Iron Ore In, ${rate(LEFT)}`, -8, 3, BACK],
       ],
     };
   };
   // The whole site. A stack of two racks is on both sides of the smelters: the storage belt is on the first one and the ingots are on the second one.
-  const site = (show) => {
+  const site = (show, shards = 0) => {
+    const fast = speedWith(shards),
+      rate = (v) => num2(v * fast);
     // Each side has two halls, PITCH apart. SITE is the length of a side, and SMELT is the start of the Smelting Hall.
     const PITCH = BUILT.plating.D + 2 * RIM,
       SITE = PITCH + BUILT.basic.D,
@@ -551,8 +586,7 @@ const PHASE2 = {};
         ...[X0, -X0 - 8].flatMap((x) => tiles(x, -8, x + 8, SITE + 8, 1, "path")),
         ...halls((b) => b.p),
       ],
-      walls = (k) => [turnedTo(smeltShell(show)[k], 0, SMELT, 0), ...halls((b) => sidesOf(b, show)[k])],
-      mw = power(core);
+      walls = (k) => [turnedTo(smeltShell(show)[k], 0, SMELT, 0), ...halls((b) => sidesOf(b, show)[k])];
     return {
       n: "Phase 2 Factory",
       ex: 1,
@@ -565,18 +599,19 @@ const PHASE2 = {};
       cy: 0,
       cz: 44,
       opts: [["Show", SHOW, show]],
-      make: site,
+      make: (s) => site(s, shards),
+      withShards: (n) => site(show, n),
       use: "All three parts from ore. Everything is made a little faster than it's used, and the rest goes to the Storage Hub in front.",
       ...((q) => ({ ...q, uses: hide(q.uses, show) }))(lists([...core, ...walls("all")])),
       facts: [
-        ["Smart plating", `${num2(BUILT.plating.made)}/min, 1,000 in 4 h 10 min`],
-        ["Versatile frameworks", `${num2(BUILT.framework.made)}/min, 1,000 in 3 h 20 min`],
-        ["Automated wiring", `${num2(BUILT.wiring.made)}/min, 100 in 40 min`],
-        ["Iron ore", `${num2(LEFT + IRON.framework + STEEL)}/min`],
-        ["Coal", `${num2(STEEL)}/min`],
-        ["Copper ore", `${num2(COPPER)}/min`],
-        ["Power", `${mw} MW, without the miners`],
-        ["Fastest belt in the factory", "Mk.3"],
+        ["Smart plating", `${rate(BUILT.plating.made)}/min, 1,000 in ${timeFor(1000, BUILT.plating.made * fast)}`],
+        ["Versatile frameworks", `${rate(BUILT.framework.made)}/min, 1,000 in ${timeFor(1000, BUILT.framework.made * fast)}`],
+        ["Automated wiring", `${rate(BUILT.wiring.made)}/min, 100 in ${timeFor(100, BUILT.wiring.made * fast)}`],
+        ["Iron ore", `${rate(LEFT + IRON.framework + STEEL)}/min`],
+        ["Coal", `${rate(STEEL)}/min`],
+        ["Copper ore", `${rate(COPPER)}/min`],
+        ...powerFacts(core, fast, ", without the miners"),
+        ["Fastest belt in the factory", `Mk.${markFor(busiest(core) * fast)}`],
         ["Ground you need", `${2 * HX + 2 * RIM + Math.max(...R.map((b) => b.W)) + Math.max(...L.map((b) => b.W))} × ${PITCH + BUILT.wiring.D + RIM + 72} m`],
         ["Unlocks at", "Tier 4, and caterium research in the MAM"],
       ],
@@ -588,7 +623,7 @@ const PHASE2 = {};
         "Put up the walls and roofs last, or leave them off.",
       ],
       how: 'Keep it after Phase 2: Phase 3 takes another 1,000 smart plating, 2,500 versatile frameworks and 500 automated wiring. The Storage Hub here has 16 bays, and the factory makes 14 items. To use the storage at your Hub Home instead, take the belt there over a <a href="#bridges" data-go="bridges ubridge 1,0,Off">Belt Deck</a>.',
-      p: [...core, ...walls("seen")],
+      p: [...boosted(core, fast), ...walls("seen")],
       l: [
         ["Smelting Hall", "", 0, 20, SMELT + DEEP / 2],
         ["Versatile Framework Hall", "", HX + R[0].W / 2, 36, 32],

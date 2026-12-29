@@ -23,7 +23,7 @@
 <section class="band hero" id="blueprints"><div class="in">
 <h2>Blueprints</h2>
 <p>Each line in the list is one build, and every item beside it uses that build with a different recipe. Save the build once without recipes, and set the recipe of each machine after you stamp it. Alternate has the 98 recipes you unlock with hard drives. Use + to put copies in a row, and see how they join and which belts get faster.</p>
-<div class="wd" data-power data-decks>
+<div class="wd" data-power data-decks data-shards="factory">
 <div class="pick list">
 <div class="grp ctl" id="phase-filter"><span>Phase</span><button data-p="1" aria-label="Phase 1">1</button><button data-p="2" aria-label="Phase 2">2</button><button data-p="3" aria-label="Phase 3">3</button><button data-p="4" aria-label="Phase 4">4</button><button data-p="5" aria-label="Phase 5">5</button><button data-p="0">All</button><span class="rec">Recipes</span><button data-r="0">Standard</button><button data-r="1">Alternate</button><label for="find">Find</label><input id="find" type="search" placeholder="Any item" autocomplete="off"></div>
 <p id="no-match" hidden>No item matches that.</p>
@@ -31,7 +31,8 @@
 </div>
 </div>
 <p>If a blueprint has two decks, build the lower one first. The machine openings match the game's files, but expect to nudge a few belts.</p>
-<p id="clock">The percentage of a machine is its clock speed. It is below 100% if the machine has less to do than the others. Overclock Production in the MAM lets you change it, and you can type in the rate you want instead. Going under 100% is free, and going over takes power shards. A machine left at 100% stops now and then when its belt is full, and makes just as much. Two machines at half speed use 20% less power than one at full speed.</p>
+<p id="clock">The percentage of a machine is its clock speed. It is below 100% if the machine has less to do than the others. Overclock Production in the MAM lets you change it, and you can type in the rate you want instead. Going under 100% is free. A machine left at 100% stops now and then when its belt is full, and makes just as much. Two machines at half speed use 20% less power than one at full speed.</p>
+<p id="power-shards">Going over 100% takes Power Shards, up to three in a machine, and each one adds 50%. The machine then takes in and makes that much more, but at 250% it uses about 3.4 times the power. Shards come from the power slugs you find in the world. Set Shards per machine above to see the rates, belts and rows that go with them. The choice counts for every factory in this guide, and power plants and mines have their own.</p>
 <div class="ra sz" id="sizes">
 <h3>Sizes</h3>
 <p>The constructor and the assembler come in sizes, so a short row has no idle machines. The number after the x is how many machines are in it. The lanes stay in the same places.</p>
