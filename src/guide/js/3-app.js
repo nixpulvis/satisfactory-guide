@@ -1,6 +1,29 @@
-import { setPower } from "./0-panel.js";
+import { onShards, setPower } from "./0-panel.js";
 import { viewer } from "./2-viewer.js";
-import { $, DESIGN_TAG, PACES, byId, card, designInfo, drawPhase, drawPick, dz, follow, goLink, info, metersUp, mostOf, plural, press, saveBox, viewOf } from "./1-ui.js";
+import {
+  $,
+  DESIGN_TAG,
+  drawInputs,
+  drawPower,
+  fast,
+  openItem,
+  PACES,
+  byId,
+  card,
+  designInfo,
+  drawPhase,
+  drawPick,
+  dz,
+  follow,
+  goLink,
+  info,
+  metersUp,
+  mostOf,
+  plural,
+  press,
+  saveBox,
+  viewOf,
+} from "./1-ui.js";
 import { UP } from "../data/6-upgrades.js";
 import { ITEMS, sized, slots } from "../data/3-items.js";
 import { MOST, longest } from "../data/4-lanes.js";
@@ -24,22 +47,23 @@ const show = Object.fromEntries(
 let upView = "split";
 const upNow = () => {
   press("#upgrades-decks button", "v", upView);
-  show.upgrades({ key: "up", view: upView, item: UP[0], name: UP[0].n });
+  card(fast(UP[0]), "upgrades");
+  show.upgrades({ key: "up", view: upView, item: fast(UP[0]), name: UP[0].n });
 };
-card(UP[0], "upgrades");
 // Each item starts with one blueprint.
 const ONE = { copies: 1, rows: 1, floors: 1 };
 const drawBlueprint = () => {
     info();
-    const it = sized(state.item, state.howMany),
+    const it = openItem(),
       // Without an upper deck, there are no decks to choose from.
       { upper } = fileOf(it);
     $("blueprints-decks").hidden = !upper;
     show.blueprints({ key: state.item.id, view: upper ? viewOf() : "built", item: it, copies: state.copies, rows: state.rows, floors: state.floors, name: it.n });
   },
+  designNow = () => stepsOf(state.design, state.extra, state.shards.factory)[state.step],
   drawDesign = () => {
     designInfo();
-    show.designs({ key: state.design, view: "design", id: state.design, design: stepsOf(state.design, state.extra)[state.step], name: byId(state.design).n });
+    show.designs({ key: state.design, view: "design", id: state.design, design: designNow(), name: byId(state.design).n });
   };
 const pressed = (id, fn) =>
   ($(id).onclick = (e) => {
@@ -89,7 +113,7 @@ $("blueprints-set").onclick = (e) => {
 // The columns, rows and floors. A number that is too large becomes the largest one that fits.
 const setDim = (box, n) => {
   const name = box.dataset.state;
-  if (!Number.isNaN(n)) state[name] = Math.max(1, Math.min(n, mostOf(name, sized(state.item, state.howMany))));
+  if (!Number.isNaN(n)) state[name] = Math.max(1, Math.min(n, mostOf(name, openItem())));
   drawBlueprint();
 };
 const dimOf = (e) => e.target.closest(".dim");
@@ -115,7 +139,7 @@ $("blueprints-info").addEventListener("toggle", (e) => (state.steps = e.target.o
 $("blueprints-info").addEventListener("click", (e) => {
   const bar = e.target.closest(".grow .bar");
   if (!bar) return;
-  state.copies = atBar(e, bar, longest(sized(state.item, state.howMany)).n) + 1;
+  state.copies = atBar(e, bar, longest(openItem()).n) + 1;
   // Fewer floors and rows, if there are too many copies to draw.
   state.floors = Math.max(1, Math.min(state.floors, Math.floor(MOST / (state.copies * state.rows))));
   state.rows = Math.max(1, Math.min(state.rows, Math.floor(MOST / state.copies)));
@@ -151,7 +175,7 @@ document.addEventListener("click", (e) => {
   if (b)
     setPower(b.dataset.w === "chained", () => {
       info();
-      card(UP[0], "upgrades");
+      card(fast(UP[0]), "upgrades");
       Object.values(show).forEach((view) => view.again());
     });
 });
@@ -165,7 +189,7 @@ const grow = (box) => (e) => {
   const b = e.target.closest("[data-s]"),
     bar = e.target.closest(".bar");
   if (b && !b.disabled) state.step = +b.dataset.s;
-  else if (bar) state.step = atBar(e, bar, DESIGNS[state.design].length);
+  else if (bar) state.step = atBar(e, bar, stepsOf(state.design, state.extra, state.shards.factory).length);
   else return;
   const more = b && b.previousElementSibling,
     [less, plus] = [0, 1].map((i) => () => $("designs-set").querySelectorAll("[data-s]")[i]);
@@ -238,6 +262,7 @@ document.addEventListener("click", (e) => {
 const AXES = { 2: " (width × depth)", 3: " (width × depth × height)" },
   axes = (v) => (/^\d[\d.,]*( × \d[\d.,]*)+ m$/.test(v) && AXES[v.split(" × ").length]) || "";
 const rowsOut = (l) => `<ul>${l.map(([a, c]) => `<li><span>${a}${axes(c)}</span><span class="wrap">${c}</span></li>`).join("")}</ul>`;
+const redraw = {};
 const pieces = (id) => {
   const [list, name, set, info] = ["pick", "name", "set", "info"].map((k) => `${id}-${k}`);
   const zone = designerOf,
@@ -249,13 +274,18 @@ const pieces = (id) => {
     left = 0,
     plan = 0;
   const draw = () => {
-    const one = plan || PIECES[now],
+    const made = plan || PIECES[now],
+      shards = document.querySelector(`#${id} .shards`),
+      n = shards && state.shards[shards.dataset.shards],
+      one = n && made.withShards ? made.withShards(n) : made,
       b = left && one.flip ? flip(one) : one,
       count = (l) => rowsOut(l.map(([n, name]) => [name + mk2(name), n])),
       // A blueprint that only shows in this design (own) is lower on this card.
       // A blueprint that is not in the model has a note about its place.
       stamps = (l) =>
         rowsOut(l.map(([n, name, note]) => [(b.own && name === b.n ? `<a href="#${id}-own">${name}</a>` : blueprintLink(name)) + mk2(name) + (note ? `, ${note}` : ""), n]));
+    // Only some pieces have machines that take Power Shards.
+    if (shards) shards.hidden = !made.withShards;
     show[id]({ key: now, view: "stop", b, name: b.n });
     // The name and the choices go in the bar at the top of the panel.
     const seg = (label, l) => `<div class="ctl"><label>${label}</label><div class="seg">${l.join("")}</div></div>`;
@@ -366,6 +396,7 @@ const pieces = (id) => {
     if (left || plan) draw();
   };
   open(first);
+  redraw[id] = draw;
 };
 // The Folders chapter. Each name is a link to the blueprint. A factory blueprint opens with the first item that it makes.
 const inFolder = (list) =>
@@ -455,6 +486,18 @@ $("power-bars").onclick = (e) => {
   addEventListener("scroll", spy, { passive: true });
   spy();
 }
+// The number of Power Shards changes all that uses it.
+onShards((group) => {
+  drawPower();
+  if (group === "factory") {
+    drawInputs();
+    drawBlueprint();
+    drawDesign();
+    drawPhase();
+    upNow();
+    redraw.phase2();
+  } else redraw[{ power: "plants", mines: "mines" }[group]]();
+});
 drawPick();
 // A link such as #alumina-solution opens that blueprint, and goes to its model.
 const fromHash = () => {

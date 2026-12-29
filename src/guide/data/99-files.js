@@ -61,7 +61,8 @@ function fileOf(it) {
 function beltIn(it, b, lanes) {
   const { lanes: lines, flows } = fileOf(it),
     [key] = Object.entries(lines).find(([, l]) => l.lines.has(b.id)) ?? [],
-    flow = key ? lanes[key] || 0 : Math.abs(flows.get(b.id) ?? 0),
+    // The flows in the file are those at 100%.
+    flow = key ? lanes[key] || 0 : Math.abs(flows.get(b.id) ?? 0) * (it.boost ?? 1),
     own = key ? laneMap(lanesOf(it))[key] : flow,
     mark = +b.type.at(-1);
   return { flow, mark: Math.max(markFor(flow), mark > markFor(own) ? mark : 1) };

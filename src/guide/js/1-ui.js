@@ -1,16 +1,17 @@
 import { MACHINE_COLORS, cssColor } from "satisfactory-blueprint-viewer/model";
-import { BELTS, PIPES, markFor, powerAt, wiringOf, wiringSteps } from "satisfactory-blueprint-viewer/plan";
+import { BELTS, PIPES, markFor, powerAt, shardsFor, wiringOf, wiringSteps } from "satisfactory-blueprint-viewer/plan";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
-import { MOST, flow, frontOf, gatesOf, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
+import { MOST, faster, roomOf, shardsIn, speedWith, flow, frontOf, gatesOf, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
 import { BLUEPRINTS, CARRY, MW, SIZES, carried, deepOf, wide } from "../data/1-blueprints.js";
 import { DESIGNS, EXTRA, PLAN, demand, floorTiles, growth, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
-import { POWER, mwText, net } from "../data/8-power.js";
+import { GEN, POWER, mwText, net } from "../data/8-power.js";
 import { blueprintName, layoutName, saveAs } from "../data/93-folders.js";
 import { isFluid, makes } from "../data/2-recipes.js";
 import { late } from "../late.js";
 import { fileOf, portsOf } from "../data/99-files.js";
 import { state } from "../state.js";
+import { MOST_SHARDS } from "./0-panel.js";
 
 // Each machine type has one color and one shape. The model, the labels and the key all use this list.
 const KIND = Object.fromEntries(
@@ -43,17 +44,19 @@ const num = (v) => String(Math.round(v * 100) / 100),
   };
 // A number of machines or blueprints with what they make, such as 4 Iron Rod Constructors.
 const madeBy = (n, item, one) => `${n} ${item} ${one[0].toUpperCase()}${n === 1 ? one.slice(1) : one.slice(1).replace(/y$/, "ie") + "s"}`;
+// An item with the Power Shards that the reader chose for the factory.
+const fast = (it) => it && faster(it, state.shards.factory);
 const suppliers = (it) =>
   Object.entries(flow(it).i).map(([n, v]) => {
     // Some inputs of an alternate recipe only come from another alternate.
-    const s = byName(n) || (it.alt && ALTS.find((i) => i.of === n));
+    const s = fast(byName(n) || (it.alt && ALTS.find((i) => i.of === n)));
     // A blueprint that comes in sizes counts in machines. A different one counts in blueprints.
     const one = s && SIZES[s.c] ? KIND[BLUEPRINTS[s.c].m[0].k][0] : "blueprint",
       k = s ? Math.ceil(v / (one === "blueprint" ? s.o : s.o / slots(s)) - 1e-9) : 0;
     return { n, v, k, t: madeBy(k, n, one) };
   });
-// The speed of a machine that is slower than 100%, as text.
-const atSpeed = (v) => (v < 0.995 ? `, ${Math.round(v * 100)}%` : "");
+// The speed of a machine that is not at 100%, as text.
+const atSpeed = (v) => (Math.abs(v - 1) > 0.005 ? `, ${Math.round(v * 100)}%` : "");
 // The power of a list of machines, [MW, speed], at the clock speeds of the card.
 const powerText = (l) => `${Math.round(l.reduce((a, [mw, v]) => a + powerAt(mw, v), 0))} MW`;
 const power = (c, k) => MW[BLUEPRINTS[c].m.find((m) => m.id === k).k],
@@ -133,48 +136,59 @@ $("find").oninput = drawPick;
 $("designs-pick").innerHTML = Object.keys(DESIGNS)
   .map((k) => `<button data-l="${k}">${byId(k).n}</button>`)
   .join("");
-$("inputs-table").innerHTML = PH.map((t, k) => {
-  const l = inPhase(ITEMS, k + 1);
-  return `<details${k < 2 ? " open" : ""}><summary>Phase ${k + 1}, ${t.toLowerCase()}: ${plural(l.length, "item")}</summary><table class="stack"><thead><tr><th>Item</th><th>Inputs</th><th>What supplies it</th></tr></thead><tbody>${l
-    .map((i) => {
-      const p = suppliers(i),
-        k = p.filter((x) => x.k),
-        no = p.filter((x) => !x.k);
-      return `<tr><td data-l="Item"><span>${i.n}, <span style="white-space:nowrap">${num(i.o)}${unit(i.n)}</span></span></td><td data-l="Inputs"><span>${lanesOf(i)
-        .filter((q) => q.way === "In")
-        .map((x) => `${x.item} ${num(x.v)}${unit(x.item)}${!isFluid(x.item) && markFor(x.v) > 1 ? " " + badge(x.v) : ""}`)
-        .join(", ")}</span></td><td data-l="Supply"><span>${k.map((x) => x.t).join(", ") || "Raw materials only"}</span></td></tr>`;
-    })
-    .join("")}</tbody></table></details>`;
-}).join("");
-const phase2 = ["smart-plating", "versatile-framework", "automated-wiring"].reduce(
-  (t, k) => t + DESIGNS[k][0].stamps.reduce((a, u) => a + Object.keys(stamped(u).s).reduce((q, j) => q + power(stamped(u).c, j), 0), 0),
-  0,
-);
-$("power-needed").textContent = phase2;
-{
-  const left = net("coalplant").left,
-    n = Math.ceil(phase2 / left);
-  $("power-net").textContent = left;
-  $("plants-needed").textContent = n === 1 ? "one is enough" : "build " + n;
+// The table keeps the parts open that the reader opened.
+function drawInputs() {
+  const open = [...document.querySelectorAll("#inputs-table details")].map((d) => d.open);
+  $("inputs-table").innerHTML = PH.map((t, k) => {
+    const l = inPhase(ITEMS, k + 1).map(fast);
+    return `<details${(open[k] ?? k < 2) ? " open" : ""}><summary>Phase ${k + 1}, ${t.toLowerCase()}: ${plural(l.length, "item")}</summary><table class="stack"><thead><tr><th>Item</th><th>Inputs</th><th>What supplies it</th></tr></thead><tbody>${l
+      .map((i) => {
+        const p = suppliers(i),
+          k = p.filter((x) => x.k),
+          no = p.filter((x) => !x.k);
+        return `<tr><td data-l="Item"><span>${i.n}, <span style="white-space:nowrap">${num(i.o)}${unit(i.n)}</span></span></td><td data-l="Inputs"><span>${lanesOf(i)
+          .filter((q) => q.way === "In")
+          .map((x) => `${x.item} ${num(x.v)}${unit(x.item)}${!isFluid(x.item) && markFor(x.v) > 1 ? " " + badge(x.v) : ""}`)
+          .join(", ")}</span></td><td data-l="Supply"><span>${k.map((x) => x.t).join(", ") || "Raw materials only"}</span></td></tr>`;
+      })
+      .join("")}</tbody></table></details>`;
+  }).join("");
 }
-// The power that each plant leaves for the factory, as bars at the start of the power part.
-{
+// What the smallest designs for Phase 2 need, with all machines at 100% or faster, and the plants that make it.
+function drawPower() {
+  const { factory, power: shards } = state.shards,
+    needed = ["smart-plating", "versatile-framework", "automated-wiring"].reduce((t, k) => {
+      const s = stepsOf(k, 0, factory)[0],
+        speed = Object.fromEntries(rowsOf(k, s).map((r) => [r.t.id, r.speed]));
+      return t + s.stamps.map(stamped).reduce((a, it) => a + Object.entries(it.s).reduce((q, [j, u]) => q + powerAt(power(it.c, j), Math.max(1, clock(u) * speed[it.id])), 0), 0);
+    }, 0);
+  $("power-needed").textContent = Math.round(needed).toLocaleString("en-US");
+  const { left } = net("coalplant", shards),
+    n = Math.ceil(needed / left);
+  $("power-net").textContent = Math.round(left).toLocaleString("en-US");
+  $("plants-needed").textContent = n === 1 ? "one is enough" : "build " + n;
+  $("power-pipe").textContent = Math.floor(PIPES[0] / (GEN.fuel.burn * speedWith(shards)));
+  // The power that each plant leaves for the factory, as bars at the start of the power part.
+  // The scale has room for three shards in each machine, so it never changes and a bar grows with the shards. The part without shards stays dark.
   const l = [
-    ["coalplant", "Tier 3"],
-    ["fuelplant", "Tier 5"],
-    ["turboplant", "Tier 5, and research in the MAM"],
-    ["dilutedplant", "Tier 7, and 2 hard drives"],
-  ].map(([k, when]) => [k, when, net(k)]);
+      ["coalplant", "Tier 3"],
+      ["fuelplant", "Tier 5"],
+      ["turboplant", "Tier 5, and research in the MAM"],
+      ["dilutedplant", "Tier 7, and 2 hard drives"],
+    ].map(([k, when]) => [k, when, net(k, shards), net(k, 0).left]),
+    full = Math.max(...l.map(([k]) => net(k, MOST_SHARDS).left)),
+    part = (mw, name = "") => (mw > 0 ? `<b${name} style="width:${(100 * mw) / full}%"></b>` : "");
   $("power-bars").innerHTML =
     "<h3>Net power</h3>" +
     l
       .map(
-        ([k, when, w]) =>
-          `<a href="#plants" data-t="${k}"><span>${POWER[k].n}</span><span>${mwText(w.left)}</span><i style="width:${(100 * w.left) / Math.max(...l.map((q) => q[2].left))}%"></i><small>${when}. Makes ${mwText(w.made)}, and uses ${mwText(w.used)} to run itself.</small></a>`,
+        ([k, when, w, base]) =>
+          `<a href="#plants" data-t="${k}"><span>${POWER[k].n}</span><span>${mwText(w.left)}</span><i>${part(base)}${part(w.left - base, ' class="sharded"')}</i><small>${when}. Makes ${mwText(w.made)}, and uses ${mwText(w.used)} to run itself.${w.shards ? ` Takes ${w.shards} Power Shards.` : ""}</small></a>`,
       )
       .join("");
 }
+drawInputs();
+drawPower();
 // The other recipes for the same item, as links: the alternates on the card of a standard recipe, and the standard one on the card of an alternate.
 const others = (it) => {
   const l = it.alt ? ITEMS.filter((i) => i.n === it.of) : ALTS.filter((i) => i.of === it.n),
@@ -338,6 +352,9 @@ function card(item, id) {
   const c = BLUEPRINTS[item.c],
     base = byId(item.id),
     many = base && SIZES[base.c],
+    shards = shardsIn(item),
+    // The lane that keeps the machines from going as fast as their shards permit.
+    full = state.shards.factory && (item.boost ?? 1) < speedWith(state.shards.factory) - 1e-6 && roomOf(item),
     n = slots(item),
     ls = lanesOf(item),
     side = (w) => ls.filter((q) => q.way === w).map((q) => [q.item, q.v, lane(q.n, q.item, w)]),
@@ -359,6 +376,8 @@ function card(item, id) {
       two && "It has two outputs, each on its own lane. Give both somewhere to go, because the machines stop when either one backs up.",
       spare && "This recipe doesn't use every lane of the build, so the model leaves those belts and pipes out.",
       alone && "Some of its inputs have no blueprint here.",
+      full &&
+        `${Math.floor(100 * item.boost)}% is the most here. After that, ${full.n ? `lane ${full.n} needs` : "the belts inside need"} more than a ${isFluid(full.item ?? "") ? "Mk.2 pipe" : "Mk.6 belt"}.`,
     ].filter(Boolean);
   // id is the chapter that has the panel. The name and the number of machines go in the bar at the top of the panel.
   // The second name is the blueprint in the game. It is left out if it is the same.
@@ -392,15 +411,17 @@ function card(item, id) {
       return `<li><span class="wrap2">${madeBy(n, r, KIND[t][0])}</span><span>${num(+o)}${unit(makes(r))}${n > 1 ? " each" : ""}, ${Math.round(clock([r, +o]) * 100)}%</span></li>`;
     })
     .join("")}
-<li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Logistics</span><span>${badge(inside)}</span></li><li><span>Size (width × depth)</span><span>${wide(item.c)} × ${deepOf(item.c)} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${feeds.length ? `<li><span>Input</span><span class="wrap">${feeds.map((x) => x.t).join("<br>")}</span></li>` : ""}${others(item)}</ul>${notes.map((t) => `<p>${t}</p>`).join("")}</div>
+<li><span>Power</span><span class="wrap">${mw}</span></li>${shards ? `<li><span>Power Shards</span><span>${shards}</span></li>` : ""}<li><span>Logistics</span><span>${badge(inside)}</span></li><li><span>Size (width × depth)</span><span>${wide(item.c)} × ${deepOf(item.c)} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${feeds.length ? `<li><span>Input</span><span class="wrap">${feeds.map((x) => x.t).join("<br>")}</span></li>` : ""}${others(item)}</ul>${notes.map((t) => `<p>${t}</p>`).join("")}</div>
 <div class="part">${columnsBox(item, rows ? state.copies : undefined)}</div>
 ${rows && state.rows * state.floors > 1 ? `<div class="part">${stackBox(item)}</div>` : ""}
 ${saveBox(saveAs(item))}
-${rows && general(base.c) ? "<p>Save it without recipes, and set the recipe and the clock speed of each machine after you stamp it.</p>" : ""}`;
+${rows && general(base.c) ? `<p>Save it without recipes, and set the recipe and the clock speed of each machine after you stamp it.${shards ? " Put the Power Shards in then, too." : ""}</p>` : ""}`;
 }
+// The item that is open, in its size and with its Power Shards.
+const openItem = () => fast(sized(state.item, state.howMany));
 const viewOf = () => (state.floors > 1 && state.view === "split" ? "built" : state.view);
 function info() {
-  const it = sized(state.item, state.howMany);
+  const it = openItem();
   state.copies = Math.min(state.copies, longest(it).n);
   // The two decks of a blueprint cannot move apart if there is a floor above them.
   document.querySelector('#blueprints-decks [data-v="split"]').disabled = state.floors > 1;
@@ -409,7 +430,13 @@ function info() {
   press("#blueprints-decks button", "v", viewOf());
 }
 function designInfo() {
-  const s = stepsOf(state.design, state.extra)[state.step],
+  const shards = state.shards.factory;
+  // With faster machines, a design has fewer steps and room for less extra, because the belts are full earlier.
+  while (state.extra && !stepsOf(state.design, state.extra, shards).length) state.extra--;
+  const S = stepsOf(state.design, state.extra, shards),
+    N = S.length;
+  state.step = Math.min(state.step, N - 1);
+  const s = S[state.step],
     it = byId(state.design),
     by = {};
   const mw = [],
@@ -418,12 +445,12 @@ function designInfo() {
     const t = stamped(u),
       k = (by[t.id + t.c] = by[t.id + t.c] || { t, q: 0 });
     k.q++;
-    Object.entries(t.s).forEach(([j, q]) => mw.push([power(t.c, j), clock(q) * speed[t.id]]));
+    Object.entries(t.s).forEach(([j, q]) => mw.push([power(t.c, j), +(clock(q) * speed[t.id]).toFixed(6)]));
   });
   // If all machines in a blueprint have the same speed, show it here. If not, the card of the blueprint has the speeds.
   const setting = (t) => {
-    const l = Object.values(t.s).map(clock);
-    const at = l.every((v) => v > 0.995) ? atSpeed(speed[t.id]).replace(", ", "At ") : "At the speeds on its card";
+    const l = Object.values(t.s).map((u) => clock(u) * speed[t.id]);
+    const at = l.every((v) => Math.abs(v - l[0]) < 0.005) ? atSpeed(l[0]).replace(", ", "At ") : "At the speeds on its card";
     return at && `<em>${at}</em>`;
   };
   const made = madeIn(s),
@@ -455,25 +482,23 @@ function designInfo() {
 <h3>Blueprints to stamp</h3><ul class="stamp">${Object.values(by)
       .map((b) => `<li><b>${b.q}</b><span>${goItem(b.t.id, blueprintName(b.t))}${setting(b.t)}</span></li>`)
       .join("")}${s.spills ? `<li><b>${s.spills.length}</b><span>${late.blueprintLink("Overflow Splitter")}</span></li>` : ""}</ul>
-<ul><li><span>Floor to build first</span><span class="wrap">${floorTiles(s).length - (s.spills ?? []).length} foundations, 1 m</span></li><li><span>Power</span><span class="wrap">${powerText(mw)}</span></li>${s.goal ? `<li><span>Time to make ${s.goal.toLocaleString("en-US")}</span><span>${time(s.goal / s.rate)}</span></li>` : ""}</ul>`;
+<ul><li><span>Floor to build first</span><span class="wrap">${floorTiles(s).length - (s.spills ?? []).length} foundations, 1 m</span></li><li><span>Power</span><span class="wrap">${powerText(mw)}</span></li>${shards ? `<li><span>Power Shards</span><span>${mw.reduce((a, [, v]) => a + shardsFor(v), 0)}</span></li>` : ""}${s.goal ? `<li><span>Time to make ${s.goal.toLocaleString("en-US")}</span><span>${time(s.goal / s.rate)}</span></li>` : ""}</ul>`;
   // The control above the model, and below it one strip for each lane. A strip shows the belt that the lane needs at each step.
-  const N = DESIGNS[state.design].length,
-    S = stepsOf(state.design, state.extra),
-    ends = (n) => kinds(n, BLUEPRINTS[it.c].m[0].k),
-    rowsG = growth(state.design, state.extra).reverse(),
+  const ends = (n) => kinds(n, BLUEPRINTS[it.c].m[0].k),
+    rowsG = growth(state.design, state.extra, shards).reverse(),
     next = {};
   $("designs-set").innerHTML =
     `<div class="ctl step"><button data-s="${state.step - 1}"${state.step ? "" : " disabled"} aria-label="One machine less">&minus;</button><b>${ends(s.ends)}, ${s.n}</b><button data-s="${state.step + 1}"${state.step < N - 1 ? "" : " disabled"} aria-label="One machine more">+</button></div>` +
     (PLAN[state.design].even
       ? ""
-      : `<div class="ctl step" id="extra" role="group" aria-label="Extra for storage"><label>Extra for storage</label><button data-e="${state.extra - 1}"${state.extra ? "" : " disabled"} aria-label="Extra for storage: less">&minus;</button><b aria-live="polite">${state.extra ? "+" + state.extra : 0}</b><button data-e="${state.extra + 1}"${state.extra < EXTRA ? "" : " disabled"} aria-label="Extra for storage: more">+</button></div>`);
+      : `<div class="ctl step" id="extra" role="group" aria-label="Extra for storage"><label>Extra for storage</label><button data-e="${state.extra - 1}"${state.extra ? "" : " disabled"} aria-label="Extra for storage: less">&minus;</button><b aria-live="polite">${state.extra ? "+" + state.extra : 0}</b><button data-e="${state.extra + 1}"${state.extra < EXTRA && stepsOf(state.design, state.extra + 1, shards).length ? "" : " disabled"} aria-label="Extra for storage: more">+</button></div>`);
   $("feed").style.setProperty("--n", N);
   $("feed").innerHTML =
     `<div class="fr"><span>${ends(2)
       .slice(2)
       .replace(/^./, (c) =>
         c.toUpperCase(),
-      )} at the end</span><span></span><div class="bar no">${DESIGNS[state.design].map((x, i) => `<button data-s="${i}" aria-pressed="${i === state.step}" aria-label="${ends(x.ends)}">${x.ends}</button>`).join("")}</div></div>` +
+      )} at the end</span><span></span><div class="bar no">${S.map((x, i) => `<button data-s="${i}" aria-pressed="${i === state.step}" aria-label="${ends(x.ends)}">${x.ends}</button>`).join("")}</div></div>` +
     rowsG
       .map(
         (q) =>
@@ -490,7 +515,11 @@ function designInfo() {
       )
       .join("");
   const at = Object.keys(next)[0];
-  $("grow").textContent = at ? `Next upgrade, at ${ends(S[at].ends)}: ${next[at].join(", ")}.` : "No lane needs a faster belt after this.";
+  $("grow").textContent = at
+    ? `Next upgrade, at ${ends(S[at].ends)}: ${next[at].join(", ")}.`
+    : N < DESIGNS[state.design].length && state.step === N - 1
+      ? "One more machine is too much for the fastest belt or pipe."
+      : "No lane needs a faster belt after this.";
   press("#designs-pick button", "l", state.design);
 }
 // What the elevator wants in one phase. The part that takes the longest with one full blueprint sets the time, and the other parts get the smallest number of machines that is not slower.
@@ -498,7 +527,7 @@ function designInfo() {
 Object.assign(state, { goal: 1, pace: 1 });
 const PACES = 4;
 function balanced(P, pace) {
-  const l = P.need.map(([n, q]) => ({ n, q, i: byName(n) })),
+  const l = P.need.map(([n, q]) => ({ n, q, i: fast(byName(n)) })),
     long = Math.max(...l.filter((x) => x.i).map((x) => x.q / x.i.o)) / pace;
   return l.map((x) => {
     if (!x.i) return { ...x, t: 0 };
@@ -515,7 +544,8 @@ function drawPhase() {
   $("phase-speed").innerHTML =
     `<label>Speed</label><button data-v="${state.pace - 1}"${state.pace > 1 ? "" : " disabled"} aria-label="Speed: less">&minus;</button><b aria-live="polite">${state.pace}x</b><button data-v="${state.pace + 1}"${state.pace < PACES ? "" : " disabled"} aria-label="Speed: more">+</button>`;
   $("phase-title").textContent = `Phase ${state.goal}: ${P.n}`;
-  $("phase-text").textContent = `You work on it during ${PH[state.goal - 1].toLowerCase()}. ${P.un}`;
+  $("phase-text").textContent =
+    `You work on it during ${PH[state.goal - 1].toLowerCase()}. ${P.un}${state.shards.factory ? ` Every machine here has up to ${plural(state.shards.factory, "Power Shard")}.` : ""}`;
   $("phase-bars").innerHTML = l
     .map(({ n, q, i, t, k, rate }) =>
       i
@@ -534,6 +564,10 @@ const metersUp = (lo, hi, mid) => (mid ? `middle at ${mid} m` : lo ? `from ${lo}
 
 export {
   viewOf,
+  openItem,
+  fast,
+  drawInputs,
+  drawPower,
   mostOf,
   KIND,
   kinds,
