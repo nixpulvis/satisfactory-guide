@@ -144,16 +144,28 @@ await Promise.all([
       shown = (await front.innerText()).replace(/\s+/g, " ");
     check(
       `guide: the card shows the belts in front: ${shown}`,
-      shown.endsWith("In Floor 4 Mk.2 Mk.3 Mk.4 Mk.5 Floor 3 Mk.6 Mk.5 Floor 2 Mk.2 Mk.3 Mk.4 Mk.5 Floor 1 Mk.6 Mk.5 Row 1 Row 5"),
+      shown.endsWith("In 2 belts in Floor 4 Mk.2 Mk.3 Mk.4 Mk.5 Floor 3 Mk.6 Mk.5 Floor 2 Mk.2 Mk.3 Mk.4 Mk.5 Floor 1 Mk.6 Mk.5 Row 1 Row 5"),
     );
     check(
       "guide: the card says which rows each belt serves",
-      (await text()).includes("Lane 3: Screws Out needs 8 belts: one for rows 1 to 3 and one for rows 4 and 5, on each floor."),
+      (await text()).includes("Lane 3: Screws Out has 8000/min, and one Mk.6 belt carries 1200. So it needs 8 belts: one for rows 1 to 3 and one for rows 4 and 5, on each floor."),
     );
     const lefts = await page.locator("#blueprints-info .front .bar").evaluateAll((l) => l.map((b) => b.getBoundingClientRect().left));
     check("guide: each floor has a line, and all lines start at the same place", lefts.length === 8 && Math.max(...lefts) - Math.min(...lefts) < 1);
     await front.locator(".bar").first().click();
     check("guide: a click on these belts changes nothing", (await text()).includes("5 in a row"));
+    const tagged = page.locator("#blueprints-info .front").last();
+    check(
+      "guide: a lane with more than one belt has a tag, and an arrow for each",
+      (await tagged.locator("em").innerText()) === "8 belts out" && (await tagged.locator("s").count()) === 8,
+    );
+    for (let i = 0; i < 3; i++) await page.locator("#dim-floors button").first().click();
+    check(
+      "guide: with one floor, the map is as wide as the card",
+      await page
+        .locator("#blueprints-info .front")
+        .evaluateAll((l) => l.every((o) => Math.abs(o.querySelector(".bar").offsetWidth - o.parentElement.querySelector(".grow").offsetWidth) < 2)),
+    );
     // The slowest items have the longest rows, and the camera is then very far away.
     await page.evaluate(() => (location.hash = "assembly-director-system"));
     await page.waitForTimeout(300);
@@ -170,20 +182,20 @@ await Promise.all([
     };
     await type("floors", "2");
     await type("rows", "3");
-    check("guide: a typed number of rows and floors counts", (await sizes()) === "3,1,2");
+    check("guide: a typed number of rows and floors counts", (await sizes()) === "1,3,2");
     check("guide: the focus stays in the number", await page.evaluate(() => document.activeElement.closest("#dim-rows") !== null));
     await page.keyboard.press("ArrowUp");
-    check("guide: the arrow keys change the number", (await sizes()) === "4,1,2");
+    check("guide: the arrow keys change the number", (await sizes()) === "1,4,2");
     await type("rows", "999");
-    check("guide: a number that is too large becomes the largest one", (await sizes()) === "50,1,2");
+    check("guide: a number that is too large becomes the largest one", (await sizes()) === "1,50,2");
     await type("rows", "");
-    check("guide: an empty number changes nothing", (await sizes()) === "50,1,2");
+    check("guide: an empty number changes nothing", (await sizes()) === "1,50,2");
     await type("rows", "0");
     check("guide: the smallest number is 1", (await sizes()) === "1,1,2");
     // A press on a button right after typing counts too.
     await page.locator("#dim-rows input").fill("5");
     await add("rows").click();
-    check("guide: + adds to the typed number", (await sizes()) === "6,1,2");
+    check("guide: + adds to the typed number", (await sizes()) === "1,6,2");
     for (const [item, upper] of [
       ["turbofuel", false],
       ["computer", true],

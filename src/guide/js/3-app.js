@@ -86,7 +86,7 @@ $("blueprints-set").onclick = (e) => {
   drawBlueprint();
   $("blueprints-set").querySelector(`[data-n="${state.howMany}"]`).focus({ preventScroll: true });
 };
-// The rows, columns and floors. A number that is too large becomes the largest one that fits.
+// The columns, rows and floors. A number that is too large becomes the largest one that fits.
 const setDim = (box, n) => {
   const name = box.dataset.state;
   if (!Number.isNaN(n)) state[name] = Math.max(1, Math.min(n, mostOf(name, sized(state.item, state.howMany))));

@@ -2,7 +2,7 @@ import { MACHINE_COLORS, cssColor } from "satisfactory-blueprint-viewer/model";
 import { BELTS, PIPES, markFor, powerAt, wiringOf, wiringSteps } from "satisfactory-blueprint-viewer/plan";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
-import { MOST, flow, frontOf, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
+import { MOST, flow, frontOf, gatesOf, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
 import { BLUEPRINTS, CARRY, MW, SIZES, carried, deepOf, wide } from "../data/1-blueprints.js";
 import { DESIGNS, EXTRA, PLAN, demand, floorTiles, growth, madeIn, rowsOf, stamped, stepsOf } from "../data/5-designs.js";
 import { POWER, mwText, net } from "../data/8-power.js";
@@ -209,8 +209,8 @@ document.addEventListener("click", async (e) => {
 // One strip for a lane: the belt that it needs at each step. l.flow has the flow at each step, and now is the step that shows.
 const strip = (l, now) =>
   `<div class="fr"><span>${lane(l.n, l.item, l.way)}</span><span>${num(l.flow[now])}${unit(l.item)}</span><div class="bar">${belts(l.item, l.flow)}<u style="left:${(100 * now) / l.flow.length}%;width:${100 / l.flow.length}%"></u></div></div>`;
-// The belts or pipes for a list of flows, as colored pieces. The same ones side by side are one piece.
-function belts(item, flows) {
+// The belts or pipes for a list of flows, as colored pieces. The same ones side by side are one piece. starts says where a different line begins, with a gap before it.
+function belts(item, flows, starts = () => false) {
   const runs = [],
     N = flows.length;
   // A short run only has room for the number of the mark, or for its color.
@@ -223,12 +223,13 @@ function belts(item, flows) {
             .replace(/pipes?/i, "")
             .trim()
         : "";
-  flows.forEach((v) => {
-    const b = speedOf(item, v);
-    if (runs.at(-1)?.b === b) runs.at(-1).n++;
-    else runs.push({ b, n: 1, v });
+  flows.forEach((v, i) => {
+    const b = speedOf(item, v),
+      gap = starts(i);
+    if (!gap && runs.at(-1)?.b === b) runs.at(-1).n++;
+    else runs.push({ b, n: 1, v, gap });
   });
-  return runs.map((u) => `<i class="mk mk${isFluid(item) ? "p" : markFor(u.v)}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("");
+  return runs.map((u) => `<i class="mk mk${isFluid(item) ? "p" : markFor(u.v)}${u.gap ? " gap" : ""}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("");
 }
 // The part of a card about a row of copies: the belt that each lane needs, and why the row ends.
 function rowBox(item) {
@@ -248,19 +249,15 @@ const list = (l) => (l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l.at(-
 // The numbers of rows or floors: floor 2, floors 1 and 3, or floors 1 to 4.
 const numbered = (what, l) => (l.length === 1 ? `${what} ${l[0]}` : `${what}s ${l.length > 2 && l.at(-1) - l[0] === l.length - 1 ? `${l[0]} to ${l.at(-1)}` : list(l)}`);
 // Which rows and floors each belt or pipe of a lane serves, if the lane has more than one: one for floors 1 and 2, and one for floor 3.
-function sharesOf(stack, q) {
-  const gates = stack.gates(stack.piece.ports.find((p) => p.id === "L" + q.n)),
+function sharesOf(item, stack, q) {
+  const gates = gatesOf(item, stack, q),
     // The lines split the rows and the floors in equal parts, and only the last part can be smaller.
-    parts = (what, all, k) => {
-      const starts = new Set(gates.map((g) => g.at[k].toFixed(2))).size,
-        size = Math.ceil(all / starts),
-        groups = Array.from({ length: starts }, (_, i) => Array.from({ length: Math.min(size, all - i * size) }, (_, n) => i * size + n + 1));
-      return { size, starts, text: starts > 3 ? `one for ${size > 1 ? `every ${size} ${what}s` : `each ${what}`}` : list(groups.map((l) => "one for " + numbered(what, l))) };
-    },
-    rows = parts("row", stack.rows, 2),
-    floors = parts("floor", stack.floors, 1);
-  if (rows.starts === 1) return floors.text;
-  return rows.text + (floors.starts === 1 ? "" : floors.size > 1 ? `, for every ${floors.size} floors` : ", on each floor");
+    parts = (what, all, size) => {
+      const groups = Array.from({ length: Math.ceil(all / size) }, (_, i) => Array.from({ length: Math.min(size, all - i * size) }, (_, n) => i * size + n + 1));
+      return groups.length > 3 ? `one for ${size > 1 ? `every ${size} ${what}s` : `each ${what}`}` : list(groups.map((l) => "one for " + numbered(what, l)));
+    };
+  if (gates.rows === stack.rows) return parts("floor", stack.floors, gates.floors);
+  return parts("row", stack.rows, gates.rows) + (gates.floors === stack.floors ? "" : gates.floors > 1 ? `, for every ${gates.floors} floors` : ", on each floor");
 }
 // What more than one row or floor makes, and which lanes one belt can carry for all of them.
 function stackText(item) {
@@ -288,16 +285,20 @@ function stackText(item) {
         kinds = [...new Set(each.filter(Boolean))];
       return kinds.map((text) => [q, (each.length > 1 ? `${each.filter((t) => t === text).length} × ` : "") + text]);
     }),
-    // The lines in front, as you see them when you stand there: the top floor first, and an output from the other side.
-    fronts = lanesOf(item)
-      .map((q) => ({ q, out: q.way === "Out", grid: frontOf(item, stack, q) }))
-      .filter(({ q, grid }) => grid.flat().some((v) => v > q.v * n + 1e-3))
-      .map(({ q, out, grid }) => {
-        const ends = [1, rows].map((r) => `<span>Row ${r}</span>`),
-          bars = grid.map((l, f) => `${floors > 1 ? `<span>Floor ${f + 1}</span>` : ""}<div class="bar" style="--n:${rows}">${belts(q.item, out ? [...l].reverse() : l)}</div>`);
-        const html = `<div class="front${floors > 1 ? " tall" : ""}"><b>${lane(q.n, q.item, q.way)}</b>${bars.reverse().join("")}${rows > 1 ? `<div class="ends">${(out ? ends.reverse() : ends).join("")}</div>` : ""}</div>`;
-        return { html, fluid: isFluid(q.item) };
-      }),
+    // The lines in front, as you see them when you stand there: the top floor first, and an output from the other side. An arrow is where a line comes in or goes out.
+    fronts = lanesOf(item).map((q) => {
+      const out = q.way === "Out",
+        { at, rows: own } = gatesOf(item, stack, q),
+        side = (r) => (out ? rows - 1 - r : r),
+        ends = [1, rows].map((r) => `<span>Row ${r}</span>`),
+        bars = frontOf(item, stack, q).map((l, f) => {
+          const arrows = at.filter((g) => g.floor === f).map((g) => `<s style="left:${(100 * (side(g.row) + 0.5)) / rows}%"></s>`);
+          return `${floors > 1 ? `<span>Floor ${f + 1}</span>` : ""}<div class="bar" style="--n:${rows}">${belts(q.item, out ? [...l].reverse() : l, (i) => i > 0 && side(out ? i - 1 : i) % own === 0)}${arrows.join("")}</div>`;
+        }),
+        many = at.length > 1 ? `<em>${at.length} ${isFluid(q.item) ? "pipes" : "belts"} ${q.way.toLowerCase()}</em>` : "",
+        html = `<div class="front ${q.way.toLowerCase()}${floors > 1 ? " tall" : ""}"><b>${lane(q.n, q.item, q.way)}${many}</b>${bars.reverse().join("")}${rows > 1 ? `<div class="ends">${(out ? ends.reverse() : ends).join("")}</div>` : ""}</div>`;
+      return { html, fluid: isFluid(q.item) };
+    }),
     what = list([fronts.some((f) => !f.fluid) && "belts", fronts.some((f) => f.fluid) && "pipes"].filter(Boolean)).replace(/^./, (c) => c.toUpperCase()),
     some = counted.filter((o) => o.lines > 1 && o.lines < stack.lines),
     made = product(item);
@@ -305,7 +306,7 @@ function stackText(item) {
 <p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}.${say(
     (o) => o.lines === 1,
     (l) => `One line serves every ${each} for ${l}.`,
-  )}${some.map(({ q, lines }) => ` ${lane(q.n, q.item, q.way)} needs ${lines} ${isFluid(q.item) ? "pipes" : "belts"}: ${sharesOf(stack, q)}.`).join("")}${say(
+  )}${some.map(({ q, lines }) => ` ${lane(q.n, q.item, q.way)} has ${num(q.v * all)}${unit(q.item)}, and one ${isFluid(q.item) ? "Mk.2 pipe" : "Mk.6 belt"} carries ${num((isFluid(q.item) ? PIPES : BELTS).at(-1))}. So it needs ${lines} ${isFluid(q.item) ? "pipes" : "belts"}: ${sharesOf(item, stack, q)}.`).join("")}${say(
     (o) => o.lines === stack.lines,
     (l) => `Every ${each} has its own ${l}, because one line can't carry more.`,
   )}${say(
@@ -316,7 +317,7 @@ function stackText(item) {
     (l) => `From floor to floor, a pipe goes up through a Pipeline Floor Hole for ${l}.`,
   )}${stack.feeds.length && !lines.length ? " You build these pipes by hand." : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>${
     fronts.length
-      ? `<h3>${what} between ${each}s</h3><p>This is the view when you stand in front of a lane, the same as in the model. Each color is what you build at that ${each}.</p>${fronts.map((f) => f.html).join("")}`
+      ? `<h3>${what} between ${each}s</h3><p>This is the view when you stand in front of a lane, the same as in the model. Each color is what you build at that ${each}, and each arrow is a line that comes in or goes out.</p>${fronts.map((f) => f.html).join("")}`
       : ""
   }${
     lines.length
@@ -326,10 +327,10 @@ function stackText(item) {
       : ""
   }`;
 }
-// Rows × columns × floors. Each is a number that you can type, with a - and a + button.
+// Columns × rows × floors. Each is a number that you can type, with a - and a + button.
 const DIMS = [
-  ["rows", "Rows"],
   ["copies", "Columns"],
+  ["rows", "Rows"],
   ["floors", "Floors"],
 ];
 // The largest number that fits next to the other two.

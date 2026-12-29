@@ -161,5 +161,11 @@ const frontOf = (it, stack, q) => {
   }
   return grid;
 };
+// The row and the floor where each belt or pipe of a lane comes in or goes out, from 0. rows is how many rows one of them serves on a floor.
+const gatesOf = (it, stack, q) => {
+  const gates = stack.gates(stack.piece.ports.find((p) => p.id === "L" + q.n)),
+    at = gates.map((g) => ({ row: Math.floor(g.at[2] / deepOf(it.c)), floor: Math.round((g.at[1] - gates[0].at[1]) / stack.floorHeight), copies: g.copies }));
+  return { at, rows: Math.ceil(stack.rows / new Set(at.map((g) => g.row)).size), floors: Math.ceil(stack.floors / new Set(at.map((g) => g.floor)).size) };
+};
 
-export { MOST, frontOf, hasUpper, isFront, isRaised, lanesOf, laneMap, flow, longest, middleOf, openingOf, partsOf, rowOf, stackOf };
+export { MOST, frontOf, gatesOf, hasUpper, isFront, isRaised, lanesOf, laneMap, flow, longest, middleOf, openingOf, partsOf, rowOf, stackOf };

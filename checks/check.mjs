@@ -176,6 +176,8 @@ for (const it of ITEMS) {
       const flows = X.frontOf(it, stack, q).flat(),
         has = (v) => flows.some((f) => Math.abs(f - v) < 1e-3);
       if (gates.some((g) => !has(q.v * g.copies))) say("FRONT WITHOUT A START", it.id, q.n, flows);
+      const shown = X.frontOf(it, stack, q);
+      if (X.gatesOf(it, stack, q).at.some((g) => Math.abs((shown[g.floor]?.[g.row] ?? 0) - q.v * g.copies) > 1e-3)) say("ARROW IN THE WRONG PLACE", it.id, q.n);
       stack.feeds.forEach((f) => f.port === port && f.parts.some((p) => !has(p.share * q.v * c * rows * floors)) && say("FRONT WITHOUT A BELT", it.id, q.n, flows));
       // A line of k rows carries k, k - 1, and so on down to 1.
       if (!port.through) {
