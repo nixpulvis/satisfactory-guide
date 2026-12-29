@@ -7,7 +7,7 @@
 <meta name="description" content="Reusable Satisfactory blueprints for a whole playthrough, with 3D models: 76 items, 98 alternate recipes, power plants, hypertubes, trains and storage.">
 <link rel="icon" href="./icon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-  <script type="module" crossorigin src="./assets/index-CG7X6SZl.js"></script>
+  <script type="module" crossorigin src="./assets/index-DPiKP2LB.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Xh_hyLoQ.css">
 </head>
 <body>
@@ -95,7 +95,7 @@
 <p>What everything else stands on, and what goes around the edge of an open floor. The game doesn't need supports, but a factory that floats doesn't look right.</p>
 <div class="wd"></div>
 <div class="plan">
-<div><h3>Which piece</h3><ul><li>Anything one foundation wide, up in the air: Leg</li><li>A floor, less than 8 m to the ground: Floor Base along the edge</li><li>A floor, higher than that: Floor Pillars, with Floor Trusses between them along the edge. Pillar Middles and a Pillar Bottom make them taller</li><li>An open floor, up to 4 m: Yard Edge</li></ul></div>
+<div><h3>Which piece</h3><ul><li>Anything one foundation wide, up in the air: Leg</li><li>A floor, less than 8 m to the ground: Floor Base along the edge</li><li>A floor, higher than that: Floor Pillars, with Floor Trusses between them along the edge. Pillar Middles and a Pillar Bottom make them taller</li><li>An open floor, up to 4 m: the pieces of a <b>Yard</b></li></ul></div>
 <div><h3>Spacing</h3><p>Pillars are 16 m wide with 16 m gaps. Make each side of your floor a multiple of 32 m, plus 16 m, and there's a pillar at every corner.</p></div>
 <div><h3>Order</h3><p>Build the floor first, then stamp the supports under it. That way you see how far down each one has to go.</p></div>
 <div id="painting"><h3>Colors</h3><p>Press X for the Customizer. Light floors have the Concrete Structure swatch, dark floors and dark beams have FICSIT Foundation, and orange beams have FICSIT Factory. A color always covers a whole foundation. Don't change a swatch itself, because everything painted with it changes too.</p></div>
@@ -115,7 +115,7 @@
 </div></section>
 <section class="band comp tb" id="lighting"><div class="in">
 <h2>Lighting</h2>
-<p>Lights that stand on their own. The <a href="#walkways">walkways</a> and the <a href="#foundations" data-go="foundations yedge ">Yard Edge</a> have lamps built in already.</p>
+<p>Lights that stand on their own. The <a href="#walkways">walkways</a> and the <a href="#foundations" data-go="foundations yard ">Yard</a> have lamps built in already.</p>
 <div class="wd"></div>
 <div class="plan">
 <div><h3>Which one</h3><ul><li>A path or a small floor: Lamp Post</li><li>A whole yard: Flood Light</li><li>The edge of a site you want to find from far away: Sign Tower</li></ul></div>
@@ -259,7 +259,7 @@
 <div><h3>Stacking</h3><p>The next rack stands on the posts of the one below, 6 m higher. Rack 1 is level with lanes 4 and 5, and rack 2 is level with lane 6. A stack is one foundation wide, however many belts it has. Leave <a href="#auto-connect">Auto Connect</a> on when you add the next rack.</p></div>
 <div><h3>Direction</h3><p>Every rack in a stack can run its own way. The straight pieces, the splitter and the merger look the same from both ends, so you only turn them around.</p></div>
 <div><h3>Connecting a lane</h3><p>Put a Rack Splitter where a row starts, or a Rack Merger where it ends, and pull a lift to the lane. If the rack is level with the lane, <a href="#auto-connect">Auto Connect</a> does it. There's room for lifts on both sides of the belt, past every rack below. <b>Full Row</b> shows it for one to four lanes.</p></div>
-<div><h3>Going up</h3><p>A <a href="#logistics" data-go="logistics elevator ">Belt Elevator</a> takes one to three belts up a floor, and you stack it for more floors. Auto Connect can't join one lift to another, but it can draw a belt. So each elevator ends beside the start of the next one, with room for a short belt.</p></div>
+<div><h3>Going up</h3><p>A <a href="#logistics" data-go="logistics elevator ">Belt Elevator</a> takes one to three belts up or down one floor. <a href="#logistics" data-go="logistics elevators ">Stack them</a> for more floors, with a short belt between each two.</p></div>
 <div><h3>The end of a row</h3><p>An <a href="#logistics" data-go="logistics spill ">Overflow Splitter</a> feeds the next row first and sends the rest to storage. A <a href="#logistics" data-go="logistics sink ">Sink</a> takes whatever nothing else wants.</p></div>
 <div><h3>Test first</h3><p>Two copies of a small row with Auto Connect, to see if their belts join. Then two Belt Racks, one on top of the other, with a Rack Splitter next to the upper one. The second rack has to stand on the posts of the first, the belts have to connect, and a lift has to fit next to the lower belt. Then two Belt Elevators x3: the upper one has to snap to the top of the lower one, and all three belts have to join.</p></div>
 </div>
@@ -296,7 +296,7 @@
 </div></section>
 <section class="band comp tb" id="buildings"><div class="in">
 <h2>Buildings</h2>
-<p>Walls and a roof to put around your rows. They only change how things look. For an open floor, use a <a href="#foundations" data-go="foundations yedge ">Yard Edge</a>.</p>
+<p>Walls and a roof to put around your rows. They only change how things look. For an open floor, use a <a href="#foundations" data-go="foundations yard ">Yard</a>.</p>
 <div class="wd"></div>
 <div class="plan">
 <div><h3>Parts</h3><p>Every piece uses the same mix: concrete at the bottom, dark metal pillars, glass, and one orange beam. Most of it comes from the AWESOME Shop, and each card lists the sets. Buy the Structural Beam Pack and Windowed Walls first, because you need a part before you can put it in a blueprint.</p></div>
@@ -336,7 +336,7 @@
 <p>Generators to stamp, and whole plants to copy. You place the extractors by hand, because they need water or a node.</p>
 <div class="wd"></div>
 <div class="plan">
-<div><h3>A finished edge</h3><p>For a path, a low wall and lamps around an open plant, use the <a href="#foundations" data-go="foundations yedge ">Yard Edge</a>. Leave out one piece where the pipe comes in, and put two plain foundations there, 4 m high.</p></div>
+<div><h3>A finished edge</h3><p>For a path, a low wall and lamps around an open plant, build a <a href="#foundations" data-go="foundations yard ">Yard</a>. Put a Yard Opening where the pipe comes in.</p></div>
 <div><h3>Test first</h3><p>The Coal Generator blueprint. It has no height to spare, and older posts say it doesn't fit.</p></div>
 </div>
 </div></section>
@@ -395,7 +395,7 @@
 <p>The orange boxes are Regulators. They slow you down on the way into a stop and speed you up on the way out.</p>
 <h3 class="ln">Building a line</h3>
 <div class="plan">
-<div><h3>Snapping</h3><p>The top of a <a href="#foundations" data-go="foundations leg ">Leg</a> is a foundation, so a pylon, a junction, a booster or a stop snaps onto it, all with the tube at the same height. The Side Deck and the <a href="#walkways" data-go="walkways walk ">Walkway</a> snap onto any open side of a stop.</p></div>
+<div><h3>Snapping</h3><p>A pylon, a junction, a booster and a stop each have a foundation, and a <a href="#foundations" data-go="foundations leg ">Leg</a> snaps under it. The tube is then at the same height everywhere. The Side Deck and the <a href="#walkways" data-go="walkways walk ">Walkway</a> snap onto any open side of a stop.</p></div>
 <div><h3>Spacing</h3><p>A pylon every 12 foundations, 96 m. Tubes and power lines both reach 100 m. On hills use a shorter gap, because the slope counts too, and put a booster at the top.</p></div>
 <div><h3>Junctions</h3><p>The three openings are 120° apart, so the main line bends 30° on each side of a stop. A support at the end of each bend turns the tube straight again. Tight bends slow you down, so on a long line put a booster after each junction.</p></div>
 <div><h3>The end of a line</h3><p>Always finish with an End Stop, straight from the last pylon. You'd fly out of an open tube.</p></div>
@@ -422,7 +422,7 @@
 <div><h3>Next to each other</h3><p>Snap a deck to the side of the one you have. It needs no Legs, only an Entry and an Exit. This is the easy way to add belts to a line you already have, and the best one for pipes. The outer deck needs a short piece before and after each corner.</p></div>
 <div><h3>Belts both ways</h3><p>The <a href="#bridges" data-go="bridges ubridge 3,0,On,2">Two-Way Utility Bridge</a> has its second belt running back, and you can pick any other belt instead. Turned around, two out and one back becomes one out and two back. When everything runs the same way, turn a normal Utility Bridge to match.</p></div>
 <div><h3>Following the ground</h3><p>Keep the utility line level, with one Leg under every second joint. When it's all built, go back and snap more Legs under the ones that don't reach the ground. The slopes are for when the two ends are at very different heights, and two in a row go up as far as one Leg.</p></div>
-<div><h3>The two ends</h3><p>The Entry and Exit are open frames, with the belts at the top and no lifts. Sink one into the ground until it's level with your deck, then <a href="#bridges" data-go="bridges ubend ">pull a lift down</a> from each belt. The deck never has to match the height of the place it goes to.</p></div>
+<div><h3>The two ends</h3><p>The Entry and Exit are open frames, with the belts at the top and no lifts. Sink one into the ground until it's level with your deck, then <a href="#bridges" data-go="bridges ubend ">pull a lift down</a> from each belt. The deck never has to match the height of the place it goes to. If it's more than 16 m up, <a href="#bridges" data-go="bridges ubhigh ">stack Belt Elevators</a> below the frame.</p></div>
 <div><h3>Power</h3><p>If the other end has no power yet, start building from your factory. Every Utility Bridge has a pole, so each one needs a short wire to the next.</p></div>
 <div><h3>Test first</h3><p>Two Utility Bridges, end to end, with Auto Connect: all three belts and the tube have to join. Then one on top of a Belt Deck, and a Utility Bridge Entry, where three lifts have to fit side by side. A Leg also has to snap under another Leg.</p></div>
 </div>
@@ -490,13 +490,13 @@
 </svg></div></section>
 <section class="band comp tb" id="mines"><div class="in">
 <h2>Mines</h2>
-<p>Three pieces that go around a miner. You place the miner by hand, because it needs a node.</p>
+<p>Two pieces that go around a miner. You place the miner by hand, because it needs a node.</p>
 <div class="wd"></div>
 <div class="plan">
-<div><h3>Getting onto the grid</h3><p>A miner sits on the middle of its node, which is never on your grid. A foundation over the node makes it turn square to your floor, so it's only up to 4 m too far to one side. The bend in the Mine Gate takes that out.</p></div>
-<div><h3>A mine far away</h3><p>Start a <a href="#bridges">utility line</a> at the end of an aisle in front of the gates. Each miner gets its own belt, and power and a hypertube come in on the same route. <b>Far Mine</b> shows it for up to three miners. For a fourth, add a Belt Deck.</p></div>
-<div><h3>Two nodes close together</h3><p>Give each miner its own Mine Floor, and leave out the frame or the Yard Edge where they overlap. Merge the belts after the gates.</p></div>
-<div><h3>Oil</h3><p>An oil extractor should work the same way: cover the node with foundations, build it through them, and straighten the pipe in the first few meters. Try it on one node first.</p></div>
+<div><h3>Getting onto the grid</h3><p>A miner sits on the middle of its node, which is never on your grid. A foundation over the node makes it turn square to your floor, so it's only up to 4 m too far to one side. The bend at the front of the Mine Floor takes that out.</p></div>
+<div><h3>A mine far away</h3><p>Start a <a href="#bridges">utility line</a> at the end of an aisle in front of the mines. Each miner gets its own belt, and power and a hypertube come in on the same route. <b>Far Mine</b> shows it for up to three miners. For a fourth, add a Belt Deck.</p></div>
+<div><h3>Two nodes close together</h3><p>Give each miner its own Mine Floor and Mine Frame, and put one yard around all of them. Fill the space between the floors with plain foundations. A line between the outer wall outlets brings the power from mine to mine.</p></div>
+<div><h3>Oil</h3><p>An oil extractor should work the same way: put foundations around the node, build the extractor in the gap, and straighten the pipe in the first few meters. Try it on one node first.</p></div>
 <div><h3>Test first</h3><p>A Mine Floor over a node, with the miner on top. It has to turn with the floor, and the floor has to be low enough for it.</p></div>
 </div>
 </div></section>
