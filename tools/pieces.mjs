@@ -52,6 +52,12 @@ function mast({ add, beam, floor }) {
   for (const y of range(4, 3, 4)) add("Pillar_Small_Metal", [4, y, 4]);
   beam([0, 17, 4], [8, 17, 4]);
 }
+/** The edge of a yard, 16 m, with the low wall. */
+function yardEdge({ add, beam, floor }) {
+  floor(16, 8, 4, "Foundation_Concrete_8x4", 4);
+  for (const x of range(4, 2, 4)) add("Concrete_Barrier_01", [x, 4, 0.5], 1);
+  beam([0, 3.6, 0.5], [16, 3.6, 0.5]);
+}
 /** The corner of a yard, with the low wall on two sides. */
 function yardCorner({ add, beam, floor }) {
   floor(8, 8, 4, "Foundation_Concrete_8x4", 4);
@@ -135,12 +141,12 @@ const GENERAL = {
       floor(16, 8, 9);
     },
   },
-  yedge: {
-    icon: "Concrete_Barrier_01",
-    build({ add, beam, floor }) {
-      floor(16, 8, 4, "Foundation_Concrete_8x4", 4);
-      for (const x of range(4, 2, 4)) add("Concrete_Barrier_01", [x, 4, 0.5], 1);
-      beam([0, 3.6, 0.5], [16, 3.6, 0.5]);
+  yedge: { icon: "Concrete_Barrier_01", build: yardEdge },
+  yedgelit: {
+    icon: "StreetLight",
+    build(b) {
+      yardEdge(b);
+      b.add("StreetLight", [8, 4, 1]);
     },
   },
   ycorner: { icon: "Concrete_Barrier_01", build: yardCorner },
@@ -148,9 +154,15 @@ const GENERAL = {
     icon: "StreetLight",
     build(b) {
       yardCorner(b);
-      // Both arms go along the edges. The short ends, with the cables, meet in the corner.
-      const lamps = [b.add("StreetLight", [2.9, 4, 1], 1), b.add("StreetLight", [1, 4, 2.9])];
-      b.add("PowerLine", [0, 0, 0], 0, { wire: lamps.map((lamp) => lamp.id) });
+      // The arm goes in at 45 degrees.
+      b.add("StreetLight", [1.6, 4, 1.6], 0.5);
+    },
+  },
+  yopen: {
+    icon: "Beam_Painted",
+    build({ beam, floor }) {
+      floor(8, 8, 4, "Foundation_Concrete_8x4", 4);
+      beam([0, 3.6, 0.5], [8, 3.6, 0.5]);
     },
   },
   walk: {

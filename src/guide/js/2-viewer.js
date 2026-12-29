@@ -175,6 +175,8 @@ const DRAW = {
     noteLift(model, g, x, z, low, high);
     model.lift(g, { at: [x, z], bottom: low, top: high, down: y0 > y1, mark: markFor(TOP), moving: true });
   },
+  // The arm of a lamp goes to a side, or between two sides: 0.5 is at 45 degrees.
+  lamp: (model, g, x, y, z, way) => (way % 1 ? drawPart(turned(g, { at: [x, y, z], turns: -way }), "lamp", 0, 0, 0, 0) : drawPart(g, "lamp", x, y, z, way)),
   ride: (model, g, p, once) => model.rider(g, p, once),
 };
 // The kinds of pipes, with the points in the middle of the pipe. pipe is on one level. pipeup has points with a height, x, y, z, and y is the floor below the pipe.

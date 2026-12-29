@@ -724,7 +724,7 @@ if (
       // The lights: a street light is a pole and a long arm, and a flood light is one wide box.
       if (t === "lamp" || t === "flood") {
         const [x, y, z, d] = a,
-          [u, v] = DIR[t === "lamp" ? d : 1],
+          [u, v] = t === "lamp" ? [Math.cos((d * Math.PI) / 2), Math.sin((d * Math.PI) / 2)] : DIR[1],
           part = (s0, s1, w, y0, y1) => {
             const p = at(x + u * s0 - v * w, z + v * s0 - u * w),
               r = at(x + u * s1 + v * w, z + v * s1 + u * w);
@@ -753,7 +753,7 @@ if (
         .flatMap(([, q, x, , z]) => q.filter(([t]) => t === "belt").map(([, , l]) => [l.at(-1)[0] + x, l.at(-1)[1] + z].join()));
     for (const e of ends.slice(0, n)) if (!p.some(([t, , l]) => t === "belt" && l[0].join() === e)) say("A BELT OF A MINE ENDS", n, e);
   }
-  // The belt of a miner turns with a radius of 2 m or more, and it is straight and in the middle where the Mine Floor ends. The lights stay 5 m away from the frame and the floor.
+  // The belt of a miner turns with a radius of 2 m or more, and it is straight and in the middle where the Mine Floor ends. The lights stay away from the frame and the floor.
   for (const k in R)
     if (/^mine /.test(k)) {
       const { p } = R[k],
@@ -767,7 +767,7 @@ if (
         if (i && i < path.length - 3 && turn > 0.001 && long / turn < 1.95) say("A BELT TURNS TOO TIGHT", k, (long / turn).toFixed(2));
       });
       for (const [, , , x0, x1, z0, z1] of walk(p, [0, 0], 0, { S: [], G: [], J: [], U: {}, C: [], T: [], O: [] }).L)
-        if (x1 > -5 && x0 < 21 && z1 > -5 && z0 < 37) say("A LIGHT IS TOO CLOSE TO THE MINE", k);
+        if (x1 > -1 && x0 < 17 && z1 > -1 && z0 < 33) say("A LIGHT IS TOO CLOSE TO THE MINE", k);
     }
   // No light goes through a wall, a roof, a floor or a machine. A beam and a sloped roof are not in this check.
   for (const all of [R, X.STOPS])

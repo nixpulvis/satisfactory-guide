@@ -21,8 +21,10 @@ const FOLDERS = [
         ftruss: ["Metal Beam", "The edge of a raised floor between two pillars, 16 m."],
         fbase: ["Concrete Wall", "The edge of a floor down to the ground, 16 m."],
         yedge: ["Road Barrier", "The edge of an open floor, 16 m."],
+        yedgelit: ["Street Light", "The edge of an open floor, 16 m, with a lamp."],
         ycorner: ["Road Barrier", "The corner of an open floor."],
-        ycornerlit: ["Street Light", "The corner of an open floor, with two lamps."],
+        ycornerlit: ["Street Light", "The corner of an open floor, with a lamp."],
+        yopen: ["Painted Beam", "A way into an open floor, 8 m."],
       },
       Walkways: {
         walk: ["Straight Walkway", "A straight walkway, 16 m, with a lamp."],
