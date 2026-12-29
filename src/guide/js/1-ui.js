@@ -245,6 +245,8 @@ function rowBox(item) {
 }
 // Words in a sentence: a, b and c.
 const list = (l) => (l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l.at(-1) : l.join());
+// The numbers of floors: Floor 2, Floors 1 and 3, or Floors 1 to 4.
+const floorNames = (l) => (l.length === 1 ? "Floor " + l[0] : "Floors " + (l.length > 2 && l.at(-1) - l[0] === l.length - 1 ? `${l[0]} to ${l.at(-1)}` : list(l)));
 // What more than one row or floor makes, and which lanes one belt can carry for all of them.
 function stackText(item) {
   const { copies: n, rows, floors } = state,
@@ -277,8 +279,11 @@ function stackText(item) {
       .filter(({ q, grid }) => grid.flat().some((v) => v > q.v * n + 1e-3))
       .map(({ q, out, grid }) => {
         const ends = [1, rows].map((r) => `<span>Row ${r}</span>`),
-          floor = (l, f) => `${floors > 1 ? `<span>Floor ${f + 1}</span>` : ""}<div class="bar" style="--n:${rows}">${belts(q.item, out ? [...l].reverse() : l)}</div>`;
-        const html = `<div class="front${floors > 1 ? " tall" : ""}"><b>${lane(q.n, q.item, q.way)}</b>${grid.map(floor).reverse().join("")}${rows > 1 ? `<div class="ends">${(out ? ends.reverse() : ends).join("")}</div>` : ""}</div>`;
+          looks = grid.map((l) => belts(q.item, out ? [...l].reverse() : l)),
+          // Floors with the same belts show once.
+          same = [...new Set(looks)].map((look) => ({ look, floors: looks.flatMap((o, f) => (o === look ? [f + 1] : [])) })),
+          bars = same.map(({ look, floors: l }) => `${floors > 1 ? `<span>${floorNames(l)}</span>` : ""}<div class="bar" style="--n:${rows}">${look}</div>`);
+        const html = `<div class="front${floors > 1 ? " tall" : ""}"><b>${lane(q.n, q.item, q.way)}</b>${bars.reverse().join("")}${rows > 1 ? `<div class="ends">${(out ? ends.reverse() : ends).join("")}</div>` : ""}</div>`;
         return { html, fluid: isFluid(q.item) };
       }),
     what = list([fronts.some((f) => !f.fluid) && "belts", fronts.some((f) => f.fluid) && "pipes"].filter(Boolean)).replace(/^./, (c) => c.toUpperCase()),

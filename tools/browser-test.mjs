@@ -141,7 +141,8 @@ await Promise.all([
     for (let i = 0; i < 4; i++) await more.click();
     const front = page.locator("#blueprints-info .front").first(),
       shown = (await front.innerText()).replace(/\s+/g, " ");
-    check(`guide: the card shows the belts in front: ${shown}`, shown.endsWith("Floor 2 Mk.2 Mk.3 Mk.4 Mk.5 Floor 1 Mk.6 Mk.5 Row 1 Row 5"));
+    check(`guide: the card shows the belts in front: ${shown}`, shown.endsWith("In Floors 2 and 4 Mk.2 Mk.3 Mk.4 Mk.5 Floors 1 and 3 Mk.6 Mk.5 Row 1 Row 5"));
+    check("guide: equal floors show once", (await page.locator("#blueprints-info .front").last().innerText()).includes("Floors 1 to 4"));
     await front.locator(".bar").first().click();
     check("guide: a click on these belts changes nothing", (await text()).includes("5 in a row"));
     // The slowest items have the longest rows, and the camera is then very far away.
