@@ -129,7 +129,7 @@ await Promise.all([
     // Every machine has its clock speed, also at 100%.
     check(
       "guide: each machine has its clock speed",
-      await page.locator("#blueprints-info .wrap2 + span").evaluateAll((l) => l.length > 0 && l.every((e) => / each, \d+%$/.test(e.textContent))),
+      await page.locator("#blueprints-info .wrap2 + span").evaluateAll((l) => l.length > 0 && l.every((e) => /min( each)?, \d+%$/.test(e.textContent))),
     );
     // The number below each belt is how many columns it is enough for: 60/min for each blueprint, so 1 on Mk.1 and 20 on Mk.6.
     check(

@@ -261,7 +261,6 @@ function sharesOf(item, stack, q) {
 function stackBox(item) {
   const { copies: n, rows, floors } = state,
     all = n * rows * floors;
-  if (rows * floors === 1) return "";
   const stack = stackOf(item, { n, rows, floors }, portsOf(item)),
     each = rows > 1 ? "row" : "floor",
     // What each lane needs in front of the blueprints. A lane with more than one line says it once if they are all the same.
@@ -390,7 +389,7 @@ function card(item, id) {
 <div class="part"><h3>One blueprint</h3><ul>${Object.entries(cnt)
     .map(([k, n]) => {
       const [r, o, t] = k.split("|");
-      return `<li><span class="wrap2">${madeBy(n, r, KIND[t][0])}</span><span>${num(+o)}${unit(makes(r))} each, ${Math.round(clock([r, +o]) * 100)}%</span></li>`;
+      return `<li><span class="wrap2">${madeBy(n, r, KIND[t][0])}</span><span>${num(+o)}${unit(makes(r))}${n > 1 ? " each" : ""}, ${Math.round(clock([r, +o]) * 100)}%</span></li>`;
     })
     .join("")}
 <li><span>Power</span><span class="wrap">${mw}</span></li><li><span>Logistics</span><span>${badge(inside)}</span></li><li><span>Size (width × depth)</span><span>${wide(item.c)} × ${deepOf(item.c)} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${feeds.length ? `<li><span>Input</span><span class="wrap">${feeds.map((x) => x.t).join("<br>")}</span></li>` : ""}${others(item)}</ul>${notes.map((t) => `<p>${t}</p>`).join("")}</div>
