@@ -310,4 +310,4 @@ const onRack = (k, x, z, ...q) => ["use", rack(...q), x, RACKUP * (k - 1), z];
   });
 }
 
-export { rack, onRack };
+export { RACKUP, rack, onRack };

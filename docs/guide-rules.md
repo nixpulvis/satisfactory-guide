@@ -164,7 +164,12 @@ Read this before you change the guide. These are the decisions that the owner of
 - The left halls are the right halls, turned by half. A stack of two racks is between the Smelting Hall and the other halls. The storage belt is on rack 1, the ingots are on rack 2, and the ground is free. The ingots leave the smelters on the floor, and lifts take them up. The ore belts turn off one after the other, thus they do not cross. The coal is 5 m up, the same as lane 4 of the foundries.
 - Each hall is a multiple of 16 m, because of the walls. `gatesAt` puts the gates where belts go through.
 - A hall with blueprints that have machines on the upper deck needs two floors. The Smelting Hall needs one.
-- `checks/check.mjs` follows each belt from end to end. Only the five ore belts can have an open end.
+- Two buildings are optional (the owner, 2026-12-29): the Motor Hall for motors and copper sheets, from the ore processing that is there, and the Concrete Hall for concrete and encased beams, from limestone. With both, the factory makes all parts of Phase 2 from limestone, iron, copper and coal. Each one is a choice on the card of the factory, and off at the start. The rest does not change without them.
+- The Motor Hall uses only what is left: 24 iron ingots/min from the smelter of the versatile frameworks and 20 copper ingots/min, thus both smelters are almost at 100%, and the stators that go to storage. That gives about one motor/min. A Smart Splitter in the storage belt takes the stators.
+- The Concrete Hall takes 9 of the 15 steel beams/min that go to storage, also with a Smart Splitter. Its assembler runs at 50%, because a person builds with steel beams. It has three constructors for concrete and not four, because the storage belt must not need more than a Mk.3 (267 of 270/min with both buildings).
+- They stand in front of the halls, one on each side of the Storage Hub, because the storage belt with the stators and the steel beams ends there. The copper is on a third rack. The stators run on the ground below the racks, because the storage belt has their height.
+- With one of them, the Storage Hub still has 16 bays. With both, it has 18.
+- `checks/check.mjs` follows each belt from end to end. Only the five ore belts and the limestone can have an open end. It also looks if a belt, a lift or a splitter stands in a different one or in a post of a rack.
 
 ### Organizing
 - The part has three short chapters: Folders, Updating and Sharing. The owner does not want general information about the game there, such as which characters a name can have.
@@ -403,6 +408,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - The Factory Wall, Corner, Gate and Roof: if the walls can stand 1 m behind the edge, and if the roof snaps to the pieces below it.
 - The Mine Floor: if the miner goes on through it, if it turns with the floor, and how high the floor can be. Also if the default belt mode makes a good bend at the front of the Mine Floor, and if an oil extractor goes through foundations too.
 - The Phase 2 Factory: if the ingot belts and the storage belt fit through the same gate, and if three gates side by side are wide enough for the ore.
+- The Motor Hall and the Concrete Hall: if a lift can go in and out on the same side, and if a merger fits in place of the belt of a Rack Corner.
 - The Overflow Splitter: if the lift between the Smart Splitter and the merger fits, and if the storage belt snaps to the merger of the next one.
 - The frames with beams of 1 m: if the beams snap to the posts at the heights on the cards.
 - The Quarter Factory Zone on the Hub Entrance: which quarter it covers. The model does not show it.
