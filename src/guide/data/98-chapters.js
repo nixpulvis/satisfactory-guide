@@ -114,7 +114,7 @@ const CHAPTERS = {
   mines: {
     first: "mine",
     groups: [
-      ["Blueprints", ["mfloor", "mframe", "mgate"]],
+      ["Blueprints", ["mfloor", "mframe"]],
       ["Designs", ["mine", "farmine"]],
     ],
   },

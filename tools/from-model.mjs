@@ -180,8 +180,6 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
       sign: sign(1),
       signz: sign(0),
       lamp: (x, y, z, way) => add("StreetLight", at([x, y, z]), turn(1 - way)),
-      // Walls that belts and people go through.
-      wallz: (x, y, z, x0, x1, hole) => add({ belt: "Wall_Concrete_8x4_ConveyorHole_01", door: "Wall_Concrete_CDoor_8x4" }[hole], at([x, y, z]), turn(1)),
       pole: (x, y, z) => add("PowerPoleMk1", at([x, y, z])),
       coal: machine("GeneratorCoal"),
       fuel: machine("GeneratorFuel"),

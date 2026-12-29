@@ -477,10 +477,11 @@
   ],
   "Mine Floor": [
    "2d5325ec58aaf189",
-   "4bbfa57ea47d3f75"
+   "e316d229fe205c5b"
   ],
   "Mine Frame": [
-   "842be78f8139215e"
+   "842be78f8139215e",
+   "849e66c0211640ab"
   ],
   "Mine Gate": [
    "3eda6a8c176e0e06"
@@ -496,12 +497,6 @@
   ],
   "Storage Roof": [
    "0399451b219f6d8d"
-  ],
-  "Mine Gate Right": [
-   "93482ddb2343c6f1"
-  ],
-  "Mine Gate Left": [
-   "417e7e4a3b3410f5"
   ]
  }
 }

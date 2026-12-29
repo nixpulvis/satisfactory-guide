@@ -175,16 +175,6 @@ const DRAW = {
     noteLift(model, g, x, z, low, high);
     model.lift(g, { at: [x, z], bottom: low, top: high, down: y0 > y1, mark: markFor(TOP), moving: true });
   },
-  // A wall of 4 m along x with a hole in it. x is the middle of the hole, and x0 and x1 are the ends that you see. The size of the door is a guess.
-  wallz(model, g, x, y, z, x0, x1, hole) {
-    const [half, low, high] = hole === "belt" ? [1.1, 0.7, 2.1] : [1, 0, 2.8],
-      part = (a, b, c, d, m = "conc", thick = 0.25) => drawPart(g, "b", a, y + b, z - thick, c, y + d, z + thick, m);
-    part(x0, 0, x - half, 4);
-    part(x + half, 0, x1, 4);
-    part(x - half, high, x + half, 4);
-    if (low) part(x - half, 0, x + half, low);
-    else part(x - half, 0, x + half, high, "slate", 0.1);
-  },
   ride: (model, g, p, once) => model.rider(g, p, once),
 };
 // The kinds of pipes, with the points in the middle of the pipe. pipe is on one level. pipeup has points with a height, x, y, z, and y is the floor below the pipe.

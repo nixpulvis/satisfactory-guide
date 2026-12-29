@@ -706,8 +706,7 @@ if (
         const [x, y, z, m] = a;
         add("miner", x - 3, x + 3, y, y + (m === 3 ? 6 : 4), z - 5, z + 9);
         add("tower", x - 3, x + 3, y, y + 18.5, z - 5, z + 5);
-      } else if (t === "wallz") add("wall", a[3], a[4], a[1], a[1] + 4, a[2] - 0.25, a[2] + 0.25);
-      else if (t === "cont") add("cont", a[0] - 2.5, a[0] + 2.5, a[1], a[1] + 8, a[2] - 5.5, a[2] + 5.5);
+      } else if (t === "cont") add("cont", a[0] - 2.5, a[0] + 2.5, a[1], a[1] + 8, a[2] - 5.5, a[2] + 5.5);
       else if (t === "tank") add("tank", a[0] - 7, a[0] + 7, a[1], a[1] + 12, a[2] - 7, a[2] + 7);
       else if (t === "split4" || t === "merge4") add("split", a[0] - 2, a[0] + 2, a[1], a[1] + 2, a[2] - 2, a[2] + 2);
       else if (t === "lift") add("lift", a[0] - 1, a[0] + 1, Math.min(X.HIGH[a[2]], X.HIGH[a[3]]) + 0.6, Math.max(X.HIGH[a[2]], X.HIGH[a[3]]) + 1.6, a[1] - 0.9, a[1] + 0.9);
@@ -754,15 +753,13 @@ if (
         .flatMap(([, q, x, , z]) => q.filter(([t]) => t === "belt").map(([, , l]) => [l.at(-1)[0] + x, l.at(-1)[1] + z].join()));
     for (const e of ends.slice(0, n)) if (!p.some(([t, , l]) => t === "belt" && l[0].join() === e)) say("A BELT OF A MINE ENDS", n, e);
   }
-  // The belt of a miner turns with a radius of 2 m or more, and it goes straight through the hole in the front wall. The lights stay 5 m away from the frame and the gate.
+  // The belt of a miner turns with a radius of 2 m or more, and it is straight and in the middle where the Mine Floor ends. The lights stay 5 m away from the frame and the floor.
   for (const k in R)
     if (/^mine /.test(k)) {
       const { p } = R[k],
         path = p.find(([t]) => t === "belt")[2],
-        gate = p.map(([, q]) => (Array.isArray(q) ? q : q === "mgate" ? R.mgate.p : [])).find((q) => q.some(([t]) => t === "wallz")),
-        [, hole, , wall] = gate.find((q) => q[0] === "wallz" && q[6] === "belt"),
         way = ([a, b], [c, d]) => Math.atan2(c - a, d - b);
-      if (path.some(([x, z], i) => (z > 24 + wall - 1 || path[i + 1]?.[1] > 24 + wall) && Math.abs(x - hole) > 0.01)) say("THE BELT MISSES THE HOLE", k);
+      if (path.some(([x, z]) => z > 30.1 && Math.abs(x - 8) > 0.01)) say("THE BELT OF A MINE IS NOT IN THE MIDDLE", k);
       path.slice(1, -1).forEach((q, i) => {
         const [a, b] = [path[i], path[i + 2]],
           turn = Math.abs(way(a, q) - way(q, b)),
@@ -846,7 +843,7 @@ if (
           if (x ? !mid(e[1]) : y ? !mid(e[0]) : alone && !b.off && !(mid(e[0]) && mid(e[1]))) say("TRACK ENDS OFF THE GRID", k, e);
         });
       }
-      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, ubcorner: 1, mgate: 1 }) say("LEFT AND RIGHT", k);
+      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, ubcorner: 1 }) say("LEFT AND RIGHT", k);
       continue;
     }
     // The hypertube above the track: each end meets a different tube or an opening of a junction (tubes is the number of ends that are open or at a door), no tube is longer than 100 m (the supports are half a meter from the edges of the tops), and an engine (6 m) goes below the tube (1 m radius).

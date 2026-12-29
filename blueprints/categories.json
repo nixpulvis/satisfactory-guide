@@ -42,7 +42,7 @@
   {
    "name": "Sites",
    "any": [
-    "re:^(Mine Floor|Mine Frame|Mine Gate Right|Mine Gate Left)$",
+    "re:^(Mine Floor|Mine Frame)$",
     "re:^(Storage Bay Right|Storage Bay Left|Storage Entrance|Storage Roof)$"
    ]
   }
@@ -185,7 +185,7 @@
    "name": "Mines",
    "cat": "Sites",
    "any": [
-    "re:^(Mine Floor|Mine Frame|Mine Gate Right|Mine Gate Left)$"
+    "re:^(Mine Floor|Mine Frame)$"
    ]
   },
   {

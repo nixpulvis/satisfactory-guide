@@ -523,11 +523,9 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
       t: [],
     };
   };
-  // Up to three miners, each with its own belt, and the start of their utility line. The mines are in a row, 40 m apart. Their belts turn into an aisle in front of the gates: the one that is nearest to the utility line is the nearest to the gates, thus no belt crosses a different one.
+  // Up to three miners, each with its own belt, and the start of their utility line. The mines are in a row, 40 m apart. Their belts turn into an aisle in front of the mines: the one that is nearest to the utility line is the nearest to the mines, thus no belt crosses a different one.
   const farMine = (N) => {
     const M = GENERAL.mine.make(1, 0),
-      // Where the belt of a mine leaves its gate.
-      OUT = M.p.find(([t]) => t === "belt")[2].at(-1)[0],
       X = 16,
       C = bridgeChain(
         [
@@ -562,7 +560,7 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
       uses: [...M.uses.map(([q, n]) => [q * N, n]), [1, `Utility Bridge Entry x${N}`], [1, `Utility Bridge x${N}`, "the first one"], [1, "End Stop"]],
       hand: [
         ...M.hand.map(([q, n]) => [q * N, n]),
-        [N, "Conveyor belt, from a gate to its lift"],
+        [N, "Conveyor belt, from a mine to its lift"],
         ...bridgeHand([specOf("Full", N)], 1),
         [floor.length, "Foundation, 1 m, under the belts"],
         [1, "Hypertube, from the End Stop up to the utility line"],
@@ -574,9 +572,9 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
         ["Unlocks at", "Tier 4"],
       ],
       steps: [
-        "Build the mines first, with their gates in one line.",
-        `Put a Utility Bridge Entry at the end of the aisle in front of the gates, and <a href="#bridges" data-go="bridges ubend Up,16,${N},0">pull a lift up</a> to each belt at its top.`,
-        "Run each belt out of its gate and along the aisle. The mine nearest to the utility line takes the lane nearest to the gates, so nothing crosses.",
+        "Build the mines first, with their fronts in one line.",
+        `Put a Utility Bridge Entry at the end of the aisle in front of the mines, and <a href="#bridges" data-go="bridges ubend Up,16,${N},0">pull a lift up</a> to each belt at its top.`,
+        "Run each belt out of its yard and along the aisle. The mine nearest to the utility line takes the lane nearest to the mines, so nothing crosses.",
         "Draw the tube down to an End Stop, and connect the stop and the miners to the pole on the utility line.",
       ],
       how: "Nodes are never this tidy, so expect longer belts to the aisle. Bring the power along from your factory first, because the miners and the End Stop both need it.",
@@ -587,8 +585,8 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
           "belt",
           0,
           [
-            [x + OUT, 40],
-            [x + OUT, 40 + deckLanes(N, 0)[i]],
+            [x + 8, 40],
+            [x + 8, 40 + deckLanes(N, 0)[i]],
             [X, 40 + deckLanes(N, 0)[i]],
           ],
           TOP,

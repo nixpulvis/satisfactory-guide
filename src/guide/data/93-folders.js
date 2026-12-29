@@ -151,9 +151,8 @@ const FOLDERS = [
     "#b48ae0",
     {
       Mines: {
-        mfloor: ["Miner Mk.1", "The floor under a miner. The node goes in the orange square."],
-        mframe: ["Metal Beam", "The frame around a miner. Goes on the Mine Floor."],
-        mgate: ["Miner Mk.1", "Where the belt of a miner bends onto the grid."],
+        mfloor: ["Miner Mk.1", "The floor under a miner and its belt. The node goes in the orange square."],
+        mframe: ["Metal Beam", "The open frame around a miner, with a sign. Goes on the Mine Floor."],
       },
       Storage: {
         bay: ["Industrial Storage Container", "Stores one item and sends some of it to the Dimensional Depot."],
