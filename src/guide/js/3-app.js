@@ -86,7 +86,7 @@ $("blueprints-set").onclick = (e) => {
   drawBlueprint();
   $("blueprints-set").querySelector(`[data-n="${state.howMany}"]`).focus({ preventScroll: true });
 };
-// The rows, columns and floors. A number that is too large becomes the largest one that fits.
+// The columns, rows and floors. A number that is too large becomes the largest one that fits.
 const setDim = (box, n) => {
   const name = box.dataset.state;
   if (!Number.isNaN(n)) state[name] = Math.max(1, Math.min(n, mostOf(name, sized(state.item, state.howMany))));
@@ -109,9 +109,11 @@ $("blueprints-set").addEventListener("keydown", (e) => {
   e.preventDefault();
   setDim(dimOf(e), Math.max(1, (parseInt(e.target.value, 10) || state[dimOf(e).dataset.state]) + by));
 });
+// The steps for the lines stay open or closed when the card changes.
+$("blueprints-info").addEventListener("toggle", (e) => (state.steps = e.target.open), true);
 // A press on a strip in the card goes to that number of columns.
 $("blueprints-info").addEventListener("click", (e) => {
-  const bar = e.target.closest(".bar");
+  const bar = e.target.closest(".grow .bar");
   if (!bar) return;
   state.copies = atBar(e, bar, longest(sized(state.item, state.howMany)).n) + 1;
   // Fewer floors and rows, if there are too many copies to draw.

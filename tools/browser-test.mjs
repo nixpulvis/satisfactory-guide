@@ -114,9 +114,28 @@ await Promise.all([
       single = await picture();
     await more.click();
     await page.waitForTimeout(300);
-    check("guide: + adds a copy to the row", (await picture()) !== single && (await page.locator("#blueprints-info").innerText()).includes("2 in a row"));
+    check("guide: + adds a copy to the row", (await picture()) !== single && (await page.locator("#blueprints-info").innerText()).includes("2 columns"));
     for (let i = 0; i < 60 && (await more.isEnabled()); i++) await more.click();
     check("guide: the row stops at the fastest belt", (await page.locator("#blueprints-info").innerText()).includes("The most is 20."));
+    check(
+      "guide: names the machines, the input and the power at these speeds",
+      /2 Iron Plate Constructors.*1 Iron Rod Constructor1.*Power30\sMWLogistics.*Input1 Iron Ingot Blueprint/s.test(
+        await page
+          .locator("#blueprints-info .part")
+          .first()
+          .evaluate((e) => e.textContent.replace(/\n\s*/g, "")),
+      ),
+    );
+    // Every machine has its clock speed, also at 100%.
+    check(
+      "guide: each machine has its clock speed",
+      await page.locator("#blueprints-info .wrap2 + span").evaluateAll((l) => l.length > 0 && l.every((e) => /min( each)?, \d+%$/.test(e.textContent))),
+    );
+    // The number below each belt is how many columns it is enough for: 60/min for each blueprint, so 1 on Mk.1 and 20 on Mk.6.
+    check(
+      "guide: the strips say how many columns each belt is enough for",
+      (await page.locator("#blueprints-info .ticks").first().innerText()).split(/\s+/).join() === "1,2,4,8,13,20",
+    );
     // Rows and floors. The two decks cannot move apart below another floor.
     const text = () => page.locator("#blueprints-info").innerText(),
       sizes = () => page.locator("#blueprints-set .dim input").evaluateAll((l) => l.map((i) => i.value).join()),
@@ -124,7 +143,7 @@ await Promise.all([
       row = await picture();
     await add("rows").click();
     await page.waitForTimeout(300);
-    check("guide: + adds a row, with its own belts if one is too slow", (await picture()) !== row && (await text()).includes("Every row has its own Lane 1"));
+    check("guide: + adds a row, with its own belts if one is too slow", (await picture()) !== row && (await text()).includes("Build one for row 1 and one for row 2."));
     check("guide: the decks move apart with one floor", await page.locator('#blueprints-decks [data-v="split"]').isEnabled());
     await add("floors").click();
     check("guide: + adds a floor", (await text()).includes("80 blueprints make 400/min"));
@@ -134,7 +153,51 @@ await Promise.all([
     await page.evaluate(() => (location.hash = "stator"));
     await page.waitForTimeout(300);
     await add("floors").click();
+    await page.locator("#blueprints-info summary").click();
     check("guide: says how to build the lines in front", /Lines to build by hand[^]*Lane 3[^]*lifts? of 16 m from floor to floor/.test(await text()));
+    // The lines in front carry more than one row, so they need faster belts than the row.
+    await page.evaluate(() => (location.hash = "screws"));
+    await page.waitForTimeout(300);
+    for (const [what, times] of Object.entries({ rows: 4, floors: 3 })) for (let i = 0; i < times; i++) await add(what).click();
+    for (let i = 0; i < 4; i++) await more.click();
+    const front = page.locator("#blueprints-info .front").first(),
+      shown = (await front.innerText()).replace(/\s+/g, " ");
+    check(
+      `guide: the card shows the belts in front: ${shown}`,
+      shown.endsWith(
+        "Build one for floors 1 and 2 and one for floors 3 and 4. Floor 4 Mk.2 Mk.3 Mk.4 Mk.5 Floor 3 Mk.6 Mk.5 Floor 2 Mk.2 Mk.3 Mk.4 Mk.5 Floor 1 Mk.6 Mk.5 Row 1 Row 5",
+      ),
+    );
+    check(
+      "guide: the card says which rows each belt serves",
+      (await text()).includes("8000/min is too much for one Mk.6 belt, which carries 1200. Build one for rows 1 to 3 and one for rows 4 and 5, on each floor."),
+    );
+    const lefts = await page.locator("#blueprints-info .front .bar").evaluateAll((l) => l.map((b) => b.getBoundingClientRect().left));
+    check("guide: each floor has a line, and all lines start at the same place", lefts.length === 8 && Math.max(...lefts) - Math.min(...lefts) < 1);
+    await front.locator(".bar").first().click();
+    check("guide: a click on these belts changes nothing", (await text()).includes("5 columns"));
+    const tagged = page.locator("#blueprints-info .front").last();
+    check(
+      "guide: a lane with more than one belt has a tag, and an arrow for each",
+      (await tagged.locator("em").innerText()) === "8 belts out" && (await tagged.locator("s").count()) === 8,
+    );
+    for (let i = 0; i < 3; i++) await page.locator("#dim-floors button").first().click();
+    check(
+      "guide: with one floor, the map is as wide as the card",
+      await page.locator("#blueprints-info .front").evaluateAll((l) => l.every((o) => Math.abs(o.querySelector(".bar").offsetWidth - o.parentElement.offsetWidth) < 2)),
+    );
+    // Many rows make narrow pieces, and a name that does not fit becomes shorter.
+    await page.evaluate(() => (location.hash = "fuel"));
+    await page.waitForTimeout(300);
+    for (let i = 0; i < 4; i++) await add("rows").click();
+    await add("floors").click();
+    for (let i = 0; i < 9 && (await more.isEnabled()); i++) await more.click();
+    check(
+      "guide: no name of a pipe is cut off",
+      await page
+        .locator("#blueprints-info .front")
+        .evaluateAll((l) => l.length > 0 && l.every((o) => [...o.querySelectorAll("i")].every((i) => i.scrollWidth <= i.clientWidth + 1))),
+    );
     // The slowest items have the longest rows, and the camera is then very far away.
     await page.evaluate(() => (location.hash = "assembly-director-system"));
     await page.waitForTimeout(300);
@@ -151,20 +214,20 @@ await Promise.all([
     };
     await type("floors", "2");
     await type("rows", "3");
-    check("guide: a typed number of rows and floors counts", (await sizes()) === "3,1,2");
+    check("guide: a typed number of rows and floors counts", (await sizes()) === "1,3,2");
     check("guide: the focus stays in the number", await page.evaluate(() => document.activeElement.closest("#dim-rows") !== null));
     await page.keyboard.press("ArrowUp");
-    check("guide: the arrow keys change the number", (await sizes()) === "4,1,2");
+    check("guide: the arrow keys change the number", (await sizes()) === "1,4,2");
     await type("rows", "999");
-    check("guide: a number that is too large becomes the largest one", (await sizes()) === "50,1,2");
+    check("guide: a number that is too large becomes the largest one", (await sizes()) === "1,50,2");
     await type("rows", "");
-    check("guide: an empty number changes nothing", (await sizes()) === "50,1,2");
+    check("guide: an empty number changes nothing", (await sizes()) === "1,50,2");
     await type("rows", "0");
     check("guide: the smallest number is 1", (await sizes()) === "1,1,2");
     // A press on a button right after typing counts too.
     await page.locator("#dim-rows input").fill("5");
     await add("rows").click();
-    check("guide: + adds to the typed number", (await sizes()) === "6,1,2");
+    check("guide: + adds to the typed number", (await sizes()) === "1,6,2");
     for (const [item, upper] of [
       ["turbofuel", false],
       ["computer", true],

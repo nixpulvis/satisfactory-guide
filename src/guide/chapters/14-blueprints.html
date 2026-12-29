@@ -5,6 +5,17 @@
 .hero a{color:#fff}
 .grow+p,#blueprints-info h3+p{margin-bottom:14px}
 .grow+p{margin-top:8px}
+.front{display:grid;grid-template-columns:minmax(0,1fr);gap:9px 10px;align-items:center;font-size:14px;margin-bottom:16px}
+.front.tall{grid-template-columns:auto minmax(0,1fr)}
+.front>:is(b,p){grid-column:1/-1}
+.front>p{margin:0;color:var(--soft)}
+.front span{color:var(--soft)}
+.front .bar{grid-row:auto;grid-column:-2/-1;cursor:default}
+.front em{float:right;font-style:normal;font-size:13px;padding:1px 8px;border-radius:3px;background:var(--kind);color:var(--dk)}
+.front .gap{margin-inline-start:8px}
+.front s{position:absolute;top:100%;margin:1px 0 0 -5px;border:5px solid transparent;border-top:6px solid var(--ink);border-bottom:0}
+.front.in s{border-top:0;border-bottom:6px solid var(--ink)}
+.front .ends{grid-column:-2/-1;display:flex;justify-content:space-between}
 .sz{background:none;color-scheme:dark;margin-top:44px;padding-top:28px;border-top:1px solid #43454f}
 .sz h4{font:700 21px/1.1 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;margin:0}
 .sz .st{stroke:#1f2024;stroke-width:2;fill:none}
@@ -20,7 +31,7 @@
 </div>
 </div>
 <p>If a blueprint has two decks, build the lower one first. The machine openings match the game's files, but expect to nudge a few belts.</p>
-<p id="clock">A percentage is a clock speed, for a machine that has less to do than the others. Overclock Production in the MAM lets you change it, and you can type in the rate you want instead. Going under 100% is free, and going over takes power shards. A machine left at 100% stops now and then when its belt is full, and makes just as much. Two machines at half speed use 20% less power than one at full speed.</p>
+<p id="clock">The percentage of a machine is its clock speed. It is below 100% if the machine has less to do than the others. Overclock Production in the MAM lets you change it, and you can type in the rate you want instead. Going under 100% is free, and going over takes power shards. A machine left at 100% stops now and then when its belt is full, and makes just as much. Two machines at half speed use 20% less power than one at full speed.</p>
 <div class="ra sz" id="sizes">
 <h3>Sizes</h3>
 <p>The constructor and the assembler come in sizes, so a short row has no idle machines. The number after the x is how many machines are in it. The lanes stay in the same places.</p>
