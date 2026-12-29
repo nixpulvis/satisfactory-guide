@@ -2,7 +2,8 @@
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
 import { CHAINED, FACTORY, GENERAL } from "../tools/folders.mjs";
 import { categoriesChanged, changed, makeAll } from "../tools/game-files.mjs";
-import { NO_FILE } from "../tools/pieces.mjs";
+import { openEnds, twisted } from "../tools/faces.mjs";
+import { NO_FILE, generalBlueprints } from "../tools/pieces.mjs";
 import { connectors, factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
 import * as m0 from "../src/guide/data/1-blueprints.js";
 import * as m1 from "../src/guide/data/2-recipes.js";
@@ -582,6 +583,17 @@ for (const k of Object.keys(P).filter((k) => !P[k].ex)) {
     [low, high] = [0, w].map((x) => ends.filter((e) => e.x === x));
   if (!low.length || low.length !== high.length || low.some((e) => !high.some((f) => f.at === e.at && (e.at.startsWith("pipe") || f.in !== e.in))))
     say("POWER COPIES DO NOT JOIN", k);
+}
+// The end of an angled beam goes into the part that it meets (the owner, 2026-12-29). It can only be open on the ground, at the edge of a piece, where the next piece goes on, or if
+// the beam is level, as at the top of a mast.
+for (const { area, blueprint } of generalBlueprints()) {
+  for (const { b, at } of openEnds(blueprint.buildings)) {
+    const [x, y, z] = at,
+      edge = [x, z].some((v, i) => Math.min(v - area[0][i], area[1][i] - v) < 0.6),
+      level = Math.abs(b.rotation[0]) + Math.abs(b.rotation[2]) < 0.001;
+    if (!edge && !level && y > 0.5) say("THE END OF A BEAM IS OPEN", blueprint.name, b.type, at);
+  }
+  for (const b of twisted(blueprint.buildings)) say("A BEAM IS TWISTED", blueprint.name, b.type, b.position);
 }
 // The power lines of a design, as [from, to]. None of them goes through a machine. A socket is up to IN meters inside the size of its machine.
 const IN = 0.5;

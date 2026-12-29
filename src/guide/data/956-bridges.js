@@ -81,8 +81,8 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
           ...xs.map((x) => ["b", x, 1, z, x + 1, 4, z + 1, "slate"]),
           ...(L > 8
             ? [
-                ["beam", [1, 1.4, z + 0.5], [10, 3.3, z + 0.5], 0.8, "slate"],
-                ["beam", [31, 1.4, z + 0.5], [22, 3.3, z + 0.5], 0.8, "slate"],
+                ["beam", [0.5, 1.3, z + 0.5], [10, 3.3, z + 0.5], 0.8, "slate"],
+                ["beam", [31.5, 1.3, z + 0.5], [22, 3.3, z + 0.5], 0.8, "slate"],
               ]
             : []),
         ]),
