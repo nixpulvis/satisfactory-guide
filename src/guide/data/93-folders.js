@@ -24,6 +24,8 @@ const FOLDERS = [
         yedgelit: ["Street Light", "The edge of an open floor, 16 m, with a lamp."],
         ycorner: ["Road Barrier", "The corner of an open floor."],
         ycornerlit: ["Street Light", "The corner of an open floor, with a lamp."],
+        yinner: ["Road Barrier", "The corner where the edge of an open floor turns outward."],
+        yinnerlit: ["Street Light", "The corner where the edge of an open floor turns outward, with a lamp."],
         yopen: ["Painted Beam", "A way into an open floor, 8 m."],
       },
       Walkways: {
@@ -154,8 +156,8 @@ const FOLDERS = [
     "#b48ae0",
     {
       Mines: {
-        mfloor: ["Miner Mk.1", "The floor under a miner and its belt. The node goes in the orange square."],
-        mframe: ["Metal Beam", "The open frame around a miner, with a sign. Goes on the Mine Floor."],
+        mfloor: ["Miner Mk.1", "The floor under a miner and its belt. The node goes in the orange square, which has a gap for you to aim through."],
+        mframe: ["Metal Beam", "The open frame around a miner, with a sign, a lamp and wall outlets. Goes on the Mine Floor."],
       },
       Storage: {
         bay: ["Industrial Storage Container", "Stores one item and sends some of it to the Dimensional Depot."],

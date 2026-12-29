@@ -624,7 +624,7 @@ if (
   for (const n of [1, 2, 3, 4]) for (const f of [1, 2]) for (const r of f > 1 ? [1, 2] : [1, 2, 3, 4]) R[["hall", n, r, f].join(" ")] = R.fhall.make(n, r, f, "On");
   R["phase2 roofs"] = X.PHASE2.phase2.make("Roofs");
   // The same for each miner, at each place in the orange square.
-  for (const m of [1, 2, 3]) for (const x of [-4, 0, 4]) for (const z of [-4, 0, 4]) R[["mine", m, x, z].join(" ")] = R.mine.make(m, x, z);
+  for (const m of [1, 2, 3]) for (const x of [-4, 0, 3]) for (const z of [-4, 0, 4]) R[["mine", m, x, z].join(" ")] = R.mine.make(m, x, z);
   const find = (n) => R[n] || X.STOPS[n] || X.POWER[n],
     spin = ([x, z], q) => {
       const t = (q * Math.PI) / 2,
@@ -753,7 +753,7 @@ if (
         .flatMap(([, q, x, , z]) => q.filter(([t]) => t === "belt").map(([, , l]) => [l.at(-1)[0] + x, l.at(-1)[1] + z].join()));
     for (const e of ends.slice(0, n)) if (!p.some(([t, , l]) => t === "belt" && l[0].join() === e)) say("A BELT OF A MINE ENDS", n, e);
   }
-  // The belt of a miner turns with a radius of 2 m or more, and it is straight and in the middle where the Mine Floor ends. The lights stay away from the frame and the floor.
+  // The belt of a miner turns with a radius of 2 m or more, and it is straight and in the middle where the Mine Floor ends. The lights of the yard stay away from the frame and the floor. The frame has one lamp of its own, beside the miner.
   for (const k in R)
     if (/^mine /.test(k)) {
       const { p } = R[k],
@@ -767,7 +767,7 @@ if (
         if (i && i < path.length - 3 && turn > 0.001 && long / turn < 1.95) say("A BELT TURNS TOO TIGHT", k, (long / turn).toFixed(2));
       });
       for (const [, , , x0, x1, z0, z1] of walk(p, [0, 0], 0, { S: [], G: [], J: [], U: {}, C: [], T: [], O: [] }).L)
-        if (x1 > -1 && x0 < 17 && z1 > -1 && z0 < 33) say("A LIGHT IS TOO CLOSE TO THE MINE", k);
+        if (!(x0 > 14.1 && x1 < 14.9 && z0 > 8 && z1 < 17.1) && x1 > -1 && x0 < 17 && z1 > -1 && z0 < 33) say("A LIGHT IS TOO CLOSE TO THE MINE", k);
     }
   // No light goes through a wall, a roof, a floor or a machine. A beam and a sloped roof are not in this check.
   for (const all of [R, X.STOPS])
@@ -830,7 +830,8 @@ if (
       });
       const z = m.map((v) => Math.max(...v) - Math.min(...v)),
         w = b.size.match(/\d+/g).map(Number);
-      // A beam at the top is half in the floor above it.
+      // A beam at the top is half in the floor above it. The barrier of an inner corner goes on into the pieces beside it.
+      if (/^yinner/.test(k)) continue;
       if (z.some((v) => v > 40) || w[0] - z[0] > 1.5 || z[0] - w[0] > 0.2 || w[1] - z[2] > 1.5 || z[2] - w[1] > 0.01 || z[1] > w[2] + 0.51) say("TRAIN PIECE SIZE", k, z, b.size);
       // A track that ends at the edge of the blueprint must end in the middle of a foundation there. A track that ends inside must meet a different track, or end in the middle of a foundation.
       {
@@ -1646,7 +1647,7 @@ for (const L of [2, 3, 4]) {
       const b = all[k],
         l = flat(b.p),
         base = b.base ?? 1;
-      for (const [q] of l) if (q[0] === "beam" && q[3] > 0.25 && q[3] < 0.8) say("A BEAM IS TOO THIN", k, q);
+      for (const [q] of l) if (q[0] === "beam" && q[4] !== "path" && q[3] > 0.25 && q[3] < 0.8) say("A BEAM IS TOO THIN", k, q);
       for (const [n, lo, hi, , , mid] of b.heights || []) {
         const parts = l.filter(([q]) => q[0] === "b" && !["dark", "light"].includes(q[7])),
           ends = (i, v) => parts.some(([q, y]) => Math.abs(q[i] + y - base - v) < 0.01);

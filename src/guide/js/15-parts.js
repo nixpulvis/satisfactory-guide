@@ -47,6 +47,8 @@ const PARTS = {
   flood: ["floodlight", at],
   pole: ["powerPole", (x, y, z, height) => ({ at: [x, y, z], height })],
   beam: ["beam", (from, to, width, m) => ({ from, to, width, material: material(m) })],
+  // A Beam Connector, along the direction of its beam.
+  joint: ["beam", (p, way) => ({ from: p.map((v, i) => v - 0.55 * way[i]), to: p.map((v, i) => v + 0.55 * way[i]), width: 1.1, material: material("or") })],
   outlet: ["wallOutlet", (x, y, z, axis) => ({ at: [x, y, z], axis })],
   wire: ["wire", (from, to) => ({ from, to })],
   quad: ["quad", (a, b, c, d, m) => ({ corners: [a, b, c, d], material: material(m) })],

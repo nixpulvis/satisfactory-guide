@@ -35,7 +35,7 @@ import { tiles } from "./7-hypertubes.js";
       cz: 17,
       opts: [
         ["Miner Mk.", [1, 2, 3], m, 1],
-        ["Off center", [-4, -3, -2, -1, 0, 1, 2, 3, 4], off, 1],
+        ["Off center", [-4, -3, -2, -1, 0, 1, 2, 3], off, 1],
       ],
       make: (...a) => mine(...a),
       use: "A miner in the open, whose floor, frame and belt are all on your grid. The belt bends at the front of the floor, to make up for the place of the miner.",
@@ -48,7 +48,9 @@ import { tiles } from "./7-hypertubes.js";
       ],
       hand: [
         [1, `Miner Mk.${m}`],
+        [1, "Foundation, 1 m, to close the gap beside the miner"],
         [1, "Conveyor belt, from the miner to the end of the yard"],
+        [1, "Power line, from the outlet to the miner"],
       ],
       facts: [
         ["The belt", TOPT],
@@ -60,11 +62,11 @@ import { tiles } from "./7-hypertubes.js";
       steps: [
         "Clear the rock off the node, if there is one.",
         "Bring your grid to the node with a few foundations, and snap the Mine Floor to them. The middle of the node has to be inside the orange square. If it isn't, move the floor over by one foundation.",
-        "Build the miner through the floor: aim at the node, and turn it so the belt comes out toward the long end of the floor.",
+        "Aim at the node through the gap in the floor and build the miner. Turn it so the belt comes out toward the long end of the floor. Then close the gap with a foundation.",
         "Put the Mine Frame on top of the floor, with the sign at the front.",
         "Run a belt from the miner to the middle of the front edge. The default belt mode makes the bend for you.",
-        "Connect the power pole to the plug on top of the miner.",
-        "Put the yard around it, with two Yard Openings where the belt leaves. Only the corners have lamps, because the arm of a lamp at an edge would touch the frame.",
+        "Connect the inner wall outlet at the top of the frame to the plug on top of the miner. The outer one is for the next lamp or the next mine.",
+        "Put the yard around it, with two Yard Openings where the belt leaves. Only the corners have lamps, because the arm of a lamp at an edge would touch the frame. The frame has a lamp of its own.",
       ],
       how: "Off center shows how it looks when the node isn't in the middle. All three miners are the same size on the ground, so you can upgrade later without moving anything.",
       p: [
@@ -72,7 +74,8 @@ import { tiles } from "./7-hypertubes.js";
         ["use", "mframe", 0, 1, 0],
         ["miner", x, 1, z, m],
         ["belt", 0, [[x, z + 8.6], ...bend, [MID[0], 40]], TOP],
-        ["wire", [0.6, 8, 23.5], [x + 1.3, 19, z + 0.2]],
+        ["b", 0, 0, 8, 8, 1, 16, "conc"],
+        ["wire", [14.5, 16, 2], [x + 1.3, 19, z + 0.2]],
         ...q.corners("ycornerlit"),
         q.front("yedge", 0),
         ...[0, 16].flatMap((s) => [q.left("yedge", s, 16), q.right("yedge", s)]),
@@ -92,25 +95,26 @@ import { tiles } from "./7-hypertubes.js";
       cx: 8,
       cy: 1,
       cz: 16,
-      size: "16 × 32 × 8 m",
+      size: "16 × 32 × 2 m",
       concrete: 1,
       use: "The floor under a miner and its belt. The orange square shows where the node has to be, and the belt bends to the middle on the last 8 m.",
       facts: [
         ["Off your grid by", "Up to 4 m, in any direction"],
-        ["Power pole for", "The miner"],
         ["Unlocks at", "Tier 4"],
       ],
-      how: "Keep it as low as you can, because a miner only goes through foundations that are close to its node. You can move the floor by 8 m at a time, so the orange square reaches any node.",
-      parts: ["8 foundations of 1 m, in the Concrete material and the FICSIT Foundation Swatch", "Painted Beams in orange, sunk into the floor, for the square", "Power pole"],
+      how: "Keep it as low as you can, because a miner only goes through foundations that are close to its node. You can move the floor by 8 m at a time, so the orange square reaches any node. One foundation is left out, because you can't aim at a node below a floor. Close the gap when the miner is there.",
+      parts: ["7 foundations of 1 m, in the Concrete material and the FICSIT Foundation Swatch", "Painted Beams in orange, sunk into the floor, for the square"],
       p: [
-        ...tiles(0, 0, 16, 32, 1),
+        // Without the one at x 0 to 8 and z 8 to 16.
+        ...tiles(0, 0, 16, 8, 1),
+        ...tiles(8, 8, 16, 16, 1),
+        ...tiles(0, 16, 16, 32, 1),
         ...[5, 14].map((z) => ["b", 3, 1, z, 13, 1.1, z + 1, "or"]),
         ...[3, 12].map((x) => ["b", x, 1, 6, x + 1, 1.1, 14, "or"]),
-        ["pole", 0.6, 1, 23.5, 7],
       ],
       l: [
         ["The middle of the node", "goes in here", 8, 1.2, 10],
-        ["Power pole", "", 0.6, 8, 23.5],
+        ["Gap", "to build the miner through", 2, 1.2, 12],
       ],
       t: [["Ore Out, in the middle", 8, 1.4, 31.6]],
     },
@@ -123,14 +127,15 @@ import { tiles } from "./7-hypertubes.js";
       cy: 8,
       cz: 11.5,
       size: "16 × 23 × 16 m",
-      use: "An open steel frame around the miner, square to your grid, with the sign for the ore at the front.",
+      use: "An open steel frame around the miner, square to your grid, with the sign for the ore at the front, and with light and power for the miner.",
       facts: [
+        ["Power", "1 MW, for the lamp"],
         ["Room inside", "14 m wide, for every miner up to Mk.3, at every place it can be"],
         ["Way out for the belt", "14 m wide and 9 m high"],
         [SHOP, "Structural Beam Pack"],
         ["Unlocks at", "Tier 4"],
       ],
-      how: "It stands on the edges of the Mine Floor, open at the top, because every miner is taller. You can walk in from all sides. Put the name of the ore on the sign. If a cliff is in the way, leave it out.",
+      how: "It stands on the edges of the Mine Floor, open at the top, because every miner is taller. You can walk in from all sides. Put the name of the ore on the sign. A miner that is more than 3 m off toward the lamp touches it, so delete the lamp there. If a cliff is in the way, leave it out.",
       base: 0,
       heights: [
         ["Posts", 0, 15, 15.5, 22.5],
@@ -145,6 +150,8 @@ import { tiles } from "./7-hypertubes.js";
         "Metal beam across the front, below the sign",
         "4 Painted Beams in orange around the top",
         "Sign",
+        "Street lamp, beside the miner",
+        "2 wall outlets at the top, on both sides of a beam, with power lines to each other and to the lamp",
       ],
       p: [
         ...[0, 15].flatMap((x) => [
@@ -159,6 +166,12 @@ import { tiles } from "./7-hypertubes.js";
         // The sign is between two beams, high above the front of a miner.
         ["b", 1, 9.5, 22, 15, 10.5, 23, "slate"],
         ["signz", 8, 12.5, 23.13, 8, 4, "ORE NAME"],
+        // The lamp and the outlets are where the owner put them by hand in three mines, but the lamp is 2 m further out, for a miner that is off center.
+        ["lamp", 14.5, 0, 10, 1],
+        ["outlet", 15, 15, 2, "x", -1],
+        ["outlet", 16, 15, 2, "x", 1],
+        ["wire", [14.5, 15, 2], [16.5, 15, 2]],
+        ["wire", [14.5, 15, 2], [14.5, 9.5, 8.3]],
       ],
       l: [],
       t: [],

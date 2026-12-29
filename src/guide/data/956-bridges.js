@@ -33,6 +33,7 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
     XS = [0, 10, 21, 31],
     TY = 5.8,
     LEG = 16,
+    CROSS = Math.hypot(6, LEG - 2),
     on = (y, ...l) => ["use", l, 0, y, 0],
     // All lines of a piece. belt and pipe make the parts of one lane.
     lines = (c, belt, pipe) => {
@@ -149,6 +150,15 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
           ["b", 1, LEG - 1, z, 7, LEG, z + 1, "slate"],
           ["beam", [1, 0.6, z + 0.5], [7, LEG - 1.4, z + 0.5], 0.8, "or"],
           ["beam", [7, 0.6, z + 0.5], [1, LEG - 1.4, z + 0.5], 0.8, "or"],
+          // The owner put these by hand where the angled beams meet the posts, and at the free end of the top beams (2026-12-29).
+          ...[1, -1].flatMap((s) => {
+            const way = [(s * 6) / CROSS, (LEG - 2) / CROSS, 0];
+            return [
+              ["joint", [4 - 3 * s, 0.6, z + 0.5], way, 1],
+              ["joint", [4 + 2.9 * s, LEG - 1.62, z + 0.5], way, 1],
+            ];
+          }),
+          ["joint", [7.5, LEG + 4, z + 0.5], [0, 1, 0]],
         ]),
         ...holders(c, [1, 7], () => LEG),
         ...pipe.map((z) => [
@@ -241,13 +251,15 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
         ? [t, w - a[3], a[1], a[2], w - a[0], a[4], a[5], a[6]]
         : t === "beam"
           ? [t, [w - a[0][0], a[0][1], a[0][2]], [w - a[1][0], a[1][1], a[1][2]], ...a.slice(2)]
-          : t === "belt" || t === "pipe"
-            ? [t, a[0], a[1].map(([x, z]) => [w - x, z]), ...a.slice(2)]
-            : t === "pipeup"
-              ? [t, a[0].map(([x, y, z]) => [w - x, y, z])]
-              : t === "use"
-                ? [t, mirrorX(a[0], w), ...a.slice(1)]
-                : [t, w - a[0], ...a.slice(1)],
+          : t === "joint"
+            ? [t, [w - a[0][0], a[0][1], a[0][2]], [-a[1][0], a[1][1], a[1][2]], ...a.slice(2)]
+            : t === "belt" || t === "pipe"
+              ? [t, a[0], a[1].map(([x, z]) => [w - x, z]), ...a.slice(2)]
+              : t === "pipeup"
+                ? [t, a[0].map(([x, y, z]) => [w - x, y, z])]
+                : t === "use"
+                  ? [t, mirrorX(a[0], w), ...a.slice(1)]
+                  : [t, w - a[0], ...a.slice(1)],
     );
   SHAPES.entry.p = (c) => mirrorX(end(c, -1), 8);
   SHAPES.entry.hand = (c) => mirrorX(shaft(c, -1), 8);
@@ -725,8 +737,8 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
       ...goods(c, "4 m"),
       "4 metal beams, 20 m high, at the corners",
       "3 metal beams below the foundation",
-      "4 angled Painted Beams, crossed",
-      "2 Painted Beams in orange, along the top",
+      "4 angled Painted Beams, crossed, with a Double Beam Connector at each end",
+      "2 Painted Beams in orange, along the top, with a Beam Connector at the free end",
     ],
     sunk = (c) => [
       "Sink it into the ground until its top is level with the deck. For more than 16 m, make its posts longer with metal beams.",

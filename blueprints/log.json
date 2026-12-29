@@ -305,32 +305,38 @@
   "Utility Bridge Entry x1": [
    "ffeb3432d2138cf1",
    "b5f2d21f1205ab8c",
-   "f18ab799ec19bcae"
+   "f18ab799ec19bcae",
+   "01207e51819a07d2"
   ],
   "Utility Bridge Entry x2": [
    "c8fee2a401d999a7",
    "619eb2306e60f08f",
-   "a5c0bc1fdf45339b"
+   "a5c0bc1fdf45339b",
+   "42c9188e0943beb1"
   ],
   "Utility Bridge Entry x3": [
    "2a40037eeae48b83",
    "c589796c2e288b4a",
-   "1d3b07c019bc056f"
+   "1d3b07c019bc056f",
+   "c33cb3f8e0efaccd"
   ],
   "Utility Bridge Exit x1": [
    "c7b193f2e53cd098",
    "924600928d9a9a25",
-   "290f6bc775c547fc"
+   "290f6bc775c547fc",
+   "c311667a83495a1c"
   ],
   "Utility Bridge Exit x2": [
    "12974209eebf7b8e",
    "a7feb6b9ff286964",
-   "2dfa052913a9676b"
+   "2dfa052913a9676b",
+   "014b0380e993a832"
   ],
   "Utility Bridge Exit x3": [
    "79114c103e0a480b",
    "cde4ff17f59f4347",
-   "565bae8e442f1b19"
+   "565bae8e442f1b19",
+   "56e2c1654b95c346"
   ],
   "Belt Rack": [
    "935e9f2bd69e6348"
@@ -563,12 +569,14 @@
   ],
   "Mine Floor": [
    "2d5325ec58aaf189",
-   "e316d229fe205c5b"
+   "e316d229fe205c5b",
+   "572e54da026409e8"
   ],
   "Mine Frame": [
    "842be78f8139215e",
    "849e66c0211640ab",
-   "821595f2bfe51552"
+   "821595f2bfe51552",
+   "c1ea7cb34720fe07"
   ],
   "Mine Gate": [
    "3eda6a8c176e0e06"
@@ -607,6 +615,12 @@
   "Yard Opening": [
    "f359ca376cf39595",
    "b3dc9475db46d8be"
+  ],
+  "Yard Inner Corner": [
+   "fecc3a55c5974c2f"
+  ],
+  "Yard Inner Corner Light": [
+   "5e1c1bf8b85f2a5a"
   ]
  }
 }

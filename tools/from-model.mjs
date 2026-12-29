@@ -181,6 +181,9 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
       signz: sign(0),
       lamp: (x, y, z, way) => add("StreetLight", at([x, y, z]), turn(1 - way)),
       pole: (x, y, z) => add("PowerPoleMk1", at([x, y, z])),
+      // An outlet on a side of a beam. side is the direction that it looks to, along x. The place in the beam is from the save of the owner.
+      outlet: (x, y, z, axis, side) => axis === "x" && !!side && add("PowerPoleWall", at([x - 0.3 * side, y, z]), turn(side > 0 ? 0 : 2)),
+      joint: (p, way, double) => add(double ? "Beam_Connector_Double" : "Beam_Connector", at(p), along(minus(at(plus(p, way)), at(p)))),
       coal: machine("GeneratorCoal"),
       fuel: machine("GeneratorFuel"),
       tank: machine("IndustrialTank", 0),
@@ -307,5 +310,14 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
     const near = poles.reduce((p, q) => (size(minus(q.position, b.position)) < size(minus(p.position, b.position)) ? q : p));
     buildings.push(make("PowerLine", [0, 0, 0], quarter(0), { wire: [near.id, b.id] }));
   }
+  // The outlets of a piece are one chain, and each lamp is on the nearest one.
+  const outlets = buildings.filter((b) => b.type === "PowerPoleWall"),
+    wire = (a, b) => buildings.push(make("PowerLine", [0, 0, 0], quarter(0), { wire: [a.id, b.id] }));
+  outlets.slice(1).forEach((b, i) => wire(outlets[i], b));
+  for (const b of outlets.length ? buildings.filter((q) => q.type === "StreetLight") : [])
+    wire(
+      outlets.reduce((p, q) => (size(minus(q.position, b.position)) < size(minus(p.position, b.position)) ? q : p)),
+      b,
+    );
   return buildings;
 }
