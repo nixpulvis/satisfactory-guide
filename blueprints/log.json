@@ -2,10 +2,12 @@
  "fixed": [],
  "published": {
   "Leg": [
-   "764f5e414c5d3cc1"
+   "764f5e414c5d3cc1",
+   "901beaa4af422df0"
   ],
   "Floor Pillar": [
-   "47dc0165ae6812bb"
+   "47dc0165ae6812bb",
+   "3b06413c1819c7cb"
   ],
   "Pillar Middle": [
    "a49c2fa49f32ac78"
@@ -14,17 +16,24 @@
    "61c90d051e16cfb3"
   ],
   "Floor Truss": [
-   "7b7e6e2fd1a41a20"
+   "7b7e6e2fd1a41a20",
+   "3be181839d3cd52a",
+   "db386eacabaa950d"
   ],
   "Floor Base": [
-   "77efd0965d911555"
+   "77efd0965d911555",
+   "a08a7d40718d7583"
   ],
   "Yard Edge": [
    "40c11bc2fe802d6f",
-   "3d4aeaf141d8b365"
+   "3d4aeaf141d8b365",
+   "08f85c565b0159a6",
+   "0ae598cd82f62d9e"
   ],
   "Yard Corner": [
-   "b0a3d3e35e9c678c"
+   "b0a3d3e35e9c678c",
+   "2290fb8b152d8005",
+   "fc9c4665e0ce3bbd"
   ],
   "Walkway": [
    "0bcaff9709e1e480"
@@ -45,10 +54,12 @@
    "1c660a68e06e5a14"
   ],
   "Flood Light": [
-   "b8878b22d404fe52"
+   "b8878b22d404fe52",
+   "3b81a2ee720414b5"
   ],
   "Sign Tower": [
-   "0ee6cbbe91e017c6"
+   "0ee6cbbe91e017c6",
+   "199972dbf0882e4f"
   ],
   "Constructor x1": [
    "43db6e03641da39a",
@@ -203,76 +214,100 @@
    "c9938a5c71d6d5ec"
   ],
   "Utility Bridge x1": [
-   "40fded3df8120d05"
+   "40fded3df8120d05",
+   "646a482397c32923"
   ],
   "Utility Bridge x2": [
-   "58167dd159d0d84e"
+   "58167dd159d0d84e",
+   "bf953941d68a0195"
   ],
   "Utility Bridge x3": [
-   "484f0290221fc634"
+   "484f0290221fc634",
+   "858ea3c96290c95d"
   ],
   "Short Utility Bridge x1": [
-   "e641a9f05c539717"
+   "e641a9f05c539717",
+   "2fec86a6eb01fecf"
   ],
   "Short Utility Bridge x2": [
-   "e14f2773c83841f0"
+   "e14f2773c83841f0",
+   "64f75bdfb7ce61c0"
   ],
   "Short Utility Bridge x3": [
-   "e4ce4435832964c6"
+   "e4ce4435832964c6",
+   "a81640a4276ca184"
   ],
   "Utility Bridge Slope Up x1": [
-   "5c476e458eb37f3a"
+   "5c476e458eb37f3a",
+   "40099e26bc9e62e9"
   ],
   "Utility Bridge Slope Up x2": [
-   "eff83687c8be27c7"
+   "eff83687c8be27c7",
+   "7c34ea89dc5422c3"
   ],
   "Utility Bridge Slope Up x3": [
-   "e365448834bab1ee"
+   "e365448834bab1ee",
+   "b0eb7b4d5b1890c0"
   ],
   "Utility Bridge Slope Down x1": [
-   "9fa235ccbe1a2ec3"
+   "9fa235ccbe1a2ec3",
+   "465fc75acdbb1bb6"
   ],
   "Utility Bridge Slope Down x2": [
-   "912752d7d1b2f7df"
+   "912752d7d1b2f7df",
+   "e077bd5f71c4588d"
   ],
   "Utility Bridge Slope Down x3": [
-   "1edae403828b25c5"
+   "1edae403828b25c5",
+   "1449771c852e92c7"
   ],
   "Utility Bridge Corner x1 Right": [
-   "36093f943c5b41b1"
+   "36093f943c5b41b1",
+   "95a2ffc84893330f"
   ],
   "Utility Bridge Corner x1 Left": [
-   "3682e0701ef2cb50"
+   "3682e0701ef2cb50",
+   "3e6e859a4a7d9501"
   ],
   "Utility Bridge Corner x2 Right": [
-   "85463a5597f81295"
+   "85463a5597f81295",
+   "28964b313daa7c8b"
   ],
   "Utility Bridge Corner x2 Left": [
-   "73ee25e53bd5d2f7"
+   "73ee25e53bd5d2f7",
+   "1330a42ddb9ce535"
   ],
   "Utility Bridge Corner x3 Right": [
-   "31faec8d0f149337"
+   "31faec8d0f149337",
+   "9d7f07d54ba1feed"
   ],
   "Utility Bridge Corner x3 Left": [
-   "6740bb5dd1dc3838"
+   "6740bb5dd1dc3838",
+   "f02a99d5058627f9"
   ],
   "Utility Bridge Entry x1": [
-   "ffeb3432d2138cf1"
+   "ffeb3432d2138cf1",
+   "b5f2d21f1205ab8c"
   ],
   "Utility Bridge Entry x2": [
-   "c8fee2a401d999a7"
+   "c8fee2a401d999a7",
+   "619eb2306e60f08f"
   ],
   "Utility Bridge Entry x3": [
-   "2a40037eeae48b83"
+   "2a40037eeae48b83",
+   "c589796c2e288b4a"
   ],
   "Utility Bridge Exit x1": [
-   "c7b193f2e53cd098"
+   "c7b193f2e53cd098",
+   "924600928d9a9a25"
   ],
   "Utility Bridge Exit x2": [
-   "12974209eebf7b8e"
+   "12974209eebf7b8e",
+   "a7feb6b9ff286964"
   ],
   "Utility Bridge Exit x3": [
-   "79114c103e0a480b"
+   "79114c103e0a480b",
+   "cde4ff17f59f4347"
   ],
   "Belt Rack": [
    "935e9f2bd69e6348"
@@ -287,10 +322,12 @@
    "17e3dffe6f99dfa1"
   ],
   "Rack Corner Right": [
-   "466931c6b8a05f5d"
+   "466931c6b8a05f5d",
+   "de31ecf43206863f"
   ],
   "Rack Corner Left": [
-   "e3b21a72f7da58aa"
+   "e3b21a72f7da58aa",
+   "d62475e7ead7b90f"
   ],
   "Overflow Splitter": [
    "6e79fec4d978c1c7"
@@ -326,16 +363,24 @@
    "94ce5db8b8cc3bac"
   ],
   "Factory Wall": [
-   "250b97c0660a8a68"
+   "250b97c0660a8a68",
+   "025a0fe482c4aba1",
+   "5d2926e6c3f68144"
   ],
   "Factory Corner": [
-   "3f76ff1ab0718c1d"
+   "3f76ff1ab0718c1d",
+   "7007671947612064",
+   "0666615d65cba425"
   ],
   "Factory Gate": [
-   "eaff3da8c0af8e38"
+   "eaff3da8c0af8e38",
+   "b07eca65f23dea00",
+   "2d0fbf3427eef42d"
   ],
   "Factory Roof": [
-   "bc24adce9db61b79"
+   "bc24adce9db61b79",
+   "d6ddda23cc4c80e4",
+   "4daca254f2172ff1"
   ],
   "Coal Generator": [
    "f5caeb8b91eef59f"
@@ -344,19 +389,23 @@
    "c1f689e71700b3e4"
   ],
   "Pylon": [
-   "b286682832049749"
+   "b286682832049749",
+   "cad0cbc1c0f96b26"
   ],
   "Junction": [
    "0f45e11c82361129"
   ],
   "Booster": [
-   "77edaa06c1ccbb00"
+   "77edaa06c1ccbb00",
+   "d8950d928182f4c6"
   ],
   "Hypertube Stop": [
-   "41a9bd9cccb9e430"
+   "41a9bd9cccb9e430",
+   "5fcc215b63cfd7f7"
   ],
   "End Stop": [
-   "2f171bbf4c0396c5"
+   "2f171bbf4c0396c5",
+   "7af96fc58131401d"
   ],
   "Side Deck": [
    "70106941ef8a16f0"
@@ -383,7 +432,8 @@
    "56b85e0fb3fe0a6e"
   ],
   "Tube Exit": [
-   "2a3b38159302a385"
+   "2a3b38159302a385",
+   "4956d3ae4fb93117"
   ],
   "Line Signals": [
    "6c3f5f01b66ba54d"
@@ -392,7 +442,8 @@
    "7d30e1d8867c2024"
   ],
   "Straight Track": [
-   "1af47df2f4bd5488"
+   "1af47df2f4bd5488",
+   "e6bc934ed478e1c5"
   ],
   "Curve": [
    "4bf78109b886cdfc"
@@ -422,10 +473,12 @@
    "2592774399f183e3"
   ],
   "Tube Hub, 3 Ways": [
-   "8fc8d95ad43770fe"
+   "8fc8d95ad43770fe",
+   "e1f38c1d232da8a6"
   ],
   "Tube Loop": [
-   "5d828d34063b6ea0"
+   "5d828d34063b6ea0",
+   "7247074ece68f65c"
   ],
   "Flat Top": [
    "b9f58ba6d5b76518"
@@ -449,16 +502,20 @@
    "29aa0f25c7f9318a"
   ],
   "Station Entrance": [
-   "e07dfde24adb2c11"
+   "e07dfde24adb2c11",
+   "2492ded607a433c6"
   ],
   "Load Bay": [
-   "a0a896de76dac994"
+   "a0a896de76dac994",
+   "e9575976526634be"
   ],
   "Unload Bay": [
-   "ebad6ed810c4501a"
+   "ebad6ed810c4501a",
+   "ff9fa258eee731cf"
   ],
   "Fluid Bay": [
-   "b8114ca19ca6f82c"
+   "b8114ca19ca6f82c",
+   "420709b9dd731082"
   ],
   "Port Turnoff": [
    "146266d096d413d8"
@@ -467,7 +524,8 @@
    "2cf193ee2568ccae"
   ],
   "Port Hypertube Stop": [
-   "c965b7f17a1645b7"
+   "c965b7f17a1645b7",
+   "1f4f94053c994564"
   ],
   "Port Walkway": [
    "5365243654d6b1c3"
@@ -481,22 +539,31 @@
   ],
   "Mine Frame": [
    "842be78f8139215e",
-   "849e66c0211640ab"
+   "849e66c0211640ab",
+   "821595f2bfe51552"
   ],
   "Mine Gate": [
    "3eda6a8c176e0e06"
   ],
   "Storage Bay Right": [
-   "ae8d41d2633373d2"
+   "ae8d41d2633373d2",
+   "7b42fa7df512adc0"
   ],
   "Storage Bay Left": [
-   "9808897de7594293"
+   "9808897de7594293",
+   "f1e1b4ceef6ab119"
   ],
   "Storage Entrance": [
-   "d91c2bba9a3294b7"
+   "d91c2bba9a3294b7",
+   "fae3f077a773910e"
   ],
   "Storage Roof": [
    "0399451b219f6d8d"
+  ],
+  "Yard Corner Lights": [
+   "1d8f8ba78d999508",
+   "515336ee8136c9cc",
+   "a4ebc6dae9ce183c"
   ]
  }
 }

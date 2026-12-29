@@ -43,7 +43,7 @@ import { tiles } from "./7-hypertubes.js";
         [1, "Mine Floor"],
         [1, "Mine Frame"],
         [5, "Yard Edge"],
-        [4, "Yard Corner"],
+        [4, "Yard Corner Lights"],
       ],
       hand: [
         [1, `Miner Mk.${m}`],
@@ -64,7 +64,7 @@ import { tiles } from "./7-hypertubes.js";
         "Put the Mine Frame on top of the floor, with the sign at the front.",
         "Run a belt from the miner to the middle of the front edge. The default belt mode makes the bend for you.",
         "Connect the power pole to the plug on top of the miner.",
-        "Put the Yard Edge and the Yard Corner around it if the ground isn't flat.",
+        "Put the Yard Edge and the Yard Corner Lights around it, to light it and to hide uneven ground.",
       ],
       how: "Off center shows how it looks when the node isn't in the middle. All three miners are the same size on the ground, so you can upgrade later without moving anything.",
       p: [
@@ -73,7 +73,7 @@ import { tiles } from "./7-hypertubes.js";
         ["miner", x, 1, z, m],
         ["belt", 0, [[x, z + 8.6], ...bend, [MID[0], 40]], TOP],
         ["wire", [0.6, 8, 23.5], [x + 1.3, 19, z + 0.2]],
-        ...q.corners("ycorner"),
+        ...q.corners("ycornerlit"),
         q.front("yedge", 0),
         ...[0, 16].flatMap((s) => [q.left("yedge", s, 16), q.right("yedge", s)]),
         ...[0, 8].map((s) => ["b", s, -3, 32, s + 8, 1, 40, "conc"]),

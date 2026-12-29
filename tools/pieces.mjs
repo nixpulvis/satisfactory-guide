@@ -7,6 +7,7 @@ import { ELEVATOR } from "../src/guide/data/958-elevator.js";
 import { PIECES, versionsOf } from "../src/guide/data/98-chapters.js";
 import { FOLDERS, saveAs } from "../src/guide/data/93-folders.js";
 import { flip } from "../src/guide/data/9-trains.js";
+import { apart } from "./faces.mjs";
 import { buildingsOf } from "./from-model.mjs";
 import { along, both, join, minus, quarter, size } from "./geometry.mjs";
 
@@ -50,6 +51,17 @@ function mast({ add, beam, floor }) {
   add("PillarBase_Small", [4, 2, 4]);
   for (const y of range(4, 3, 4)) add("Pillar_Small_Metal", [4, y, 4]);
   beam([0, 17, 4], [8, 17, 4]);
+}
+/** The corner of a yard, with the low wall on two sides. */
+function yardCorner({ add, beam, floor }) {
+  floor(8, 8, 4, "Foundation_Concrete_8x4", 4);
+  for (const q of [2, 6]) {
+    add("Concrete_Barrier_01", [q, 4, 0.5], 1);
+    // A little lower, because the tops of two barriers would flicker where they cross.
+    add("Concrete_Barrier_01", [0.5, 3.98, q]);
+  }
+  beam([0, 3.6, 0.5], [8, 3.6, 0.5]);
+  beam([0.5, 3.6, 1], [0.5, 3.6, 8]);
 }
 /** The four angled beams of a big pillar. */
 const CORNERS = [1, -1].flatMap((i) => [1, -1].map((k) => [i, k]));
@@ -129,19 +141,16 @@ const GENERAL = {
       floor(16, 8, 4, "Foundation_Concrete_8x4", 4);
       for (const x of range(4, 2, 4)) add("Concrete_Barrier_01", [x, 4, 0.5], 1);
       beam([0, 3.6, 0.5], [16, 3.6, 0.5]);
-      add("StreetLight", [5.4, 4, 1], 1);
     },
   },
-  ycorner: {
-    icon: "Concrete_Barrier_01",
-    build({ add, beam, floor }) {
-      floor(8, 8, 4, "Foundation_Concrete_8x4", 4);
-      for (const q of [2, 6]) {
-        add("Concrete_Barrier_01", [q, 4, 0.5], 1);
-        add("Concrete_Barrier_01", [0.5, 4, q]);
-      }
-      beam([0, 3.6, 0.5], [8, 3.6, 0.5]);
-      beam([0.5, 3.6, 1], [0.5, 3.6, 8]);
+  ycorner: { icon: "Concrete_Barrier_01", build: yardCorner },
+  ycornerlit: {
+    icon: "StreetLight",
+    build(b) {
+      yardCorner(b);
+      // Both arms go along the edges. The short ends, with the cables, meet in the corner.
+      const lamps = [b.add("StreetLight", [2.9, 4, 1], 1), b.add("StreetLight", [1, 4, 2.9])];
+      b.add("PowerLine", [0, 0, 0], 0, { wire: lamps.map((lamp) => lamp.id) });
     },
   },
   walk: {
@@ -275,6 +284,20 @@ const withoutFloor = (buildings) =>
 const inConcrete = (buildings) =>
   buildings.map((b) => (b.type.startsWith("Foundation_8x") ? { ...b, type: b.type.replace(/_01$/, "").replace("Foundation", "Foundation_Concrete"), paint: "Slot16" } : b));
 
+const APART = 0.04;
+/**
+ * The Factory Roof stands on the beams at the top of the walls, in the same place. Thus those beams go out and up a little, and the lowest beams of the roof get shorter and go to the
+ * side, so that no faces of two blueprints share a plane (faces.mjs only looks at one blueprint).
+ */
+const forRoof = (key, buildings) =>
+  buildings.map((b) => {
+    const [x, y, z] = b.position;
+    if (key === "froof" && b.type === "Beam" && b.length > 8) return { ...b, position: [x - APART, y - APART, z + 1.5 * APART], length: b.length - 3 * APART };
+    if (!["fwall", "fgate", "fcorner"].includes(key) || b.type !== "Beam_Painted" || y !== FLOOR) return b;
+    // The outer edge is at 0. A beam along x has its middle at 0.5 on z, and the other way around.
+    return { ...b, position: [x === 0.5 ? x - APART : x, y + APART, z === 0.5 ? z - APART : z] };
+  });
+
 /** The width and the depth of a piece. */
 const sizeOf = (piece) => piece.size.match(/\d+/g).slice(0, 2).map(Number);
 /** A file for each piece, and for both sides of a piece that a player can't flip. */
@@ -284,14 +307,19 @@ const ALL = [
     ([piece, { icon, build }]) => {
       const b = builder();
       build(b);
-      return { piece, icon, buildings: b.buildings };
+      return { piece, icon, buildings: apart(b.buildings) };
     },
   ),
   ...MODELS.flatMap((piece) =>
     sidesOf(piece).map(([side, { p }]) => ({
       piece,
       side,
-      buildings: (piece.yourFloor ? withoutFloor : piece.concrete ? inConcrete : (b) => b)(buildingsOf(p, (key) => PIECES[key], sizeOf(piece))),
+      buildings: apart(
+        forRoof(
+          Object.keys(PIECES).find((key) => PIECES[key] === piece),
+          (piece.yourFloor ? withoutFloor : piece.concrete ? inConcrete : (b) => b)(buildingsOf(p, (key) => PIECES[key], sizeOf(piece))),
+        ),
+      ),
     })),
   ),
 ];

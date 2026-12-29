@@ -27,7 +27,7 @@ const CHAPTERS = {
     first: "leg",
     groups: [
       ["Support blueprints", ["leg", "fpillar", "middle", "bottom", "ftruss", "fbase"]],
-      ["Edge blueprints", ["yedge", "ycorner"]],
+      ["Edge blueprints", ["yedge", "ycorner", "ycornerlit"]],
       ["Designs", ["rfloor"]],
     ],
   },
