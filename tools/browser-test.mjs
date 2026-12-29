@@ -166,6 +166,18 @@ await Promise.all([
         .locator("#blueprints-info .front")
         .evaluateAll((l) => l.every((o) => Math.abs(o.querySelector(".bar").offsetWidth - o.parentElement.querySelector(".grow").offsetWidth) < 2)),
     );
+    // Many rows make narrow pieces, and a name that does not fit becomes shorter.
+    await page.evaluate(() => (location.hash = "fuel"));
+    await page.waitForTimeout(300);
+    for (let i = 0; i < 4; i++) await add("rows").click();
+    await add("floors").click();
+    for (let i = 0; i < 9 && (await more.isEnabled()); i++) await more.click();
+    check(
+      "guide: no name of a pipe is cut off",
+      await page
+        .locator("#blueprints-info .front")
+        .evaluateAll((l) => l.length > 0 && l.every((o) => [...o.querySelectorAll("i")].every((i) => i.scrollWidth <= i.clientWidth + 1))),
+    );
     // The slowest items have the longest rows, and the camera is then very far away.
     await page.evaluate(() => (location.hash = "assembly-director-system"));
     await page.waitForTimeout(300);

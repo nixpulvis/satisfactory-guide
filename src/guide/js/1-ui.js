@@ -213,16 +213,11 @@ const strip = (l, now) =>
 function belts(item, flows, starts = () => false) {
   const runs = [],
     N = flows.length;
-  // A short run only has room for the number of the mark, or for its color.
-  const name = ({ b, n }) =>
-    n / N >= 0.1
-      ? b
-      : n / N >= 0.04
-        ? b
-            .replace("Mk.", "")
-            .replace(/pipes?/i, "")
-            .trim()
-        : "";
+  // A short run only has room for the mark, for its number, or for its color.
+  const name = ({ b, n }) => {
+    const mark = b.replace(/ pipes?$/, "");
+    return n / N >= (b === mark ? 0.1 : 0.22) ? b : n / N >= 0.1 ? mark : n / N >= 0.04 ? mark.replace("Mk.", "").replace("Pipe", "") : "";
+  };
   flows.forEach((v, i) => {
     const b = speedOf(item, v),
       gap = starts(i);
