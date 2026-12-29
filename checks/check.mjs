@@ -1648,7 +1648,9 @@ for (const L of [2, 3, 4]) {
         base = b.base ?? 1;
       for (const [q] of l) if (q[0] === "beam" && q[3] > 0.25 && q[3] < 0.8) say("A BEAM IS TOO THIN", k, q);
       for (const [n, lo, hi, , , mid] of b.heights || []) {
-        const parts = l.filter(([q]) => q[0] === "b" && !["dark", "light"].includes(q[7])),
+        const parts = l
+            .map(([q, y]) => [q[0] === "ladder" ? ["b", q[1], q[2], q[3], q[1], q[2] + q[4], q[3]] : q, y])
+            .filter(([q]) => q[0] === "b" && !["dark", "light"].includes(q[7])),
           ends = (i, v) => parts.some(([q, y]) => Math.abs(q[i] + y - base - v) < 0.01);
         // An outlet is not a solid part, thus only its middle counts.
         if (/outlet/.test(n)) {

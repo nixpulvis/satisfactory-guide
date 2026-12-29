@@ -82,6 +82,9 @@ const GENERAL = {
       beam([4, 1.6, 2], [4, 14.4, 6]);
       beam([4, 1.6, 6], [4, 14.4, 2]);
       beam([4, 15, 2], [4, 15, 6]);
+      // From 1 m up to the floor of the deck above, thus the ladders of two Legs join. The game puts a ladder 0.1 m from its wall.
+      add("Ladder", [4, 1, -0.1], 1, { length: 16 });
+      add("Ladder", [4, 1, 8.1], 3, { length: 16 });
     },
   },
   fpillar: {
