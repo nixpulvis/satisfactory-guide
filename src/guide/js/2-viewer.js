@@ -8,8 +8,8 @@ import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js
 import { RC, isFluid, recipeOf } from "../data/2-recipes.js";
 import { sized } from "../data/3-items.js";
 import { product } from "../data/35-alternates.js";
-import { atRate, isFront, isRaised, laneMap, lanesOf, middleOf, rowOf, stackOf } from "../data/4-lanes.js";
-import { besides, madeIn, rowsOf, stamped } from "../data/5-designs.js";
+import { atRate, isRaised, laneMap, laneZ, lanesOf, middleOf, rowOf, stackOf } from "../data/4-lanes.js";
+import { besides, floorOf, floorTiles, madeIn, rowsOf, stamped } from "../data/5-designs.js";
 import { STOPS } from "../data/7-hypertubes.js";
 import { POWER } from "../data/8-power.js";
 import { RAIL, TOP } from "../data/9-trains.js";
@@ -78,7 +78,7 @@ const laneEnd = (it, { n, way }) => {
     1: [1, 3, 2, 0],
     2: [1, 3, Q - 6, 0],
     3: [1, 3, Q - 2, 0],
-    4: [1, 8.5, 2, 0],
+    4: [1, 8.5, laneZ(it.c, 4), 0],
     5: [1, 8.5, Q - 2, 0],
     6: [wide(it.c) - 1, 14, Q - 2, 1],
   }[n];
@@ -151,7 +151,23 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
   model.addFrame(frame(g, { size: [W, height - HIGH[0], Q], at: [W / 2, (height + HIGH[0]) / 2, Q / 2] }));
 }
 
-// The floor below a factory blueprint, which a person builds first. It is not in the blueprint, thus a blueprint alone has none.
+// The floor below factory blueprints, which a person builds first. It is not in them, thus a blueprint alone has none. Foundations in a line are one box.
+function drawFloor(g, tiles) {
+  const rows = Map.groupBy(tiles, ([, z]) => z),
+    boxes = [];
+  for (const [z, list] of [...rows].sort(([a], [b]) => a - b)) {
+    const xs = list.map(([x]) => x).sort((a, b) => a - b);
+    let from = xs[0];
+    xs.forEach((x, i) => {
+      if (xs[i + 1] === x + 8) return;
+      const above = boxes.find((b) => b.from === from && b.to === x + 8 && b.end === z);
+      if (above) above.end = z + 8;
+      else boxes.push({ from, to: x + 8, start: z, end: z + 8 });
+      from = xs[i + 1];
+    });
+  }
+  for (const { from, to, start, end } of boxes) box(g, { size: [to - from, 1, end - start], at: [(from + to) / 2, 0.5, (start + end) / 2], material: MAT.slab, edges: true });
+}
 const floorBelow = (g, it, x, z) => box(g, { size: [wide(it.c), 1, deepOf(it.c)], at: [x + wide(it.c) / 2, 0.5, z + deepOf(it.c) / 2], material: MAT.slab, edges: true });
 
 // The kinds of parts that need the data of the guide. All others are in the library.
@@ -169,7 +185,6 @@ const DRAW = {
   // speed is how fast its machines are, from the item as it is in the data.
   blueprint(model, g, id, x, z, lanes, tall, n, near, speed = 1) {
     const it = atRate(sized(byId(id), n), speed);
-    floorBelow(g, it, x, z);
     addBlueprint(model, g, x, z, it, { whole: true, lanes: lanes || undefined, tall, near });
   },
   // A conveyor lift between two heights that are not belt levels. The items go from y0 to y1.
@@ -204,6 +219,7 @@ const pieceOf = (k) => [GENERAL, STOPS, POWER, RAIL, STORE, PHASE2].find((all) =
 // Draw a list of parts. ['use', piece, x, y, z, turns] draws a different piece at that place. The rides of that piece are left out.
 // The piece is a name from one of the data files, or a list of parts.
 function drawParts(model, g, list) {
+  drawFloor(g, floorOf(list));
   const lines = list.some(([k]) => k === "split4" || k === "merge4") ? linesOf(list) : [];
   model.pipes(
     g,
@@ -300,12 +316,10 @@ function drawDesign(model, id, l) {
       t = byId(id);
     addBlueprint(model, model.root, x, z, stamped(q), { whole: true, lanes: laneAt(z, id), near: besides(l.stamps, q), back: l.back?.[id] });
     if (!["parts", "maker"].includes(t.c) && (!inputs[z] || x < inputs[z][0]))
-      inputs[z] = [x, lanesOf(t).flatMap((q) => (q.way === "In" && !made.has(q.item) ? [{ ...q, back: deepOf(t.c) - 2 }] : []))];
+      inputs[z] = [x, lanesOf(t).flatMap((q) => (q.way === "In" && !made.has(q.item) ? [{ ...q, at: laneZ(t.c, q.n) }] : []))];
   });
   // A label for each lane that comes from outside the design. Lanes 4 and 5 are 5 m higher.
-  Object.entries(inputs).forEach(([z, [x, list]]) =>
-    list.forEach((q) => lanePlate(model, lane(q.n, q.item, "In"), [x, isRaised(q.n) ? 8 : 3, +z + (isFront(q.n) ? 2 : q.back)], 0)),
-  );
+  Object.entries(inputs).forEach(([z, [x, list]]) => list.forEach((q) => lanePlate(model, lane(q.n, q.item, "In"), [x, isRaised(q.n) ? 8 : 3, +z + q.at], 0)));
   const end = l.stamps.at(-1),
     plate = (at, it, q) => {
       const [[x, y, z], deck] = laneEnd(it, q);
@@ -349,8 +363,7 @@ function drawDesign(model, id, l) {
     model.nameStamp(low, { name: "Overflow Splitter", at: [x + 4, 14.4, z + 4], size: 8 });
   });
   if (l.trunk) lanePlate(model, "To the storage", [l.trunk.at[0], 13.6, l.trunk.at[1]], 0);
-  l.stamps.forEach((q) => floorBelow(low, stamped(q), q[0], q[1]));
-  l.floor.forEach(([x, a, b]) => box(low, { size: [8, 1, b - a], at: [x + 4, 0.5, (a + b) / 2], material: MAT.slab, edges: true }));
+  drawFloor(low, floorTiles(l));
 }
 // Draw a row of n copies of a factory blueprint. The plates at its two ends have the flow of each lane for the whole row.
 function drawRow(model, it, n) {

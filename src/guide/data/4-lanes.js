@@ -124,12 +124,12 @@ const rowOf = (it, n) =>
     return { x: (i + 1 - n) * wide(it.c), lanes: flows(n - i, i + 1), joins: flows(n - i - 1, i) };
   });
 // The place in the guide of the middle of the designer, which is at 0 in a file. A corner of the blueprint is at 0 in the guide. A small blueprint
-// is in the middle, moved by whole foundations to stay on the grid. A file has no floor below its machines, so 0 is their floor, and in the guide
+// is in the middle, moved by whole foundations to stay on the grid. One that is not a number of whole foundations is exactly in the middle. A file has no floor below its machines, so 0 is their floor, and in the guide
 // that is the top of a foundation of 1 m.
 const TILE = 8,
   middleOf = (it) => {
     const { size = 32 } = BLUEPRINTS[it.c],
-      middle = (side) => size / 2 - TILE * Math.floor((size - side) / TILE / 2);
+      middle = (side) => (side % TILE ? side / 2 : size / 2 - TILE * Math.floor((size - side) / TILE / 2));
     return [middle(wide(it.c)), HIGH[0], middle(deepOf(it.c))];
   };
 // Rows next to each other and floors on top of each other. The library has the places of the copies, and the lines that take the items to all rows.
@@ -138,17 +138,19 @@ const MOST = 100,
   FLOOR = 16,
   tallOf = (it) => Math.max(...BLUEPRINTS[it.c].m.map((m) => HIGH[m.d] + m.h));
 // The place where a lane goes in or out of a blueprint, and its deck.
-// The numbers go from the front to the back, and then up.
+// The numbers go from the front to the back, and then up. A layout can have a lane at a different place (lanes.at).
 const LANE_AT = { 1: [0, 2], 2: [0, -6], 3: [0, -2], 4: [2, 2], 5: [2, -2], 6: [1, -2] },
+  sideOf = (c, n) => BLUEPRINTS[c].lanes?.at?.[n] ?? LANE_AT[n][1],
+  /** The place of a lane, from the front of the blueprint. */
+  laneZ = (c, n) => (sideOf(c, n) < 0 ? deepOf(c) : 0) + sideOf(c, n),
   isFront = (n) => LANE_AT[n][1] > 0,
   isRaised = (n) => LANE_AT[n][0] === 2;
 const openingOf = (it, { n, item, way }) => {
   const { b } = BLUEPRINTS[it.c],
-    size = deepOf(it.c),
-    [d, side] = LANE_AT[n],
+    [d] = LANE_AT[n],
     pipe = isFluid(item),
     x = way === "Out" ? wide(it.c) : 0,
-    z = side < 0 ? size + side : side,
+    z = laneZ(it.c, n),
     // Some pipes are 1 m beside their lane.
     ends = b.filter((q) => q[0] === d && (q.at(-1) === "pipe") === pipe).flatMap((q) => q.filter((p) => p[0] === x && Math.abs(p[1] - z) < 2));
   return { id: "L" + n, out: way === "Out", pipe, upper: d === 1, at: [x, HIGH[d] + (pipe ? 1 : 1.1), ends[0]?.[1] ?? z] };
@@ -209,6 +211,7 @@ export {
   isRaised,
   lanesOf,
   laneMap,
+  laneZ,
   flow,
   longest,
   middleOf,

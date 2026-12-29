@@ -1,7 +1,7 @@
 import { sized, slots } from "./3-items.js";
 import { itemOf, product } from "./35-alternates.js";
 import { BLUEPRINTS, CARRY, SIZES, deepOf, wide } from "./1-blueprints.js";
-import { atRate, faster, flow, laneMap, lanesOf } from "./4-lanes.js";
+import { atRate, faster, flow, laneMap, laneZ, lanesOf } from "./4-lanes.js";
 import { RC, isFluid, makes } from "./2-recipes.js";
 import { markFor } from "satisfactory-blueprint-viewer/plan";
 
@@ -14,18 +14,34 @@ const besides = (l, [x, z, id, n]) => {
   return [same.some((q) => q[0] + w(q) === x), same.some((q) => q[0] === x + w([x, z, id, n]))];
 };
 // The floor below the factory blueprints, which is not in them: how many foundations a list of stamps needs, as a line for the list of parts by hand.
-const floorUnder = (l) => [l.reduce((n, q) => n + (wide(stamped(q).c) * deepOf(stamped(q).c)) / 64, 0), "Foundation, 1 m, under the factory blueprints"];
-/** The foundations of a whole design, with those between its rows. */
-const floorTiles = ({ stamps, floor, spills = [] }) => {
-  const all = new Set(),
-    add = (x0, x1, z0, z1) => {
-      for (let x = x0; x < x1; x += 8) for (let z = z0; z < z1; z += 8) all.add(x + " " + z);
-    };
-  for (const q of stamps) add(q[0], q[0] + wide(stamped(q).c), q[1], q[1] + deepOf(stamped(q).c));
-  for (const [x, a, b] of floor) add(x, x + 8, a, b);
-  // An Overflow Splitter has its own.
-  return all.size - spills.length;
+const TILE = 8,
+  tilesIn = (v) => Math.ceil(v / TILE),
+  /** The next place on the grid of the foundations. */
+  onGrid = (x) => TILE * tilesIn(x),
+  floorUnder = (l) => [l.reduce((n, q) => n + tilesIn(wide(stamped(q).c)) * tilesIn(deepOf(stamped(q).c)), 0), "Foundation, 1 m, under the factory blueprints"];
+/** The foundations below some areas, [x0, x1, z0, z1]. Each foundation is [x, z]. A blueprint can start and end inside a foundation. from is a corner of one of them. */
+const tilesBelow = (areas, [u, w] = [0, 0]) => {
+  const all = new Map(),
+    down = (v, o) => o + TILE * Math.floor((v - o) / TILE);
+  for (const [x0, x1, z0, z1] of areas) for (let x = down(x0, u); x < x1; x += TILE) for (let z = down(z0, w); z < z1; z += TILE) all.set(x + " " + z, [x, z]);
+  return [...all.values()];
 };
+/**
+ * The foundations below the blueprints in a list of parts. A blueprint that fills whole foundations has its own ones. Any other is in line with the other
+ * foundations of the list.
+ */
+const floorOf = (list) => {
+  const l = list.filter((q) => q[0] === "blueprint"),
+    [, u, , w] = list.find((q) => q[0] === "b" && q[7] === "conc" && q[4] - q[1] === TILE) ?? [0, l[0]?.[2], 0, l[0]?.[3]],
+    all = l.flatMap(([, id, x, z, , , n]) => {
+      const [W, Q] = [wide(stamped([x, z, id, n]).c), deepOf(itemOf(id).c)];
+      return tilesBelow([[x, x + W, z, z + Q]], [W % TILE ? u : x, Q % TILE ? w : z]);
+    });
+  return [...new Map(all.map((q) => [q.join(), q])).values()];
+};
+/** The foundations of a whole design, with those between its rows. */
+const floorTiles = ({ stamps, floor }) =>
+  tilesBelow([...stamps.map((q) => [q[0], q[0] + wide(stamped(q).c), q[1], q[1] + deepOf(stamped(q).c)]), ...floor.map(([x, a, b]) => [x, x + TILE, a, b])]);
 // A row of n machines that ends at x. The full blueprints are at the end, and the smaller one is at the start.
 const row = (x, z, id, n) => {
   const c = itemOf(id).c,
@@ -60,16 +76,19 @@ const rowFrom = (x, z, id, n) => {
 const deep = (id) => deepOf(itemOf(id).c),
   endOf = (l) => Math.max(...l.map((u) => u[0] + wide(stamped(u).c))),
   // The place of the lane where the product of a row leaves.
-  outZ = (id, z) => z + deep(id) - 2;
+  outZ = (id, z) => z + deep(id) - 2,
+  // The place of lane 4 of a row.
+  upperZ = (id, z) => z + laneZ(itemOf(id).c, 4);
 // The aisle at the end of a row is 8 m wide. An Overflow Splitter takes its first 4 m, if there is one.
 // A link takes the product of a row across the aisle to a lane of the next row. x is the start of the aisle, z is where the product leaves, and to is the
-// place of the lane. level is that of the lane: 0 is the floor, and 2 is lane 4, which is 5 m up. from is 1 if the product leaves on the upper deck (lane 6).
-const linkParts = ({ x, z, to, level = 0, from = 0 }, v, spilled) => {
-  const start = spilled ? x + 4 : x,
+// place of the lane. gap is the room between the aisle and the next row, if that starts inside a foundation. level is that of the lane: 0 is the floor, and 2 is lane 4, which is 5 m up. from is 1 if the product leaves on the upper deck (lane 6).
+const linkParts = ({ x, z, to, level = 0, from = 0, gap = 0 }, v, spilled) => {
+  const end = x + 8 + gap,
+    start = spilled ? x + 4 : x,
     way = Math.sign(to - z);
-  if (from) return { b: [[1, [x, z], [x + 2, z], v], [0, [x + 4, z], [x + 6, z], [x + 6, to], [x + 8, to], v]], l: [[x + 3, z, 1, 0, v]] }; // prettier-ignore
-  if (level) return { b: [...(spilled ? [] : [[0, [x, z], [x + 4, z], v]]), [level, [x + 5, z + way], [x + 5, to], [x + 8, to], v]], l: [[x + 5, z, 0, level, v]] }; // prettier-ignore
-  return { b: [way ? [0, [start, z], [x + 6, z], [x + 6, to], [x + 8, to], v] : [0, [start, z], [x + 8, z], v]], l: [] };
+  if (from) return { b: [[1, [x, z], [x + 2, z], v], [0, [x + 4, z], [x + 6, z], [x + 6, to], [end, to], v]], l: [[x + 3, z, 1, 0, v]] }; // prettier-ignore
+  if (level) return { b: [...(spilled ? [] : [[0, [x, z], [x + 4, z], v]]), [level, [x + 5, z + way], [x + 5, to], [end, to], v]], l: [[x + 5, z, 0, level, v]] }; // prettier-ignore
+  return { b: [way ? [0, [start, z], [x + 6, z], [x + 6, to], [end, to], v] : [0, [start, z], [end, z], v]], l: [] };
 };
 // Each design is a function of n, the number of machines at its end. 'need' gives the flow of each item for that number, and 'fast' the speed of each blueprint (speeds). The last stamp in the list is the one at the end.
 // Two rows, one behind the other, that feed the last row.
@@ -79,7 +98,7 @@ const pair2 = (a, b, end) => (n, need, fast) => {
     stamps: [...fill(64, 0, a, need[a], fast), ...fill(64, z, b, need[b], fast), ...rowFrom(72, z, end, n)],
     links: [
       { id: a, x: 64, z: outZ(a, 0), to: z + 2 },
-      { id: b, x: 64, z: outZ(b, z), to: z + 2, level: 2 },
+      { id: b, x: 64, z: outZ(b, z), to: upperZ(end, z), level: 2 },
     ],
     floor: [[64, z - 8, z + Math.max(deep(b), deep(end))]],
   };
@@ -89,7 +108,7 @@ const pair2 = (a, b, end) => (n, need, fast) => {
 const PLAN = {
   "smart-plating": { goal: 1000, max: 8, rows: ["reinforced-plate", "rotor"], at: pair2("reinforced-plate", "rotor", "smart-plating") },
   "versatile-framework": { goal: 1000, max: 8, rows: ["modular-frame", "steel-beam"], at: pair2("modular-frame", "steel-beam", "versatile-framework") },
-  // e is the end of the stator row. That row starts at x = 40, after the aisle.
+  // e is the end of the stator row. That row starts after the aisle, which ends at x = 40, and it ends where a foundation ends.
   "automated-wiring": {
     goal: 100,
     max: 8,
@@ -97,8 +116,10 @@ const PLAN = {
     at: (n, need, fast) => {
       const z = deep("steel-pipe"),
         y = z + deep("stator"),
-        s = rowFrom(40, z, "stator", Math.ceil(need.stator / (5 * fast("stator")) - 1e-9)),
-        e = endOf(s);
+        first = rowFrom(40, z, "stator", Math.ceil(need.stator / (5 * fast("stator")) - 1e-9)),
+        e = onGrid(endOf(first)),
+        gap = e - endOf(first),
+        s = first.map(([x, ...q]) => [x + gap, ...q]);
       return {
         stamps: [
           ...fill(32, 0, "steel-pipe", need["steel-pipe"], fast),
@@ -108,10 +129,10 @@ const PLAN = {
           ...rowFrom(e + 8, y, "automated-wiring", n),
         ],
         links: [
-          { id: "steel-pipe", x: 32, z: outZ("steel-pipe", 0), to: z + 2 },
-          { id: "wire", x: 32, z: outZ("wire", z), to: z + 2, level: 2 },
+          { id: "steel-pipe", x: 32, z: outZ("steel-pipe", 0), to: z + 2, gap },
+          { id: "wire", x: 32, z: outZ("wire", z), to: upperZ("stator", z), level: 2, gap },
           { id: "stator", x: e, z: outZ("stator", z), to: y + 2 },
-          { id: "cable", x: e, z: outZ("cable", y), to: y + 2, level: 2 },
+          { id: "cable", x: e, z: outZ("cable", y), to: upperZ("automated-wiring", y), level: 2 },
         ],
         floor: [
           [32, z - 8, y],
@@ -130,7 +151,9 @@ const PLAN = {
       const z = deep("copper-sheet"),
         y = z + deep("circuit-board"),
         s = fill(0, z, "circuit-board", need["circuit-board"], fast),
-        e = 40 - s.at(-1)[0],
+        // The end of the circuit boards, and the start.
+        e = onGrid(40 - s.at(-1)[0]),
+        o = e + s.at(-1)[0],
         w = outZ("plastic", z),
         // One computer takes 16 plastic.
         p = 16 * need.computer,
@@ -146,7 +169,7 @@ const PLAN = {
           ...Array.from({ length: n }, (_, i) => [e + 8 + 32 * i, y, "computer"]),
         ],
         links: [
-          { id: "copper-sheet", x: 32, z: outZ("copper-sheet", 0), to: z + 2 },
+          { id: "copper-sheet", x: 32, z: outZ("copper-sheet", 0), to: z + 2, gap: o - 40 },
           { id: "circuit-board", x: e, z: outZ("circuit-board", z), to: y + 2 },
           { id: "cable", x: e, z: outZ("cable", y + 8), to: y + 30 },
         ],
@@ -156,7 +179,7 @@ const PLAN = {
           b: [
             [1, [24, w], [30, w], all],
             ...(store ? [] : [[0, [32, w], [36, w], all]]),
-            [2, [38, w - 4], [38, z + 2], [40, z + 2], c],
+            [2, [38, w - 4], [38, upperZ("circuit-board", z)], [o, upperZ("circuit-board", z)], c],
             [0, [40, w], [e + 4, w], p],
             [2, [e + 5, w - 1], [e + 5, y + 2], [e + 8, y + 2], p],
           ],
@@ -259,16 +282,16 @@ const plan = (id, shards) => {
 // The steps of each design at 100%.
 const DESIGNS = Object.fromEntries(Object.keys(PLAN).map((id) => [id, plan(id, 0)]));
 // An Overflow Splitter at the end of a row. x is the start of the aisle, and z is the lane where the product leaves. v comes in, and w goes to the storage.
-// The Smart Splitter is on the floor, so the next row gets its items straight from it. A lift right on its side takes the overflow up to the storage belt, which
+// The Smart Splitter is on the floor, so the next row gets its items straight from it. A lift takes the overflow up to the storage belt. It hangs right on the splitter and on the merger, 1 m from their middle. That belt
 // is 11 m above the floor (level 1). It is over the aisle, at x + SPILL, so that a person and all belts to the next row go below it.
-const SPILL = 5,
+const SPILL = 3,
   spillAt = (x, z, v, w) => ({
     b: [],
     s: [
       [0, x + 2, z, "smart"],
-      [1, x + SPILL, z - 3, "merger"],
+      [1, x + SPILL, z - 1, "merger"],
     ],
-    l: [[x + 2, z - 3, 0, 1, w]],
+    l: [[x + 2, z - 1, 0, 1, w]],
   });
 // The storage belts of a design, on level 1. Each aisle has one belt that goes to the front, and one belt along the front joins them. dir is its direction: 1 is +x, and -1 is -x.
 // An entry of outs is one row that joins the belt of its aisle: x is the start of the aisle, w is the flow, a is the side of its merger where the belt comes in, and b is the side where it goes out.
@@ -329,7 +352,7 @@ function withStorage(id, i, extra, shards = 0) {
   const aisle = { b: [...m.b], s: [...m.s], l: [...m.l] };
   const trunk = gather(
     m,
-    outs.map((o) => ({ ...o, a: o.z - 1, b: o.z - 5 })),
+    outs.map((o) => ({ ...o, a: o.z + 1, b: o.z - 3 })),
     front,
     1,
   );
@@ -419,4 +442,25 @@ function growth(id, extra = 0, shards = 0) {
   }));
 }
 
-export { stamped, besides, floorTiles, floorUnder, PLAN, DESIGNS, SPILL, linkParts, spillAt, gather, withStorage, EXTRA, stepsOf, needs, rowsOf, madeIn, demand, growth };
+export {
+  stamped,
+  besides,
+  floorOf,
+  floorTiles,
+  floorUnder,
+  onGrid,
+  PLAN,
+  DESIGNS,
+  SPILL,
+  linkParts,
+  spillAt,
+  gather,
+  withStorage,
+  EXTRA,
+  stepsOf,
+  needs,
+  rowsOf,
+  madeIn,
+  demand,
+  growth,
+};

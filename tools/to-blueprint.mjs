@@ -229,7 +229,8 @@ export function toBlueprint(it) {
         if (!to) fail("a lift joins nothing", [q.x, q.z]);
         const way = minus(to, [q.x, y[i], q.z]);
         if (Math.min(Math.abs(way[0]), Math.abs(way[2])) > NEAR) fail("a lift is not in line with what it joins", [q.x, q.z], to);
-        return unit(way);
+        // A lift can hang right on a splitter, with no room between them.
+        return size(way) < NEAR ? times(e.joint.way, -1) : unit(way);
       }),
       rotation = turnTo([1, 0, 0], ways[0]),
       top = QUARTERS.findIndex((r) => same(turned(rotation, turned(r, [1, 0, 0])), ways[1]));

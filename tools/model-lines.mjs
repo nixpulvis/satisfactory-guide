@@ -83,14 +83,14 @@ export function joinLines({ add, fail, belts, lifts, pipes, machines, turnable, 
       return found.l;
     });
   }
-  // A lift without a belt at an end stands right in front of a connector there.
+  // A lift without a belt at an end stands right in front of a connector there. At a splitter or a merger, its end can be at the connector itself. (save of the owner)
   for (const l of lifts)
     l.ends.forEach((e, i) => {
       if (l.ways?.[i]) return;
       const near = beltPorts
           .filter((c) => !c.used)
           .map((c) => ({ c, far: dot(minus(e, c.at), c.way) }))
-          .filter(({ c, far }) => far > NEAR && far < GAP && size(minus(minus(e, c.at), times(c.way, far))) < NEAR)
+          .filter(({ c, far }) => far > -NEAR && far < GAP && size(minus(minus(e, c.at), times(c.way, far))) < NEAR)
           .sort((a, b) => a.far - b.far),
         port = near[0]?.c;
       if (!port) fail("A lift joins nothing", l.ends);

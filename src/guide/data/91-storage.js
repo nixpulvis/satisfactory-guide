@@ -222,12 +222,12 @@ const STORE = {
         ...l.map(([x, z, a, b, v]) => ["lift", x, z, a, b, v]),
       ])(spillAt(0, 6, TOP, TOP)),
       ["belt", 0, [[4, 6], [8, 6]], TOP], // prettier-ignore
-      ["belt", 1, [[SPILL, 8], [SPILL, 5]], TOP], // prettier-ignore
-      ["belt", 1, [[SPILL, 1], [SPILL, 0]], TOP], // prettier-ignore
+      ["belt", 1, [[SPILL, 8], [SPILL, 7]], TOP], // prettier-ignore
+      ["belt", 1, [[SPILL, 3], [SPILL, 0]], TOP], // prettier-ignore
     ],
     l: [
       ["Smart Splitter", "Any straight on, Overflow to the side", 2, 3.4, 6],
-      ["Merger", "onto the storage belt", SPILL, 14, 3],
+      ["Merger", "onto the storage belt", SPILL, 14, 5],
     ],
     t: [
       ["Product In", 0.3, 2.6, 6],
@@ -254,7 +254,7 @@ const STORE = {
     p: [
       ["quad", [0, 0.5, 0], [8, 0.5, 0], [8, 4.5, 8], [0, 4.5, 8], "glass"],
       ["quad", [0, 0.5, 16], [8, 0.5, 16], [8, 4.5, 8], [0, 4.5, 8], "glass"],
-      ...[0.5, 7.5].flatMap((x) => [1, -1].map((s) => ["beam", [x, 0.44, 8 - 7 * s], [x, 3.69, 8 - 0.5 * s], 1, "slate"])),
+      ...[0.5, 7.5].flatMap((x) => [1, -1].map((s) => ["beam", [x, 0.19, 8 - 7.5 * s], [x, 3.97, 8], 1, "slate"])),
       ["b", 0, 3.5, 7.5, 8, 4.5, 8.5, "or"],
     ],
     l: [],

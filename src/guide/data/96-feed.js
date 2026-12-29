@@ -1,4 +1,4 @@
-import { floorUnder, rowsOf, stamped, stepsOf } from "./5-designs.js";
+import { floorOf, floorTiles, rowsOf, stamped, stepsOf } from "./5-designs.js";
 import { FLOOR, STORE, hub } from "./91-storage.js";
 import { HIGH, SIZES, deepOf, wide } from "./1-blueprints.js";
 import { tiles } from "./7-hypertubes.js";
@@ -24,7 +24,14 @@ import { BRIDGE, deckLanes } from "./956-bridges.js";
     BX = BR + 40,
     // The foundations in the aisle that are not in an Overflow Splitter.
     belt = (d, v, ...path) => ["belt", d, path, v],
-    aisle = s.floor.flatMap(([x, a, b]) => tiles(x, a, x + 8, b, 1)).filter((q) => !s.spills.some(([x, z]) => q[1] === x && q[3] === z)),
+    stamps = s.stamps.map((u) => {
+      const r = lanes.find((q) => q.z === u[1] && q.t.id === u[2]);
+      return ["blueprint", u[2], u[0], u[1], r.lanes, 0, SIZES[itemOf(u[2]).c] ? u[3] : undefined];
+    }),
+    below = floorOf(stamps),
+    aisle = floorTiles(s)
+      .filter(([x, z]) => ![...below, ...s.spills].some((q) => q[0] === x && q[1] === z))
+      .flatMap(([x, z]) => tiles(x, z, x + 8, z + 8, 1)),
     count = {};
   for (const u of s.stamps) {
     const n = blueprintName(stamped(u));
@@ -56,7 +63,7 @@ import { BRIDGE, deckLanes } from "./956-bridges.js";
       ...h.uses.map(([n, name]) => [n, name, ...(name === "Sink" ? ["at the end of the belt, not in the model"] : [])]),
     ],
     hand: [
-      floorUnder(s.stamps),
+      [below.length, "Foundation, 1 m, under the factory blueprints"],
       [aisle.length + 1, "Foundation, 1 m, for the rest of the aisle and under the Exit"],
       [s.links.filter((q) => q.level).length, "Conveyor lift, 5 m, from an Overflow Splitter to lane 4 of the next row"],
       [1, "Conveyor lift, 11 m, for the smart plating"],
@@ -72,11 +79,7 @@ import { BRIDGE, deckLanes } from "./956-bridges.js";
     ],
     how: "For another factory, join its storage belt with a merger. This belt carries the extra from every row, so upgrade it first. The Sink keeps the rows running once storage is full, so they always need their full input.",
     p: [
-      ...s.stamps.map((u) => {
-        const t = stamped(u),
-          r = lanes.find((q) => q.z === u[1] && q.t.id === u[2]);
-        return ["blueprint", u[2], u[0], u[1], r.lanes, 0, SIZES[itemOf(u[2]).c] ? u[3] : undefined];
-      }),
+      ...stamps,
       // The Overflow Splitters with their floors, and the rest of the floor in the aisle.
       ...s.spills.map(([x, z]) => ["use", Object.assign(tiles(0, 0, 8, 8, 1), { nm: "Overflow Splitter", box: [8, 14, 8] }), x, 0, z]),
       ...aisle,

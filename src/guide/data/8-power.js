@@ -1,9 +1,9 @@
 import { BELTS, PIPES, markFor, powerAt, shardsFor } from "satisfactory-blueprint-viewer/plan";
-import { MW } from "./1-blueprints.js";
+import { MW, wide } from "./1-blueprints.js";
 import { RC } from "./2-recipes.js";
 import { itemOf } from "./35-alternates.js";
-import { faster, speedWith } from "./4-lanes.js";
-import { floorUnder } from "./5-designs.js";
+import { faster, laneZ, speedWith } from "./4-lanes.js";
+import { floorOf, floorUnder } from "./5-designs.js";
 import { tiles } from "./7-hypertubes.js";
 
 // Power blueprints and designs. They use the same format as 7-hypertubes.js, but x goes along the belts and z goes from front to back, as in the blueprints.
@@ -48,84 +48,47 @@ const mkb = (n) => `<span class="mk mk${n}">Mk.${n}</span>`,
   solid = (v) => `${round(v)}/min ${beltFor(v)}`,
   fluid = (v) => `${round(v)} m³/min ${pipeFor(v)}`;
 // Two coal generators. v is the coal that comes in on lane 4, and k is the clock speed. The top is 32 m above the floor, thus this blueprint has no foundations.
+// The generators touch, and so do two copies side by side: one generator each 10 m. The coal comes in at x = 20, and what is left over goes out at x = 0.
+// The power line joins a generator at its back. The pole stands there, so that no wire goes through a generator.
 const coalP = (v, k = 1) =>
   Object.assign(
     [
-      [
-        "belt",
-        2,
-        [
-          [0, 2],
-          [3, 2],
-        ],
-        v,
-      ],
-      [
-        "belt",
-        2,
-        [
-          [7, 2],
-          [13, 2],
-        ],
-        v - 15 * k,
-      ],
-      [
-        "belt",
-        2,
-        [
-          [17, 2],
-          [24, 2],
-        ],
-        v - 30 * k,
-      ],
-      [
-        "pipe",
-        0,
-        [
-          [0, 2],
-          [24, 2],
-        ],
-      ],
-      ...[7, 17].flatMap((x) => [
-        ["coal", x, 1, 18.5, 2],
+      ["belt", 2, [[20, 2], [15, 2]], v], // prettier-ignore
+      ["belt", 2, [[11, 2], [5, 2]], v - 15 * k], // prettier-ignore
+      ["belt", 2, [[1, 2], [0, 2]], v - 30 * k], // prettier-ignore
+      ["pipe", 0, [[0, 1], [20, 1]]], // prettier-ignore
+      ...[5, 15].flatMap((x) => [
+        ["coal", x, 1, 17, 2],
         ["split4", x - 2, 6, 2],
-        ["lift", x - 2, 5, 2, 0, 15],
-        [
-          "pipe",
-          0,
-          [
-            [x + 2, 2],
-            [x + 2, 7],
-          ],
-        ],
+        ["lift", x - 2, 3, 2, 0, 15],
+        ["pipe", 0, [[x + 2, 1], [x + 2, 5.5]]], // prettier-ignore
+        ["wire", [10, 8, 31], [x + 2.65, 10.4, 30.1]],
       ]),
-      ["pole", 1, 1, 24, 7],
-      ["wire", [1, 8, 24], [7, 6, 25]],
-      ["wire", [1, 8, 24], [17, 6, 25]],
+      ["pole", 10, 1, 31, 7],
     ],
-    { nm: "Coal Generator", box: [24, 32, 32] },
+    { nm: "Coal Generator", box: [20, 32, 32] },
   );
 const fuelP = [
   ...tiles(0, 0, 24, 24, 1),
-  ["fuel", 12, 1, 14],
+  ["fuel", 10, 1, 14],
   [
     "pipe",
     0,
     [
       [0, 2],
-      [24, 2],
+      [20, 2],
     ],
   ],
   [
     "pipe",
     0,
     [
-      [12, 2],
-      [12, 6],
+      [10, 2],
+      [10, 6],
     ],
   ],
-  ["pole", 2.7, 1, 4.8, 7],
-  ["wire", [2.7, 8, 4.8], [12, 12, 14]],
+  ["pole", 0.7, 1, 23.2, 7],
+  ["wire", [0.7, 8, 23.2], [10, 10.2, 19.4]],
 ];
 const pcam = (dist, cx, cy, cz, az = -2.45, el = 0.5) => ({ az, el, dist, cx, cy, cz });
 // The lines for a line of generators on a card: how many blueprints one belt or pipe feeds, for the two slowest ones that feed any.
@@ -144,8 +107,8 @@ const coal = (shards = 0) => {
   const k = speedWith(shards);
   return {
     n: "Coal Generator",
-    ...pcam(96, 12, 14, 16),
-    size: "24 × 32 × 32 m",
+    ...pcam(96, 10, 14, 16),
+    size: "20 × 32 × 32 m",
     gens: ["coal", 2],
     speed: k,
     withShards: coal,
@@ -158,18 +121,18 @@ const coal = (shards = 0) => {
       ["Blueprints per belt", feeds(30 * k, BELTS, (i) => mkb(i + 1))],
       ["Unlocks at", "Tier 3"],
     ],
-    how: "By the game's own numbers, a generator is exactly as tall as the designer. That's why the blueprint has no floor. Stamp it onto foundations you've already placed. If it doesn't work, make a blueprint of just the belt, splitters, lifts and pipe, and place the generators by hand.",
+    how: "Stamp one every 20 m on foundations you've already placed, and the belts and pipes join. The poles stand behind the generators. Connect them from copy to copy. If it doesn't work, make a blueprint of just the belt, splitters, lifts and pipe, and place the generators by hand.",
     yourFloor: true,
     parts: ["2 coal-powered generators", "2 splitters", "2 conveyor lifts", "2 pipeline junctions", "1 power pole"],
     p: [...tiles(0, 0, 24, 32, 1), ...coalP(30 * k, k)],
     l: [
-      ["Coal Generator", `${75 * k} MW`, 7, 10, 12],
-      ["Coal Generator", `${75 * k} MW`, 17, 10, 12],
-      ["Your floor", "not in the blueprint", 23.5, 1, 4.5],
+      ["Coal Generator", `${75 * k} MW`, 5, 10, 12],
+      ["Coal Generator", `${75 * k} MW`, 15, 10, 12],
+      ["Your floor", "not in the blueprint", 23, 1, 28],
     ],
     t: [
-      ["Lane 1: Water In", 1, 3, 2],
-      ["Lane 4: Coal In", 1, 8.5, 2],
+      ["Lane 1: Water In", 1, 3, 1],
+      ["Lane 4: Coal In", 19, 8.5, 2],
     ],
   };
 };
@@ -177,12 +140,12 @@ const gas = (shards = 0) => {
   const k = speedWith(shards);
   return {
     n: "Fuel Generator",
-    ...pcam(84, 12, 11, 12),
-    size: "24 × 24 × 28 m",
+    ...pcam(84, 10, 11, 12),
+    size: "20 × 24 × 28 m",
     gens: ["fuel", 1],
     speed: k,
     withShards: gas,
-    use: "One generator with a fuel pipe past its front. Stamp as many as you need in a row, on foundations you've already placed.",
+    use: "One generator with a fuel pipe past its front. Stamp as many as you need in a row, one every 20 m, on foundations you've already placed.",
     facts: [
       ["Makes", `${250 * k} MW`],
       ...shardFact(shards),
@@ -195,9 +158,9 @@ const gas = (shards = 0) => {
     parts: ["1 fuel-powered generator", "1 pipeline junction", "1 power pole"],
     p: fuelP,
     l: [
-      ["Fuel Generator", `${250 * k} MW`, 12, 17, 14],
+      ["Fuel Generator", `${250 * k} MW`, 10, 17, 14],
       ["Your floor", "not in the blueprint", 23.5, 1, 23],
-      ["Power pole", "", 2.7, 8, 4.8],
+      ["Power pole", "", 0.7, 8, 23.2],
     ],
     t: [["Lane 1: Fuel In", 1, 3, 2]],
   };
@@ -241,13 +204,13 @@ const closer = ([dist, x, ...q], less, full) => pcam(dist * (1 - (0.6 * less) / 
 // Two rows of fuel generators that face each other. The first one has a generator more if the number is odd. ends has the lengths of the rows.
 const facing = (n) => {
   const rows = [Math.ceil(n / 2), Math.floor(n / 2)],
-    list = (m, f) => Array.from({ length: m }, (_, i) => f(24 * i));
+    list = (m, f) => Array.from({ length: m }, (_, i) => f(20 * i));
   return {
-    ends: rows.map((m) => 24 * m),
-    parts: [...list(rows[0], (x) => ["use", "gas", x, 0, 24]), ...list(rows[1], (x) => ["use", "gas", x + 24, 0, 24, 2])],
+    ends: rows.map((m) => 20 * m),
+    parts: [...list(rows[0], (x) => ["use", "gas", x, 0, 24]), ...list(rows[1], (x) => ["use", "gas", x + 20, 0, 24, 2])],
     wires: [
-      ...list(rows[0] - 1, (x) => ["wire", [x + 2.7, 8, 28.8], [x + 26.7, 8, 28.8]]),
-      ...list(Math.max(0, rows[1] - 1), (x) => ["wire", [x + 21.3, 8, 19.2], [x + 45.3, 8, 19.2]]),
+      ...list(rows[0] - 1, (x) => ["wire", [x + 0.7, 8, 47.2], [x + 20.7, 8, 47.2]]),
+      ...list(Math.max(0, rows[1] - 1), (x) => ["wire", [x + 19.3, 8, 0.8], [x + 39.3, 8, 0.8]]),
     ],
   };
 };
@@ -277,15 +240,15 @@ const coalplant = (n, shards = 0) => {
     burn = GEN.coal.burn * n * k,
     water = GEN.coal.water * n * k,
     m = n / 2,
-    W = 24 * m,
+    W = 20 * m,
     ext = count(water, EXT.water.out, k),
     each = water / ext,
-    // One extractor is at the start of the row, and the others are at its end.
-    right = Array.from({ length: ext - 1 }, (_, i) => W - 10 - 24 * i).reverse(),
+    // One extractor is at the start of the row, and the others are at its end, or beyond it if the row is short. They are 24 m apart.
+    right = Array.from({ length: ext - 1 }, (_, i) => Math.max(W - 10, 24 * ext - 14) - 24 * i).reverse(),
     miner = burn / EXT.miner.out;
   return plant(coalplant, 8, ["coal", n], shards, {
     n: "Coal Plant",
-    ...closer([215, 46, 10, 4, -2.62, 0.62], 96 - W, 96),
+    ...closer([200, 38, 10, 4, -2.62, 0.62], 80 - W, 80),
     step: 2,
     supplies: [supply(some(ext, "water extractor"), ext, EXT.water.mw, each / EXT.water.out, true), supply("The miner", 1, EXT.miner.mw, miner, true)],
     use: `${word(n)} generators on ${ext === 1 ? "one water extractor" : low(ext) + " water extractors"}${n % 8 ? "" : ", with no coal or water left over"}.`,
@@ -307,25 +270,25 @@ const coalplant = (n, shards = 0) => {
     }An extractor only pushes water 10 m up, so a plant on higher ground needs a pump.`,
     p: [
       ...tiles(0, 0, W, 32, 1),
-      ...Array.from({ length: m }, (_, i) => ["use", coalP(burn - 30 * k * i, k), 24 * i, 0, 0]),
-      ["belt", 0, [[-22, 2], [-14, 2]], burn], // prettier-ignore
-      ["lift", -13, 2, 0, 2, burn],
-      ["belt", 2, [[-12, 2], [0, 2]], burn], // prettier-ignore
-      ["b", -22, 0, -0.5, -11, 1, 4.5, "conc"],
-      ...Array.from({ length: m - 1 }, (_, i) => ["wire", [24 * i + 1, 8, 24], [24 * i + 25, 8, 24]]),
+      ...Array.from({ length: m }, (_, i) => ["use", coalP(30 * k * (i + 1), k), 20 * i, 0, 0]),
+      ["belt", 0, [[W + 22, 2], [W + 14, 2]], burn], // prettier-ignore
+      ["lift", W + 13, 2, 0, 2, burn],
+      ["belt", 2, [[W + 12, 2], [W, 2]], burn], // prettier-ignore
+      ["b", W + 11, 0, -0.5, W + 22, 1, 4.5, "conc"],
+      ...Array.from({ length: m - 1 }, (_, i) => ["wire", [20 * i + 10, 8, 31], [20 * i + 30, 8, 31]]),
       ["b", -8, -0.6, -42, W + 12, -0.2, -12, "water"],
       ...[10, ...right].flatMap((x) => [
         ["ext", x, 0, -18, 2],
         ["pipe", 0, [[x, -14], [x, -7]]], // prettier-ignore
       ]),
-      ["pipe", 0, [[10, -7], [-4, -7], [-4, 2], [0, 2]]], // prettier-ignore
-      ...(right.length ? [["pipe", 0, [[right[0], -7], [W + 4, -7], [W + 4, 2], [W, 2]]]] : []), // prettier-ignore
+      ["pipe", 0, [[10, -7], [-4, -7], [-4, 1], [0, 1]]], // prettier-ignore
+      ...(right.length ? [["pipe", 0, [[right[0], -7], [W + 4, -7], [W + 4, 1], [W, 1]]]] : []), // prettier-ignore
     ],
     l: [
       ["Water extractor", `${round(each)} m³`, 10, 12, -19],
       ...(right.length ? [[right.length > 1 ? "Water extractors" : "Water extractor", `${round(each * right.length)} m³`, (right[0] + right.at(-1)) / 2, 12, -19]] : []),
     ],
-    t: [["Lane 4: Coal In", -20, 3, 2], ["Lane 1: Water In", -4, 3, -5], ...(right.length ? [["Lane 1: Water In", W + 4, 3, -5]] : [])],
+    t: [["Lane 4: Coal In", W + 20, 3, 2], ["Lane 1: Water In", -4, 3, -5], ...(right.length ? [["Lane 1: Water In", W + 4, 3, -5]] : [])],
   });
 };
 const fuelplant = (n, shards = 0) => {
@@ -338,7 +301,7 @@ const fuelplant = (n, shards = 0) => {
     resin = 90 * r;
   return plant(fuelplant, 6, ["fuel", n], shards, {
     n: "Fuel Plant",
-    ...closer([190, 12, 14, 22, -2.5, 0.6], 72 - ends[0], 128),
+    ...closer([190, 12, 14, 22, -2.5, 0.6], 60 - ends[0], 116),
     supplies: [supply("3 refineries", 3, MW.r, r), oil.supplies],
     use: `One Fuel blueprint${speedText(r) && `, with its refineries${speedText(r)},`} makes exactly enough for ${n === 1 ? "one generator" : low(n) + " generators"}${at(k)}.${n > 1 ? " The two rows face each other, with both pipes down the middle." : ""}`,
     uses: [
@@ -387,14 +350,21 @@ const turboplant = (n, shards = 0) => {
     C = row("compacted-coal", coal),
     // 13 generators need a little less than all the fuel, and the full plant runs its refineries at full speed.
     r = n === 13 ? k : (turbo * needs.Fuel) / out / itemOf("fuel").o,
-    start = -40 - 24 * (C.m - 1),
+    // The assemblers end at x = -16. Their product leaves in line with lane 4 of the turbofuel blueprints.
+    start = -16 - wide("parts") * C.m,
+    upper = -76 + laneZ("parts", 4),
+    blueprints = [
+      ["blueprint", "fuel", -40, -6, 0, 0, undefined, undefined, r],
+      ...Array.from({ length: C.m }, (_, i) => ["blueprint", "compacted-coal", start + wide("parts") * i, -76, { L1: coal, L4: coal, O: coal }, 0, undefined, undefined, C.clock]),
+      ...Array.from({ length: T.m }, (_, i) => ["blueprint", "turbofuel", 16 + 32 * i, -56, { L4: coal }, 0, undefined, undefined, T.clock]),
+    ],
     { ends, parts, wires } = facing(n),
     oil = oilFor(180 * r, k),
     RUN = "Refineries and assemblers",
     miner = coal / EXT.miner.out;
   return plant(turboplant, 13, ["turbo", n], shards, {
     n: "Turbofuel Plant",
-    ...closer([390, 34, 4, -24, -2.5, 0.7], Math.min(168 - ends[0], 64), 200),
+    ...closer([390, 34, 4, -24, -2.5, 0.7], Math.min(140 - ends[0], 64), 200),
     supplies: [supply(RUN, 3, MW.r, r), supply(RUN, 2 * T.m, MW.r, T.clock), supply(RUN, 2 * C.m, MW.a, C.clock), oil.supplies, supply("2 miners", 2, EXT.miner.mw, miner, true)],
     use: `The Fuel Plant with a second step added. It runs ${n === 13 ? "13 generators on the same crude oil that ran six" : `${n === 1 ? "one generator" : low(n) + " generators"}, and up to 13`}.`,
     uses: [
@@ -403,11 +373,7 @@ const turboplant = (n, shards = 0) => {
       [T.m, "Turbofuel Refinery"],
       [n, "Fuel Generator"],
     ],
-    hand: [
-      oil.hand,
-      [2, "Mk.2 miner, on a coal and a sulfur node" + at(miner).replace(" at", ", at")],
-      floorUnder(["fuel", ...Array(C.m).fill("compacted-coal"), ...Array(T.m).fill("turbofuel")].map((id) => [0, 0, id])),
-    ],
+    hand: [oil.hand, [2, "Mk.2 miner, on a coal and a sulfur node" + at(miner).replace(" at", ", at")], [floorOf(blueprints).length, floorUnder([])[1]]],
     facts: [
       ["Crude Oil", fluid(180 * r)],
       ["Coal", solid(coal)],
@@ -417,14 +383,11 @@ const turboplant = (n, shards = 0) => {
     ],
     how: `Keep the whole Fuel Plant. Move the pipe from its Fuel blueprint to the turbofuel blueprint${T.m > 1 ? "s" : ""}, ${n > 6 ? `bring the turbofuel back to the same generators, and add ${low(n - 6)} more` : "and bring the turbofuel back to the generators"}. ${clocksText([["fuel", r, k], ["compacted coal", C.clock, k], ["turbofuel", T.clock, k]])}`, // prettier-ignore
     p: [
-      ["blueprint", "fuel", -40, -6, 0, 0, undefined, undefined, r],
+      ...blueprints,
       ...parts,
-      // Their product leaves in line with lane 4 of the turbofuel blueprints.
-      ...Array.from({ length: C.m }, (_, i) => ["blueprint", "compacted-coal", start + 24 * i, -76, { L1: coal, L4: coal, O: coal }, 0, undefined, undefined, C.clock]),
-      ...Array.from({ length: T.m }, (_, i) => ["blueprint", "turbofuel", 16 + 32 * i, -56, { L4: coal }, 0, undefined, undefined, T.clock]),
       ["b", -16, 0, -60, 16, 1, -48, "conc"],
       ["belt", 0, [[start - 16, -74], [start, -74]], coal], // prettier-ignore
-      ["belt", 2, [[start - 16, -74], [start, -74]], coal], // prettier-ignore
+      ["belt", 2, [[start - 16, upper], [start, upper]], coal], // prettier-ignore
       ["belt", 0, [[-16, -54], [-13, -54]], coal], // prettier-ignore
       ["lift", -12, -54, 0, 2, coal],
       ["belt", 2, [[-11, -54], [16, -54]], coal], // prettier-ignore
@@ -437,7 +400,7 @@ const turboplant = (n, shards = 0) => {
     l: [],
     t: [
       ["Lane 1: Coal In", start - 14, 3, -74],
-      ["Lane 4: Sulfur In", start - 14, 8, -74],
+      ["Lane 4: Sulfur In", start - 14, 8, upper],
       ["Crude oil In", -52, 3, -5],
       ["Polymer resin Out", -5, 13.5, 42],
     ],
@@ -460,7 +423,7 @@ const dilutedplant = (n, shards = 0) => {
     pump = water / ext / EXT.water.out;
   return plant(dilutedplant, 12, ["fuel", n], shards, {
     n: "Diluted Fuel Plant",
-    ...closer([330, 40, 4, -10, -2.5, 0.7], Math.min(144 - ends[0], 64), 190),
+    ...closer([330, 40, 4, -10, -2.5, 0.7], Math.min(120 - ends[0], 64), 190),
     supplies: [supply("3 refineries", 3, MW.r, r), supply(some(B, "blender"), B, MW.b, blend), supply(some(ext, "water extractor"), ext, EXT.water.mw, pump, true), oil.supplies],
     use: `The Fuel Plant with two alternate recipes. It runs ${n === 1 ? "one generator" : `${low(n)} generators`} on half the crude oil that ${n === 12 ? "ran six" : "the Fuel Plant takes for each of them"}.`,
     uses: [
