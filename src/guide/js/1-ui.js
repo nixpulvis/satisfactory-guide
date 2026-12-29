@@ -76,7 +76,9 @@ const badge = (v) => {
     return `<span class="mk mk${m}">Mk.${m}</span>`;
   },
   speedOf = (n, v) => (isFluid(n) ? ["2 pipes", "Pipe", "Mk.2 pipe"][markFor(v, true)] : "Mk." + markFor(v)),
-  way = (n, v) => (isFluid(n) ? `<span class="mk mkp">${v > PIPES[0] ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
+  // The classes of the tag of a pipe. A Mk.2 has a color of its own, as in the models.
+  pipeTag = (v) => (markFor(v, true) === 1 ? "mkp" : "mkp mkp2"),
+  way = (n, v) => (isFluid(n) ? `<span class="mk ${pipeTag(v)}">${v > PIPES[0] ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
   unit = (n) => (isFluid(n) ? " m³/min" : "/min");
 const rates = (l, b) => l.map(([n, v, t]) => `<strong>${num(v)}<small>${unit(n)}</small>${b ? way(n, v) : ""}</strong>${t || n}`).join("");
 const order = Object.keys(BLUEPRINTS),
@@ -242,7 +244,7 @@ function belts(item, flows, starts = () => false) {
     if (!gap && runs.at(-1)?.b === b) runs.at(-1).n++;
     else runs.push({ b, n: 1, v, gap });
   });
-  return runs.map((u) => `<i class="mk mk${isFluid(item) ? "p" : markFor(u.v)}${u.gap ? " gap" : ""}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("");
+  return runs.map((u) => `<i class="mk ${isFluid(item) ? pipeTag(u.v) : "mk" + markFor(u.v)}${u.gap ? " gap" : ""}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("");
 }
 // The part of a card about the columns: the belt that each lane needs, how many columns it is enough for, and why the row ends. n is the number that shows, if there is a choice.
 function columnsBox(item, n) {

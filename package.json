@@ -20,7 +20,7 @@
   "dependencies": {
     "@fontsource/barlow": "^5.0.0",
     "@fontsource/barlow-semi-condensed": "^5.0.0",
-    "satisfactory-blueprint-viewer": "git+https://github.com/nixpulvis/satisfactory-blueprint-viewer.git#b5281f06e111f063e40c1248eb12e325d2b5c029",
+    "satisfactory-blueprint-viewer": "git+https://github.com/nixpulvis/satisfactory-blueprint-viewer.git#fd351bf03b92ccbc73295dd04100523e68185d53",
     "three": "^0.188.0"
   },
   "devDependencies": {

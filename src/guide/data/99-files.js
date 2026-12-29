@@ -1,6 +1,6 @@
 import packed from "#factory";
-import { placed, upperFloor } from "satisfactory-blueprint-viewer/blueprint";
-import { flowsOf, lanesOf as lanesIn, markFor, pieceOf, pipeRuns, throughOf } from "satisfactory-blueprint-viewer/plan";
+import { markOf, placed, upperFloor } from "satisfactory-blueprint-viewer/blueprint";
+import { BELTS, PIPES, flowsOf, lanesOf as lanesIn, markFor, pieceOf, pipeRuns, throughOf } from "satisfactory-blueprint-viewer/plan";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { laneMap, lanesOf, middleOf, openingOf } from "./4-lanes.js";
@@ -57,15 +57,17 @@ function fileOf(it) {
   );
   return (known[key] = { blueprint, lanes, tails, flows, upper: upperFloor(blueprint) !== undefined, holes: blueprint.buildings.some(isHole) });
 }
-/** How much is on a belt of a file, if lanes has the flows of the lanes, and its mark. A faster belt that a player chose stays. */
+/** How much is on a belt or a pipe of a file, if lanes has the flows of the lanes, and its mark. A faster one that a player chose stays. */
 function beltIn(it, b, lanes) {
   const { lanes: lines, flows } = fileOf(it),
     [key] = Object.entries(lines).find(([, l]) => l.lines.has(b.id)) ?? [],
     // The flows in the file are those at 100%.
     flow = key ? lanes[key] || 0 : Math.abs(flows.get(b.id) ?? 0) * (it.boost ?? 1),
     own = key ? laneMap(lanesOf(it))[key] : flow,
-    mark = +b.type.at(-1);
-  return { flow, mark: Math.max(markFor(flow), mark > markFor(own) ? mark : 1) };
+    pipe = b.type.startsWith("Pipeline"),
+    least = (v) => markFor(v, pipe) || (pipe ? PIPES : BELTS).length,
+    mark = markOf(b);
+  return { flow, mark: Math.max(least(flow), mark > least(own) ? mark : 1) };
 }
 /** The openings of an item for a Stack, in the places of the guide. */
 const portsOf = (it) => {

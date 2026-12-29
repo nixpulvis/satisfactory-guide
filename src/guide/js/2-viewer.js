@@ -2,7 +2,7 @@
 // The shapes, the camera and the plates come from the library satisfactory-blueprint-viewer. This file turns the data of the guide into models.
 import { MAT, box, branches, createViewer, floorHole, frame, machineTip, smooth, splitter, turned } from "satisfactory-blueprint-viewer/model";
 import { drawCopy, kindOf, placed } from "satisfactory-blueprint-viewer/blueprint";
-import { markFor } from "satisfactory-blueprint-viewer/plan";
+import { PIPES, markFor } from "satisfactory-blueprint-viewer/plan";
 import { Box3, Vector3 } from "three";
 import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js";
 import { RC, isFluid, recipeOf } from "../data/2-recipes.js";
@@ -25,6 +25,7 @@ import { linesOf, splitterPorts } from "./16-ports.js";
 
 // The style of a belt from its flow, in items per minute. A belt without a flow has no items on it.
 const belt = (flow = 0) => ({ mark: markFor(Math.abs(flow)), moving: flow > 0 });
+const pipeStyle = (flow) => ({ mark: markFor(flow, true) || PIPES.length });
 // The floors and the lifts of each model. A lift that goes through a floor gets a floor hole there (addHoles).
 const crossings = new WeakMap();
 const crossingsOf = (model) => crossings.get(model) ?? crossings.set(model, { floors: [], lifts: [] }).get(model);
@@ -398,7 +399,7 @@ function drawStack(model, it, shape) {
   for (const { port, ...feed } of stack.feeds) {
     const { v } = laneOf(it, port),
       g = port.upper && split ? upper : lines;
-    branches(model, g, { ...feed, pipe: port.pipe, arrows: true, style: (share) => belt(v * all * share) });
+    branches(model, g, { ...feed, pipe: port.pipe, arrows: true, style: (share) => (port.pipe ? pipeStyle : belt)(v * all * share) });
     if (!port.pipe) model.note(port.out ? "merger" : "splitter", g);
   }
   for (const port of stack.piece.ports) {
