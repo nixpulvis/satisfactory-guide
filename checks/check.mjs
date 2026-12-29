@@ -697,6 +697,14 @@ if (
       else if (t === "blueprint") for (const v of Object.values(a[3])) if (!markFor(v)) say("PHASE 2 LANE", k, a[0], v);
     }
   };
+  // The card lists everything that the factory makes, and that is all of what is on the storage belt.
+  for (const m of ["Off", "On"])
+    for (const c of ["Off", "On"]) {
+      const { stored, how } = X.PHASE2.phase2.make("Machines", m, c),
+        [belt, ...l] = stored.map(([, v]) => parseFloat(v)).reverse();
+      if (!how.includes(`makes ${l.length} items`) || new Set(stored.map(([n]) => n)).size !== stored.length || l.some((v) => !(v > 0)) || Math.abs(l.reduce((a, v) => a + v, 0) - belt) > 0.5 || belt > 270)
+        say("WHAT GOES TO STORAGE", m, c, JSON.stringify(stored));
+    }
   const all = { ...X.PHASE2, "phase2 with all": X.PHASE2.phase2.make("Walls", "On", "On") };
   for (const [k, b] of Object.entries(all))
     for (const n of [1, 2, 3]) {

@@ -169,6 +169,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - The Motor Hall uses only what is left: 24 iron ingots/min from the smelter of the versatile frameworks and 20 copper ingots/min, thus both smelters are almost at 100%, and the stators that go to storage. That gives about one motor/min. A Smart Splitter in the storage belt takes the stators.
 - The Concrete Hall takes 9 of the 15 steel beams/min that go to storage, also with a Smart Splitter. Its assembler runs at 50%, because a person builds with steel beams. It has three constructors for concrete and not four, because the storage belt must not need more than a Mk.3 (267 of 270/min with both buildings).
 - They stand in front of the halls, one on each side of the Storage Hub, because the storage belt with the stators and the steel beams ends there. The copper is on a third rack. The stators run on the ground below the racks, because the storage belt has their height.
+- The card of the factory lists every item that goes to storage, with its rate, and not only those of the optional buildings (the owner, 2026-12-29). `stored` has them.
 - With one of them, the Storage Hub still has 16 bays. With both, it has 18.
 - `checks/check.mjs` follows each belt from end to end. Only the five ore belts and the limestone can have an open end. It also looks if a belt, a lift or a splitter stands in a different one or in a post of a rack.
 

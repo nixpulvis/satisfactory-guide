@@ -820,7 +820,11 @@ const PHASE2 = {};
         merge(-30, 2, -12),
       ],
       total = extra + leftOut - taken,
-      items = 14 + (motor ? 2 : 0) + (concrete ? 2 : 0),
+      // Everything on the storage belt. The optional buildings take a part of the stators and the steel beams.
+      stored = [...L, ...R, ...(motor ? [M] : []), ...(concrete ? [C] : [])]
+        .flatMap((b) => b.store)
+        .map(([n, v]) => [n, v - (n === "Stator" ? stators : n === "Steel Beam" ? taken : 0)]),
+      items = stored.length,
       bays = Math.max(16, items),
       h = hub(bays, 2),
       // The storage hub without its stop. It grows away from the factory.
@@ -879,7 +883,6 @@ const PHASE2 = {};
         ["Smart plating", `${rate(BUILT.plating.made)}/min, 1,000 in ${timeFor(1000, BUILT.plating.made * fast)}`],
         ["Versatile frameworks", `${rate(BUILT.framework.made)}/min, 1,000 in ${timeFor(1000, BUILT.framework.made * fast)}`],
         ["Automated wiring", `${rate(BUILT.wiring.made)}/min, 100 in ${timeFor(100, BUILT.wiring.made * fast)}`],
-        ...[...(motor ? M.store : []), ...(concrete ? C.store : [])].map(([n, v]) => [`${n} to storage`, `${rate(v)}/min`]),
         ["Iron ore", `${rate(LEFT + IRON.framework + iron + STEEL)}/min`],
         ["Coal", `${rate(STEEL)}/min`],
         ["Copper ore", `${rate(COPPER + copper)}/min`],
@@ -895,6 +898,7 @@ const PHASE2 = {};
         ],
         ["Unlocks at", "Tier 4, and caterium research in the MAM"],
       ],
+      stored: [...stored.map(([n, v]) => [n, `${rate(v)}/min`]), ["All of it, on the storage belt", `${rate(total)}/min`]],
       steps: [
         "Start with the Smart Plating Hall and its smelter, because that part takes the longest.",
         'Run the <a href="#logistics">racks</a> between the buildings, two high. The storage belt goes on the first one, and the ingots go on the second one.',
