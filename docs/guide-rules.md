@@ -193,6 +193,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - A design works out its steps again: fewer blueprints for the same rate, and no step that needs more than the fastest belt or pipe.
 - A plant also has a stepper for the number of generators. The extractors and the machines for its fuel get only the shards that they need, and the pipes and the model follow. Without shards, each plant starts at the size that it always had.
 - The Factory for Phase 2 keeps its layout. Its rates, belts and power change.
+- The bars of net power keep their scale: a full line is the largest plant without shards. With shards a bar gets longer and goes on in the next line, and the part without shards stays dark (the owner, 2026-12-29: you must see them grow).
 - A blueprint file has no shards in it. A person puts them in the machines in the game.
 - These stay at 100% on purpose: the line from a factory to the storage, the smelters at a station, and the numbers in the Belts chapter.
 - The Mine shows only the power and the clock speed of the miner, because it does not mention the rate (see General).

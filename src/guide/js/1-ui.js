@@ -168,19 +168,26 @@ function drawPower() {
   $("plants-needed").textContent = n === 1 ? "one is enough" : "build " + n;
   $("power-pipe").textContent = Math.floor(PIPES[0] / (GEN.fuel.burn * speedWith(shards)));
   // The power that each plant leaves for the factory, as bars at the start of the power part.
+  // A full line is always the largest plant without shards, so a bar grows with the shards and goes on in the next line. The part without shards stays dark.
   const l = [
       ["coalplant", "Tier 3"],
       ["fuelplant", "Tier 5"],
       ["turboplant", "Tier 5, and research in the MAM"],
       ["dilutedplant", "Tier 7, and 2 hard drives"],
-    ].map(([k, when]) => [k, when, net(k, shards)]),
-    most = Math.max(...l.map((q) => q[2].left));
+    ].map(([k, when]) => [k, when, net(k, shards), net(k, 0).left]),
+    line = Math.max(...l.map((q) => q[3])),
+    part = (mw, more) => (mw > 0 ? `<b${more ? ' class="more"' : ""} style="width:${(100 * mw) / line}%"></b>` : ""),
+    bar = (left, base) =>
+      Array.from({ length: Math.ceil(left / line - 1e-9) }, (_, i) => {
+        const end = Math.min(left, (i + 1) * line);
+        return `<i>${i ? part(end - i * line, true) : part(base) + part(end - base, true)}</i>`;
+      }).join("");
   $("power-bars").innerHTML =
-    "<h3>Net power</h3>" +
+    `<h3>Net power</h3>${shards ? "<p>The dark part is without Power Shards.</p>" : ""}` +
     l
       .map(
-        ([k, when, w]) =>
-          `<a href="#plants" data-t="${k}"><span>${POWER[k].n}</span><span>${mwText(w.left)}</span><i style="width:${(100 * w.left) / most}%"></i><small>${when}. Makes ${mwText(w.made)}, and uses ${mwText(w.used)} to run itself.${w.shards ? ` Takes ${w.shards} Power Shards.` : ""}</small></a>`,
+        ([k, when, w, base]) =>
+          `<a href="#plants" data-t="${k}"><span>${POWER[k].n}</span><span>${mwText(w.left)}</span>${bar(w.left, base)}<small>${when}. Makes ${mwText(w.made)}, and uses ${mwText(w.used)} to run itself.${w.shards ? ` Takes ${w.shards} Power Shards.` : ""}</small></a>`,
       )
       .join("");
 }

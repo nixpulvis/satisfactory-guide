@@ -74,6 +74,18 @@ await Promise.all([
     await page.locator("#plants-set button").first().click();
     await page.waitForTimeout(300);
     check("shards: fewer generators change the numbers and the model", !(await coal()).includes("1,500 MW") && (await plant.evaluate((c) => c.toDataURL())) !== picture);
+    // The bars of net power keep their scale, so they grow, and a long one goes on in the next line.
+    const bars = await page.locator("#power-bars a").evaluateAll((l) =>
+      l.map((a) => {
+        const w = a.clientWidth,
+          [dark, ...more] = [...a.querySelectorAll("b")].map((b) => b.getBoundingClientRect().width / w);
+        return { lines: a.querySelectorAll("i").length, dark, all: more.reduce((t, x) => t + x, dark) };
+      }),
+    );
+    check(
+      `shards: the bars grow over more lines, and their dark part stays: ${JSON.stringify(bars)}`,
+      bars.map((q) => q.lines).join() === "1,2,3,3" && Math.abs(bars[2].dark - 1) < 0.01 && bars.every((q) => q.all > 2 * q.dark && Math.ceil(q.all) === q.lines),
+    );
     check("shards: three is the most", await more("plants").isDisabled());
     await page.reload();
     check("shards: the browser remembers each setting", (await Promise.all(["blueprints", "plants", "mines"].map(count))).join() === "2,3,0");

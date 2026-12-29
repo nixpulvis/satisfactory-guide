@@ -2,7 +2,11 @@
 .pw{display:grid;gap:14px;margin-top:4px}
 .pw a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;font-size:18px;font-weight:600;text-decoration:none}
 .pw a:hover span:first-child,.pw a:focus-visible span:first-child{text-decoration:underline}
-.pw i{height:26px;background:var(--dk);border-radius:3px;grid-column:1/-1}
+.pw p{margin:-8px 0 0;font-size:16px}
+.pw i{display:flex;height:26px;border-radius:3px;overflow:hidden;grid-column:1/-1}
+.pw b{background:var(--dk)}
+.pw b:last-child{border-radius:0 3px 3px 0}
+.pw .more{background:#fff}
 .pw small{grid-column:1/-1;font-size:16px;font-weight:400}
 </style>
 <section class="band sum" id="power"><div class="in"><div>
