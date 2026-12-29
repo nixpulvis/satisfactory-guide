@@ -162,4 +162,4 @@ document.body.insertAdjacentHTML(
 </dl></div>`,
 );
 
-export { legend, onShards, setPower };
+export { MOST_SHARDS, legend, onShards, setPower };

@@ -11,6 +11,7 @@ import { isFluid, makes } from "../data/2-recipes.js";
 import { late } from "../late.js";
 import { fileOf, portsOf } from "../data/99-files.js";
 import { state } from "../state.js";
+import { MOST_SHARDS } from "./0-panel.js";
 
 // Each machine type has one color and one shape. The model, the labels and the key all use this list.
 const KIND = Object.fromEntries(
@@ -168,26 +169,21 @@ function drawPower() {
   $("plants-needed").textContent = n === 1 ? "one is enough" : "build " + n;
   $("power-pipe").textContent = Math.floor(PIPES[0] / (GEN.fuel.burn * speedWith(shards)));
   // The power that each plant leaves for the factory, as bars at the start of the power part.
-  // A full line is always the largest plant without shards, so a bar grows with the shards and goes on in the next line. The part without shards stays dark.
+  // The scale has room for three shards in each machine, so it never changes and a bar grows with the shards. The part without shards stays dark.
   const l = [
       ["coalplant", "Tier 3"],
       ["fuelplant", "Tier 5"],
       ["turboplant", "Tier 5, and research in the MAM"],
       ["dilutedplant", "Tier 7, and 2 hard drives"],
     ].map(([k, when]) => [k, when, net(k, shards), net(k, 0).left]),
-    line = Math.max(...l.map((q) => q[3])),
-    part = (mw, more) => (mw > 0 ? `<b${more ? ' class="more"' : ""} style="width:${(100 * mw) / line}%"></b>` : ""),
-    bar = (left, base) =>
-      Array.from({ length: Math.ceil(left / line - 1e-9) }, (_, i) => {
-        const end = Math.min(left, (i + 1) * line);
-        return `<i>${i ? part(end - i * line, true) : part(base) + part(end - base, true)}</i>`;
-      }).join("");
+    full = Math.max(...l.map(([k]) => net(k, MOST_SHARDS).left)),
+    part = (mw, name = "") => (mw > 0 ? `<b${name} style="width:${(100 * mw) / full}%"></b>` : "");
   $("power-bars").innerHTML =
-    `<h3>Net power</h3>${shards ? "<p>The dark part is without Power Shards.</p>" : ""}` +
+    "<h3>Net power</h3>" +
     l
       .map(
         ([k, when, w, base]) =>
-          `<a href="#plants" data-t="${k}"><span>${POWER[k].n}</span><span>${mwText(w.left)}</span>${bar(w.left, base)}<small>${when}. Makes ${mwText(w.made)}, and uses ${mwText(w.used)} to run itself.${w.shards ? ` Takes ${w.shards} Power Shards.` : ""}</small></a>`,
+          `<a href="#plants" data-t="${k}"><span>${POWER[k].n}</span><span>${mwText(w.left)}</span><i>${part(base)}${part(w.left - base, ' class="sharded"')}</i><small>${when}. Makes ${mwText(w.made)}, and uses ${mwText(w.used)} to run itself.${w.shards ? ` Takes ${w.shards} Power Shards.` : ""}</small></a>`,
       )
       .join("");
 }

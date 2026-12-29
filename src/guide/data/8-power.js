@@ -32,7 +32,7 @@ const round = (v) => +v.toFixed(2),
   speedText = (clock) => (Math.abs(clock - 1) < 0.005 ? "" : ` at ${percent(clock)}`),
   // The same for extractors and miners, which can stay at 100% if they have less to do.
   at = (clock) => (clock > 1.005 ? ` at ${percent(clock)}` : "");
-const mwText = (v) => (v % 5 ? "about " : "") + (Math.round(v / 5) * 5).toLocaleString("en-US") + " MW";
+const mwText = (v) => Math.round(v).toLocaleString("en-US") + " MW";
 // What a full plant makes, what it uses, and what is left for the factory, with up to this number of Power Shards in each machine.
 const net = (k, shards = 0) => {
   const { gens, supplies, speed } = shards ? POWER[k].withShards(shards) : POWER[k],

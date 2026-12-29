@@ -74,17 +74,15 @@ await Promise.all([
     await page.locator("#plants-set button").first().click();
     await page.waitForTimeout(300);
     check("shards: fewer generators change the numbers and the model", !(await coal()).includes("1,500 MW") && (await plant.evaluate((c) => c.toDataURL())) !== picture);
-    // The bars of net power keep their scale, so they grow, and a long one goes on in the next line.
-    const bars = await page.locator("#power-bars a").evaluateAll((l) =>
-      l.map((a) => {
-        const w = a.clientWidth,
-          [dark, ...more] = [...a.querySelectorAll("b")].map((b) => b.getBoundingClientRect().width / w);
-        return { lines: a.querySelectorAll("i").length, dark, all: more.reduce((t, x) => t + x, dark) };
-      }),
-    );
+    // The bars of net power keep their scale, so they grow, each in one line.
+    const measure = () => page.locator("#power-bars a").evaluateAll((l) => l.map((a) => [...a.querySelectorAll("b")].map((b) => b.getBoundingClientRect().width / a.clientWidth))),
+      full = await measure();
+    for (let i = 0; i < 3; i++) await page.locator("#power .shards button").first().click();
+    const plain = await measure();
+    for (let i = 0; i < 3; i++) await more("power").click();
     check(
-      `shards: the bars grow over more lines, and their dark part stays: ${JSON.stringify(bars)}`,
-      bars.map((q) => q.lines).join() === "1,2,3,3" && Math.abs(bars[2].dark - 1) < 0.01 && bars.every((q) => q.all > 2 * q.dark && Math.ceil(q.all) === q.lines),
+      `shards: the bars of net power grow, and their part without shards stays: ${JSON.stringify([plain, full])}`,
+      full.every(([dark, blue], i) => plain[i].length === 1 && Math.abs(plain[i][0] - dark) < 0.001 && blue > dark && dark + blue < 1.001),
     );
     check("shards: three is the most", await more("plants").isDisabled());
     await page.reload();
