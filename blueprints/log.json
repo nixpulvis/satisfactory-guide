@@ -216,13 +216,16 @@
    "a43312a8a498a637"
   ],
   "Belt Elevator x1": [
-   "8e044e2af39b640b"
+   "8e044e2af39b640b",
+   "a577db9cbca539a7"
   ],
   "Belt Elevator x2": [
-   "de3fc8a977a12338"
+   "de3fc8a977a12338",
+   "36d8261c3ba80014"
   ],
   "Belt Elevator x3": [
-   "c9938a5c71d6d5ec"
+   "c9938a5c71d6d5ec",
+   "2c8396810b66b60c"
   ],
   "Utility Bridge x1": [
    "40fded3df8120d05",
@@ -628,6 +631,15 @@
   ],
   "Yard Inner Corner Light": [
    "5e1c1bf8b85f2a5a"
+  ],
+  "Belt Elevator Down x1": [
+   "422105352264a6ac"
+  ],
+  "Belt Elevator Down x2": [
+   "c5aceff8aec24845"
+  ],
+  "Belt Elevator Down x3": [
+   "9468a36b645b65ab"
   ]
  }
 }

@@ -16,7 +16,7 @@
     "re:^(Plate and Rotor Assembler|Modular Frame Assembler|Assembler x1|Assembler x2|Rotor Assembler Mk\\.2)$",
     "re:^(Manufacturer)$",
     "re:^(Refinery|Belt and Pipe Refinery|Blender)$",
-    "re:^(Belt Elevator x1|Belt Elevator x2|Belt Elevator x3|Belt Rack|Short Belt Rack|Rack Splitter|Rack Merger|Rack Corner Right|Rack Corner Left|Overflow Splitter|Sink)$",
+    "re:^(Belt Elevator x1|Belt Elevator x2|Belt Elevator x3|Belt Elevator Down x1|Belt Elevator Down x2|Belt Elevator Down x3|Belt Rack|Short Belt Rack|Rack Splitter|Rack Merger|Rack Corner Right|Rack Corner Left|Overflow Splitter|Sink)$",
     "re:^(Balancer 2-2|Balancer 2-3|Balancer 2-4|Balancer 3-2|Balancer 3-3|Balancer 3-4|Balancer 4-2|Balancer 4-3|Balancer 4-4)$",
     "re:^(Factory Wall|Factory Corner|Factory Gate|Factory Roof)$"
    ]
@@ -108,7 +108,7 @@
    "name": "Logistics",
    "cat": "Factory",
    "any": [
-    "re:^(Belt Elevator x1|Belt Elevator x2|Belt Elevator x3|Belt Rack|Short Belt Rack|Rack Splitter|Rack Merger|Rack Corner Right|Rack Corner Left|Overflow Splitter|Sink)$"
+    "re:^(Belt Elevator x1|Belt Elevator x2|Belt Elevator x3|Belt Elevator Down x1|Belt Elevator Down x2|Belt Elevator Down x3|Belt Rack|Short Belt Rack|Rack Splitter|Rack Merger|Rack Corner Right|Rack Corner Left|Overflow Splitter|Sink)$"
    ]
   },
   {

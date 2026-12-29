@@ -152,7 +152,8 @@ Read this before you change the guide. These are the decisions that the owner of
 
 ### Belt Elevators
 - The owner asked for a blueprint that stacks and takes belts up, for 1, 2 and 3 belts (2026-12-28). It is one card with a choice, and each choice is a file. The belts have the same places as on a Utility Bridge.
-- One elevator is one floor, 16 m. It has no foundation at the bottom, because the floor is already there. The foundation on top is the floor of the next one, and a place where it can snap.
+- One elevator is one floor, 16 m, up or down. It has no foundations, and its frame is that of the Entry and the Exit of a utility line (the owner, 2026-12-29), thus elevators go on below those. `crossed` in `src/guide/data/956-bridges.js` has a side of that frame for both. The frame of the Entry or the Exit can also go down over the top elevator, by up to 12 m, because a lift has at least 4 m. Thus elevators work at any height too. The belts at the bottom are on the side below the utility line, because the upper lift looks at the lift in the Exit.
+- An elevator down has the same places as one up, and all runs the other way. The file of the one up is still Belt Elevator, because the owner has it in the game.
 - All elevators in a stack are the same and none turns. Each belt changes its column on the way, thus the way out is level with the next way in and looks at it, 4 m apart. Auto Connect can put a belt there. Do not make one straight lift through the joint: Auto Connect does not join lifts (see below).
 - `ELEVATOR` in `src/guide/data/958-elevator.js` has the places for the model and for the files. `checks/check.mjs` stacks two of each file and looks at the ends.
 
@@ -357,7 +358,7 @@ The names of the sources are in brackets. The files are those of the public modd
 - If a support snaps to a floor from below.
 - The Utility Bridge Entry and the Utility Bridge Exit: if three lifts fit side by side in the frame, 2 m apart, on the ends of the belts, if the half foundation snaps to the deck, and if the game permits the posts in the ground and in a foundation.
 - The bend of 1 m in the Load Bay and the Unload Bay.
-- The Belt Elevator: if the next one snaps to the foundation on top, exactly 16 m up, if Auto Connect puts a belt between two lifts that look at each other, and if three floor holes fit side by side.
+- The Belt Elevator: if the next one snaps on top without a foundation, exactly 16 m up, if Auto Connect puts a belt between two lifts that look at each other, and if three lifts fit side by side. Also if an Exit snaps on top of one.
 - If a rack stands on the posts of the rack below it.
 - Auto Connect: if the free side of a splitter or a merger counts as an end, which mark of belt it uses, and if it joins the tubes and the tracks of two blueprints. Also how frequently it joins a wrong side. In the Belt and Pipe Refinery (1 m) and the Blender (9 m), a free arm of a junction of the pipe that goes out faces one of the pipe that comes in, in the next copy.
 - The Leg: if it snaps below a deck and below a second Leg without a foundation of its own.

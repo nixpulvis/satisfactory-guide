@@ -255,28 +255,25 @@ const GENERAL = {
   },
 };
 
-/** The Belt Elevator for n belts. The model (958-elevator.js) says why it has this form. All belts are Mk.1, as in the factory blueprints. */
-const elevator = (n) => ({
+/** The Belt Elevator for n belts. The model (958-elevator.js) says why it has this form, and has the frame. All belts are Mk.1, as in the factory blueprints. */
+const elevator = (n, go) => ({
   icon: "ConveyorLiftMk1",
-  build({ add, beam, metal, floor }) {
-    const { IN, OUT, MIDDLE, lanes } = ELEVATOR,
-      line = (type, at, turn, more) => add(type, at, turn, { ends: [], ...more }),
-      lift = (x, z, from, to, turn, more) => line("ConveyorLiftMk1", [x, from, z], turn, { top: [0, to - from, 0], ...more });
-    for (const x of [0.5, 7.5]) for (const z of [0.5, 7.5]) metal([x, 0, z], [x, FLOOR - 1, z]);
-    for (const z of [0.5, 7.5]) beam([1, MIDDLE - 1, z], [7, MIDDLE - 1, z]);
-    beam([4, MIDDLE - 1, 1], [4, MIDDLE - 1, 7]);
-    floor(8, 8, FLOOR);
-    for (const z of lanes[n]) {
-      const inFloor = FLOOR - 0.5,
-        hole = add("FoundationPassthrough_Lift", [OUT, inFloor, z], 0, { length: 1 }),
-        spline = roundedSpline([[0, 0, 0], [OUT - IN, 0, 0]]), // prettier-ignore
-        // A lift is open toward its +x: the first one toward -x, where the belts come from, and the second one toward +x.
-        first = lift(IN, z, 1, MIDDLE, 2),
-        back = line("ConveyorBeltMk1", [IN, MIDDLE, z], 0, { spline, path: spline.map((p) => p.at) }),
-        // A lift stops at a floor hole, and another one goes on from there.
-        second = lift(OUT, z, MIDDLE, inFloor, 0, { holes: [undefined, hole.id] }),
-        last = lift(OUT, z, inFloor, FLOOR + 1, 0, { holes: [hole.id] });
-      for (const [a, b] of [[first, back], [back, second], [second, last]]) join(a, "ConveyorAny1", b, "ConveyorAny0"); // prettier-ignore
+  build({ buildings, add }) {
+    const { LOW, HIGH, MIDDLE, lanes, frame } = ELEVATOR,
+      line = (type, at, turn, more) => add(type, at, turn, { ends: [], ...more });
+    buildings.push(...buildingsOf(frame, (key) => PIECES[key], [TILE, TILE]));
+    for (const z of lanes(n)) {
+      // The points where the lifts and the belt between them start and end, in the direction of the items.
+      const points = [[LOW, 1, z], [LOW, MIDDLE, z], [HIGH, MIDDLE, z], [HIGH, FLOOR + 1, z]], // prettier-ignore
+        [a, b, c, d] = go === "Down" ? points.reverse() : points,
+        // A lift is open toward its +x. Both look into the frame, because the belts to the other elevators are there.
+        lift = (from, to) => line("ConveyorLiftMk1", from, from[0] === LOW ? 2 : 0, { top: minus(to, from) }),
+        spline = roundedSpline([[0, 0, 0], minus(c, b)]),
+        first = lift(a, b),
+        between = line("ConveyorBeltMk1", b, 0, { spline, path: spline.map((p) => p.at) }),
+        last = lift(c, d);
+      join(first, "ConveyorAny1", between, "ConveyorAny0");
+      join(between, "ConveyorAny1", last, "ConveyorAny0");
     }
   },
 });

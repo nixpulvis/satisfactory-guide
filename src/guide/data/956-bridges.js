@@ -2,6 +2,7 @@ import { TOP, TOPT, flip } from "./9-trains.js";
 import { noodle, tiles } from "./7-hypertubes.js";
 import { GENERAL } from "./92-general.js";
 import { pip } from "./8-power.js";
+import "./95-mines.js";
 
 // The Utility Bridges chapter: belts, pipes, a hypertube and a power line on Legs, for two places that are far apart. The pieces are a part of GENERAL, thus they use the same format. The design Far Mine is here too, because it uses the same functions, but it shows in the Mines chapter.
 // A deck is one foundation wide and carries three belts or three pipes, 2 m apart (LANE). Three is the most that fits between the posts, and a line of a port has three cars.
@@ -26,14 +27,28 @@ const PLACES = [[], [4], [2, 6], LANE],
   };
 // The lanes of the belts and then of the pipes, for the designs.
 const deckLanes = (belts, pipes) => Object.values(lanesOf({ belts, pipes })).flat();
+// One side of the frame of an Entry or an Exit, below its deck, between two posts. The Belt Elevator has the same frame, thus it can go on below them.
+const LEG = 16,
+  CROSS = Math.hypot(6, LEG - 2),
+  crossed = (z) => [
+    ["b", 1, LEG - 1, z, 7, LEG, z + 1, "slate"],
+    ["beam", [1, 0.6, z + 0.5], [7, LEG - 1.4, z + 0.5], 0.8, "or"],
+    ["beam", [7, 0.6, z + 0.5], [1, LEG - 1.4, z + 0.5], 0.8, "or"],
+    // The owner put these by hand where the angled beams meet the posts, and at the free end of the top beams (2026-12-29).
+    ...[1, -1].flatMap((s) => {
+      const way = [(s * 6) / CROSS, (LEG - 2) / CROSS, 0];
+      return [
+        ["joint", [4 - 3 * s, 0.6, z + 0.5], way, 1],
+        ["joint", [4 + 2.9 * s, LEG - 1.62, z + 0.5], way, 1],
+      ];
+    }),
+  ];
 let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
 {
   const SHOP = "From the AWESOME Shop",
     UP = 8,
     XS = [0, 10, 21, 31],
     TY = 5.8,
-    LEG = 16,
-    CROSS = Math.hypot(6, LEG - 2),
     on = (y, ...l) => ["use", l, 0, y, 0],
     // All lines of a piece. belt and pipe make the parts of one lane.
     lines = (c, belt, pipe) => {
@@ -145,21 +160,7 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
         ["b", 0, LEG, 0, 4, LEG + 1, 8, "conc"],
         ...[0, 7].flatMap((x) => [0, 7].map((z) => ["b", x, 0, z, x + 1, LEG + 4, z + 1, "slate"])),
         ["b", 3, LEG - 1, 1, 4, LEG, 7, "slate"],
-        ...[0, 7].flatMap((z) => [
-          ["b", 0, LEG + 3.5, z, 8, LEG + 4.5, z + 1, "or"],
-          ["b", 1, LEG - 1, z, 7, LEG, z + 1, "slate"],
-          ["beam", [1, 0.6, z + 0.5], [7, LEG - 1.4, z + 0.5], 0.8, "or"],
-          ["beam", [7, 0.6, z + 0.5], [1, LEG - 1.4, z + 0.5], 0.8, "or"],
-          // The owner put these by hand where the angled beams meet the posts, and at the free end of the top beams (2026-12-29).
-          ...[1, -1].flatMap((s) => {
-            const way = [(s * 6) / CROSS, (LEG - 2) / CROSS, 0];
-            return [
-              ["joint", [4 - 3 * s, 0.6, z + 0.5], way, 1],
-              ["joint", [4 + 2.9 * s, LEG - 1.62, z + 0.5], way, 1],
-            ];
-          }),
-          ["joint", [7.5, LEG + 4, z + 0.5], [0, 1, 0]],
-        ]),
+        ...[0, 7].flatMap((z) => [["b", 0, LEG + 3.5, z, 8, LEG + 4.5, z + 1, "or"], ...crossed(z), ["joint", [7.5, LEG + 4, z + 0.5], [0, 1, 0]]]),
         ...holders(c, [1, 7], () => LEG),
         ...pipe.map((z) => [
           "pipeup",
@@ -528,6 +529,11 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
           : []),
         ...(c.pipes ? ["Put a pipeline junction on the end of each pipe, and run a pipe straight down to a second one."] : []),
         "Draw the tube down to an End Stop, and pull a wire to it.",
+        ...(high >= LEG + 4 && !c.pipes
+          ? [
+              '<a href="#logistics" data-go="logistics elevator ">Belt Elevators</a> can go below the frame instead of longer posts, as in the <a href="#bridges" data-go="bridges ubhigh ">High Utility Line End</a>.',
+            ]
+          : []),
       ],
       how: "Less than 4 m to go? Then leave out the Exit and the lifts, and slope the belts down.",
       p: [["b", x0, Math.min(-2, high - LEG - 1), -12, x1, 0, 20, "soil"], ...C.p, ...S.p, ...tubes.map((t) => ["path", t]), ["ride", tubeWay(tubes)], ...wires],
@@ -843,4 +849,4 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
   GENERAL.farmine = farMine(3);
 }
 
-export { LANE, TYPES, BRIDGE, bridgeChain, bridgeHand, deckLanes };
+export { LANE, TYPES, BRIDGE, crossed, bridgeChain, bridgeHand, deckLanes };
