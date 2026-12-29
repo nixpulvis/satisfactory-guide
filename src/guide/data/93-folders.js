@@ -24,8 +24,6 @@ const FOLDERS = [
         yedgelit: ["Street Light", "The edge of an open floor, 16 m, with a lamp."],
         ycorner: ["Road Barrier", "The corner of an open floor."],
         ycornerlit: ["Street Light", "The corner of an open floor, with a lamp."],
-        yinner: ["Road Barrier", "The corner where the edge of an open floor turns outward."],
-        yinnerlit: ["Street Light", "The corner where the edge of an open floor turns outward, with a lamp."],
         yopen: ["Painted Beam", "A way into an open floor, 8 m."],
       },
       Walkways: {

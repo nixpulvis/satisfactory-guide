@@ -830,8 +830,7 @@ if (
       });
       const z = m.map((v) => Math.max(...v) - Math.min(...v)),
         w = b.size.match(/\d+/g).map(Number);
-      // A beam at the top is half in the floor above it. The barrier of an inner corner goes on into the pieces beside it.
-      if (/^yinner/.test(k)) continue;
+      // A beam at the top is half in the floor above it.
       if (z.some((v) => v > 40) || w[0] - z[0] > 1.5 || z[0] - w[0] > 0.2 || w[1] - z[2] > 1.5 || z[2] - w[1] > 0.01 || z[1] > w[2] + 0.51) say("TRAIN PIECE SIZE", k, z, b.size);
       // A track that ends at the edge of the blueprint must end in the middle of a foundation there. A track that ends inside must meet a different track, or end in the middle of a foundation.
       {
@@ -1647,7 +1646,7 @@ for (const L of [2, 3, 4]) {
       const b = all[k],
         l = flat(b.p),
         base = b.base ?? 1;
-      for (const [q] of l) if (q[0] === "beam" && q[4] !== "path" && q[3] > 0.25 && q[3] < 0.8) say("A BEAM IS TOO THIN", k, q);
+      for (const [q] of l) if (q[0] === "beam" && q[3] > 0.25 && q[3] < 0.8) say("A BEAM IS TOO THIN", k, q);
       for (const [n, lo, hi, , , mid] of b.heights || []) {
         const parts = l.filter(([q]) => q[0] === "b" && !["dark", "light"].includes(q[7])),
           ends = (i, v) => parts.some(([q, y]) => Math.abs(q[i] + y - base - v) < 0.01);

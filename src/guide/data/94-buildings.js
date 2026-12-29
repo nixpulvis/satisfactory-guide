@@ -99,27 +99,6 @@ const around = (W, D, y) => ({
       t: [],
     };
   };
-  // Where the edge of a yard turns outward, such as where two yards become one. The two walls end at the corner of this piece, and one barrier across it closes the gap.
-  const yardInner = (lit) => {
-    const more = lit ? LIT : DARK;
-    return {
-      n: lit ? "Yard Inner Corner Light" : "Yard Inner Corner",
-      az: -2.3,
-      el: 0.5,
-      dist: lit ? 46 : 28,
-      cx: 4,
-      cy: lit ? 7 : 2.5,
-      cz: 4,
-      size: `8 × 8 × ${lit ? 15 : 5} m`,
-      use: `The corner where the edge of a yard turns outward${lit ? ", with a lamp" : ""}. You need it to make one yard out of two, or a yard in the shape of an L.`,
-      facts: [["Covers a drop of", "Up to 4 m"], ...more.facts, [SHOP, lit ? "Road Barrier and Street Light" : "Road Barrier"], ["Unlocks at", "Tier 4"]],
-      how: "A yard edge or an opening ends at each side of the barrier. The barrier closes the gap between their two walls.",
-      parts: [`1 foundation, 4 m high, ${PAINTED}`, "Road Barrier, at 45° over the corner", ...more.parts],
-      p: [["b", 0, 0, 0, 8, 4, 8, "path"], ["beam", [-1.35, 4.5, 1.35], [1.35, 4.5, -1.35], 0.5, "path"], ...(lit ? [["lamp", 1.2, 4, 1.2, 0.5]] : [])],
-      l: [],
-      t: [],
-    };
-  };
   // A yard around a floor of W by D pieces of 16 m, with a way in at the front.
   const yard = (W, D, lights) => {
     const [w, d] = [16 * W, 16 * D],
@@ -434,8 +413,6 @@ const around = (W, D, y) => ({
     yedgelit: yardEdge(true),
     ycorner: yardCorner(false),
     ycornerlit: yardCorner(true),
-    yinner: yardInner(false),
-    yinnerlit: yardInner(true),
     yopen: {
       n: "Yard Opening",
       az: -2.4,

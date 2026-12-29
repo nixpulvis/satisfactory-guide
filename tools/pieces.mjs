@@ -70,11 +70,6 @@ function yardCorner({ add, beam, floor }) {
   beam([-0.03, 3.6, 0.47], [8, 3.6, 0.47]);
   beam([0.47, 3.6, -0.03], [0.47, 3.6, 8]);
 }
-/** The corner where the edge of a yard turns outward. The barrier is a little lower than the ones of the edges, which it crosses. */
-function yardInner({ add, floor }) {
-  floor(8, 8, 4, "Foundation_Concrete_8x4", 4);
-  add("Concrete_Barrier_01", [0, 3.95, 0], -0.5);
-}
 /** The four angled beams of a big pillar. */
 const CORNERS = [1, -1].flatMap((i) => [1, -1].map((k) => [i, k]));
 
@@ -163,14 +158,6 @@ const GENERAL = {
       yardCorner(b);
       // The arm goes in at 45 degrees.
       b.add("StreetLight", [1.6, 4, 1.6], 0.5);
-    },
-  },
-  yinner: { icon: "Concrete_Barrier_01", build: yardInner },
-  yinnerlit: {
-    icon: "StreetLight",
-    build(b) {
-      yardInner(b);
-      b.add("StreetLight", [1.2, 4, 1.2], 0.5);
     },
   },
   yopen: {
