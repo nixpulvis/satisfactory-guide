@@ -1,3 +1,4 @@
+import { inFoundations } from "./1-blueprints.js";
 import { PAINTED, PLATFORM, STOPS, noodle, tiles } from "./7-hypertubes.js";
 import { BELTS } from "satisfactory-blueprint-viewer/plan";
 import { pip } from "./8-power.js";
@@ -1374,7 +1375,7 @@ const station = (L, U, F, way = "Belts", even = "Off") => {
     hand: [[2, "Block Signal"], ...sup.hand],
     facts: [
       ["Cars", `${n} of ${CARS}`],
-      ["Length", `${48 + 16 * n} m`],
+      ["Length", inFoundations(48 + 16 * n)],
       ["Power", `50 MW, and ${50 * n} more while a train loads`],
       ["Hypertube Stop", sup.tubes ? "Across the aisle from the entrance" : "In the middle of the entrance"],
       ...(L + U ? [["Each belt", TOPT]] : []),
@@ -1575,7 +1576,7 @@ const port = (L = 2, K = "Both", sky = "Off") => {
       [1, "Railing, at the end of the walkway"],
     ],
     facts: [
-      ["Flat ground you need", `152 × ${T + 32} m`],
+      ["Flat ground you need", inFoundations(152, T + 32)],
       ...(belts ? [["Each belt", TOPT]] : []),
       ...(pipes ? [["Each pipe", pip]] : []),
       ["Trains at once", L === 1 ? "1" : `${L}, one on each line`],
@@ -1627,7 +1628,7 @@ Object.assign(RAIL, {
       [1, "Tube Hub"],
     ],
     facts: [
-      ["Size", "144 × 144 m"],
+      ["Size", inFoundations(144, 144)],
       ["Ring", "56 m across"],
       ["Path Signals", "4, one on each way in"],
       ["Block Signals", "4, one on each way out"],
@@ -1657,7 +1658,7 @@ Object.assign(RAIL, {
       [1, "Tube Hub, 3 Ways"],
     ],
     facts: [
-      ["Size", "144 × 103 m"],
+      ["Size", inFoundations(144, 103)],
       ["Path Signals", "3, one on each way in"],
       ["Block Signals", "3, one on each way out"],
     ],
@@ -1686,7 +1687,7 @@ Object.assign(RAIL, {
       [1, "Tube Loop"],
     ],
     facts: [
-      ["Size", "62 × 103 m"],
+      ["Size", inFoundations(62, 103)],
       ["Path Signals", "1, on the way in"],
       ["Block Signals", "1, on the way out"],
     ],
@@ -1712,7 +1713,7 @@ Object.assign(RAIL, {
       [4, "Junction Signals"],
     ],
     facts: [
-      ["Size", "96 × 96 m"],
+      ["Size", inFoundations(96, 96)],
       ["Path Signals", "4, one on each way in"],
       ["Block Signals", "4, one on each way out"],
     ],
@@ -1754,7 +1755,7 @@ Object.assign(RAIL, {
       [1, "Tube, to the Port Hypertube Stop"],
     ],
     facts: [
-      ["Size", "264 × 104 m"],
+      ["Size", inFoundations(264, 104)],
       ["Path Signals", "2, already in the blueprints"],
       ["Block Signals", "6, already in the blueprints"],
       ["Waiting room", "An engine and 3 cars, on the way in and on the way out"],
@@ -1822,8 +1823,8 @@ const spacer = (step) => {
     make: spacer,
     use: "A row of 12 foundations with a spacer at the end holds the next top in the right place. You delete the row and the spacer afterwards.",
     facts: [
-      ["Row", "12 foundations, 96 m"],
-      ["From top to top", "14 foundations, 112 m"],
+      ["Row", "12 foundations"],
+      ["From top to top", "14 foundations"],
       ["Next top", h ? `14 m ${h > 0 ? "higher" : "lower"}` : "At the same height"],
     ],
     uses: Object.entries({ [last]: 1, Spacer: 1, [name]: last === name ? 2 : 1 }).map(([n, q]) => [q, n]),
@@ -1949,7 +1950,7 @@ Object.assign(RAIL, {
     ],
     facts: [
       ["Up", "14 m"],
-      ["Distance", "112 m, the same as on level track"],
+      ["Distance", "14 foundations, the same as on level track"],
     ],
     how: "The track between the two slopes is one straight piece. For the way down, build the same thing in the other direction. Both ends are level, so anything can follow: flat tops, a curve or the next climb.",
     p: [soil(-14, -14, 238, 14), ...CL],
@@ -1974,7 +1975,7 @@ Object.assign(RAIL, {
       [3, "Hypertube, one piece for each gap"],
     ],
     facts: [
-      ["Distance", "112 m between pillars"],
+      ["Distance", "14 foundations between pillars"],
       ["Tallest pillar here", "32 m, plus the top"],
     ],
     how: "Place all the tops first, then fill in below each one: nothing where the ground is high, a bottom where it's a little lower, and middles with a bottom where it's deep.",
@@ -1997,7 +1998,7 @@ Object.assign(RAIL, {
     uses: [[2, "Flat Top"], ...legs(RB)],
     hand: [[2, "Railway, one for each track"]],
     facts: [
-      ["Size", "64 m to the front and 64 m to the side"],
+      ["Size", "8 foundations to the front and 8 to the side"],
       ["Radius", "52 m inside, 60 m outside"],
       ["Longest track piece", "94 m"],
     ],

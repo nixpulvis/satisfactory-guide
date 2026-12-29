@@ -258,9 +258,9 @@ document.addEventListener("click", (e) => {
 });
 // The pieces of a chapter: a list to pick from, a model and a card. A piece is one blueprint. id is the chapter that has the panel, and its lists are in 98-chapters.js.
 // An example (ex) shows pieces that are put together, with parts to build by hand.
-// Say what the numbers of a size are: "8 × 32 × 16 m" has three, and a size on the ground has two.
+// Say what the numbers of a size are: "8 × 32 × 16 m" has three, and a size on the ground, such as "45 × 32 foundations", has two.
 const AXES = { 2: " (width × depth)", 3: " (width × depth × height)" },
-  axes = (v) => (/^\d[\d.,]*( × \d[\d.,]*)+ m$/.test(v) && AXES[v.split(" × ").length]) || "";
+  axes = (v) => (/^\d[\d.,]*( × \d[\d.,]*)+ (m|foundations)$/.test(v) && AXES[v.split(" × ").length]) || "";
 const rowsOut = (l) => `<ul>${l.map(([a, c]) => `<li><span>${a}${axes(c)}</span><span class="wrap">${c}</span></li>`).join("")}</ul>`;
 const redraw = {};
 const pieces = (id) => {
@@ -331,7 +331,9 @@ const pieces = (id) => {
     $(info).innerHTML =
       `<p>${b.use}</p>` +
       (b.flip ? "<p>You can't flip a blueprint in the game, so save one of each side.</p>" : "") +
-      (b.ex ? (b.facts ? rowsOut(b.facts) : "") + "<h3>Blueprints to stamp</h3>" + stamps(b.uses) : rowsOut([["Size", b.size], ...b.facts])) +
+      (b.ex
+        ? (b.facts ? rowsOut(b.facts) : "") + (b.stored ? "<h3>To storage</h3>" + rowsOut(b.stored) : "") + "<h3>Blueprints to stamp</h3>" + stamps(b.uses)
+        : rowsOut([["Size", b.size], ...b.facts])) +
       (b.heights
         ? `<h3>Heights</h3><p>${b.base === 0 ? "Measured from the bottom of this blueprint" : "Measured from the top of the floor. The foundations are 1 m thick"}, and every beam is 1 m thick.${b.heights.some((q) => q[5]) ? " A beam snaps by its middle, so half of it is above that line and half is below." : ""}</p>` +
           rowsOut(b.heights.map(([t, lo, hi, , , mid]) => [t, metersUp(lo, hi, mid)]))

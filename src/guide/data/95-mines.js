@@ -1,3 +1,4 @@
+import { inFoundations } from "./1-blueprints.js";
 import { around } from "./94-buildings.js";
 import { TOP, TOPT } from "./9-trains.js";
 import { powerAt } from "satisfactory-blueprint-viewer/plan";
@@ -60,7 +61,7 @@ import { tiles } from "./7-hypertubes.js";
         ["Power", `${Math.round(powerAt(POWER_MW[m], speedWith(shards)))} MW, plus lights`],
         ...(shards ? [["Power Shards", String(shards)]] : []),
         ["This node is", off ? `${Math.abs(off)} m to the ${off > 0 ? "right" : "left"} of the middle, seen from the front` : "right in the middle"],
-        ["Ground you need", "32 × 48 m"],
+        ["Ground you need", inFoundations(32, 48)],
         ["Unlocks at", "Tier 4"],
       ],
       steps: [

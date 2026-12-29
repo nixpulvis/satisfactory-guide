@@ -1,4 +1,4 @@
-import { deepOf } from "./1-blueprints.js";
+import { deepOf, inFoundations } from "./1-blueprints.js";
 import { FLOOR } from "./91-storage.js";
 import { ITEMS } from "./3-items.js";
 import { itemOf } from "./35-alternates.js";
@@ -134,7 +134,11 @@ const around = (W, D, y) => ({
         [2, "Yard Opening"],
       ],
       hand: [[(w * d) / 64, "Foundation, 1 m, for your floor"], ...(lights === "On" ? [[edges.length + 3, "Power line, from lamp to lamp"]] : [])],
-      facts: [["Your floor", `${w} × ${d} m`], ["Ground you need", `${w + 16} × ${d + 16} m`], ...(lights === "On" ? [["Power", `${edges.length + 4} MW, for the lamps`]] : [])],
+      facts: [
+        ["Your floor", inFoundations(w, d)],
+        ["Ground you need", inFoundations(w + 16, d + 16)],
+        ...(lights === "On" ? [["Power", `${edges.length + 4} MW, for the lamps`]] : []),
+      ],
       steps: [
         "Build your floor first, with each side a multiple of 8 m.",
         "Put a corner at each corner of it.",
@@ -194,7 +198,7 @@ const around = (W, D, y) => ({
         ...(F > 1 ? [[(W + D) / 2 + 8 * R, "Modern Railing, along the inner edge of the gallery and across the upper gates"]] : []),
       ],
       facts: [
-        ["Ground you need", `${W + 16} × ${D + 16} m`],
+        ["Ground you need", inFoundations(W + 16, D + 16)],
         ["Room inside", F > 1 ? "31 m high" : "15 m high"],
         ["Unlocks at", "Tier 4"],
       ],

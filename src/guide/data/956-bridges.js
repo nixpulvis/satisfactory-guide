@@ -433,7 +433,7 @@ let BRIDGE, bridgeChain, bridgeEnd, bridgeHand;
         ["This one is", `${C.len} m long`],
         ["Carries", [many(sum("belts"), "belt"), ...(sum("pipes") ? [many(sum("pipes"), "pipe")] : []), "1 hypertube", "power"].join(", ")],
         ["Each belt", TOPT],
-        ["A Leg every", "64 m, and at a corner"],
+        ["A Leg every", "8 foundations, and at a corner"],
         ["Unlocks at", "Tier 4"],
       ],
       steps: [

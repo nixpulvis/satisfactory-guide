@@ -516,4 +516,7 @@ function carried(spec, it, lanes) {
   return t;
 }
 
-export { MACHINE, MW, HIGH, BLUEPRINTS, SIZES, wide, deepOf, CARRY, carried };
+/** The ground that a design takes, from its width and depth in meters. A person builds it from foundations of 8 m, so a part of one counts as a whole one. */
+const inFoundations = (...sides) => sides.map((v) => Math.ceil(v / 8)).join(" × ") + " foundations";
+
+export { inFoundations, MACHINE, MW, HIGH, BLUEPRINTS, SIZES, wide, deepOf, CARRY, carried };

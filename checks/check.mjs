@@ -709,7 +709,16 @@ if (
       else if (t === "blueprint") for (const v of Object.values(a[3])) if (!markFor(v)) say("PHASE 2 LANE", k, a[0], v);
     }
   };
-  for (const [k, b] of Object.entries(X.PHASE2))
+  // The card lists everything that the factory makes, and that is all of what is on the storage belt.
+  for (const m of ["Off", "On"])
+    for (const c of ["Off", "On"]) {
+      const { stored, how } = X.PHASE2.phase2.make("Machines", m, c),
+        [belt, ...l] = stored.map(([, v]) => parseFloat(v)).reverse();
+      if (!how.includes(`makes ${l.length} items`) || new Set(stored.map(([n]) => n)).size !== stored.length || l.some((v) => !(v > 0)) || Math.abs(l.reduce((a, v) => a + v, 0) - belt) > 0.5 || belt > 270)
+        say("WHAT GOES TO STORAGE", m, c, JSON.stringify(stored));
+    }
+  const all = { ...X.PHASE2, "phase2 with all": X.PHASE2.phase2.make("Walls", "On", "On") };
+  for (const [k, b] of Object.entries(all))
     for (const n of [1, 2, 3]) {
       const q = b.withShards(n);
       walk(q.p, k + " " + n);
@@ -778,6 +787,7 @@ if (
   // The same for each factory hall.
   for (const n of [1, 2, 3, 4]) for (const f of [1, 2]) for (const r of f > 1 ? [1, 2] : [1, 2, 3, 4]) R[["hall", n, r, f].join(" ")] = R.fhall.make(n, r, f, "On");
   R["phase2 roofs"] = X.PHASE2.phase2.make("Roofs");
+  for (const [m, c] of [["On", "Off"], ["Off", "On"], ["On", "On"]]) R[["phase2", m, c].join(" ")] = X.PHASE2.phase2.make("Roofs", m, c);
   // The same for each miner, at each place in the orange square.
   for (const m of [1, 2, 3]) for (const x of [-4, 0, 3]) for (const z of [-4, 0, 4]) R[["mine", m, x, z].join(" ")] = R.mine.make(m, x, z);
   const find = (n) => R[n] || X.STOPS[n] || X.POWER[n],
@@ -934,6 +944,8 @@ if (
     const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
     return s(a, b, c) * s(a, b, d) < -1e-6 && s(c, d, a) * s(c, d, b) < -1e-6;
   };
+  // The ground of a design is in foundations, and the size of a blueprint is in meters.
+  for (const [k, b] of Object.entries({ ...R, ...X.STOPS, ...X.POWER })) for (const [name, v] of (b.ex && b.facts) || []) if (/\d × \d+ m\b/.test(v) || /NaN/.test(v)) say("A GROUND IN METERS", k, name, v);
   for (const k in R) {
     const b = R[k],
       W = walk(b.p, [0, 0], 0, { S: [], G: [], J: [], U: {}, C: [], T: [], O: [] }),
@@ -1197,7 +1209,8 @@ if (
   }
 }
 // The factory for Phase 2, the Rack Line and the Full Row: each belt must join something at both ends, each lane that a blueprint uses must have a belt, and no belt is faster than Mk.3. The only open ends are the ores, the ingots of a single building, and the storage belt.
-const LINES = { ...X.PHASE2, rackline: X.GENERAL.rackline },
+// The factory with its optional buildings too. The limestone is one more open end.
+const LINES = { ...X.PHASE2, rackline: X.GENERAL.rackline, ...Object.fromEntries([["On", "Off"], ["Off", "On"], ["On", "On"]].map((q) => ["phase2 " + q.join(" "), { ...X.PHASE2.phase2.make("Machines", ...q), make: 0 }])) },
   // The Full Row has one open end for each of the lanes 1 and 4, and one for the product. A splitter has no belt at its end.
   ROWS = Object.fromEntries([1, 2, 3, 4].map((n) => ["fullrow " + n, Math.min(n, 2) + 1]));
 for (const k in ROWS) LINES[k] = { ...X.GENERAL.fullrow.make(k.at(-1)), make: 0 };
@@ -1253,9 +1266,39 @@ for (const k in LINES)
       open = ends.filter(([p, v], i) => v !== 1200 && !ports.some((q) => near(p, q)) && !ends.some(([q], j) => i !== j && near(p, q))),
       dry = need.filter(([p], i) => !ends.some(([q]) => near(p, q)) && ports.filter((q) => near(p, q)).length < 2);
     // The open ends that must be there.
-    const want = { phase2: 5, smeltb: 11, platingb: 3, frameworkb: 3, wiringb: 4, basicb: 4, rackline: 3, ...ROWS }[k];
+    const want = { phase2: 5, smeltb: 11, platingb: 3, frameworkb: 3, wiringb: 4, basicb: 4, motorb: 4, concreteb: 3, "phase2 On Off": 5, "phase2 Off On": 6, "phase2 On On": 6, rackline: 3, ...ROWS }[k];
     if (open.length !== want) say("OPEN BELTS", k, show, open.length, "not", want, JSON.stringify(open));
     if (dry.length) say("LANE WITHOUT A BELT", k, JSON.stringify(dry));
+    // Nothing by hand stands in something else, and no belt goes through a post of a rack.
+    if (k.startsWith("phase2") || X.PHASE2[k]) {
+      const L = { belts: [], splitters: [], posts: [] },
+        turn = (l, f) => {
+          for (const [t, ...a] of l)
+            if (t === "use" && Array.isArray(a[0])) {
+              const [q, x, y, z, n = 0] = a;
+              turn(q, ([u, v, w]) => {
+                for (let i = 0; i < n; i++) [u, w] = [w, -u];
+                return f([u + x, v + y, w + z]);
+              });
+            } else if (t === "belt" && a[2] !== 1200) L.belts.push(a[1].map(([x, z]) => f([x, HIGH[a[0]], z])));
+            else if (t === "lift") L.belts.push([a[2], a[3]].map((d) => f([a[0], HIGH[d], a[1]])));
+            else if (t === "split4" || t === "merge4") L.splitters.push(f(a.slice(0, 3)));
+            else if (t === "b" && a[6] === "slate") {
+              const [p, q] = [f(a.slice(0, 3)), f(a.slice(3, 6))];
+              L.posts.push(p.map((v, i) => [Math.min(v, q[i]), Math.max(v, q[i])]));
+            }
+        };
+      turn(b.p, (p) => p);
+      clashes(L).forEach((q) => say("ONE IN ANOTHER", k, q.what, q.at.join()));
+      for (const path of L.belts)
+        path.slice(1).forEach((q, i) => {
+          const p = path[i],
+            [lo, hi] = [0, 1, 2].map((j) => [Math.min(p[j], q[j]), Math.max(p[j], q[j])]).reduce(([l, h], [m, n]) => [[...l, m], [...h, n]], [[], []]);
+          if (p[0] !== q[0] && p[2] !== q[2]) return;
+          const post = L.posts.find((o) => [0.8, -0.1, 0.8].every((r, j) => lo[j] < o[j][1] - (j === 1 ? 0.1 : -r) && hi[j] + (j === 1 ? 1.3 : r) > o[j][0]));
+          if (post) say("BELT IN A POST", k, p.join(), JSON.stringify(post));
+        });
+    }
     // Where two belts meet, one ends and the other one starts.
     ends.forEach(([p], i) => ends.slice(i + 1).forEach(([q], j) => near(p, q) && j % 2 && say("TWO BELTS MEET HEAD-ON", k, JSON.stringify(p))));
     if (!quiet) console.log("EXAMPLE", k, "belts", ends.length / 2, "open", JSON.stringify(open));

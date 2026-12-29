@@ -137,6 +137,7 @@ const CHAPTERS = {
     groups: [
       ["Factory", ["phase2"]],
       ["Buildings", ["smeltb", "platingb", "frameworkb", "wiringb", "basicb"]],
+      ["Optional buildings", ["motorb", "concreteb"]],
     ],
   },
 };
