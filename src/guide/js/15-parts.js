@@ -54,6 +54,9 @@ const PARTS = {
   wire: ["wire", (from, to) => ({ from, to })],
   quad: ["quad", (a, b, c, d, m) => ({ corners: [a, b, c, d], material: material(m) })],
   man: ["person", at],
+  // The shaft of a Personnel Elevator, and its stops. turns is 0 for a door at +x.
+  elev: ["elevatorShaft", (x, y, z, height) => ({ at: [x, y, z], height })],
+  estop: ["elevatorStop", turnedAt],
 };
 
 /** Draw one entry of a list in a group. */
