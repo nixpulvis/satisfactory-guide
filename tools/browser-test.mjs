@@ -95,7 +95,7 @@ await Promise.all([
     await press("#phase-pick [data-g='2']");
     await press(".pieces [data-t=phase2]");
     check(
-      "phase 2 factory: starts without the optional sections",
+      "phase 2 factory: starts without the optional parts",
       !/Limestone|Motor 1/.test(await text()) && /To storage .*Stator 2.5\/min/.test(await text()) && (await text()).includes("has 16 bays, and the factory makes 14 items"),
     );
     // The link has the plan of what the card shows now.
@@ -115,16 +115,18 @@ await Promise.all([
     await press('#phase2-set [data-o="2"][data-v=On]');
     const whole = await plan();
     check(
-      "phase 2 factory: the link has the optional sections too, on their floor",
-      small.places.length < whole.places.length && whole.places.some((p) => p.source === "example:motor:1" && p.y === 16),
+      "phase 2 factory: the link has the optional parts too, the concrete on its floor",
+      small.places.length < whole.places.length &&
+        whole.places.some((p) => p.source === "example:motor:1" && p.y === 0) &&
+        whole.places.some((p) => p.source === "example:concrete:3" && p.y === 16),
     );
     const card = await text();
     check(
-      "phase 2 factory: both sections together",
-      /Motor 1.1\/min/.test(card) && /Limestone 135\/min/.test(card) && card.includes("has 18 bays, and the factory makes 18 items") && card.includes("32 × 20 foundations"),
+      "phase 2 factory: both parts together",
+      /Motor 1.1\/min/.test(card) && /Limestone 135\/min/.test(card) && card.includes("has 18 bays, and the factory makes 18 items") && card.includes("32 × 28 foundations"),
     );
     await page.locator("#phase2 .shards button").last().click();
-    check("phase 2 factory: Power Shards keep both sections", /Limestone 202.5\/min/.test(await text()));
+    check("phase 2 factory: Power Shards keep both parts", /Limestone 202.5\/min/.test(await text()));
   }),
   visit("shards on a phone", "", { width: 390, height: 844 }, async (page) => {
     check("shards on a phone: the page is not wider than the screen", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
