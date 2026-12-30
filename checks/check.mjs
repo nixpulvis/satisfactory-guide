@@ -594,8 +594,26 @@ for (const { area, blueprint } of generalBlueprints()) {
       level = Math.abs(b.rotation[0]) + Math.abs(b.rotation[2]) < 0.001;
     if (!edge && !level && y > 0.5) say("THE END OF A BEAM IS OPEN", blueprint.name, b.type, at);
   }
+  // The game puts a blueprint on the grid by the box around all its parts, thus no wall outlet sticks out by more than a few cm. The owner could not place the Mine Frame with one (2026-12-30).
+  for (const b of blueprint.buildings.filter((q) => q.type.startsWith("PowerPoleWall"))) {
+    const [x, , z] = placed(b, [0.8, 0, 0]);
+    // The box has even meters, thus a blueprint with an odd size has 1 m left at its far end.
+    if ([x, z].some((v, i) => v < area[0][i] - 0.05 || v > area[0][i] + 0.05 + 2 * Math.ceil((area[1][i] - area[0][i]) / 2))) say("AN OUTLET STICKS OUT", blueprint.name, b.position);
+  }
+  // The line of a lamp goes to the outlet that looks to the lamp, and not through the beam to the one behind it (the owner, 2026-12-30).
+  for (const w of blueprint.buildings.filter((q) => q.wire)) {
+    const [lamp, outlet] = ["StreetLight", "PowerPoleWall"].map((t) => blueprint.buildings.find((q) => q.type === t && w.wire.includes(q.id)));
+    if (!lamp || !outlet) continue;
+    const [plug, middle] = [0.8, 0].map((d) => placed(outlet, [d, 0, 0]));
+    if (plug.reduce((n, v, i) => n + (v - middle[i]) * (lamp.position[i] - middle[i]), 0) <= 0) say("A LAMP IS ON THE WRONG OUTLET", blueprint.name, outlet.position);
+  }
+  // The Mine Frame stands on the edges of 2 x 3 foundations, with its middle posts in the middle (the owner, 2026-12-30).
+  if (blueprint.name === "Mine Frame") {
+    const posts = [...new Set(blueprint.buildings.filter((b) => b.type.startsWith("Beam") && b.position[1] < 0.1).map((b) => (b.position[2] - area[0][1]).toFixed(1)))].sort((a, b) => a - b);
+    if (posts.join() !== "0.5,12.0,23.5") say("THE MINE FRAME DOES NOT FIT 2 x 3 FOUNDATIONS", posts);
+  }
   // A person never sees the end of a beam (the owner, 2026-12-30). The older pieces are not all changed yet, thus this has the names of those that are.
-  if (/^Utility Line Stop /.test(blueprint.name)) for (const { b, at } of shownEnds(blueprint.buildings)) say("THE END OF A BEAM SHOWS", blueprint.name, b.type, at);
+  if (/^(Utility Line Stop |Mine Frame$)/.test(blueprint.name)) for (const { b, at } of shownEnds(blueprint.buildings)) say("THE END OF A BEAM SHOWS", blueprint.name, b.type, at);
   for (const b of twisted(blueprint.buildings)) say("A BEAM IS TWISTED", blueprint.name, b.type, b.position);
   // A hypertube entrance never lies on the floor (the owner, 2026-12-30). A support of its own height is right below its opening.
   for (const b of blueprint.buildings.filter((q) => q.type === "PipeHyperStart")) {
@@ -994,7 +1012,7 @@ if (
         if (i && i < path.length - 3 && turn > 0.001 && long / turn < 1.95) say("A BELT TURNS TOO TIGHT", k, (long / turn).toFixed(2));
       });
       for (const [, , , x0, x1, z0, z1] of walk(p, [0, 0], 0, { S: [], G: [], J: [], U: {}, C: [], T: [], O: [] }).L)
-        if (!(x0 > 14.1 && x1 < 14.9 && z0 > 8 && z1 < 17.1) && x1 > -1 && x0 < 17 && z1 > -1 && z0 < 33) say("A LIGHT IS TOO CLOSE TO THE MINE", k);
+        if (!(x0 > 13.1 && x1 < 13.9 && z0 > 8 && z1 < 17.1) && x1 > -1 && x0 < 17 && z1 > -1 && z0 < 33) say("A LIGHT IS TOO CLOSE TO THE MINE", k);
     }
   // No light goes through a wall, a roof, a floor or a machine. A beam and a sloped roof are not in this check.
   for (const all of [R, X.STOPS])
