@@ -1947,7 +1947,7 @@ GAME_PROBLEMS.forEach((p) => say(...p));
     for (const [k, ...a] of list) {
       if (k === "use" && Array.isArray(a[0])) walk(a[0], a[0].nm ?? name);
       if (k !== "split4" && k !== "merge4") continue;
-      const ports = splitterPorts(a.slice(0, 3), lines, a[3]),
+      const ports = splitterPorts(a.slice(0, 3), lines, { overflow: a[3], merger: k === "merge4" }),
         single = ports.filter((p) => p.out === (k === "merge4")).length;
       if (ports.length && (single !== 1 || ports.length < 2)) say("WRONG ARROWS", name, k, a);
     }
