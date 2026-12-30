@@ -21,8 +21,8 @@ const STOPUP = 20, // The floor.
     // The entrance is on the floor, 0.5 m lower than the line.
     LOW = STOPUP + 1.3,
     ROOF = STOPUP + 4,
-    // The end of the tube, 1 m before the door.
-    MOUTH = 6,
+    // The end of the tube is in the door, where the owner moved it in the game.
+    MOUTH = 7,
     // The outlets are on the post at the side of the elevator, and this is the middle of the post.
     PLUG = [7.5, STOPUP + 3, 7.5],
     parts = [
@@ -32,7 +32,11 @@ const STOPUP = 20, // The floor.
       ...[0, 7].map((z) => ["b", 7, STOPUP, z, 8, ROOF, z + 1, "or"]),
       ["b", 7, ROOF - 0.5, 1, 8, ROOF + 0.5, 7, "or"],
       ["b", LONG - 0.15, STOPUP, 0, LONG + 0.15, ROOF, 8, "or"],
-      ["b", 8, STOPUP, -0.15, LONG, ROOF, 0.15, "glass"],
+      ["b", 8, STOPUP, 0.25, LONG, ROOF, 0.55, "glass"],
+      // The owner added these in the game (2026-12-30): a beam along the top of the window, which stands below it, and connectors where the beams of the frame meet.
+      ["b", 6.9, ROOF - 0.5, 0, LONG - 0.1, ROOF + 0.5, 1, "or"],
+      ...[0.5, 7.5].map((z) => ["joint", [7.5, ROOF, z], [0, 0, -1]]),
+      ["joint", [LONG - 0.1, ROOF, 0.5], [1, 0, 0]],
       ["b", 8, ROOF, 0, LONG, ROOF + 0.5, 8, "glass"],
       ["use", [["sign", 0, 0, 0, 4, 0.5, "STOP NAME"]], LONG - 0.5, ROOF - 1, 4, 2],
       ...[-1, 1].map((side) => ["outlet", PLUG[0] + side / 2, PLUG[1], PLUG[2], "x", side]),
@@ -46,7 +50,7 @@ const STOPUP = 20, // The floor.
           [MOUTH, LOW, 4],
         ],
       ],
-      ["reg", 3.6, TUBE - 0.25, 4, "x"],
+      ["reg", 4.6, TUBE - 0.25, 4, "x"],
       ["ring", MOUTH, LOW, 4, "or"],
       // The posts, and the frame below the floor.
       ...[0, 7].flatMap((z) => [
@@ -88,7 +92,7 @@ const STOPUP = 20, // The floor.
       "4 Painted Beams in orange, and 1 metal beam, below the floor",
       "FICSIT Wall, 4 m, with a sign",
       "Full Frame Window, and a glass roof",
-      "3 Painted Beams in orange, for the door frame",
+      "4 Painted Beams in orange and 3 beam connectors, for the door frame and the top of the window",
       "2 wall outlets on the door frame, back to back, with power lines to each other and to the entrance",
       "Modern railings",
     ],
@@ -100,7 +104,7 @@ const STOPUP = 20, // The floor.
       ["Wall outlets", 2.7, 3.3, 7, 7.5, 3],
     ],
     p: parts,
-    l: [["Regulator", "brakes in, boosts out", 3.6, TUBE + 1.5, 4]],
+    l: [["Regulator", "brakes in, boosts out", 4.6, TUBE + 1.5, 4]],
     t: [
       ["Tube comes in", 0, TUBE, 4],
       ["Elevator", 12, STOPUP + 1, 9],
