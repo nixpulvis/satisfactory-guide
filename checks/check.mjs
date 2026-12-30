@@ -601,7 +601,7 @@ for (const { area, blueprint } of generalBlueprints()) {
       say("A HYPERTUBE ENTRANCE HAS NO SUPPORT", blueprint.name, b.position);
   }
 }
-// The Utility Line Stop stands level with the Entry and the Exit of a utility line, and its tube goes straight on from theirs.
+// The Utility Line Stop stands level with the Entry and the Exit of a utility line, and its tube goes straight on from theirs. Then it goes down to the entrance.
 {
   const tubes = (name) => {
       const { buildings } = generalBlueprints().find(({ blueprint }) => blueprint.name === name).blueprint;
@@ -609,8 +609,10 @@ for (const { area, blueprint } of generalBlueprints()) {
     },
     line = ["Utility Bridge Exit x3", "Utility Bridge Entry x3"].flatMap(tubes);
   for (const side of ["Right", "Left"])
-    for (const [, y, z] of tubes(`Utility Line Stop ${side}`))
-      if (line.some((p) => Math.abs(p[1] - y) > 0.01 || Math.abs(p[2] - z) > 0.01)) say("A UTILITY LINE STOP IS NOT IN LINE WITH THE TUBE", side, y, z);
+    for (const [i, [, y, z]] of tubes(`Utility Line Stop ${side}`)
+      .sort((a, b) => a[0] - b[0])
+      .entries())
+      if (line.some((p) => (!i && Math.abs(p[1] - y) > 0.01) || Math.abs(p[2] - z) > 0.01)) say("A UTILITY LINE STOP IS NOT IN LINE WITH THE TUBE", side, y, z);
 }
 // The parts of a left version are those of the right one, on the other side. In the first Utility Line Stop Left, the shelter stood 8 m beside its floor (the owner saw it in the game,
 // 2026-12-30). A belt or a beam can start at its other end there, so only the other parts count. A piece with mirror makes its left version itself.

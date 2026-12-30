@@ -6,7 +6,8 @@ import { bridgeChain, bridgeHand, deckLanes } from "./956-bridges.js";
 // The Utility Line Stop: a hypertube stop in front of the Entry or the Exit of a utility line (the owner, 2026-12-30). The tube of a line ends right above the lifts, so a stop on the ground needs a bend in the tube.
 // This one is as high as the tube, thus the tube goes straight in. A Personnel Elevator beside it goes down. It is by hand, as the lifts are, because its height depends on the ground.
 // The bottom of the piece is level with the bottom of the frame of the Entry or the Exit, thus the two go into the ground together.
-// The floor is at 20 m, a whole number, because an elevator and foundations go in whole meters. The tube is 2.25 m above it in the game. The lowest support is 1.75 m, thus each one stands on a beam that is half in the floor.
+// The floor is at 20 m, a whole number, because an elevator and foundations go in whole meters. The tube is 2.25 m above it in the game. The lowest support is 1.75 m, thus the first one stands on a beam that is half in the floor.
+// The support of the entrance stands on the floor itself, and the tube goes down 0.5 m to it (the owner, 2026-12-30).
 // The room is one foundation with walls of the game around it, 4 m high like a stop of the elevator (the owner, 2026-12-30: the open space around the elevator looked wrong, and beams are not
 // walls). The elevator is the fourth wall. The room has the size and the place of a foundation, because an elevator snaps to the grid of the foundations.
 // The side of the tube is a door frame, thus nothing is in the way of who comes out. The walls are those that the save of the owner has: the Concrete Walls and the Gate Hole Wall are not unlocked there.
@@ -17,6 +18,8 @@ const STOPUP = 20, // The floor.
   LONG = 16;
 {
   const TUBE = STOPUP + 1.8,
+    // The entrance is on the floor, 0.5 m lower than the line.
+    LOW = STOPUP + 1.3,
     ROOF = STOPUP + 4,
     // The end of the tube, 1 m before the door.
     MOUTH = 6,
@@ -33,19 +36,18 @@ const STOPUP = 20, // The floor.
       ["b", 8, ROOF, 0, LONG, ROOF + 0.5, 8, "glass"],
       ["use", [["sign", 0, 0, 0, 4, 0.5, "STOP NAME"]], LONG - 0.5, ROOF - 1, 4, 2],
       ...[-1, 1].map((side) => ["outlet", PLUG[0] + side / 2, PLUG[1], PLUG[2], "x", side]),
-      // The beams under the two supports.
+      // The beam under the first support.
       ["b", 0.5, STOPUP - 0.5, 1, 1.5, STOPUP + 0.5, 7, "slate"],
-      ["b", MOUTH - 0.5, STOPUP - 0.5, 2, MOUTH + 0.5, STOPUP + 0.5, 6, "or"],
       ["ring", 1, TUBE, 4, "slate"],
       [
         "path",
         [
           [1, TUBE, 4],
-          [MOUTH, TUBE, 4],
+          [MOUTH, LOW, 4],
         ],
       ],
-      ["reg", 3.6, TUBE, 4, "x"],
-      ["ring", MOUTH, TUBE, 4, "or"],
+      ["reg", 3.6, TUBE - 0.25, 4, "x"],
+      ["ring", MOUTH, LOW, 4, "or"],
       // The posts, and the frame below the floor.
       ...[0, 7].flatMap((z) => [
         ["b", LONG - 1, 0, z, LONG, STOPUP - 1, z + 1, "slate"],
@@ -80,7 +82,7 @@ const STOPUP = 20, // The floor.
     parts: [
       "1 hypertube entrance",
       "Hypertube Regulator (mod)",
-      "2 hypertube supports, one under the entrance, each on a beam across the floor",
+      "2 hypertube supports: the first on a metal beam across the floor, and the one of the entrance right on the floor",
       `2 foundations of 1 m, one of them ${PAINTED}`,
       "2 metal beams, 19 m high, for the posts",
       "4 Painted Beams in orange, and 1 metal beam, below the floor",
@@ -146,7 +148,7 @@ const STOPUP = 20, // The floor.
         z = side === "Right" ? 8 : -8,
         lift = [to(8, 0, z), to(16, 0, z + 8)].reduce((a, b) => a.map((v, i) => Math.min(v, b[i]))),
         end = down ? C.tube.at(-1).at(-1) : C.tube[0][0],
-        mouth = to(MOUTH, base + TUBE, 4),
+        mouth = to(MOUTH, base + LOW, 4),
         poles = down ? C.poles : [...C.poles].reverse(),
         plug = (way) => to(PLUG[0] + way, base + PLUG[1], side === "Right" ? PLUG[2] : 8 - PLUG[2]),
         // The plug of an elevator is beside the door of its stop. (save of the owner)
@@ -208,7 +210,7 @@ const STOPUP = 20, // The floor.
           ...ground,
           ...C.tube.map((t) => ["path", t]),
           ["path", [end, to(1, base + TUBE, 4)]],
-          ["ride", [...(down ? C.tube.flat() : [...C.tube].reverse().flatMap((t) => [...t].reverse())), mouth]],
+          ["ride", [...(down ? C.tube.flat() : [...C.tube].reverse().flatMap((t) => [...t].reverse())), to(1, base + TUBE, 4), mouth]],
           ...wires.map((w) => ["wire", ...w]),
         ],
         l: [],
