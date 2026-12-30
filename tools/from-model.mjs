@@ -1,7 +1,7 @@
 // Makes the buildings of a blueprint from the list of parts that draws it in the guide (the format is in src/guide/js/15-parts.js). Thus the model
 // and the file can't be different. A part without a rule here is an error.
 import { HIGH } from "../src/guide/data/1-blueprints.js";
-import { NEAR, along, both, eased, join, minus, plus, quarter, size, smooth, splineOf, times, turned, unit } from "./geometry.mjs";
+import { NEAR, along, both, eased, join, minus, plus, quarter, same, size, smooth, splineOf, times, turned, unit } from "./geometry.mjs";
 import { EVERY_WAY, TWO_WAYS, joinLines } from "./model-lines.mjs";
 import { joinPlatforms, joinTracks, joinTubes, tubesOf } from "./model-tubes.mjs";
 
@@ -194,12 +194,11 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
       merge4: (x, y, z) => open("ConveyorAttachmentMerger", [x, y + 1, z], EVERY_WAY, { splitter: true }),
       ring(x, y, z, m, way = 0) {
         if (way > 1) return false;
-        if (m !== "or") {
-          rings.push(at([x, y - RING_UP + HOLDER, z]));
-          return add("PipeHyperSupport", at([x, y - RING_UP, z]), turn(way), { length: HOLDER });
-        }
+        add("PipeHyperSupport", at([x, y - RING_UP, z]), turn(way), { length: HOLDER });
+        if (m !== "or") return rings.push(at([x, y - RING_UP + HOLDER, z]));
         // The tube comes from -x, and the opening of the entrance looks to +x. In a model it is a ring at the end of the tube.
-        const b = add("PipeHyperStart", at([x - ENTRANCE[0], y - RING_UP, z]), turn(2));
+        // It is on a support too, right at that end, thus the entrance is 0.75 m above its floor. It is so for almost all entrances in the saves.
+        const b = add("PipeHyperStart", at([x - ENTRANCE[0], y - RING_UP + HOLDER - ENTRANCE[1], z]), turn(2));
         entrances.push(b);
         return b;
       },
@@ -287,7 +286,7 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
   for (const p of paths)
     for (const b of entrances) {
       const end = plus(b.position, turned(b.rotation, [-ENTRANCE[0], ENTRANCE[1], 0]));
-      [0, p.points.length - 1].forEach((k) => Math.hypot(p.points[k][0] - end[0], p.points[k][2] - end[2]) < NEAR && (p.points[k] = end));
+      [0, p.points.length - 1].forEach((k) => same(p.points[k], end) && (p.points[k] = end));
     }
   for (const { slot, points } of paths)
     for (const { at, spline, joins } of tubesOf(points, { rings, junctions, inside })) {
