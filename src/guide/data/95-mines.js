@@ -32,12 +32,12 @@ import { tiles } from "./7-hypertubes.js";
     ["b", 1, 9.5, 22, 15, 10.5, 23, "slate"],
     ["signz", 8, 12.5, 23.13, 8, 4, "ORE NAME"],
     // The owner put the lamp there by hand in three mines, at 12.5. It is 1 m further out, for a miner that is off center.
-    // The owner wants two outlets, back to back on the beam above the lamp. The outer one makes the box of the blueprint wider than 16 m, thus the game can put the frame 1 m off the grid. The owner wants it anyway.
+    // The owner wants two outlets, back to back on the beam above the lamp. Both are sunk into the beam, so that only 3 cm of each plug stick out: with more, the box of the blueprint is wider than 16 m, and the frame does not fit on 2 x 3 foundations.
     ["lamp", 13.5, 0, 10, 1],
-    ["outlet", 15, 15, 2, "x", -1],
-    ["outlet", 16, 15, 2, "x", 1],
-    ["wire", [14.5, 15, 2], [16.5, 15, 2]],
-    ["wire", [14.5, 15, 2], [13.5, 9.5, 8.3]],
+    ["outlet", 15.47, 15, 2, "x", -1],
+    ["outlet", 15.53, 15, 2, "x", 1],
+    ["wire", [14.97, 15, 2], [16.03, 15, 2]],
+    ["wire", [14.97, 15, 2], [13.5, 9.5, 8.3]],
   ];
   // The mine. m is the mark of the miner, and off is how far the node is from the middle of the square, to the side. along is the same toward the belt, and only check.js uses it. shards is the number of Power Shards in the miner.
   const mine = (m, off, along = 0, shards = 0) => {
@@ -92,7 +92,7 @@ import { tiles } from "./7-hypertubes.js";
         "Clear the rock off the node, if there is one.",
         "Bring your grid to the node with a few foundations, and snap the Mine Floor to them. The middle of the node has to be inside the orange square. If it isn't, move the floor over by one foundation.",
         "Aim at the node through the gap in the floor and build the miner. Turn it so the belt comes out toward the long end of the floor. Then close the gap with a foundation.",
-        "Put the Mine Frame on top of the floor, with the sign at the front. If it is 1 m off, nudge it to the edges of the floor.",
+        "Put the Mine Frame on top of the floor, with the sign at the front.",
         "Run a belt from the miner to the middle of the front edge. The default belt mode makes the bend for you.",
         "Connect the inner wall outlet at the top of the frame to the plug on top of the miner. The outer one is for the next lamp or the next mine.",
         "Put the yard around it, with two Yard Openings where the belt leaves. Only the corners have lamps, because the arm of a lamp at an edge would touch the frame. The frame has a lamp of its own.",
@@ -105,7 +105,7 @@ import { tiles } from "./7-hypertubes.js";
         ["miner", x, 1, z, m],
         ["belt", 0, [[x, z + 8.6], ...bend, [MID[0], 40]], TOP],
         ["b", 0, 0, 8, 8, 1, 16, "conc"],
-        ["wire", [14.5, 16, 2], [x + 1.3, 19, z + 0.2]],
+        ["wire", [14.97, 16, 2], [x + 1.3, 19, z + 0.2]],
         ...q.corners("ycornerlit"),
         q.front("yedge", 0),
         ...[0, 16].flatMap((s) => [q.left("yedge", s, 16), q.right("yedge", s)]),
@@ -182,7 +182,7 @@ import { tiles } from "./7-hypertubes.js";
         "14 Beam Connectors, where the beams meet the posts",
         "Sign",
         "Street lamp, beside the miner",
-        "2 wall outlets at the top, on both sides of the beam above the lamp, with power lines to each other and to the lamp",
+        "2 wall outlets at the top, sunk into both sides of the beam above the lamp, with power lines to each other and to the lamp",
       ],
       p: FRAME,
       l: [],
