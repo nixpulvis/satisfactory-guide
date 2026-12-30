@@ -178,5 +178,25 @@ export function openEnds(buildings) {
         .map((x) => ({ b, at: point(x, 0, 0) }));
     });
 }
+/** The ends of beams that a person can see, also of level and upright ones. Points across the end are looked at, a little outside of it. The ground hides the end of a post. */
+export function shownEnds(buildings) {
+  const solids = buildings.filter(boxOf).map(solidOf),
+    supports = buildings.filter((b) => b.type === "PillarBase"),
+    connectors = buildings.filter((b) => b.type.startsWith("Beam_Connector")),
+    ACROSS = [-0.9, -0.45, 0, 0.45, 0.9],
+    OUT = 0.02;
+  return solids
+    .filter(({ b }) => /^Beam(_Painted)?$/.test(b.type))
+    .flatMap((s) => {
+      const { b } = s,
+        others = solids.filter((o) => o !== s && near(o, s)),
+        [, [, high, wide]] = boxOf(b),
+        hidden = (p) => others.some((o) => inside(o, p)) || supports.some((q) => inSupport(q, p)) || connectors.some((q) => local(q, p).every((v) => Math.abs(v) < CONNECTOR)),
+        point = (...p) => plus(b.position, turned(b.rotation, p));
+      return [-OUT, b.length + OUT]
+        .filter((x) => point(x, 0, 0)[1] > 0 && ACROSS.some((y) => ACROSS.some((z) => !hidden(point(x, y * high, z * wide)))))
+        .map((x) => ({ b, at: point(x, 0, 0) }));
+    });
+}
 /** The angled beams that also turn around themselves. Their sides are not in line with those of a pillar. */
 export const twisted = (buildings) => buildings.filter((b) => b.type.startsWith("Beam") && b.length && Math.abs(turned(b.rotation, [0, 0, 1])[1]) > 0.01);

@@ -33,15 +33,16 @@ const STOPUP = 20, // The floor.
       ["b", 7, ROOF - 0.5, 1, 8, ROOF + 0.5, 7, "or"],
       ["b", LONG - 0.15, STOPUP, 0, LONG + 0.15, ROOF, 8, "or"],
       ["b", 8, STOPUP, 0.25, LONG, ROOF, 0.55, "glass"],
-      // The owner added these in the game (2026-12-30): a beam along the top of the window, which stands below it, and connectors where the beams of the frame meet.
-      ["b", 6.9, ROOF - 0.5, 0, LONG - 0.1, ROOF + 0.5, 1, "or"],
+      // The owner added these in the game (2026-12-30): the beams along the two sides of the roof, and connectors at its four corners.
+      ...[0, 7].map((z) => ["b", 7.5, ROOF - 0.5, z, LONG - 0.5, ROOF + 0.5, z + 1, "or"]),
       ...[0.5, 7.5].map((z) => ["joint", [7.5, ROOF, z], [0, 0, -1]]),
-      ["joint", [LONG - 0.1, ROOF, 0.5], [1, 0, 0]],
+      ...[0.5, 7.5].map((z) => ["joint", [LONG - 0.1, ROOF, z], [1, 0, 0]]),
       ["b", 8, ROOF, 0, LONG, ROOF + 0.5, 8, "glass"],
       ["use", [["sign", 0, 0, 0, 4, 0.5, "STOP NAME"]], LONG - 0.5, ROOF - 1, 4, 2],
       ...[-1, 1].map((side) => ["outlet", PLUG[0] + side / 2, PLUG[1], PLUG[2], "x", side]),
-      // The beam under the first support.
+      // The beam under the first support. The connectors cover its ends (the owner, 2026-12-30: never show the end of a beam).
       ["b", 0.5, STOPUP - 0.5, 1, 1.5, STOPUP + 0.5, 7, "slate"],
+      ...[1, 7].map((z) => ["joint", [1, STOPUP, z], [0, 0, z === 1 ? -1 : 1]]),
       ["ring", 1, TUBE, 4, "slate"],
       [
         "path",
@@ -57,6 +58,11 @@ const STOPUP = 20, // The floor.
         ["b", LONG - 1, 0, z, LONG, STOPUP - 1, z + 1, "slate"],
         ["b", 0, STOPUP - 1.5, z, LONG, STOPUP - 0.5, z + 1, "or"],
         ["beam", [LONG - 0.5, 12.5, z + 0.5], [9, STOPUP - 1, z + 0.5], 0.8, "or"],
+        // Connectors where the angled beam and the beam below the floor meet the post, because their ends come out of it (the owner added them in the game, 2026-12-30).
+        ["joint", [LONG - 0.5, 12.4, z + 0.5], [0, 1, 0]],
+        ["joint", [LONG - 0.43, STOPUP - 1, z + 0.5], [1, 0, 0]],
+        // This one is at the post of the Entry or the Exit.
+        ["joint", [0.45, STOPUP - 1, z + 0.5], [1, 0, 0]],
       ]),
       ["b", LONG - 1, STOPUP - 1.5, 1, LONG, STOPUP - 0.5, 7, "slate"],
       ["rail", 0, 0.3, 8, 0.3, STOPUP],
@@ -92,7 +98,8 @@ const STOPUP = 20, // The floor.
       "4 Painted Beams in orange, and 1 metal beam, below the floor",
       "FICSIT Wall, 4 m, with a sign",
       "Full Frame Window, and a glass roof",
-      "4 Painted Beams in orange and 3 beam connectors, for the door frame and the top of the window",
+      "5 Painted Beams in orange, for the door frame and around the roof",
+      "12 beam connectors, over the ends of the beams",
       "2 wall outlets on the door frame, back to back, with power lines to each other and to the entrance",
       "Modern railings",
     ],
