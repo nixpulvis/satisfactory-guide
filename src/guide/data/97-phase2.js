@@ -19,7 +19,7 @@ import { RACKUP, rack } from "./955-racks.js";
 //   Automated Wiring Hall | Smelting Hall | Basic Parts Hall
 // The halls are a U, and touch each other. The Storage Hub is a building of its own in the opening, and a person comes in there. Bridges join its second floor with the galleries of the halls.
 // All storage belts are 5 m above the ground and go to the front of the hub. The ingots are on the floor and go below them.
-// The motors and the concrete are optional. The Motor Hall is a building of its own, and the concrete is on a second floor of the Smelting Hall.
+// The Motor Hall is a building of its own, and the concrete is on a second floor of the Smelting Hall.
 const PHASE2 = {};
 {
   const RIM = 8,
@@ -254,7 +254,7 @@ const PHASE2 = {};
       doors: { right: [BASICZ] },
     });
   };
-  // The optional hall for motors and copper sheets. It only takes what the factory has left: the ingots that the smelters can make more of, and the stators that go to the storage.
+  // The hall for motors and copper sheets. It only takes what the factory has left: the ingots that the smelters can make more of, and the stators that go to the storage.
   // The smelter of the versatile frameworks makes 24 more iron ingots, and that sets the number of rotors. The smelter for copper has enough for one constructor.
   const SPARE = 24,
     // Where the stators come in at the back, 5 m up, the same as lane 4 of the motors.
@@ -312,7 +312,7 @@ const PHASE2 = {};
         ],
       });
     },
-    // The optional concrete and encased beams, on the second floor of the Smelting Hall. It takes limestone, and some of the steel beams that go to the storage.
+    // The concrete and encased beams, on the second floor of the Smelting Hall. It takes limestone, and some of the steel beams that go to the storage.
     // The assembler runs at half speed, thus most of the steel beams that are left still get to the storage. More concrete than this does not fit on the storage belt (Mk.3).
     concrete = () => {
       const HALFWAY = 0.5,
@@ -360,10 +360,10 @@ const PHASE2 = {};
   const BUILT = {
     // The iron comes in at the front, and goes along the wall to the start of the rows.
     plating: fromPlan("smart-plating", 1, {}, (ins) => ({ out: 20, feed: along(ins, -4, [11, -RIM], [11, -4], [-4, -4]), doors: { front: [11] } })),
-    // The steel stays outside of the iron, thus they do not cross.
+    // The steel stays outside of the iron, thus they do not cross. The wall is 6.5 m from the rows, thus a belt that is 2 m wide has to stay 5.5 m from them or less.
     framework: fromPlan("versatile-framework", 0, { "steel-beam": 1 }, ([iron, steel]) => ({
       out: 20,
-      feed: [belt(0, iron.v, [18, -RIM], [18, -3], [-3, -3], [-3, iron.z], [iron.x, iron.z]), belt(0, steel.v, [11, -RIM], [11, -6], [-6, -6], [-6, steel.z], [steel.x, steel.z])],
+      feed: [belt(0, iron.v, [18, -RIM], [18, -3], [-3, -3], [-3, iron.z], [iron.x, iron.z]), belt(0, steel.v, [11, -RIM], [11, -5], [-5, -5], [-5, steel.z], [steel.x, steel.z])],
       doors: { front: [11] },
     })),
     // The stators and the cable are 8 m closer to the front than in the design, thus the hall is 64 m deep.
@@ -385,7 +385,7 @@ const PHASE2 = {};
     PIPES = need("wiring", "Steel Ingot"),
     STEEL = BEAMS + PIPES,
     LEFT = IRON.plating + IRON.basic,
-    // What the optional hall for motors and copper sheets takes from the smelters.
+    // What the hall for motors and copper sheets takes from the smelters.
     MORE = { iron: need("motor", "Iron Ingot"), copper: need("motor", "Copper Ingot") };
   // The smelters. The ore comes in at the front of this hall, down the middle. The steel and the copper are at the left, with the Automated Wiring Hall on that side, and the iron is at the right, with the Basic Parts Hall on that side.
   // Each ore belt ends at the smelters before the next one turns off, thus they never cross. All other ingots leave at the back. The iron for the smart plating is at the wrong side, thus it goes over all others, 11 m up.
@@ -397,9 +397,9 @@ const PHASE2 = {};
     COPPERS = BUILT.wiring.ins.filter((q) => q.item === "Copper Ingot").map((q) => SMELT.D - q.z),
     PIPEZ = SMELT.D - BUILT.wiring.ins.find((q) => q.item === "Steel Ingot").z,
     END = SMELT.D + RIM,
-    smelters = (motor) => {
-      const FRAME = IRON.framework + (motor ? MORE.iron : 0),
-        WIRES = COPPER + (motor ? MORE.copper : 0),
+    smelters = () => {
+      const FRAME = IRON.framework + MORE.iron,
+        WIRES = COPPER + MORE.copper,
         [toCable, toWire] = ["cable", "wire"].map((id) => BUILT.wiring.ins.find((q) => q.id === id).v),
         // The rows at the left are turned by half: their lanes start at the right. HALF is how wide that part is.
         HALF = 48,
@@ -436,16 +436,12 @@ const PHASE2 = {};
         belt(1, IRON.plating, [89, 69], [BACKS.plating + 1, 69]),
         lift(BACKS.plating, 69, 1, 0, IRON.plating),
         belt(0, IRON.plating, [BACKS.plating, 70], [BACKS.plating, END]),
-        ...(motor
-          ? [
-              belt(0, FRAME, [96, 46], [98, 46], [98, 66], [BACKS.framework + 2, 66]),
-              split(BACKS.framework, 0, 66),
-              belt(0, IRON.framework, [BACKS.framework, 68], [BACKS.framework, END]),
-              belt(0, MORE.iron, [BACKS.framework - 2, 66], [79, 66]),
-              lift(78, 66, 0, 2, MORE.iron),
-              belt(2, MORE.iron, [77, 66], [BACKS.iron, 66], [BACKS.iron, END]),
-            ]
-          : [belt(0, FRAME, [96, 46], [98, 46], [98, 66], [BACKS.framework, 66], [BACKS.framework, END])]),
+        belt(0, FRAME, [96, 46], [98, 46], [98, 66], [BACKS.framework + 2, 66]),
+        split(BACKS.framework, 0, 66),
+        belt(0, IRON.framework, [BACKS.framework, 68], [BACKS.framework, END]),
+        belt(0, MORE.iron, [BACKS.framework - 2, 66], [79, 66]),
+        lift(78, 66, 0, 2, MORE.iron),
+        belt(2, MORE.iron, [77, 66], [BACKS.iron, 66], [BACKS.iron, END]),
         // The steel is balanced: half of the first foundry goes to the pipes, and the rest joins the second one.
         belt(0, STEEL / 2, [16, 22], [12, 22]),
         split(10, 0, 22),
@@ -455,39 +451,34 @@ const PHASE2 = {};
         merge(10, 0, 46),
         belt(0, BEAMS, [10, 48], [10, 69], [BACKS.steel, 69], [BACKS.steel, END]),
         // The copper. The part for the copper sheets goes up right behind the smelter.
-        ...(motor
-          ? [
-              belt(0, WIRES, [24, 2], [21, 2]),
-              split(19, 0, 2),
-              belt(0, COPPER, [17, 2], [2, 2], [2, COPPERS[1] - 2]),
-              belt(0, MORE.copper, [19, 4], [19, 6]),
-              lift(19, 7, 0, 2, MORE.copper),
-              belt(2, MORE.copper, [18, 7], [-3, 7], [-3, 66], [BACKS.copper, 66], [BACKS.copper, END]),
-            ]
-          : [belt(0, WIRES, [24, 2], [2, 2], [2, COPPERS[1] - 2])]),
+        belt(0, WIRES, [24, 2], [21, 2]),
+        split(19, 0, 2),
+        belt(0, COPPER, [17, 2], [2, 2], [2, COPPERS[1] - 2]),
+        belt(0, MORE.copper, [19, 4], [19, 6]),
+        lift(19, 7, 0, 2, MORE.copper),
+        belt(2, MORE.copper, [18, 7], [-3, 7], [-3, 66], [BACKS.copper, 66], [BACKS.copper, END]),
         split(2, 0, COPPERS[1]),
         belt(0, toCable, [0, COPPERS[1]], [-RIM, COPPERS[1]]),
         belt(0, toWire, [2, COPPERS[1] + 2], [2, COPPERS[0]], [-RIM, COPPERS[0]]),
       ];
     };
-  // The walls of the Smelting Hall. With the concrete, a part of it has a second floor. UPPER is that part, without its ring: it is at the corner next to the Basic Parts Hall, and the roof of the first floor goes around it.
+  // The walls of the Smelting Hall. A part of it has a second floor, for the concrete. UPPER is that part, without its ring: it is at the corner next to the Basic Parts Hall, and the roof of the first floor goes around it.
   // Its gates are for the steel beams and the concrete at the back, and for a person at the right.
   const UPPER = { x: 48, z: 16, W: 48, D: 48, doors: { back: [28, 36], right: [20] } },
-    smeltShell = (show, motor, concrete) => {
+    smeltShell = (show) => {
       const first = shell(
         SMELT.W,
         SMELT.D,
         1,
         {
-          front: gatesAt(SMELT.W, [ORE.copper, ORE.coal, ORE.steel, ORE.framework, ORE.left, ...(concrete ? [ORE.lime] : [])]),
-          back: gatesAt(SMELT.W, [BACKS.plating, BACKS.steel, BACKS.framework, ...(motor ? [BACKS.iron, BACKS.copper] : [])]),
+          front: gatesAt(SMELT.W, [ORE.copper, ORE.coal, ORE.steel, ORE.framework, ORE.left, ORE.lime]),
+          back: gatesAt(SMELT.W, [BACKS.plating, BACKS.steel, BACKS.framework, BACKS.iron, BACKS.copper]),
           left: gatesAt(SMELT.D, [PIPEZ, ...COPPERS]),
           right: gatesAt(SMELT.D, [14]),
         },
         show,
-        { open: (x, z) => concrete && x >= UPPER.x - RIM && z >= UPPER.z - RIM },
+        { open: (x, z) => x >= UPPER.x - RIM && z >= UPPER.z - RIM },
       );
-      if (!concrete) return first;
       const { W, D, doors } = UPPER,
         second = shell(W, D, 2, { front: "", back: "", left: "", right: "" }, show, { doors, low: 1 });
       return Object.fromEntries(["all", "seen"].map((k) => [k, [...first[k], turnedTo(second[k], UPPER.x, UPPER.z, 0)]]));
@@ -644,9 +635,8 @@ const PHASE2 = {};
     }),
     motor: (b, fast) => ({
       n: "Motor Hall",
-      use: `Optional. Makes ${num2(b.made * fast)} motors/min and ${num2(b.store[1][1] * fast)} copper sheets/min, from what the smelters and the Automated Wiring Hall have left.`,
+      use: `Makes ${num2(b.made * fast)} motors/min and ${num2(b.store[1][1] * fast)} copper sheets/min, from what the smelters and the Automated Wiring Hall have left.`,
       steps: [
-        `Set the smelter for the versatile frameworks to ${speed(fast)}, and the one for copper to ${speed(((COPPER + MORE.copper) / 120) * fast)}.`,
         "Stamp the three rows, and take the rotors across the aisle to lane 1 of the motors.",
         "Where the storage belt goes past this hall, put a Smart Splitter: Stator to the side, and Overflow straight on.",
         "Bring in the ingots and the stators 5 m up. Inside, lifts take the ingots down to the floor.",
@@ -655,7 +645,7 @@ const PHASE2 = {};
     }),
     concrete: (b, fast) => ({
       n: "Concrete Floor",
-      use: `Optional. Makes concrete from limestone, and ${num2(b.made * fast)} encased beams/min from some of it and the steel beams that are left.`,
+      use: `Makes concrete from limestone, and ${num2(b.made * fast)} encased beams/min from some of it and the steel beams that are left.`,
       steps: [
         "Build it on the second floor of the Smelting Hall. It takes a part of the roof, and has walls of its own. The way in is a gate to the gallery of the Basic Parts Hall.",
         "Stamp the two rows, with an Overflow Splitter behind the concrete.",
@@ -670,12 +660,13 @@ const PHASE2 = {};
     const fast = speedWith(shards),
       rate = (v) => num2(v * fast),
       sh = smeltShell(show),
-      p = smelters(),
+      // The floor for the concrete is here too, but its machines are on a card of their own.
+      p = [...smelters(), turnedTo(fill(0, 0, UPPER.W, UPPER.D, []), UPPER.x, UPPER.z, 0, FLOOR)],
       ore = [
-        ["Copper Ore", ORE.copper, COPPER],
+        ["Copper Ore", ORE.copper, COPPER + MORE.copper],
         ["Coal", ORE.coal, STEEL],
         ["Iron Ore", ORE.steel, STEEL],
-        ["Iron Ore", ORE.framework, IRON.framework],
+        ["Iron Ore", ORE.framework, IRON.framework + MORE.iron],
         ["Iron Ore", ORE.left, LEFT],
       ];
     return {
@@ -692,22 +683,22 @@ const PHASE2 = {};
       opts: [["Show", SHOW, show]],
       make: (s) => smelting(s, shards),
       withShards: (n) => smelting(show, n),
-      use: "All the smelting, with the ore down the middle. Each hall has its own iron, so nothing has to be balanced.",
+      use: "All the smelting, with the ore down the middle. Each hall has its own iron, so nothing has to be balanced. The concrete is on the second floor above the iron, and has a card of its own.",
       ...((q) => ({ ...q, uses: hide(q.uses, show) }))(lists([...p, ...sh.all])),
       facts: [
-        ["Iron Ore In", `${rate(LEFT + IRON.framework + STEEL)}/min, on 3 belts`],
+        ["Iron Ore In", `${rate(LEFT + IRON.framework + MORE.iron + STEEL)}/min, on 3 belts`],
         ["Coal In", `${rate(STEEL)}/min`],
-        ["Copper Ore In", `${rate(COPPER)}/min`],
-        ["Iron ingots", `${rate(IRON.plating)}, ${rate(IRON.framework)} and ${rate(IRON.basic)}/min`],
+        ["Copper Ore In", `${rate(COPPER + MORE.copper)}/min`],
+        ["Iron ingots", `${rate(IRON.plating)}, ${rate(IRON.framework + MORE.iron)} and ${rate(IRON.basic)}/min`],
         ["Steel ingots", `${rate(STEEL)}/min`],
-        ["Copper ingots", `${rate(COPPER)}/min`],
+        ["Copper ingots", `${rate(COPPER + MORE.copper)}/min`],
         ...powerFacts(p, fast),
         ["Ground you need", inFoundations(SMELT.W + 2 * RIM, SMELT.D + 2 * RIM)],
         ["Unlocks at", "Tier 4"],
       ],
       steps: [
         "Stamp the smelters and foundries on both sides of the aisle, with their inputs toward it.",
-        `Set the smelters to these speeds: ${speed((IRON.framework / 120) * fast)} for the versatile frameworks, ${speed((IRON.basic / 120) * fast)} for the basic parts, ${speed((IRON.plating / 120) * fast)} for smart plating, and ${speed((COPPER / 120) * fast)} for the copper.${shards ? "" : " Leaving them at 100% works too."}`,
+        `Set the smelters to these speeds: ${speed(((IRON.framework + MORE.iron) / 120) * fast)} for the versatile frameworks and the motors, ${speed((IRON.basic / 120) * fast)} for the basic parts, ${speed((IRON.plating / 120) * fast)} for smart plating, and ${speed(((COPPER + MORE.copper) / 120) * fast)} for the copper.${shards ? "" : " Leaving them at 100% works too."}`,
         "Lay the ore belts in the order you see here. Each one ends before the next one turns off, so they never cross. The coal runs 5 m up, over the iron ore.",
       ],
       how: "One place next to the iron is free, for more ingots. When you get trains, only this hall changes: bring the ore to the same five belts.",
@@ -715,7 +706,7 @@ const PHASE2 = {};
       l: [
         ["For the basic parts", "", 84, 12, 8],
         ["For the smart plating", "", 84, 12, 24],
-        ["For the versatile frameworks", "", 84, 12, 40],
+        ["For the versatile frameworks and the motors", "", 84, 12, 40],
       ],
       t: [
         ...ore.map(([n, x, v]) => [`${n} In, ${rate(v)}`, x, n === "Coal" ? 8 : 3, -RIM]),
@@ -723,6 +714,7 @@ const PHASE2 = {};
         ["Iron Ingots Out", BACKS.plating, 3, END],
         ["Iron Ingots Out", SMELT.W + RIM, 3, 14],
         ["Copper Ingots Out", -RIM, 3, COPPERS[1]],
+        ["Ingots for the motors Out", BACKS.iron, 8, END],
       ],
     };
   };
@@ -755,30 +747,28 @@ const PHASE2 = {};
     };
   // The gates that only the site needs: for the storage belt of the hall next door, and on the second floor for a person, from hall to hall and to the bridges.
   const MOREGATES = { plating: { left: [4], front: [4] }, framework: { right: [22], front: [92] } },
-    UPGATES = (concrete) => ({
+    UPGATES = {
       plating: { front: [76], left: [36] },
       wiring: { front: [36] },
       framework: { front: [20], right: [44] },
-      basic: { front: [20], right: concrete ? [28] : [] },
+      basic: { front: [20], right: [28] },
       motor: { right: [36] },
-    });
-  const site = (show, shards = 0, motor = false, concrete = false) => {
+    };
+  const site = (show, shards = 0) => {
     const fast = speedWith(shards),
       rate = (v) => num2(v * fast),
       B = BUILT,
       into = (k, item) => B[k].ins.find((q) => q.item === item).v,
-      stators = motor ? into("motor", "Stator") : 0,
-      taken = concrete ? into("concrete", "Steel Beam") : 0,
-      lime = concrete ? into("concrete", "Limestone") : 0,
-      iron = motor ? MORE.iron : 0,
-      copper = motor ? MORE.copper : 0,
+      stators = into("motor", "Stator"),
+      taken = into("concrete", "Steel Beam"),
+      lime = into("concrete", "Limestone"),
       put = (k, list, y = 0) => turnedTo(list, AT[k][0], AT[k][1], AT[k][2], y),
       [SX, SZ] = AT.smelt,
       // The flows of the storage belts: in the left street before and after the place where the stators leave, and in the right one.
       left = B.wiring.out + B.plating.out,
       near = left - stators,
-      first = concrete ? B.concrete.out + B.basic.out : B.basic.out,
-      far = first + (motor ? B.motor.out : 0),
+      first = B.concrete.out + B.basic.out,
+      far = first + B.motor.out,
       frames = B.framework.out - taken,
       total = near + far + frames,
       // Two storage belts go through the hall next door, 5 m up.
@@ -791,17 +781,20 @@ const PHASE2 = {};
         belt(2, B.wiring.out, [80, 92], [WEST, 92], [WEST, 106]),
         belt(2, B.plating.out, [80, 108], [WEST - 2, 108]),
         merge(WEST, 2, 108),
-        ...(motor
-          ? [...line("z", WEST, 110, 124, left, [120]), smart(WEST, 2, 126), belt(2, stators, [WEST + 2, 126], [96, 126]), ...line("z", WEST, 128, LANE - 2, near, [160])]
-          : line("z", WEST, 110, LANE - 2, near, [160])),
+        ...line("z", WEST, 110, 124, left, [120]),
+        smart(WEST, 2, 126),
+        belt(2, stators, [WEST + 2, 126], [96, 126]),
+        ...line("z", WEST, 128, LANE - 2, near, [160]),
         // The right street: the concrete, the basic parts, the motors and the versatile frameworks.
-        ...(concrete ? [belt(2, B.basic.out, [176, 92], [EAST + 2, 92]), merge(EAST, 2, 92)] : [belt(2, B.basic.out, [176, 92], [EAST, 92], [EAST, 94])]),
-        ...(motor
-          ? [belt(2, first, [EAST, 94], [EAST, 106]), belt(2, B.motor.out, [160, 108], [EAST - 2, 108]), merge(EAST, 2, 108), ...line("z", EAST, 110, LANE - 2, far, [160])]
-          : line("z", EAST, 94, LANE - 2, far, [160])),
-        ...(concrete
-          ? [belt(2, B.framework.out, [176, LANE], [174, LANE]), smart(172, 2, LANE), belt(2, frames, [170, LANE], [EAST + 2, LANE])]
-          : [belt(2, frames, [176, LANE], [EAST + 2, LANE])]),
+        belt(2, B.basic.out, [176, 92], [EAST + 2, 92]),
+        merge(EAST, 2, 92),
+        belt(2, first, [EAST, 94], [EAST, 106]),
+        belt(2, B.motor.out, [160, 108], [EAST - 2, 108]),
+        merge(EAST, 2, 108),
+        ...line("z", EAST, 110, LANE - 2, far, [160]),
+        belt(2, B.framework.out, [176, LANE], [174, LANE]),
+        smart(172, 2, LANE),
+        belt(2, frames, [170, LANE], [EAST + 2, LANE]),
         merge(EAST, 2, LANE),
         // Behind the hub, and then along its side to the front.
         ...line("x", LANE, EAST - 2, WEST + 2, far + frames, [80, 88]),
@@ -818,33 +811,31 @@ const PHASE2 = {};
       ],
       [CX, CZ] = [AT.concrete[0] - SX, AT.concrete[1] - SZ],
       up = (...l) => ["use", l, 0, FLOOR, 0, 0],
-      second = concrete
-        ? [
-            put("concrete", B.concrete.list(), FLOOR),
-            // The steel beams go up in the street and over the other belts, and in through a gate.
-            ...line("z", 172, LANE - 2, 101, taken, [160]),
-            riser(172, 100, HIGH[2], FLOOR + HIGH[0]),
-            up(belt(0, taken, [172, 99], [172, 70], [152, 70])),
-            // The limestone goes over the iron ingots, and up through the floor right at the start of its row.
-            belt(0, lime, [SX + ORE.lime, 0], [SX + ORE.lime, 4], [187, 4]),
-            lift(188, 4, 0, 2, lime),
-            belt(2, lime, [188, 5], [188, 45]),
-            riser(188, 46, HIGH[2], FLOOR + HIGH[0]),
-            up(belt(0, lime, [187, 46], [AT.concrete[0], 46])),
-            // The concrete and the encased beams come out through a gate, and down to the storage belt.
-            up(lift(EAST, 76, 1, 2, B.concrete.out), belt(2, B.concrete.out, [EAST, 77], [EAST, 82])),
-            riser(EAST, 83, FLOOR + HIGH[2], HIGH[2]),
-            belt(2, B.concrete.out, [EAST, 84], [EAST, 90]),
-          ]
-        : [],
-      // Everything on the storage belt. The optional parts take some of the stators and the steel beams.
-      stored = [B.plating, B.basic, B.framework, B.wiring, ...(motor ? [B.motor] : []), ...(concrete ? [B.concrete] : [])]
+      second = [
+        put("concrete", B.concrete.list(), FLOOR),
+        // The steel beams go up in the street and over the other belts, and in through a gate.
+        ...line("z", 172, LANE - 2, 101, taken, [160]),
+        riser(172, 100, HIGH[2], FLOOR + HIGH[0]),
+        up(belt(0, taken, [172, 99], [172, 70], [152, 70])),
+        // The limestone goes over the iron ingots, and up through the floor right at the start of its row.
+        belt(0, lime, [SX + ORE.lime, 0], [SX + ORE.lime, 4], [187, 4]),
+        lift(188, 4, 0, 2, lime),
+        belt(2, lime, [188, 5], [188, 45]),
+        riser(188, 46, HIGH[2], FLOOR + HIGH[0]),
+        up(belt(0, lime, [187, 46], [AT.concrete[0], 46])),
+        // The concrete and the encased beams come out through a gate, and down to the storage belt.
+        up(lift(EAST, 76, 1, 2, B.concrete.out), belt(2, B.concrete.out, [EAST, 77], [EAST, 82])),
+        riser(EAST, 83, FLOOR + HIGH[2], HIGH[2]),
+        belt(2, B.concrete.out, [EAST, 84], [EAST, 90]),
+      ],
+      // Everything on the storage belt. The motors and the encased beams take some of the stators and the steel beams.
+      stored = [B.plating, B.basic, B.framework, B.wiring, B.motor, B.concrete]
         .flatMap((q) => q.store)
         .map(([n, v]) => [n, v - (n === "Stator" ? stators : n === "Steel Beam" ? taken : 0)]),
       items = stored.length,
-      bays = Math.max(16, items),
-      // The hub has a floor more if two are not enough for 16 m of bays on each side. BACK is the end of its second floor.
-      HUBF = bays > 16 ? 3 : 2,
+      bays = items,
+      // The hub has three floors, thus the end of its second floor stays free for the bridge. BACK is that end.
+      HUBF = 3,
       BACK = HUB[1] - 4 * 2 * Math.ceil(bays / (2 * HUBF)),
       // The bridges are at the second floor, from hall to hall behind the hub. The one to the hub has a step over the belt that goes around its containers.
       flat = (y, z0, z1, y1 = y) => ["quad", [122, y, z0], [126, y, z0], [126, y1, z1], [122, y1, z1], "path"],
@@ -862,14 +853,14 @@ const PHASE2 = {};
         ["rail", 112, 167.7, 122, 167.7, FLOOR + 1],
         ["rail", 126, 167.7, 128, 167.7, FLOOR + 1],
         // The gate of the Motor Hall is at x = 112 to 120.
-        ["rail", motor ? 120 : 112, 160.3, 128, 160.3, FLOOR + 1],
+        ["rail", 120, 160.3, 128, 160.3, FLOOR + 1],
         ...steps.flatMap(([y, a, b, y1]) => [flat(y, a, b, y1), ...side(y, a, b, y1)]),
       ],
       // The storage hub without its stop.
       hubP = hub(bays, HUBF).p.filter((q) => q[0] !== "path" && q[1] !== "platform"),
-      halls = ["wiring", "plating", "framework", "basic", ...(motor ? ["motor"] : [])],
+      halls = ["wiring", "plating", "framework", "basic", "motor"],
       core = [
-        put("smelt", smelters(motor)),
+        put("smelt", smelters()),
         ...halls.map((k) => put(k, [...B[k].list(), ...(through[k] ?? [])])),
         ...ingots,
         ...storage,
@@ -882,7 +873,7 @@ const PHASE2 = {};
         ...tiles(96, HUB[1], 120, DEEP, 1, "path"),
         ...tiles(136, HUB[1], 160, DEEP, 1, "path"),
       ],
-      shells = [["smelt", smeltShell(show, motor, concrete)], ...halls.map((k) => [k, wallsOf(B[k], show, MOREGATES[k], UPGATES(concrete)[k])])],
+      shells = [["smelt", smeltShell(show)], ...halls.map((k) => [k, wallsOf(B[k], show, MOREGATES[k], UPGATES[k])])],
       walls = (which) => shells.map(([k, q]) => put(k, q[which])),
       // A name over the middle of a hall.
       label = (n, k, w = B[k].W, d = B[k].D, y = 36) => {
@@ -901,14 +892,10 @@ const PHASE2 = {};
       cx: WIDE / 2,
       cy: 0,
       cz: DEEP / 2,
-      opts: [
-        ["Show", SHOW, show],
-        ["Motors", ["Off", "On"], motor ? "On" : "Off"],
-        ["Concrete", ["Off", "On"], concrete ? "On" : "Off"],
-      ],
-      make: (s, m = "Off", c = "Off") => site(s, shards, m === "On", c === "On"),
-      withShards: (n) => site(show, n, motor, concrete),
-      use: "All three parts from ore. The halls stand in a U, and the Storage Hub in its opening is the way in, with bridges from its second floor to the halls. Everything is made a little faster than it's used, and the rest goes to storage. Motors adds a hall for motors and copper sheets, and Concrete adds a small second floor to the Smelting Hall, for concrete and encased beams.",
+      opts: [["Show", SHOW, show]],
+      make: (s) => site(s, shards),
+      withShards: (n) => site(show, n),
+      use: "All three parts from ore. The halls stand in a U, and the Storage Hub in its opening is the way in, with bridges from its second floor to the halls. Everything is made a little faster than it's used, and the rest goes to storage. It also makes motors, copper sheets, concrete and encased beams, so you can build everything for Phase 2 from limestone, iron, copper and coal.",
       ...((q) => ({
         uses: hide(q.uses, show),
         hand: [...q.hand, [(BACK - 172) / 4, "Straight Catwalk, from the bridge to the Storage Hub"], [2, "Catwalk Ramp, up and down over the belt there"]],
@@ -917,10 +904,10 @@ const PHASE2 = {};
         ["Smart plating", `${rate(B.plating.made)}/min, 1,000 in ${timeFor(1000, B.plating.made * fast)}`],
         ["Versatile frameworks", `${rate(B.framework.made)}/min, 1,000 in ${timeFor(1000, B.framework.made * fast)}`],
         ["Automated wiring", `${rate(B.wiring.made)}/min, 100 in ${timeFor(100, B.wiring.made * fast)}`],
-        ["Iron ore", `${rate(LEFT + IRON.framework + iron + STEEL)}/min`],
+        ["Iron ore", `${rate(LEFT + IRON.framework + MORE.iron + STEEL)}/min`],
         ["Coal", `${rate(STEEL)}/min`],
-        ["Copper ore", `${rate(COPPER + copper)}/min`],
-        ...(concrete ? [["Limestone", `${rate(lime)}/min`]] : []),
+        ["Copper ore", `${rate(COPPER + MORE.copper)}/min`],
+        ["Limestone", `${rate(lime)}/min`],
         ...powerFacts(core, fast, ", without the miners"),
         ["Fastest belt in the factory", `Mk.${markFor(busiest(core) * fast)}`],
         ["Ground you need", inFoundations(WIDE, DEEP)],
@@ -935,11 +922,7 @@ const PHASE2 = {};
         "Start with the Smart Plating Hall and its smelter, because that part takes the longest.",
         'Run the storage belts on <a href="#logistics">racks</a> to the entrance of the Storage Hub, and finish in a Sink. The ingots stay on the floor below them.',
         "Add the other halls one at a time. None of them needs another one, only its ingots.",
-        ...(motor || concrete
-          ? [
-              `Add the ${[motor && "motors", concrete && "concrete"].filter(Boolean).join(" and the ")} whenever you like. The rest runs without ${motor && concrete ? "them" : "it"}. Their own cards say how they join.`,
-            ]
-          : []),
+        "Add the Motor Hall and the Concrete Floor last. They only use what the other halls have left, and their own cards say how they join.",
         'Put up the walls and roofs last, or leave them off. The bridges are <a href="#walkways">Walkways</a>, and need the walls because they end at a gate on the second floor.',
       ],
       how:
@@ -950,17 +933,17 @@ const PHASE2 = {};
         ' items. To use the storage at your Hub Home instead, take the belt there over a <a href="#bridges" data-go="bridges ubridge 1,0,Off">Belt Deck</a>.',
       p: [...boosted(core, fast), ...walls("seen")],
       l: [
-        label("Smelting Hall", "smelt", SMELT.W, SMELT.D, concrete ? 36 : 20),
+        label("Smelting Hall", "smelt", SMELT.W, SMELT.D),
         label("Versatile Framework Hall", "framework"),
         label("Automated Wiring Hall", "wiring"),
         label("Smart Plating Hall", "plating"),
         label("Basic Parts Hall", "basic"),
         ["Storage Hub", "", HUB[0], 22 + 8 * HUBF * 2, HUB[1] - 16],
-        ...(motor ? [label("Motor Hall", "motor")] : []),
+        label("Motor Hall", "motor"),
       ],
       t: [
         ["Ore and coal In", SX + ORE.coal, 4, -2],
-        ...(concrete ? [["Limestone In", SX + ORE.lime, 6, -2]] : []),
+        ["Limestone In", SX + ORE.lime, 6, -2],
         ["Ingots", 170, 3, 130],
         ["Storage belt", WEST, 8, 190],
         ["Bridge", 104, FLOOR + 3, LANE],
