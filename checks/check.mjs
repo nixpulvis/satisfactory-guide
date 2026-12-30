@@ -607,6 +607,11 @@ for (const { area, blueprint } of generalBlueprints()) {
     const [plug, middle] = [0.8, 0].map((d) => placed(outlet, [d, 0, 0]));
     if (plug.reduce((n, v, i) => n + (v - middle[i]) * (lamp.position[i] - middle[i]), 0) <= 0) say("A LAMP IS ON THE WRONG OUTLET", blueprint.name, outlet.position);
   }
+  // The Mine Frame stands on the edges of 2 x 3 foundations, with its middle posts in the middle (the owner, 2026-12-30).
+  if (blueprint.name === "Mine Frame") {
+    const posts = [...new Set(blueprint.buildings.filter((b) => b.type.startsWith("Beam") && b.position[1] < 0.1).map((b) => (b.position[2] - area[0][1]).toFixed(1)))].sort((a, b) => a - b);
+    if (posts.join() !== "0.5,12.0,23.5") say("THE MINE FRAME DOES NOT FIT 2 x 3 FOUNDATIONS", posts);
+  }
   for (const b of twisted(blueprint.buildings)) say("A BEAM IS TWISTED", blueprint.name, b.type, b.position);
   // A hypertube entrance never lies on the floor (the owner, 2026-12-30). A support of its own height is right below its opening.
   for (const b of blueprint.buildings.filter((q) => q.type === "PipeHyperStart")) {

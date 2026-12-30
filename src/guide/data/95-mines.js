@@ -15,23 +15,23 @@ import { tiles } from "./7-hypertubes.js";
     ROOM = 4,
     POWER_MW = { 1: 5, 2: 15, 3: 45 },
     SHOP = "From the AWESOME Shop";
-  // The parts of the Mine Frame. The last one is the power line of the lamp.
+  // The parts of the Mine Frame. The last one is the power line of the lamp. It is exactly 24 m long, thus its posts stand on the edges of 2 x 3 foundations and in the middle (the owner, 2026-12-30).
   const FRAME = [
     ...[0, 15].flatMap((x) => [
-      ...[0, 11, 22].map((z) => ["b", x, 0, z, x + 1, 15, z + 1, "slate"]),
-      ["b", x, 14.5, 0, x + 1, 15.5, 23, "or"],
-      ...[1, 12].map((z) => ["b", x, 7.5, z, x + 1, 8.5, z + 10, "slate"]),
+      ...[0, 11.5, 23].map((z) => ["b", x, 0, z, x + 1, 15, z + 1, "slate"]),
+      ["b", x, 14.5, 0, x + 1, 15.5, 24, "or"],
+      ...[1, 12.5].map((z) => ["b", x, 7.5, z, x + 1, 8.5, z + 10.5, "slate"]),
       // The diagonals are only above the head of a person, thus you can walk in from the sides.
-      ["beam", [x + 0.5, 8.9, 0.6], [x + 0.5, 14.1, 11.5], 0.8, "slate"],
-      ["beam", [x + 0.5, 14.1, 11.5], [x + 0.5, 8.9, 22.4], 0.8, "slate"],
+      ["beam", [x + 0.5, 8.9, 0.6], [x + 0.5, 14.1, 12], 0.8, "slate"],
+      ["beam", [x + 0.5, 14.1, 12], [x + 0.5, 8.9, 23.4], 0.8, "slate"],
     ]),
-    ...[0, 22].map((z) => ["b", 1, 14.5, z, 15, 15.5, z + 1, "or"]),
+    ...[0, 23].map((z) => ["b", 1, 14.5, z, 15, 15.5, z + 1, "or"]),
     // A Beam Connector at each place where level beams meet a post (the owner, 2026-12-30).
-    ...[0.5, 15.5].flatMap((x) => [...[8, 15].flatMap((y) => [0.5, 11.5, 22.5].map((z) => [x, y, z])), [x, 10, 22.5]]).map((at) => ["joint", at, [0, 1, 0]]),
+    ...[0.5, 15.5].flatMap((x) => [...[8, 15].flatMap((y) => [0.5, 12, 23.5].map((z) => [x, y, z])), [x, 10, 23.5]]).map((at) => ["joint", at, [0, 1, 0]]),
     // The sign is high above the front of a miner, in a frame of its own: a beam on each of its four sides (the owner, 2026-12-30). It is a little behind the front of the beams.
-    ["b", 1, 9.5, 22, 15, 10.5, 23, "slate"],
-    ...[3, 12].flatMap((x) => [["b", x, 10.5, 22, x + 1, 14.5, 23, "slate"], ...[10, 15].map((y) => ["joint", [x + 0.5, y, 22.5], [0, 1, 0]])]),
-    ["signz", 8, 12.5, 22.7, 8, 4, "ORE NAME"],
+    ["b", 1, 9.5, 23, 15, 10.5, 24, "slate"],
+    ...[3, 12].flatMap((x) => [["b", x, 10.5, 23, x + 1, 14.5, 24, "slate"], ...[10, 15].map((y) => ["joint", [x + 0.5, y, 23.5], [0, 1, 0]])]),
+    ["signz", 8, 12.5, 23.7, 8, 4, "ORE NAME"],
     // The owner put the lamp there by hand in three mines, at 12.5. It is 1 m further out, for a miner that is off center.
     // The owner wants two outlets, back to back on the beam above the lamp. Both are sunk into the beam, so that only 3 cm of each plug stick out: with more, the box of the blueprint is wider than 16 m, and the frame does not fit on 2 x 3 foundations.
     ["lamp", 13.5, 0, 10, 1],
@@ -156,8 +156,8 @@ import { tiles } from "./7-hypertubes.js";
       dist: 66,
       cx: 8,
       cy: 8,
-      cz: 11.5,
-      size: "16 × 23 × 16 m",
+      cz: 12,
+      size: "16 × 24 × 16 m",
       use: "An open steel frame around the miner, square to your grid, with the sign for the ore at the front, and with light and power for the miner.",
       facts: [
         ["Power", "1 MW, for the lamp"],
@@ -169,10 +169,10 @@ import { tiles } from "./7-hypertubes.js";
       how: "It stands on the edges of the Mine Floor, open at the top, because every miner is taller. You can walk in from all sides. Put the name of the ore on the sign. A miner that is more than 2 m off toward the lamp touches it, so delete the lamp there. If a cliff is in the way, leave it out.",
       base: 0,
       heights: [
-        ["Posts", 0, 15, 15.5, 22.5],
+        ["Posts", 0, 15, 15.5, 23.5],
         ["Middle beams", 7.5, 8.5, 15.5, 6, 8],
-        ["Beam below the sign", 9.5, 10.5, 8, 22.5, 10],
-        ["Top beams", 14.5, 15.5, 8, 22.5, 15],
+        ["Beam below the sign", 9.5, 10.5, 8, 23.5, 10],
+        ["Top beams", 14.5, 15.5, 8, 23.5, 15],
       ],
       parts: [
         "4 metal beams, 15 m high, at the corners",
