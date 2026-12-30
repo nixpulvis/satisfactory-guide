@@ -234,7 +234,7 @@ function drawParts(model, g, list) {
         a[6] = besides(list.filter((q) => q[0] === k).map(at), at([k, ...a]));
       }
       if (k === "b" && FLOORS.has(a[6])) noteFloor(model, g, a.slice(0, 3), a.slice(3, 6));
-      if (k === "split4" || k === "merge4") return splitter(g, { at: a.slice(0, 3), ports: splitterPorts(a.slice(0, 3), lines, a[3]) });
+      if (k === "split4" || k === "merge4") return splitter(g, { at: a.slice(0, 3), ports: splitterPorts(a.slice(0, 3), lines, a[3], k === "merge4") });
       return DRAW[k] ? DRAW[k](model, g, ...a) : drawPart(g, k, ...a);
     }
     const [piece, x, y, z, turns, bare] = a;
@@ -352,7 +352,7 @@ function drawDesign(model, id, l) {
       const g = deck(d),
         at = [x, HIGH[d], z];
       model.note(kind, g);
-      splitter(g, { at, ports: splitterPorts(at, lines, kind === "smart" && "side") });
+      splitter(g, { at, ports: splitterPorts(at, lines, kind === "smart" && "side", kind === "merger") });
     });
     l.more.l.forEach(([x, z, a, b, v]) => (v === "pipe" ? pipes.push(riseAt(x, z, a, b)) : addLift(model, low, x, z, a, b, v)));
     model.pipes(low, pipes);

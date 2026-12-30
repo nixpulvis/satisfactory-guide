@@ -16,7 +16,7 @@ const TILE = 8,
   // The signs that a player can build, by their size in a model.
   SIGNS = { "8,4": "Large", "2,1": "Medium", "4,0.5": "SmallVeryWide", "3,0.5": "SmallWide", "2,2": "Square" },
   // What a power pole in a piece gives power to.
-  NEEDS_POWER = /^(Generator|ResourceSink|PipeHyperStart|TrainStation|TrainDocking)/,
+  NEEDS_POWER = /^(ElevatorFloorStop|Generator|ResourceSink|PipeHyperStart|TrainStation|TrainDocking)/,
   // The rules of a Smart Splitter: everything goes on to one side, and what does not fit goes to the others.
   RULES_OF = {
     side: [
@@ -251,6 +251,13 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
       lift: (x, z, a, b) => lifts.push({ ends: [a, b].map((d) => at([x, HIGH[d] + 1, z])) }),
       pipe: (d, p) => d === 0 && pipes.push(...p.slice(1).map((q, i) => [p[i], q].map(([x, z]) => at([x, 1 + PIPE_UP, z])))),
       pipeup: (p) => pipes.push(...p.slice(1).map((q, i) => [p[i], q].map(([x, y, z]) => at([x, y + PIPE_UP, z])))),
+      elev: (x, y, z, height) => add("Elevator", at([x, y, z]), turn(), { length: height, stops: [] }),
+      // A stop belongs to the elevator before it.
+      estop(x, y, z, q, name, icon) {
+        const b = add("ElevatorFloorStop", at([x, y, z]), turn(q));
+        slots.findLast((s) => s.type === "Elevator").stops.push({ id: b.id, name, icon });
+        return b;
+      },
       // Only for the eye: what moves, what a person draws by hand, and a part of a mod.
       ride: () => true,
       arrow: () => true,
@@ -311,8 +318,10 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
 
   // A power line from the pole to all that needs power. The lines between pieces are by hand.
   const buildings = slots.flat(),
-    poles = buildings.filter((b) => b.type.startsWith("PowerPole"));
-  for (const b of poles.length ? buildings.filter((q) => NEEDS_POWER.test(q.type)) : []) {
+    poles = buildings.filter((b) => b.type.startsWith("PowerPole")),
+    // An elevator takes the power from its last stop to the others.
+    served = new Set(buildings.flatMap((b) => b.stops?.slice(0, -1).map((s) => s.id) ?? []));
+  for (const b of poles.length ? buildings.filter((q) => NEEDS_POWER.test(q.type) && !served.has(q.id)) : []) {
     const near = poles.reduce((p, q) => (size(minus(q.position, b.position)) < size(minus(p.position, b.position)) ? q : p));
     buildings.push(make("PowerLine", [0, 0, 0], quarter(0), { wire: [near.id, b.id] }));
   }
