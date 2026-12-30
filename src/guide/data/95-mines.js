@@ -15,6 +15,28 @@ import { tiles } from "./7-hypertubes.js";
     ROOM = 4,
     POWER_MW = { 1: 5, 2: 15, 3: 45 },
     SHOP = "From the AWESOME Shop";
+  // The parts of the Mine Frame. The last one is the power line of the lamp.
+  const FRAME = [
+    ...[0, 15].flatMap((x) => [
+      ...[0, 11, 22].map((z) => ["b", x, 0, z, x + 1, 15, z + 1, "slate"]),
+      ["b", x, 14.5, 0, x + 1, 15.5, 23, "or"],
+      ...[1, 12].map((z) => ["b", x, 7.5, z, x + 1, 8.5, z + 10, "slate"]),
+      // The diagonals are only above the head of a person, thus you can walk in from the sides.
+      ["beam", [x + 0.5, 8.9, 0.6], [x + 0.5, 14.1, 11.5], 0.8, "slate"],
+      ["beam", [x + 0.5, 14.1, 11.5], [x + 0.5, 8.9, 22.4], 0.8, "slate"],
+    ]),
+    ...[0, 22].map((z) => ["b", 1, 14.5, z, 15, 15.5, z + 1, "or"]),
+    // The sign is between two beams, high above the front of a miner.
+    ["b", 1, 9.5, 22, 15, 10.5, 23, "slate"],
+    ["signz", 8, 12.5, 23.13, 8, 4, "ORE NAME"],
+    // The owner put the lamp and the outlets there by hand in three mines, with the lamp at 12.5. It is 1 m further out, for a miner that is off center.
+    // The outlets are both on the inside of the beam. In the game, one on its outside makes the box of the blueprint wider than 16 m, and then it is not on the grid.
+    ["lamp", 13.5, 0, 10, 1],
+    ["outlet", 15, 15, 2, "x", -1],
+    ["outlet", 15, 15, 3, "x", -1],
+    ["wire", [14.5, 15, 2], [14.5, 15, 3]],
+    ["wire", [14.5, 15, 3], [13.5, 9.5, 8.3]],
+  ];
   // The mine. m is the mark of the miner, and off is how far the node is from the middle of the square, to the side. along is the same toward the belt, and only check.js uses it. shards is the number of Power Shards in the miner.
   const mine = (m, off, along = 0, shards = 0) => {
     const x = MID[0] + off,
@@ -45,7 +67,7 @@ import { tiles } from "./7-hypertubes.js";
       use: "A miner in the open, whose floor, frame and belt are all on your grid. The belt bends at the front of the floor, to make up for the place of the miner.",
       uses: [
         [1, "Mine Floor"],
-        [1, "Mine Frame"],
+        [1, "Mine Frame", ...(off > 2 ? ["without its lamp"] : [])],
         [5, "Yard Edge"],
         [4, "Yard Corner Light"],
         [2, "Yard Opening"],
@@ -70,13 +92,14 @@ import { tiles } from "./7-hypertubes.js";
         "Aim at the node through the gap in the floor and build the miner. Turn it so the belt comes out toward the long end of the floor. Then close the gap with a foundation.",
         "Put the Mine Frame on top of the floor, with the sign at the front.",
         "Run a belt from the miner to the middle of the front edge. The default belt mode makes the bend for you.",
-        "Connect the inner wall outlet at the top of the frame to the plug on top of the miner. The outer one is for the next lamp or the next mine.",
+        "Connect a wall outlet at the top of the frame to the plug on top of the miner. The other one is for the next lamp or the next mine.",
         "Put the yard around it, with two Yard Openings where the belt leaves. Only the corners have lamps, because the arm of a lamp at an edge would touch the frame. The frame has a lamp of its own.",
       ],
       how: "Off center shows how it looks when the node isn't in the middle. All three miners are the same size on the ground, so you can upgrade later without moving anything.",
       p: [
         ["use", "mfloor", 0, 0, 0],
-        ["use", "mframe", 0, 1, 0],
+        // A miner that is far to the right is where the lamp stands.
+        ["use", off > 2 ? FRAME.slice(0, -1).filter(([t]) => t !== "lamp") : "mframe", 0, 1, 0],
         ["miner", x, 1, z, m],
         ["belt", 0, [[x, z + 8.6], ...bend, [MID[0], 40]], TOP],
         ["b", 0, 0, 8, 8, 1, 16, "conc"],
@@ -140,7 +163,7 @@ import { tiles } from "./7-hypertubes.js";
         [SHOP, "Structural Beam Pack"],
         ["Unlocks at", "Tier 4"],
       ],
-      how: "It stands on the edges of the Mine Floor, open at the top, because every miner is taller. You can walk in from all sides. Put the name of the ore on the sign. A miner that is more than 3 m off toward the lamp touches it, so delete the lamp there. If a cliff is in the way, leave it out.",
+      how: "It stands on the edges of the Mine Floor, open at the top, because every miner is taller. You can walk in from all sides. Put the name of the ore on the sign. A miner that is more than 2 m off toward the lamp touches it, so delete the lamp there. If a cliff is in the way, leave it out.",
       base: 0,
       heights: [
         ["Posts", 0, 15, 15.5, 22.5],
@@ -156,31 +179,12 @@ import { tiles } from "./7-hypertubes.js";
         "4 Painted Beams in orange around the top",
         "Sign",
         "Street lamp, beside the miner",
-        "2 wall outlets at the top, on both sides of a beam, with power lines to each other and to the lamp",
+        "2 wall outlets at the top, side by side on the inside of a beam, with power lines to each other and to the lamp",
       ],
-      p: [
-        ...[0, 15].flatMap((x) => [
-          ...[0, 11, 22].map((z) => ["b", x, 0, z, x + 1, 15, z + 1, "slate"]),
-          ["b", x, 14.5, 0, x + 1, 15.5, 23, "or"],
-          ...[1, 12].map((z) => ["b", x, 7.5, z, x + 1, 8.5, z + 10, "slate"]),
-          // The diagonals are only above the head of a person, thus you can walk in from the sides.
-          ["beam", [x + 0.5, 8.9, 0.6], [x + 0.5, 14.1, 11.5], 0.8, "slate"],
-          ["beam", [x + 0.5, 14.1, 11.5], [x + 0.5, 8.9, 22.4], 0.8, "slate"],
-        ]),
-        ...[0, 22].map((z) => ["b", 1, 14.5, z, 15, 15.5, z + 1, "or"]),
-        // The sign is between two beams, high above the front of a miner.
-        ["b", 1, 9.5, 22, 15, 10.5, 23, "slate"],
-        ["signz", 8, 12.5, 23.13, 8, 4, "ORE NAME"],
-        // The lamp and the outlets are where the owner put them by hand in three mines, but the lamp is 2 m further out, for a miner that is off center.
-        ["lamp", 14.5, 0, 10, 1],
-        ["outlet", 15, 15, 2, "x", -1],
-        ["outlet", 16, 15, 2, "x", 1],
-        ["wire", [14.5, 15, 2], [16.5, 15, 2]],
-        ["wire", [14.5, 15, 2], [14.5, 9.5, 8.3]],
-      ],
+      p: FRAME,
       l: [],
       t: [],
     },
-    mine: mine(1, 3),
+    mine: mine(1, -3),
   });
 }

@@ -593,6 +593,11 @@ for (const { area, blueprint } of generalBlueprints()) {
       level = Math.abs(b.rotation[0]) + Math.abs(b.rotation[2]) < 0.001;
     if (!edge && !level && y > 0.5) say("THE END OF A BEAM IS OPEN", blueprint.name, b.type, at);
   }
+  // The game puts a blueprint on the grid by the box around all its parts, thus no wall outlet sticks out (the owner, 2026-12-30, who could not place the Mine Frame).
+  for (const b of blueprint.buildings.filter((q) => q.type.startsWith("PowerPoleWall"))) {
+    const [x, , z] = placed(b, [0.8, 0, 0]);
+    if ([x, z].some((v, i) => v < area[0][i] || v > area[1][i])) say("AN OUTLET STICKS OUT", blueprint.name, b.position);
+  }
   for (const b of twisted(blueprint.buildings)) say("A BEAM IS TWISTED", blueprint.name, b.type, b.position);
   // A hypertube entrance never lies on the floor (the owner, 2026-12-30). A support of its own height is right below its opening.
   for (const b of blueprint.buildings.filter((q) => q.type === "PipeHyperStart")) {
@@ -938,7 +943,7 @@ if (
         if (i && i < path.length - 3 && turn > 0.001 && long / turn < 1.95) say("A BELT TURNS TOO TIGHT", k, (long / turn).toFixed(2));
       });
       for (const [, , , x0, x1, z0, z1] of walk(p, [0, 0], 0, { S: [], G: [], J: [], U: {}, C: [], T: [], O: [] }).L)
-        if (!(x0 > 14.1 && x1 < 14.9 && z0 > 8 && z1 < 17.1) && x1 > -1 && x0 < 17 && z1 > -1 && z0 < 33) say("A LIGHT IS TOO CLOSE TO THE MINE", k);
+        if (!(x0 > 13.1 && x1 < 13.9 && z0 > 8 && z1 < 17.1) && x1 > -1 && x0 < 17 && z1 > -1 && z0 < 33) say("A LIGHT IS TOO CLOSE TO THE MINE", k);
     }
   // No light goes through a wall, a roof, a floor or a machine. A beam and a sloped roof are not in this check.
   for (const all of [R, X.STOPS])
