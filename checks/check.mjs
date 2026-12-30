@@ -596,7 +596,8 @@ for (const { area, blueprint } of generalBlueprints()) {
   // The game puts a blueprint on the grid by the box around all its parts, thus no wall outlet sticks out (the owner, 2026-12-30, who could not place the Mine Frame).
   for (const b of blueprint.buildings.filter((q) => q.type.startsWith("PowerPoleWall"))) {
     const [x, , z] = placed(b, [0.8, 0, 0]);
-    if ([x, z].some((v, i) => v < area[0][i] || v > area[1][i])) say("AN OUTLET STICKS OUT", blueprint.name, b.position);
+    // The box has even meters, thus a blueprint with an odd size has 1 m left at its far end.
+    if ([x, z].some((v, i) => v < area[0][i] || v > area[0][i] + 2 * Math.ceil((area[1][i] - area[0][i]) / 2))) say("AN OUTLET STICKS OUT", blueprint.name, b.position);
   }
   for (const b of twisted(blueprint.buildings)) say("A BEAM IS TWISTED", blueprint.name, b.type, b.position);
   // A hypertube entrance never lies on the floor (the owner, 2026-12-30). A support of its own height is right below its opening.

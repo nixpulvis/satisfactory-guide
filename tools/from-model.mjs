@@ -181,8 +181,10 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
       signz: sign(0),
       lamp: (x, y, z, way) => add("StreetLight", at([x, y, z]), turn(1 - way)),
       pole: (x, y, z) => add("PowerPoleMk1", at([x, y, z])),
-      // An outlet on a side of a beam. side is the direction that it looks to, along x. The place in the beam is from the save of the owner.
-      outlet: (x, y, z, axis, side) => axis === "x" && !!side && add("PowerPoleWall", at([x - 0.3 * side, y, z]), turn(side > 0 ? 0 : 2)),
+      // An outlet on a side of a beam. side is the direction that it looks to, along the axis. The place in the beam is from the save of the owner.
+      outlet: (x, y, z, axis, side) =>
+        !!side &&
+        (axis === "x" ? add("PowerPoleWall", at([x - 0.3 * side, y, z]), turn(side > 0 ? 0 : 2)) : add("PowerPoleWall", at([x, y, z - 0.3 * side]), turn(side > 0 ? 3 : 1))),
       joint: (p, way, double) => add(double ? "Beam_Connector_Double" : "Beam_Connector", at(p), along(minus(at(plus(p, way)), at(p)))),
       coal: machine("GeneratorCoal"),
       fuel: machine("GeneratorFuel"),
