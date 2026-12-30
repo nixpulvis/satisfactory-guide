@@ -386,6 +386,7 @@ The names of the sources are in brackets. The files are those of the public modd
 
 ## Not tested in the game
 
+- TODO: verify the guessed costs in the blueprint files. Build and delete the blueprint, and see if you have the same parts as before: the Leg (ladder: 2 Iron Rods for each 2 m), the Tube Hub (hypertube: 1 set for each 4 m), the Refinery (pipe: the same) and the Utility Line Stop (Personnel Elevator: 1 set for each 4 m, and beams a few cm over a multiple of 4 m). Each guess has a TODO at `units` in `src/blueprint/write.ts` of the library.
 - The files of the factory blueprints (`tools/blueprints.mjs`): the game lists them (the owner, 2026-12-28), but not if one can be built, and if the belts, the pipes and the power work at once.
 - The factory blueprints without a floor and with whole lanes: if each one snaps to a floor on the grid, runs, and if two ends at the same place join, with Auto Connect and without it. The owner built the old, bigger Smelter once.
 - The lines in front of rows and floors ("Lines to build by hand"): if a splitter snaps to the end of a lift and to the lift behind it, and if a pipe goes up through its floor hole.
