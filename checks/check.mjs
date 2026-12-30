@@ -1028,8 +1028,8 @@ if (
       });
       const z = m.map((v) => Math.max(...v) - Math.min(...v)),
         w = b.size.match(/\d+/g).map(Number);
-      // A beam at the top is half in the floor above it.
-      if (z.some((v) => v > 40) || w[0] - z[0] > 1.5 || z[0] - w[0] > 0.2 || w[1] - z[2] > 1.5 || z[2] - w[1] > 0.01 || z[1] > w[2] + 0.51) say("TRAIN PIECE SIZE", k, z, b.size);
+      // A beam at the top is half in the floor above it, and a wall on an edge is half outside.
+      if (z.some((v) => v > 40) || w[0] - z[0] > 1.5 || z[0] - w[0] > 0.2 || w[1] - z[2] > 1.5 || z[2] - w[1] > 0.2 || z[1] > w[2] + 0.51) say("TRAIN PIECE SIZE", k, z, b.size);
       // A track that ends at the edge of the blueprint must end in the middle of a foundation there. A track that ends inside must meet a different track, or end in the middle of a foundation.
       {
         const mid = (v) => Math.abs((v + 4) % 8) < 0.01,

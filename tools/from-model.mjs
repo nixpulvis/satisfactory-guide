@@ -117,6 +117,9 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
           const k = 2 - flat,
             wall = (type, high) => rows(y0, y1, high).flatMap((y) => tilesOf(k ? z0 : x0, k ? z1 : x1).map((v) => add(type, at(middle.with(1, y).with(k, v)), turn(k ? 0 : 1))));
           if (m === "conc") return wall("Wall_Concrete_8x4", WALL);
+          // A window as thick as a wall is a Full Frame Window.
+          if (m === "glass" && sides[2 - k] === 0.3) return wall("Wall_Window_Thin_8x4_01", WALL);
+          if (m === "or" && sides[1] === WALL) return wall("Wall_8x4_01", WALL);
           if (m === "glass") return wall("Wall_Concrete_8x4_Window_02", WALL);
           if (sides[1] === 3) return wall("Wall_Orange_8x1", 1);
         }

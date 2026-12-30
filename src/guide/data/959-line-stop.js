@@ -1,5 +1,5 @@
 import { GENERAL } from "./92-general.js";
-import { PAINTED, PLATFORM, tiles } from "./7-hypertubes.js";
+import { PAINTED, tiles } from "./7-hypertubes.js";
 import { TOP, flip, named } from "./9-trains.js";
 import { bridgeChain, bridgeHand, deckLanes } from "./956-bridges.js";
 
@@ -7,35 +7,45 @@ import { bridgeChain, bridgeHand, deckLanes } from "./956-bridges.js";
 // This one is as high as the tube, thus the tube goes straight in. A Personnel Elevator beside it goes down. It is by hand, as the lifts are, because its height depends on the ground.
 // The bottom of the piece is level with the bottom of the frame of the Entry or the Exit, thus the two go into the ground together.
 // The floor is at 20 m, a whole number, because an elevator and foundations go in whole meters. The tube is 2.25 m above it in the game. The lowest support is 1.75 m, thus each one stands on a beam that is half in the floor.
+// The room is one foundation with walls of the game around it, 4 m high like a stop of the elevator (the owner, 2026-12-30: the open space around the elevator looked wrong, and beams are not
+// walls). The elevator is the fourth wall. The room has the size and the place of a foundation, because an elevator snaps to the grid of the foundations.
+// The side of the tube is a door frame, thus nothing is in the way of who comes out. The walls are those that the save of the owner has: the Concrete Walls and the Gate Hole Wall are not unlocked there.
+// Two wall outlets back to back on a post of the door take the power in, as on the Mine Frame. The stop has no power pole: the last pole of the line is near enough, and thus all poles are in one line.
 // There are only two posts, at the far end. Between them and the frame are 15 m for the belts, which turn to the side there. The elevator is beside the far half, thus it does not stand on those belts.
 const STOPUP = 20, // The floor.
   FRAME = 16, // The floor of the deck, from the bottom of the frame.
   LONG = 16;
 {
-  // The parts of a Hypertube Stop that stand on its floor, at the height of this floor. They are parts of this list and not a "use", because the left version does not reflect what is inside a "use".
-  // The tube, its supports and the regulator are 0.5 m higher here. The pole is not on the beam at the side.
-  const lift = STOPUP - 1,
-    // The heights in an entry are its second number, and the fifth one of a block too.
-    raise = ([t, ...a]) => [t, ...a.map((v, i) => (i === 1 || (t === "b" && i === 4) ? v + lift + (t === "reg" ? 0.5 : 0) : v))],
-    upper = PLATFORM.filter(([t]) => ["b", "reg", "sign"].includes(t)).map(raise),
-    TUBE = STOPUP + 1.8,
+  const TUBE = STOPUP + 1.8,
+    ROOF = STOPUP + 4,
+    // The end of the tube, 1 m before the door.
+    MOUTH = 6,
+    // The outlets are on the post at the side of the elevator, and this is the middle of the post.
+    PLUG = [7.5, STOPUP + 3, 7.5],
     parts = [
       ...tiles(0, 0, 8, 8, STOPUP),
       ...tiles(8, 0, LONG, 8, STOPUP, "path"),
-      ...upper,
+      // The door frame, the wall with the sign, the window and the roof.
+      ...[0, 7].map((z) => ["b", 7, STOPUP, z, 8, ROOF, z + 1, "or"]),
+      ["b", 7, ROOF - 0.5, 1, 8, ROOF + 0.5, 7, "or"],
+      ["b", LONG - 0.15, STOPUP, 0, LONG + 0.15, ROOF, 8, "or"],
+      ["b", 8, STOPUP, -0.15, LONG, ROOF, 0.15, "glass"],
+      ["b", 8, ROOF, 0, LONG, ROOF + 0.5, 8, "glass"],
+      ["use", [["sign", 0, 0, 0, 4, 0.5, "STOP NAME"]], LONG - 0.5, ROOF - 1, 4, 2],
+      ...[-1, 1].map((side) => ["outlet", PLUG[0] + side / 2, PLUG[1], PLUG[2], "x", side]),
       // The beams under the two supports.
       ["b", 0.5, STOPUP - 0.5, 1, 1.5, STOPUP + 0.5, 7, "slate"],
-      ["b", 4.5, STOPUP - 0.5, 2, 5.5, STOPUP + 0.5, 6, "or"],
+      ["b", MOUTH - 0.5, STOPUP - 0.5, 2, MOUTH + 0.5, STOPUP + 0.5, 6, "or"],
       ["ring", 1, TUBE, 4, "slate"],
       [
         "path",
         [
           [1, TUBE, 4],
-          [5, TUBE, 4],
+          [MOUTH, TUBE, 4],
         ],
       ],
-      ["ring", 5, TUBE, 4, "or"],
-      ["pole", 2.6, STOPUP, 1.5, 7],
+      ["reg", 3.6, TUBE, 4, "x"],
+      ["ring", MOUTH, TUBE, 4, "or"],
       // The posts, and the frame below the floor.
       ...[0, 7].flatMap((z) => [
         ["b", LONG - 1, 0, z, LONG, STOPUP - 1, z + 1, "slate"],
@@ -43,11 +53,9 @@ const STOPUP = 20, // The floor.
         ["beam", [LONG - 0.5, 12.5, z + 0.5], [9, STOPUP - 1, z + 0.5], 0.8, "or"],
       ]),
       ["b", LONG - 1, STOPUP - 1.5, 1, LONG, STOPUP - 0.5, 7, "slate"],
-      // Railings on all sides, but not where the elevator is.
-      ["rail", 0, 0.3, LONG, 0.3, STOPUP],
+      ["rail", 0, 0.3, 8, 0.3, STOPUP],
       ["rail", 0, 7.7, 8, 7.7, STOPUP],
-      ["rail", LONG - 0.3, 0, LONG - 0.3, 8, STOPUP],
-      ["man", 11, STOPUP, 3],
+      ["man", 12, STOPUP, 3],
     ];
   GENERAL.ubstop = {
     n: "Utility Line Stop",
@@ -58,7 +66,7 @@ const STOPUP = 20, // The floor.
     cx: 8,
     cy: 14,
     cz: 4,
-    size: "16 × 8 × 29 m",
+    size: "16 × 8 × 25 m",
     use: "A hypertube stop at the end of a utility line. It's as high as the tube, so you ride straight in, and an elevator takes you down.",
     facts: [
       ["The floor is", "3 m above the deck"],
@@ -68,7 +76,7 @@ const STOPUP = 20, // The floor.
       ["Power", "30 MW, and 20 MW while the elevator moves"],
       ["Unlocks at", "Tier 4, and Quartz Research in the MAM for the elevator"],
     ],
-    how: `It goes right in front of a <a href="#bridges" data-go="bridges ubexit ">Utility Bridge Exit</a> or Entry, with its two posts as deep in the ground as the frame. Your belts turn off or go straight on below it. <a href="#bridges" data-go="bridges ubride ">Build the elevator</a> on the side without a railing: Right and Left say which one that is, as you step out of the tube.`,
+    how: `It goes right in front of a <a href="#bridges" data-go="bridges ubexit ">Utility Bridge Exit</a> or Entry, with its two posts as deep in the ground as the frame. Your belts turn off or go straight on below it. <a href="#bridges" data-go="bridges ubride ">Build the elevator</a> on the open side of the room, where it becomes the fourth wall. Right and Left say which side that is, as you step out of the tube.`,
     parts: [
       "1 hypertube entrance",
       "Hypertube Regulator (mod)",
@@ -76,20 +84,21 @@ const STOPUP = 20, // The floor.
       `2 foundations of 1 m, one of them ${PAINTED}`,
       "2 metal beams, 19 m high, for the posts",
       "4 Painted Beams in orange, and 1 metal beam, below the floor",
-      "The door frame and the roof of a Hypertube Stop",
+      "FICSIT Wall, 4 m, with a sign",
+      "Full Frame Window, and a glass roof",
+      "3 Painted Beams in orange, for the door frame",
+      "2 wall outlets on the door frame, back to back, with power lines to each other and to the entrance",
       "Modern railings",
-      "Power pole",
-      "Sign",
     ],
     base: STOPUP,
     heights: [
       ["Floor", -1, 0, 12, 4],
       ["Posts", -STOPUP, -1, LONG - 0.5, 7.5],
-      ["Door beam", 3.5, 4.5, 5.5, 4, 4],
-      ["Roof beams", 6.5, 7.5, 10, 7.5, 7],
+      ["Walls", 0, 4, LONG, 4],
+      ["Wall outlets", 2.7, 3.3, 7, 7.5, 3],
     ],
     p: parts,
-    l: [["Regulator", "brakes in, boosts out", 2.7, TUBE + 1.5, 4]],
+    l: [["Regulator", "brakes in, boosts out", 3.6, TUBE + 1.5, 4]],
     t: [
       ["Tube comes in", 0, TUBE, 4],
       ["Elevator", 12, STOPUP + 1, 9],
@@ -137,10 +146,12 @@ const STOPUP = 20, // The floor.
         z = side === "Right" ? 8 : -8,
         lift = [to(8, 0, z), to(16, 0, z + 8)].reduce((a, b) => a.map((v, i) => Math.min(v, b[i]))),
         end = down ? C.tube.at(-1).at(-1) : C.tube[0][0],
-        mouth = to(5, base + TUBE, 4),
+        mouth = to(MOUTH, base + TUBE, 4),
         poles = down ? C.poles : [...C.poles].reverse(),
-        pole = to(2.6, floor + 7, side === "Right" ? 1.5 : 6.5),
-        chain = [...poles, pole, [lift[0] + 4, floor + 3.6, z > 0 === down ? lift[2] + 0.3 : lift[2] + 7.7]],
+        plug = (way) => to(PLUG[0] + way, base + PLUG[1], side === "Right" ? PLUG[2] : 8 - PLUG[2]),
+        // The plug of an elevator is beside the door of its stop. (save of the owner)
+        power = side === "Right" ? to(10.15, floor + 3.22, 7.8) : to(13.85, floor + 3.22, 0.2),
+        wires = [...poles.slice(1).map((w, i) => [poles[i], w]), [poles.at(-1), plug(-1)], [plug(1), power]],
         [x0, x1] = down ? [-40, 60] : [-60, 40],
         // The belts on the ground: the first and the last one turn off below the stop, and one in the middle goes straight on.
         ground = deckLanes(n, 0).map((l) => {
@@ -171,7 +182,7 @@ const STOPUP = 20, // The floor.
         hand: [
           [1, `Personnel Elevator, ${floor} m from its lower stop to its upper one`],
           [1, "Hypertube, 2 m, from the utility line to the stop"],
-          [chain.length - 1, "Power line, to the stop and to the elevator"],
+          [wires.length, "Power line, to the stop and to the elevator"],
           ...(base > 0 ? [[2, `Metal beam, ${base} m, below the posts of the stop`]] : []),
           ...bridgeHand([load], 1, high),
         ],
@@ -183,8 +194,8 @@ const STOPUP = 20, // The floor.
         steps: [
           `Put the stop right in front of the ${down ? "Exit" : "Entry"}, on the same level. ${base < 0 ? "Its posts go into the ground too." : base > 0 ? "Make its posts longer with metal beams." : "Here both stand on the ground."}`,
           "Draw the tube from the last support of the utility line to the stop, if Auto Connect didn't.",
-          "Place the elevator on the ground, right against the side without a railing, and pull it up until its upper stop is level with the floor. Turn that stop's door to the platform.",
-          "Pull a wire from the utility line to the pole of the stop, and from there to the elevator.",
+          "Place the elevator on the ground, right against the open side of the room, and pull it up until its upper stop is level with the floor. Turn that stop's door to the platform.",
+          "Pull a wire from the last pole of the utility line to the outlet on the outside of the door frame, and one from the outlet inside to the plug beside the elevator's door.",
           `<a href="#bridges" data-go="bridges ubend ${go},${high},${n},0">Pull a lift ${down ? "down" : "up"}</a> for each belt. A belt that turns off does it right after the frame, before the elevator.`,
         ],
         how: "The door at the bottom can face any side. If your ground isn't level with the deck to the meter, the elevator can end a little inside it.",
@@ -198,7 +209,7 @@ const STOPUP = 20, // The floor.
           ...C.tube.map((t) => ["path", t]),
           ["path", [end, to(1, base + TUBE, 4)]],
           ["ride", [...(down ? C.tube.flat() : [...C.tube].reverse().flatMap((t) => [...t].reverse())), mouth]],
-          ...chain.slice(1).map((w, i) => ["wire", chain[i], w]),
+          ...wires.map((w) => ["wire", ...w]),
         ],
         l: [],
         t: [],
