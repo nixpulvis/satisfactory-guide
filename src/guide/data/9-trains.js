@@ -63,6 +63,10 @@ const REFLECT = {
   pipe: (w, d, p) => [d, p.map(([x, z]) => [x, w - z])],
   ring: (w, x, y, z, ...a) => [x, y, w - z, ...a],
   pole: (w, x, y, z, h) => [x, y, w - z, h],
+  reg: (w, x, y, z, axis) => [x, y, w - z, axis],
+  sign: (w, x, y, z, ...a) => [x, y, w - z, ...a],
+  rail: (w, x0, z0, x1, z1, y) => [x0, w - z0, x1, w - z1, y],
+  man: (w, x, y, z) => [x, y, w - z],
   // A part from use must look the same when it is reflected.
   use: (w, k, x, y, z, turns = 0, ...a) => [k, x, y, w - z, -turns, ...a],
 };

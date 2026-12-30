@@ -601,6 +601,17 @@ for (const { area, blueprint } of generalBlueprints()) {
       say("A HYPERTUBE ENTRANCE HAS NO SUPPORT", blueprint.name, b.position);
   }
 }
+// The Utility Line Stop stands level with the Entry and the Exit of a utility line, and its tube goes straight on from theirs.
+{
+  const tubes = (name) => {
+      const { buildings } = generalBlueprints().find(({ blueprint }) => blueprint.name === name).blueprint;
+      return buildings.filter((b) => b.type === "PipeHyper").flatMap((b) => b.spline.map(({ at }) => placed(b, at)));
+    },
+    line = ["Utility Bridge Exit x3", "Utility Bridge Entry x3"].flatMap(tubes);
+  for (const side of ["Right", "Left"])
+    for (const [, y, z] of tubes(`Utility Line Stop ${side}`))
+      if (line.some((p) => Math.abs(p[1] - y) > 0.01 || Math.abs(p[2] - z) > 0.01)) say("A UTILITY LINE STOP IS NOT IN LINE WITH THE TUBE", side, y, z);
+}
 // The power lines of a design, as [from, to]. None of them goes through a machine. A socket is up to IN meters inside the size of its machine.
 const IN = 0.5;
 const wiresIn = (ps, ox = 0, oz = 0, q = 0) =>
@@ -1016,7 +1027,7 @@ if (
           if (x ? !mid(e[1]) : y ? !mid(e[0]) : alone && !b.off && !(mid(e[0]) && mid(e[1]))) say("TRACK ENDS OFF THE GRID", k, e);
         });
       }
-      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, ubcorner: 1 }) say("LEFT AND RIGHT", k);
+      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, ubcorner: 1, ubstop: 1 }) say("LEFT AND RIGHT", k);
       continue;
     }
     // The hypertube above the track: each end meets a different tube or an opening of a junction (tubes is the number of ends that are open or at a door), no tube is longer than 100 m (the supports are half a meter from the edges of the tops), and an engine (6 m) goes below the tube (1 m radius).
