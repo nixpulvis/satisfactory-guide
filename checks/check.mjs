@@ -600,6 +600,13 @@ for (const { area, blueprint } of generalBlueprints()) {
     // The box has even meters, thus a blueprint with an odd size has 1 m left at its far end.
     if ([x, z].some((v, i) => v < area[0][i] - 0.05 || v > area[0][i] + 0.05 + 2 * Math.ceil((area[1][i] - area[0][i]) / 2))) say("AN OUTLET STICKS OUT", blueprint.name, b.position);
   }
+  // The line of a lamp goes to the outlet that looks to the lamp, and not through the beam to the one behind it (the owner, 2026-12-30).
+  for (const w of blueprint.buildings.filter((q) => q.wire)) {
+    const [lamp, outlet] = ["StreetLight", "PowerPoleWall"].map((t) => blueprint.buildings.find((q) => q.type === t && w.wire.includes(q.id)));
+    if (!lamp || !outlet) continue;
+    const [plug, middle] = [0.8, 0].map((d) => placed(outlet, [d, 0, 0]));
+    if (plug.reduce((n, v, i) => n + (v - middle[i]) * (lamp.position[i] - middle[i]), 0) <= 0) say("A LAMP IS ON THE WRONG OUTLET", blueprint.name, outlet.position);
+  }
   for (const b of twisted(blueprint.buildings)) say("A BEAM IS TWISTED", blueprint.name, b.type, b.position);
   // A hypertube entrance never lies on the floor (the owner, 2026-12-30). A support of its own height is right below its opening.
   for (const b of blueprint.buildings.filter((q) => q.type === "PipeHyperStart")) {

@@ -28,9 +28,10 @@ import { tiles } from "./7-hypertubes.js";
     ...[0, 22].map((z) => ["b", 1, 14.5, z, 15, 15.5, z + 1, "or"]),
     // A Beam Connector at each place where level beams meet a post (the owner, 2026-12-30).
     ...[0.5, 15.5].flatMap((x) => [...[8, 15].flatMap((y) => [0.5, 11.5, 22.5].map((z) => [x, y, z])), [x, 10, 22.5]]).map((at) => ["joint", at, [0, 1, 0]]),
-    // The sign is between two beams, high above the front of a miner.
+    // The sign is high above the front of a miner, in a frame of its own: a beam on each of its four sides (the owner, 2026-12-30). It is a little behind the front of the beams.
     ["b", 1, 9.5, 22, 15, 10.5, 23, "slate"],
-    ["signz", 8, 12.5, 23.13, 8, 4, "ORE NAME"],
+    ...[3, 12].flatMap((x) => [["b", x, 10.5, 22, x + 1, 14.5, 23, "slate"], ...[10, 15].map((y) => ["joint", [x + 0.5, y, 22.5], [0, 1, 0]])]),
+    ["signz", 8, 12.5, 22.7, 8, 4, "ORE NAME"],
     // The owner put the lamp there by hand in three mines, at 12.5. It is 1 m further out, for a miner that is off center.
     // The owner wants two outlets, back to back on the beam above the lamp. Both are sunk into the beam, so that only 3 cm of each plug stick out: with more, the box of the blueprint is wider than 16 m, and the frame does not fit on 2 x 3 foundations.
     ["lamp", 13.5, 0, 10, 1],
@@ -177,9 +178,9 @@ import { tiles } from "./7-hypertubes.js";
         "4 metal beams, 15 m high, at the corners",
         "2 metal beams, 15 m high, in the middle of the long sides",
         "4 metal beams across the long sides, and 4 angled ones above them",
-        "Metal beam across the front, below the sign",
+        "3 metal beams around the sign, below it and on its sides",
         "4 Painted Beams in orange around the top",
-        "14 Beam Connectors, where the beams meet the posts",
+        "18 Beam Connectors, where the beams meet",
         "Sign",
         "Street lamp, beside the miner",
         "2 wall outlets at the top, sunk into both sides of the beam above the lamp, with power lines to each other and to the lamp",
