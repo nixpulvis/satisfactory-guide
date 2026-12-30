@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { unzipSync } from "fflate";
 import { readBlueprint } from "satisfactory-blueprint-viewer/blueprint";
+import { planIn } from "satisfactory-blueprint-viewer/plan";
 import { folder, launch, open } from "./browser.mjs";
 import { blueprints } from "./game-files.mjs";
 
@@ -97,9 +98,23 @@ await Promise.all([
       "phase 2 factory: starts without the optional buildings",
       !/Limestone|Motor 1/.test(await text()) && /To storage .*Stator 2.5\/min/.test(await text()) && (await text()).includes("has 16 bays, and the factory makes 14 items"),
     );
+    // The link has the plan of what the card shows now.
+    const plan = async () => {
+        await page.waitForSelector("#phase2-info .composer[href]");
+        const url = new URL(await page.getAttribute("#phase2-info .composer", "href")),
+          { name, text } = await planIn(url.hash);
+        return { page: url.origin + url.pathname, name, length: url.href.length, ...JSON.parse(text) };
+      },
+      small = await plan();
+    check(
+      `phase 2 factory: a link to Composer with the plan: ${small.length} characters`,
+      small.page === "https://nixpulvis.com/satisfactory-composer/" && small.name === "Phase 2 Factory" && small.length < 2000,
+    );
     await press('#phase2-set [data-o="1"][data-v=On]');
     check("phase 2 factory: the Motor Hall adds motors and copper sheets", /Stator 0.4\/min .*Motor 1.1\/min Copper Sheet 10\/min/.test(await text()));
     await press('#phase2-set [data-o="2"][data-v=On]');
+    const whole = await plan();
+    check("phase 2 factory: the link has the optional buildings too", small.places.length < whole.places.length && whole.places.some((p) => p.source === "example:motor:1"));
     const card = await text();
     check(
       "phase 2 factory: both buildings together",

@@ -379,8 +379,6 @@ export const generalBlueprints = () =>
       // The middle of the designer is at 0. The floors stay on its grid. A blueprint without a floor is in its middle.
       move = [w, l].map((v) => (piece.yourFloor ? -Math.ceil(v / 2) : TILE * (Math.ceil((designer - Math.ceil(v / TILE)) / 2) - designer / 2)));
     if (!designer || !type || h > 40) throw new Error(`${name} has no designer or no icon: ${iconName}`);
-    // A copy, because this can run more than once, and each time from the same buildings.
-    const placed = buildings.map((q) => ({ ...q, position: [q.position[0] + move[0], q.position[1], q.position[2] + move[1]] }));
     return {
       piece,
       folder,
@@ -393,7 +391,7 @@ export const generalBlueprints = () =>
         icon: iconOf(`Build_${type}`),
         designer: [designer, designer, designer],
         cost: [],
-        buildings: placed,
+        buildings: buildings.map((q) => ({ ...q, position: [q.position[0] + move[0], q.position[1], q.position[2] + move[1]] })),
         gameBuild: 0,
       },
     };

@@ -14,6 +14,7 @@ import "./955-racks.js";
 import "./956-bridges.js";
 import "./957-supply.js";
 import "./958-elevator.js";
+import "./959-line-stop.js";
 import "./96-feed.js";
 import { late } from "../late.js";
 
@@ -79,8 +80,8 @@ const CHAPTERS = {
   bridges: {
     first: "longbridge",
     groups: [
-      ["Blueprints", ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit"]],
-      ["Designs", ["longbridge", "ubend", "ubhigh"]],
+      ["Blueprints", ["ubridge", "ubshort", "ubup", "ubdown", "ubcorner", "ubentry", "ubexit", "ubstop"]],
+      ["Designs", ["longbridge", "ubend", "ubhigh", "ubride"]],
     ],
   },
   track: {

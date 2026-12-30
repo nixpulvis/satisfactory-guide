@@ -28,6 +28,7 @@ import * as m19 from "../src/guide/data/957-supply.js";
 import * as m20 from "../src/guide/data/96-feed.js";
 import * as m21 from "../src/guide/data/97-phase2.js";
 import * as m22 from "../src/guide/data/98-chapters.js";
+import { composerPlan } from "../src/guide/data/975-composer.js";
 import { beltIn, fileOf, portsOf } from "../src/guide/data/99-files.js";
 import { linesOf, splitterPorts } from "../src/guide/js/16-ports.js";
 import "../src/guide/data/93-lighting.js";
@@ -607,6 +608,33 @@ for (const { area, blueprint } of generalBlueprints()) {
       say("A HYPERTUBE ENTRANCE HAS NO SUPPORT", blueprint.name, b.position);
   }
 }
+// The Utility Line Stop stands level with the Entry and the Exit of a utility line, and its tube goes straight on from theirs. Then it goes down to the entrance.
+{
+  const tubes = (name) => {
+      const { buildings } = generalBlueprints().find(({ blueprint }) => blueprint.name === name).blueprint;
+      return buildings.filter((b) => b.type === "PipeHyper").flatMap((b) => b.spline.map(({ at }) => placed(b, at)));
+    },
+    line = ["Utility Bridge Exit x3", "Utility Bridge Entry x3"].flatMap(tubes);
+  for (const side of ["Right", "Left"])
+    for (const [i, [, y, z]] of tubes(`Utility Line Stop ${side}`)
+      .sort((a, b) => a[0] - b[0])
+      .entries())
+      if (line.some((p) => (!i && Math.abs(p[1] - y) > 0.01) || Math.abs(p[2] - z) > 0.01)) say("A UTILITY LINE STOP IS NOT IN LINE WITH THE TUBE", side, y, z);
+}
+// The parts of a left version are those of the right one, on the other side. In the first Utility Line Stop Left, the shelter stood 8 m beside its floor (the owner saw it in the game,
+// 2026-12-30). A belt or a beam can start at its other end there, so only the other parts count. A piece with mirror makes its left version itself.
+{
+  const files = Object.fromEntries(generalBlueprints().map((q) => [q.blueprint.name, q])),
+    places = ({ blueprint }) => blueprint.buildings.filter((b) => /^(Foundation|Pillar|Hyper|PipeHyperS|PowerPole|Roof|Wall|Standalone|Railing)/.test(b.type));
+  for (const name of Object.keys(files).filter((n) => n.endsWith(" Right"))) {
+    const left = files[name.replace(/ Right$/, " Left")];
+    if (!left || files[name].piece.mirror) continue;
+    const [a, b] = [places(files[name]), places(left)],
+      across = left.area[0][1] + left.area[1][1],
+      off = a.filter((q) => !b.some((r) => r.type === q.type && Math.hypot(r.position[0] - q.position[0], r.position[1] - q.position[1], across - r.position[2] - q.position[2]) < 0.1));
+    if (a.length !== b.length || off.length) say("THE LEFT FILE IS NOT A REFLECTION", name, off.map((q) => `${q.type} ${q.position}`).join(", "));
+  }
+}
 // The power lines of a design, as [from, to]. None of them goes through a machine. A socket is up to IN meters inside the size of its machine.
 const IN = 0.5;
 const wiresIn = (ps, ox = 0, oz = 0, q = 0) =>
@@ -729,6 +757,19 @@ if (
       if (!how.includes(`makes ${l.length} items`) || new Set(stored.map(([n]) => n)).size !== stored.length || l.some((v) => !(v > 0)) || Math.abs(l.reduce((a, v) => a + v, 0) - belt) > 0.5 || belt > 270)
         say("WHAT GOES TO STORAGE", m, c, JSON.stringify(stored));
     }
+  // The link to Composer has the same blueprints, at the same places, and brings the same parts to the storage.
+  for (const m of ["Off", "On"])
+    for (const c of ["Off", "On"])
+      for (const n of [0, 3]) {
+        const b = X.PHASE2.phase2.make("Walls", m, c).withShards(n),
+          { places, links, stored, short } = composerPlan(b),
+          want = Object.fromEntries(b.stored.slice(0, -1).map(([k, v]) => [k, parseFloat(v)])),
+          ends = new Set(places.map((q) => q.id));
+        if (stored.length !== Object.keys(want).length || stored.some(([k, v]) => !(Math.abs(v - want[k]) < 0.06))) say("COMPOSER STORAGE", m, c, n, JSON.stringify(stored));
+        if (short.length) say("COMPOSER SHORT", m, c, n, JSON.stringify(short));
+        if (links.some((l) => !l.item || !ends.has(l.from) || !ends.has(l.to))) say("COMPOSER LINK", m, c, n);
+        if (places.some((q) => q.goal && !(q.goal.item && q.goal.rate > 0))) say("COMPOSER RATE", m, c, n);
+      }
   const all = { ...X.PHASE2, "phase2 with all": X.PHASE2.phase2.make("Walls", "On", "On") };
   for (const [k, b] of Object.entries(all))
     for (const n of [1, 2, 3]) {
@@ -1009,8 +1050,8 @@ if (
       });
       const z = m.map((v) => Math.max(...v) - Math.min(...v)),
         w = b.size.match(/\d+/g).map(Number);
-      // A beam at the top is half in the floor above it.
-      if (z.some((v) => v > 40) || w[0] - z[0] > 1.5 || z[0] - w[0] > 0.2 || w[1] - z[2] > 1.5 || z[2] - w[1] > 0.01 || z[1] > w[2] + 0.51) say("TRAIN PIECE SIZE", k, z, b.size);
+      // A beam at the top is half in the floor above it, and a wall on an edge is half outside.
+      if (z.some((v) => v > 40) || w[0] - z[0] > 1.5 || z[0] - w[0] > 0.2 || w[1] - z[2] > 1.5 || z[2] - w[1] > 0.2 || z[1] > w[2] + 0.51) say("TRAIN PIECE SIZE", k, z, b.size);
       // A track that ends at the edge of the blueprint must end in the middle of a foundation there. A track that ends inside must meet a different track, or end in the middle of a foundation.
       {
         const mid = (v) => Math.abs((v + 4) % 8) < 0.01,
@@ -1022,7 +1063,7 @@ if (
           if (x ? !mid(e[1]) : y ? !mid(e[0]) : alone && !b.off && !(mid(e[0]) && mid(e[1]))) say("TRACK ENDS OFF THE GRID", k, e);
         });
       }
-      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, ubcorner: 1 }) say("LEFT AND RIGHT", k);
+      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, ubcorner: 1, ubstop: 1 }) say("LEFT AND RIGHT", k);
       continue;
     }
     // The hypertube above the track: each end meets a different tube or an opening of a junction (tubes is the number of ends that are open or at a door), no tube is longer than 100 m (the supports are half a meter from the edges of the tops), and an engine (6 m) goes below the tube (1 m radius).
