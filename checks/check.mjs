@@ -2,7 +2,7 @@
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
 import { CHAINED, FACTORY, GENERAL } from "../tools/folders.mjs";
 import { categoriesChanged, changed, makeAll } from "../tools/game-files.mjs";
-import { openEnds, twisted } from "../tools/faces.mjs";
+import { openEnds, shownEnds, twisted } from "../tools/faces.mjs";
 import { NO_FILE, generalBlueprints } from "../tools/pieces.mjs";
 import { connectors, factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
 import * as m0 from "../src/guide/data/1-blueprints.js";
@@ -594,6 +594,8 @@ for (const { area, blueprint } of generalBlueprints()) {
       level = Math.abs(b.rotation[0]) + Math.abs(b.rotation[2]) < 0.001;
     if (!edge && !level && y > 0.5) say("THE END OF A BEAM IS OPEN", blueprint.name, b.type, at);
   }
+  // A person never sees the end of a beam (the owner, 2026-12-30). The older pieces are not all changed yet, thus this has the names of those that are.
+  if (/^Utility Line Stop /.test(blueprint.name)) for (const { b, at } of shownEnds(blueprint.buildings)) say("THE END OF A BEAM SHOWS", blueprint.name, b.type, at);
   for (const b of twisted(blueprint.buildings)) say("A BEAM IS TWISTED", blueprint.name, b.type, b.position);
   // A hypertube entrance never lies on the floor (the owner, 2026-12-30). A support of its own height is right below its opening.
   for (const b of blueprint.buildings.filter((q) => q.type === "PipeHyperStart")) {
