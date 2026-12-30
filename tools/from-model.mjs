@@ -1,5 +1,6 @@
 // Makes the buildings of a blueprint from the list of parts that draws it in the guide (the format is in src/guide/js/15-parts.js). Thus the model
 // and the file can't be different. A part without a rule here is an error.
+import { placed } from "satisfactory-blueprint-viewer/blueprint";
 import { HIGH } from "../src/guide/data/1-blueprints.js";
 import { NEAR, along, both, eased, join, minus, plus, quarter, same, size, smooth, splineOf, times, turned, unit } from "./geometry.mjs";
 import { EVERY_WAY, TWO_WAYS, joinLines } from "./model-lines.mjs";
@@ -185,8 +186,10 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
       signz: sign(0),
       lamp: (x, y, z, way) => add("StreetLight", at([x, y, z]), turn(1 - way)),
       pole: (x, y, z) => add("PowerPoleMk1", at([x, y, z])),
-      // An outlet on a side of a beam. side is the direction that it looks to, along x. The place in the beam is from the save of the owner.
-      outlet: (x, y, z, axis, side) => axis === "x" && !!side && add("PowerPoleWall", at([x - 0.3 * side, y, z]), turn(side > 0 ? 0 : 2)),
+      // An outlet on a side of a beam. side is the direction that it looks to, along the axis. The place in the beam is from the save of the owner.
+      outlet: (x, y, z, axis, side) =>
+        !!side &&
+        (axis === "x" ? add("PowerPoleWall", at([x - 0.3 * side, y, z]), turn(side > 0 ? 0 : 2)) : add("PowerPoleWall", at([x, y, z - 0.3 * side]), turn(side > 0 ? 3 : 1))),
       joint: (p, way, double) => add(double ? "Beam_Connector_Double" : "Beam_Connector", at(p), along(minus(at(plus(p, way)), at(p)))),
       coal: machine("GeneratorCoal"),
       fuel: machine("GeneratorFuel"),
@@ -322,13 +325,14 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
     const near = poles.reduce((p, q) => (size(minus(q.position, b.position)) < size(minus(p.position, b.position)) ? q : p));
     buildings.push(make("PowerLine", [0, 0, 0], quarter(0), { wire: [near.id, b.id] }));
   }
-  // The outlets of a piece are one chain, and each lamp is on the nearest one.
+  // The outlets of a piece are one chain, and each lamp is on the one with the nearest plug. The plug counts, because two outlets that are sunk into a beam have their middles the other way around.
   const outlets = buildings.filter((b) => b.type === "PowerPoleWall"),
+    plug = (b) => placed(b, [0.8, 0, 0]),
     wire = (a, b) => buildings.push(make("PowerLine", [0, 0, 0], quarter(0), { wire: [a.id, b.id] }));
   outlets.slice(1).forEach((b, i) => wire(outlets[i], b));
   for (const b of outlets.length ? buildings.filter((q) => q.type === "StreetLight") : [])
     wire(
-      outlets.reduce((p, q) => (size(minus(q.position, b.position)) < size(minus(p.position, b.position)) ? q : p)),
+      outlets.reduce((p, q) => (size(minus(plug(q), b.position)) < size(minus(plug(p), b.position)) ? q : p)),
       b,
     );
   return buildings;
