@@ -171,6 +171,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - They stand in front of the halls, one on each side of the Storage Hub, because the storage belt with the stators and the steel beams ends there. The copper is on a third rack. The stators run on the ground below the racks, because the storage belt has their height.
 - The card of the factory lists every item that goes to storage, with its rate, and not only those of the optional buildings (the owner, 2026-12-29). `stored` has them.
 - With one of them, the Storage Hub still has 16 bays. With both, it has 18.
+- Each phase has a link that opens its factory in Composer, with the same blueprints, places and rates (the owner, 2026-12-29). `composerPlan` in `src/guide/data/975-composer.js` makes it from the model, thus nobody writes it by hand, and the options and the Power Shards of the card count too. Composer has no walls, racks and floors, and one Storage Container is there for the Storage Hub.
 - `checks/check.mjs` follows each belt from end to end. Only the five ore belts and the limestone can have an open end. It also looks if a belt, a lift or a splitter stands in a different one or in a post of a rack.
 
 ### Organizing

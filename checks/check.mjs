@@ -28,6 +28,7 @@ import * as m19 from "../src/guide/data/957-supply.js";
 import * as m20 from "../src/guide/data/96-feed.js";
 import * as m21 from "../src/guide/data/97-phase2.js";
 import * as m22 from "../src/guide/data/98-chapters.js";
+import { composerPlan } from "../src/guide/data/975-composer.js";
 import { beltIn, fileOf, portsOf } from "../src/guide/data/99-files.js";
 import { linesOf, splitterPorts } from "../src/guide/js/16-ports.js";
 import "../src/guide/data/93-lighting.js";
@@ -723,6 +724,19 @@ if (
       if (!how.includes(`makes ${l.length} items`) || new Set(stored.map(([n]) => n)).size !== stored.length || l.some((v) => !(v > 0)) || Math.abs(l.reduce((a, v) => a + v, 0) - belt) > 0.5 || belt > 270)
         say("WHAT GOES TO STORAGE", m, c, JSON.stringify(stored));
     }
+  // The link to Composer has the same blueprints, at the same places, and brings the same parts to the storage.
+  for (const m of ["Off", "On"])
+    for (const c of ["Off", "On"])
+      for (const n of [0, 3]) {
+        const b = X.PHASE2.phase2.make("Walls", m, c).withShards(n),
+          { places, links, stored, short } = composerPlan(b),
+          want = Object.fromEntries(b.stored.slice(0, -1).map(([k, v]) => [k, parseFloat(v)])),
+          ends = new Set(places.map((q) => q.id));
+        if (stored.length !== Object.keys(want).length || stored.some(([k, v]) => !(Math.abs(v - want[k]) < 0.06))) say("COMPOSER STORAGE", m, c, n, JSON.stringify(stored));
+        if (short.length) say("COMPOSER SHORT", m, c, n, JSON.stringify(short));
+        if (links.some((l) => !l.item || !ends.has(l.from) || !ends.has(l.to))) say("COMPOSER LINK", m, c, n);
+        if (places.some((q) => q.goal && !(q.goal.item && q.goal.rate > 0))) say("COMPOSER RATE", m, c, n);
+      }
   const all = { ...X.PHASE2, "phase2 with all": X.PHASE2.phase2.make("Walls", "On", "On") };
   for (const [k, b] of Object.entries(all))
     for (const n of [1, 2, 3]) {
