@@ -25,17 +25,17 @@ import { tiles } from "./7-hypertubes.js";
       ["beam", [x + 0.5, 8.9, 0.6], [x + 0.5, 14.1, 11.5], 0.8, "slate"],
       ["beam", [x + 0.5, 14.1, 11.5], [x + 0.5, 8.9, 22.4], 0.8, "slate"],
     ]),
-    ...[0, 22].map((z) => ["b", 1, 14.5, z, 15, 15.5, z + 1, "or"]),
+    ...[1, 22].map((z) => ["b", 1, 14.5, z, 15, 15.5, z + 1, "or"]),
     // The sign is between two beams, high above the front of a miner.
     ["b", 1, 9.5, 22, 15, 10.5, 23, "slate"],
     ["signz", 8, 12.5, 23.13, 8, 4, "ORE NAME"],
     // The owner put the lamp there by hand in three mines, at 12.5. It is 1 m further out, for a miner that is off center.
-    // The owner wants two outlets, back to back on a beam at the top, 2 m from a corner. They are on the front beam: the frame is 23 m deep, thus there is 1 m left for the outer one. On a long side it would make the box of the blueprint wider than 16 m, and then the game does not put it on the grid.
+    // The owner wants two outlets, back to back on a beam at the top, at the back corner beside the lamp. On the outside of the frame, one would make the box of the blueprint bigger, and then the game does not put it on the grid. Thus the back beam is 1 m further in, with room for the outer one behind it.
     ["lamp", 13.5, 0, 10, 1],
-    ["outlet", 14, 15, 22, "z", -1],
-    ["outlet", 14, 15, 23, "z", 1],
-    ["wire", [14, 15, 21.5], [14, 15, 23.5]],
-    ["wire", [14, 15, 21.5], [13.5, 9.5, 8.3]],
+    ["outlet", 14, 15, 2, "z", 1],
+    ["outlet", 14, 15, 1, "z", -1],
+    ["wire", [14, 15, 2.5], [14, 15, 0.5]],
+    ["wire", [14, 15, 2.5], [13.5, 9.5, 8.3]],
   ];
   // The mine. m is the mark of the miner, and off is how far the node is from the middle of the square, to the side. along is the same toward the belt, and only check.js uses it. shards is the number of Power Shards in the miner.
   const mine = (m, off, along = 0, shards = 0) => {
@@ -92,7 +92,7 @@ import { tiles } from "./7-hypertubes.js";
         "Aim at the node through the gap in the floor and build the miner. Turn it so the belt comes out toward the long end of the floor. Then close the gap with a foundation.",
         "Put the Mine Frame on top of the floor, with the sign at the front.",
         "Run a belt from the miner to the middle of the front edge. The default belt mode makes the bend for you.",
-        "Connect the inner wall outlet at the top of the frame to the plug on top of the miner. The outer one is for the next lamp or the next mine.",
+        "Connect the inner wall outlet at the back of the frame to the plug on top of the miner. The outer one is for the next lamp or the next mine.",
         "Put the yard around it, with two Yard Openings where the belt leaves. Only the corners have lamps, because the arm of a lamp at an edge would touch the frame. The frame has a lamp of its own.",
       ],
       how: "Off center shows how it looks when the node isn't in the middle. All three miners are the same size on the ground, so you can upgrade later without moving anything.",
@@ -103,7 +103,7 @@ import { tiles } from "./7-hypertubes.js";
         ["miner", x, 1, z, m],
         ["belt", 0, [[x, z + 8.6], ...bend, [MID[0], 40]], TOP],
         ["b", 0, 0, 8, 8, 1, 16, "conc"],
-        ["wire", [14, 16, 21.5], [x + 1.3, 19, z + 0.2]],
+        ["wire", [14, 16, 2.5], [x + 1.3, 19, z + 0.2]],
         ...q.corners("ycornerlit"),
         q.front("yedge", 0),
         ...[0, 16].flatMap((s) => [q.left("yedge", s, 16), q.right("yedge", s)]),
@@ -176,10 +176,10 @@ import { tiles } from "./7-hypertubes.js";
         "2 metal beams, 15 m high, in the middle of the long sides",
         "4 metal beams across the long sides, and 4 angled ones above them",
         "Metal beam across the front, below the sign",
-        "4 Painted Beams in orange around the top",
+        "4 Painted Beams in orange around the top, with the one at the back 1 m further in",
         "Sign",
         "Street lamp, beside the miner",
-        "2 wall outlets at the top, on both sides of the front beam, with power lines to each other and to the lamp",
+        "2 wall outlets at the top, on both sides of the back beam, near the lamp, with power lines to each other and to the lamp",
       ],
       p: FRAME,
       l: [],
