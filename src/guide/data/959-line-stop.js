@@ -12,13 +12,17 @@ const STOPUP = 20, // The floor.
   FRAME = 16, // The floor of the deck, from the bottom of the frame.
   LONG = 16;
 {
-  // The parts of a Hypertube Stop that stand on its floor. The tube, its supports and the regulator are 0.5 m higher here. The pole is not on the beam at the side.
-  const upper = PLATFORM.filter(([t]) => !["path", "ring", "pole", "man"].includes(t)).map(([t, ...a]) => (t === "reg" ? [t, a[0], a[1] + 0.5, ...a.slice(2)] : [t, ...a])),
+  // The parts of a Hypertube Stop that stand on its floor, at the height of this floor. They are parts of this list and not a "use", because the left version does not reflect what is inside a "use".
+  // The tube, its supports and the regulator are 0.5 m higher here. The pole is not on the beam at the side.
+  const lift = STOPUP - 1,
+    // The heights in an entry are its second number, and the fifth one of a block too.
+    raise = ([t, ...a]) => [t, ...a.map((v, i) => (i === 1 || (t === "b" && i === 4) ? v + lift + (t === "reg" ? 0.5 : 0) : v))],
+    upper = PLATFORM.filter(([t]) => ["b", "reg", "sign"].includes(t)).map(raise),
     TUBE = STOPUP + 1.8,
     parts = [
       ...tiles(0, 0, 8, 8, STOPUP),
       ...tiles(8, 0, LONG, 8, STOPUP, "path"),
-      ["use", upper, 0, STOPUP - 1, 0],
+      ...upper,
       // The beams under the two supports.
       ["b", 0.5, STOPUP - 0.5, 1, 1.5, STOPUP + 0.5, 7, "slate"],
       ["b", 4.5, STOPUP - 0.5, 2, 5.5, STOPUP + 0.5, 6, "or"],

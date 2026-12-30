@@ -612,6 +612,20 @@ for (const { area, blueprint } of generalBlueprints()) {
     for (const [, y, z] of tubes(`Utility Line Stop ${side}`))
       if (line.some((p) => Math.abs(p[1] - y) > 0.01 || Math.abs(p[2] - z) > 0.01)) say("A UTILITY LINE STOP IS NOT IN LINE WITH THE TUBE", side, y, z);
 }
+// The parts of a left version are those of the right one, on the other side. In the first Utility Line Stop Left, the shelter stood 8 m beside its floor (the owner saw it in the game,
+// 2026-12-30). A belt or a beam can start at its other end there, so only the other parts count. A piece with mirror makes its left version itself.
+{
+  const files = Object.fromEntries(generalBlueprints().map((q) => [q.blueprint.name, q])),
+    places = ({ blueprint }) => blueprint.buildings.filter((b) => /^(Foundation|Pillar|Hyper|PipeHyperS|PowerPole|Roof|Wall|Standalone|Railing)/.test(b.type));
+  for (const name of Object.keys(files).filter((n) => n.endsWith(" Right"))) {
+    const left = files[name.replace(/ Right$/, " Left")];
+    if (!left || files[name].piece.mirror) continue;
+    const [a, b] = [places(files[name]), places(left)],
+      across = left.area[0][1] + left.area[1][1],
+      off = a.filter((q) => !b.some((r) => r.type === q.type && Math.hypot(r.position[0] - q.position[0], r.position[1] - q.position[1], across - r.position[2] - q.position[2]) < 0.1));
+    if (a.length !== b.length || off.length) say("THE LEFT FILE IS NOT A REFLECTION", name, off.map((q) => `${q.type} ${q.position}`).join(", "));
+  }
+}
 // The power lines of a design, as [from, to]. None of them goes through a machine. A socket is up to IN meters inside the size of its machine.
 const IN = 0.5;
 const wiresIn = (ps, ox = 0, oz = 0, q = 0) =>

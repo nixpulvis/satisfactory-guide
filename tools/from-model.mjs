@@ -175,7 +175,8 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
       frus: (x, y, z, h) => h === 4 && add("PillarBase", at([x, y + h / 2, z]), both(turn(), [1, 0, 0, 0])),
       rail(x0, z0, x1, z1, y) {
         const k = x0 === x1 ? 1 : 0;
-        return parts(...(k ? [z0, z1] : [x0, x1]), 4).map((v) => add("Railing_01", at(k ? [x0, y, v] : [v, y, z0]), turn(k ? 0 : 1)));
+        // A left version has its rails from the high end to the low one.
+        return parts(...(k ? [z0, z1] : [x0, x1]).sort((a, b) => a - b), 4).map((v) => add("Railing_01", at(k ? [x0, y, v] : [v, y, z0]), turn(k ? 0 : 1)));
       },
       sign: sign(1),
       signz: sign(0),
