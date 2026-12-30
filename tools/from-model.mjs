@@ -117,6 +117,9 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
           const k = 2 - flat,
             wall = (type, high) => rows(y0, y1, high).flatMap((y) => tilesOf(k ? z0 : x0, k ? z1 : x1).map((v) => add(type, at(middle.with(1, y).with(k, v)), turn(k ? 0 : 1))));
           if (m === "conc") return wall("Wall_Concrete_8x4", WALL);
+          // A window as thick as a wall is a Full Frame Window.
+          if (m === "glass" && sides[2 - k] === 0.3) return wall("Wall_Window_Thin_8x4_01", WALL);
+          if (m === "or" && sides[1] === WALL) return wall("Wall_8x4_01", WALL);
           if (m === "glass") return wall("Wall_Concrete_8x4_Window_02", WALL);
           if (sides[1] === 3) return wall("Wall_Orange_8x1", 1);
         }
@@ -175,7 +178,8 @@ export function buildingsOf(list, pieceOf, [wide, deep]) {
       frus: (x, y, z, h) => h === 4 && add("PillarBase", at([x, y + h / 2, z]), both(turn(), [1, 0, 0, 0])),
       rail(x0, z0, x1, z1, y) {
         const k = x0 === x1 ? 1 : 0;
-        return parts(...(k ? [z0, z1] : [x0, x1]), 4).map((v) => add("Railing_01", at(k ? [x0, y, v] : [v, y, z0]), turn(k ? 0 : 1)));
+        // A left version has its rails from the high end to the low one.
+        return parts(...(k ? [z0, z1] : [x0, x1]).sort((a, b) => a - b), 4).map((v) => add("Railing_01", at(k ? [x0, y, v] : [v, y, z0]), turn(k ? 0 : 1)));
       },
       sign: sign(1),
       signz: sign(0),

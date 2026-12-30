@@ -602,6 +602,33 @@ for (const { area, blueprint } of generalBlueprints()) {
       say("A HYPERTUBE ENTRANCE HAS NO SUPPORT", blueprint.name, b.position);
   }
 }
+// The Utility Line Stop stands level with the Entry and the Exit of a utility line, and its tube goes straight on from theirs. Then it goes down to the entrance.
+{
+  const tubes = (name) => {
+      const { buildings } = generalBlueprints().find(({ blueprint }) => blueprint.name === name).blueprint;
+      return buildings.filter((b) => b.type === "PipeHyper").flatMap((b) => b.spline.map(({ at }) => placed(b, at)));
+    },
+    line = ["Utility Bridge Exit x3", "Utility Bridge Entry x3"].flatMap(tubes);
+  for (const side of ["Right", "Left"])
+    for (const [i, [, y, z]] of tubes(`Utility Line Stop ${side}`)
+      .sort((a, b) => a[0] - b[0])
+      .entries())
+      if (line.some((p) => (!i && Math.abs(p[1] - y) > 0.01) || Math.abs(p[2] - z) > 0.01)) say("A UTILITY LINE STOP IS NOT IN LINE WITH THE TUBE", side, y, z);
+}
+// The parts of a left version are those of the right one, on the other side. In the first Utility Line Stop Left, the shelter stood 8 m beside its floor (the owner saw it in the game,
+// 2026-12-30). A belt or a beam can start at its other end there, so only the other parts count. A piece with mirror makes its left version itself.
+{
+  const files = Object.fromEntries(generalBlueprints().map((q) => [q.blueprint.name, q])),
+    places = ({ blueprint }) => blueprint.buildings.filter((b) => /^(Foundation|Pillar|Hyper|PipeHyperS|PowerPole|Roof|Wall|Standalone|Railing)/.test(b.type));
+  for (const name of Object.keys(files).filter((n) => n.endsWith(" Right"))) {
+    const left = files[name.replace(/ Right$/, " Left")];
+    if (!left || files[name].piece.mirror) continue;
+    const [a, b] = [places(files[name]), places(left)],
+      across = left.area[0][1] + left.area[1][1],
+      off = a.filter((q) => !b.some((r) => r.type === q.type && Math.hypot(r.position[0] - q.position[0], r.position[1] - q.position[1], across - r.position[2] - q.position[2]) < 0.1));
+    if (a.length !== b.length || off.length) say("THE LEFT FILE IS NOT A REFLECTION", name, off.map((q) => `${q.type} ${q.position}`).join(", "));
+  }
+}
 // The power lines of a design, as [from, to]. None of them goes through a machine. A socket is up to IN meters inside the size of its machine.
 const IN = 0.5;
 const wiresIn = (ps, ox = 0, oz = 0, q = 0) =>
@@ -1017,8 +1044,8 @@ if (
       });
       const z = m.map((v) => Math.max(...v) - Math.min(...v)),
         w = b.size.match(/\d+/g).map(Number);
-      // A beam at the top is half in the floor above it.
-      if (z.some((v) => v > 40) || w[0] - z[0] > 1.5 || z[0] - w[0] > 0.2 || w[1] - z[2] > 1.5 || z[2] - w[1] > 0.01 || z[1] > w[2] + 0.51) say("TRAIN PIECE SIZE", k, z, b.size);
+      // A beam at the top is half in the floor above it, and a wall on an edge is half outside.
+      if (z.some((v) => v > 40) || w[0] - z[0] > 1.5 || z[0] - w[0] > 0.2 || w[1] - z[2] > 1.5 || z[2] - w[1] > 0.2 || z[1] > w[2] + 0.51) say("TRAIN PIECE SIZE", k, z, b.size);
       // A track that ends at the edge of the blueprint must end in the middle of a foundation there. A track that ends inside must meet a different track, or end in the middle of a foundation.
       {
         const mid = (v) => Math.abs((v + 4) % 8) < 0.01,
@@ -1030,7 +1057,7 @@ if (
           if (x ? !mid(e[1]) : y ? !mid(e[0]) : alone && !b.off && !(mid(e[0]) && mid(e[1]))) say("TRACK ENDS OFF THE GRID", k, e);
         });
       }
-      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, ubcorner: 1 }) say("LEFT AND RIGHT", k);
+      if (!!b.flip !== k.split(" ")[0] in { dstep: 1, ddiag: 1, switch: 1, qone: 1, bay: 1, bturn: 1, ubcorner: 1, ubstop: 1 }) say("LEFT AND RIGHT", k);
       continue;
     }
     // The hypertube above the track: each end meets a different tube or an opening of a junction (tubes is the number of ends that are open or at a door), no tube is longer than 100 m (the supports are half a meter from the edges of the tops), and an engine (6 m) goes below the tube (1 m radius).
