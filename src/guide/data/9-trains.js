@@ -69,6 +69,8 @@ const REFLECT = {
   outlet: (w, x, y, z, ...a) => [x, y, w - z, ...a],
   joint: (w, [x, y, z], [a, b, c], ...more) => [[x, y, w - z], [a, b, -c], ...more],
   man: (w, x, y, z) => [x, y, w - z],
+  elev: (w, x, y, z, ...a) => [x, y, w - z, ...a],
+  estop: (w, x, y, z, turns, ...a) => [x, y, w - z, -turns, ...a],
   // A part from use must look the same when it is reflected.
   use: (w, k, x, y, z, turns = 0, ...a) => [k, x, y, w - z, -turns, ...a],
 };

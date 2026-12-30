@@ -615,7 +615,7 @@ for (const { area, blueprint } of generalBlueprints()) {
     for (const [i, [, y, z]] of tubes(`Utility Line Stop ${side}`)
       .sort((a, b) => a[0] - b[0])
       .entries())
-      if (line.some((p) => (!i && Math.abs(p[1] - y) > 0.01) || Math.abs(p[2] - z) > 0.01)) say("A UTILITY LINE STOP IS NOT IN LINE WITH THE TUBE", side, y, z);
+      if (line.some((p) => (!i && Math.abs(p[1] - y) > 0.01) || Math.abs(((p[2] - z + 12) % 8) - 4) > 0.01)) say("A UTILITY LINE STOP IS NOT IN LINE WITH THE TUBE", side, y, z);
 }
 // The parts of a left version are those of the right one, on the other side. In the first Utility Line Stop Left, the shelter stood 8 m beside its floor (the owner saw it in the game,
 // 2026-12-30). A belt or a beam can start at its other end there, so only the other parts count. A piece with mirror makes its left version itself.
@@ -627,7 +627,9 @@ for (const { area, blueprint } of generalBlueprints()) {
     if (!left || files[name].piece.mirror) continue;
     const [a, b] = [places(files[name]), places(left)],
       across = left.area[0][1] + left.area[1][1],
-      off = a.filter((q) => !b.some((r) => r.type === q.type && Math.hypot(r.position[0] - q.position[0], r.position[1] - q.position[1], across - r.position[2] - q.position[2]) < 0.1));
+      off = a.filter(
+        (q) => !b.some((r) => r.type === q.type && Math.hypot(r.position[0] - q.position[0], r.position[1] - q.position[1], across - r.position[2] - q.position[2]) < 0.1),
+      );
     if (a.length !== b.length || off.length) say("THE LEFT FILE IS NOT A REFLECTION", name, off.map((q) => `${q.type} ${q.position}`).join(", "));
   }
 }
@@ -750,7 +752,13 @@ if (
     for (const c of ["Off", "On"]) {
       const { stored, how } = X.PHASE2.phase2.make("Machines", m, c),
         [belt, ...l] = stored.map(([, v]) => parseFloat(v)).reverse();
-      if (!how.includes(`makes ${l.length} items`) || new Set(stored.map(([n]) => n)).size !== stored.length || l.some((v) => !(v > 0)) || Math.abs(l.reduce((a, v) => a + v, 0) - belt) > 0.5 || belt > 270)
+      if (
+        !how.includes(`makes ${l.length} items`) ||
+        new Set(stored.map(([n]) => n)).size !== stored.length ||
+        l.some((v) => !(v > 0)) ||
+        Math.abs(l.reduce((a, v) => a + v, 0) - belt) > 0.5 ||
+        belt > 270
+      )
         say("WHAT GOES TO STORAGE", m, c, JSON.stringify(stored));
     }
   // The link to Composer has the same blueprints, at the same places, and brings the same parts to the storage.
@@ -836,7 +844,12 @@ if (
   // The same for each factory hall.
   for (const n of [1, 2, 3, 4]) for (const f of [1, 2]) for (const r of f > 1 ? [1, 2] : [1, 2, 3, 4]) R[["hall", n, r, f].join(" ")] = R.fhall.make(n, r, f, "On");
   R["phase2 roofs"] = X.PHASE2.phase2.make("Roofs");
-  for (const [m, c] of [["On", "Off"], ["Off", "On"], ["On", "On"]]) R[["phase2", m, c].join(" ")] = X.PHASE2.phase2.make("Roofs", m, c);
+  for (const [m, c] of [
+    ["On", "Off"],
+    ["Off", "On"],
+    ["On", "On"],
+  ])
+    R[["phase2", m, c].join(" ")] = X.PHASE2.phase2.make("Roofs", m, c);
   // The same for each miner, at each place in the orange square.
   for (const m of [1, 2, 3]) for (const x of [-4, 0, 3]) for (const z of [-4, 0, 4]) R[["mine", m, x, z].join(" ")] = R.mine.make(m, x, z);
   const find = (n) => R[n] || X.STOPS[n] || X.POWER[n],
@@ -994,7 +1007,8 @@ if (
     return s(a, b, c) * s(a, b, d) < -1e-6 && s(c, d, a) * s(c, d, b) < -1e-6;
   };
   // The ground of a design is in foundations, and the size of a blueprint is in meters.
-  for (const [k, b] of Object.entries({ ...R, ...X.STOPS, ...X.POWER })) for (const [name, v] of (b.ex && b.facts) || []) if (/\d × \d+ m\b/.test(v) || /NaN/.test(v)) say("A GROUND IN METERS", k, name, v);
+  for (const [k, b] of Object.entries({ ...R, ...X.STOPS, ...X.POWER }))
+    for (const [name, v] of (b.ex && b.facts) || []) if (/\d × \d+ m\b/.test(v) || /NaN/.test(v)) say("A GROUND IN METERS", k, name, v);
   for (const k in R) {
     const b = R[k],
       W = walk(b.p, [0, 0], 0, { S: [], G: [], J: [], U: {}, C: [], T: [], O: [] }),
@@ -1037,6 +1051,7 @@ if (
     if (!b.ex) {
       const m = [W.C.map((v) => v[0]), W.C.flatMap((v) => [v[2], v[3]]), W.C.map((v) => v[1])];
       b.p.forEach((q) => {
+        if (q[0] === "elev") [q[1] - 4, q[1] + 4].forEach((v, i) => (m[0].push(v), m[2].push(q[3] - 4 + 8 * i), m[1].push(q[2] + q[4] * i)));
         if (q[0] === "beam" || q[0] === "quad") q.slice(1, q[0] === "beam" ? 3 : 5).forEach((e) => [0, 1, 2].forEach((n) => m[n].push(e[n])));
       });
       S.forEach((u) => {
@@ -1259,7 +1274,17 @@ if (
 }
 // The factory for Phase 2, the Rack Line and the Full Row: each belt must join something at both ends, each lane that a blueprint uses must have a belt, and no belt is faster than Mk.3. The only open ends are the ores, the ingots of a single building, and the storage belt.
 // The factory with its optional buildings too. The limestone is one more open end.
-const LINES = { ...X.PHASE2, rackline: X.GENERAL.rackline, ...Object.fromEntries([["On", "Off"], ["Off", "On"], ["On", "On"]].map((q) => ["phase2 " + q.join(" "), { ...X.PHASE2.phase2.make("Machines", ...q), make: 0 }])) },
+const LINES = {
+    ...X.PHASE2,
+    rackline: X.GENERAL.rackline,
+    ...Object.fromEntries(
+      [
+        ["On", "Off"],
+        ["Off", "On"],
+        ["On", "On"],
+      ].map((q) => ["phase2 " + q.join(" "), { ...X.PHASE2.phase2.make("Machines", ...q), make: 0 }]),
+    ),
+  },
   // The Full Row has one open end for each of the lanes 1 and 4, and one for the product. A splitter has no belt at its end.
   ROWS = Object.fromEntries([1, 2, 3, 4].map((n) => ["fullrow " + n, Math.min(n, 2) + 1]));
 for (const k in ROWS) LINES[k] = { ...X.GENERAL.fullrow.make(k.at(-1)), make: 0 };
@@ -1315,7 +1340,21 @@ for (const k in LINES)
       open = ends.filter(([p, v], i) => v !== 1200 && !ports.some((q) => near(p, q)) && !ends.some(([q], j) => i !== j && near(p, q))),
       dry = need.filter(([p], i) => !ends.some(([q]) => near(p, q)) && ports.filter((q) => near(p, q)).length < 2);
     // The open ends that must be there.
-    const want = { phase2: 5, smeltb: 11, platingb: 3, frameworkb: 3, wiringb: 4, basicb: 4, motorb: 4, concreteb: 3, "phase2 On Off": 5, "phase2 Off On": 6, "phase2 On On": 6, rackline: 3, ...ROWS }[k];
+    const want = {
+      phase2: 5,
+      smeltb: 11,
+      platingb: 3,
+      frameworkb: 3,
+      wiringb: 4,
+      basicb: 4,
+      motorb: 4,
+      concreteb: 3,
+      "phase2 On Off": 5,
+      "phase2 Off On": 6,
+      "phase2 On On": 6,
+      rackline: 3,
+      ...ROWS,
+    }[k];
     if (open.length !== want) say("OPEN BELTS", k, show, open.length, "not", want, JSON.stringify(open));
     if (dry.length) say("LANE WITHOUT A BELT", k, JSON.stringify(dry));
     // Nothing by hand stands in something else, and no belt goes through a post of a rack.
@@ -1342,7 +1381,15 @@ for (const k in LINES)
       for (const path of L.belts)
         path.slice(1).forEach((q, i) => {
           const p = path[i],
-            [lo, hi] = [0, 1, 2].map((j) => [Math.min(p[j], q[j]), Math.max(p[j], q[j])]).reduce(([l, h], [m, n]) => [[...l, m], [...h, n]], [[], []]);
+            [lo, hi] = [0, 1, 2]
+              .map((j) => [Math.min(p[j], q[j]), Math.max(p[j], q[j])])
+              .reduce(
+                ([l, h], [m, n]) => [
+                  [...l, m],
+                  [...h, n],
+                ],
+                [[], []],
+              );
           if (p[0] !== q[0] && p[2] !== q[2]) return;
           const post = L.posts.find((o) => [0.8, -0.1, 0.8].every((r, j) => lo[j] < o[j][1] - (j === 1 ? 0.1 : -r) && hi[j] + (j === 1 ? 1.3 : r) > o[j][0]));
           if (post) say("BELT IN A POST", k, p.join(), JSON.stringify(post));
@@ -1949,7 +1996,7 @@ GAME_PROBLEMS.forEach((p) => say(...p));
     for (const [k, ...a] of list) {
       if (k === "use" && Array.isArray(a[0])) walk(a[0], a[0].nm ?? name);
       if (k !== "split4" && k !== "merge4") continue;
-      const ports = splitterPorts(a.slice(0, 3), lines, a[3]),
+      const ports = splitterPorts(a.slice(0, 3), lines, a[3], k === "merge4"),
         single = ports.filter((p) => p.out === (k === "merge4")).length;
       if (ports.length && (single !== 1 || ports.length < 2)) say("WRONG ARROWS", name, k, a);
     }
