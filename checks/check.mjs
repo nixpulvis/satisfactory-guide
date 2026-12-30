@@ -1410,7 +1410,7 @@ for (const k in LINES)
       room(LINES[k].make ? LINES[k].make("Roofs").p : b.p, (p) => p);
       const [x0, x1, z0, z1] = [0, 2].flatMap((i) => [Math.min(...boxes.map((q) => q[1][i])), Math.max(...boxes.map((q) => q[2][i]))]);
       if (x1 - x0 > 256 || z1 - z0 > 224) say("PHASE 2 IS TOO LARGE", k, x1 - x0, z1 - z0);
-      // There is a floor everywhere, but not at the place of the optional hall if it is not there. The second floor is only at the back of the Smelting Hall.
+      // There is a floor everywhere, but not in front of the two long halls, and not at the place of the optional hall if it is not there. The second floor is only at one corner of the Smelting Hall.
       const floor = new Set(),
         lay = (l, f) => {
           const add = (x, y, z, w, d) => {
@@ -1429,12 +1429,13 @@ for (const k in LINES)
         };
       // The ring of the walls is a part of the floor.
       lay(X.PHASE2.phase2.make("Walls", ...k.split(" ").slice(1)).p, (p) => p);
-      for (const [y, x0, xs, zs, free] of [
-        [0, 0, 256, 224, / On \w+$/.test(k) ? [0, 0, 0, 0] : [0, 80, 80, 144]],
-        ...(/On$/.test(k) ? [[16, 128, 208, 80, [128, 208, 0, 16]]] : []),
-      ])
-        for (let x = x0 + 1; x < xs; x += 2)
-          for (let z = 1; z < zs; z += 2) if (!floor.has([x, y, z].join()) && !(x > free[0] && x < free[1] && z > free[2] && z < free[3])) say("A HOLE IN THE FLOOR", k, x, y, z);
+      const free = [[0, 80, 192, 224], [176, 256, 192, 224], ...(/ On \w+$/.test(k) ? [] : [[96, 160, 80, 160]])],
+        out = (l, x, z) => l.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
+      for (let x = 1; x < 256; x += 2)
+        for (let z = 1; z < 224; z += 2) {
+          if (!floor.has([x, 0, z].join()) && !out(free, x, z)) say("A HOLE IN THE FLOOR", k, x, 0, z);
+          if (/On$/.test(k) && out([[128, 192, 16, 80]], x, z) && !floor.has([x, 16, z].join())) say("A HOLE IN THE FLOOR", k, x, 16, z);
+        }
       const named = boxes.filter((q) => q[0]);
       named.forEach(([n, lo, hi], i) => {
         const inside = (l, h) => [0, 1, 2].every((j) => l[j] < hi[j] && h[j] > lo[j]);
