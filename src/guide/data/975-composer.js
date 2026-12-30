@@ -54,6 +54,7 @@ function rowsOf(stamps) {
 function composerPlan({ p, hub, fast }) {
   const rows = rowsOf(stampsOf(p)).map((r, i) => ({ ...r, id: `p${i + 1}`, left: r.rate, item: r.it.n })),
     links = [],
+    short = [],
     join = (from, to, item) => links.push({ id: `l${links.length + 1}`, from: from.id, fromPort: "", to: to.id, toPort: "", item: itemClass(item) });
   for (const r of rows) {
     const { i, out } = flow(r.it);
@@ -67,6 +68,7 @@ function composerPlan({ p, hub, fast }) {
         o.left -= v;
         need -= v;
       }
+      if (from.length && need > 0.01) short.push([item, need]);
     }
   }
   const stored = rows.filter((r) => r.left > EPS),
@@ -92,13 +94,14 @@ function composerPlan({ p, hub, fast }) {
       { id: store.id, source: "storage", x: hub[0], y: 0, z: hub[1], turn: 3 },
     ],
     links,
-    // What goes to the storage, for the checks.
+    // For the checks: what goes to the storage, and the parts that the factory makes too few of.
     stored: stored.map((r) => [r.item, r.left]),
+    short,
   };
 }
 
 const composerLink = (b) => {
-  const { stored, ...plan } = composerPlan(b);
+  const { stored, short, ...plan } = composerPlan(b);
   return linkTo(COMPOSER, { name: b.n, text: JSON.stringify(plan) });
 };
 

@@ -348,9 +348,13 @@ const pieces = (id) => {
         ? ""
         : `<h3 id="${id}-own">${b.own ? `What to build the ${b.n.toLowerCase()} from` : "What to build it from"}</h3><ul class="pl">${b.parts.map((x) => `<li>${x}</li>`).join("")}</ul>`) +
       (b.todo ? `<h3>Still to build</h3><ul class="pl">${b.todo.map((x) => `<li>${x}</li>`).join("")}</ul>` : "");
-    // The browser packs the plan, which takes a moment.
+    // The browser packs the plan, which takes a moment. An old browser can't, and then there is no link.
     const link = $(info).querySelector(".composer");
-    if (link) composerLink(b).then((url) => (link.href = url));
+    if (link)
+      composerLink(b).then(
+        (url) => (link.href = url),
+        () => link.parentElement.remove(),
+      );
   };
   const open = (k) => {
     now = k;

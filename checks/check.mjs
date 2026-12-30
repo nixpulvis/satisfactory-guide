@@ -729,10 +729,11 @@ if (
     for (const c of ["Off", "On"])
       for (const n of [0, 3]) {
         const b = X.PHASE2.phase2.make("Walls", m, c).withShards(n),
-          { places, links, stored } = composerPlan(b),
+          { places, links, stored, short } = composerPlan(b),
           want = Object.fromEntries(b.stored.slice(0, -1).map(([k, v]) => [k, parseFloat(v)])),
           ends = new Set(places.map((q) => q.id));
         if (stored.length !== Object.keys(want).length || stored.some(([k, v]) => !(Math.abs(v - want[k]) < 0.06))) say("COMPOSER STORAGE", m, c, n, JSON.stringify(stored));
+        if (short.length) say("COMPOSER SHORT", m, c, n, JSON.stringify(short));
         if (links.some((l) => !l.item || !ends.has(l.from) || !ends.has(l.to))) say("COMPOSER LINK", m, c, n);
         if (places.some((q) => q.goal && !(q.goal.item && q.goal.rate > 0))) say("COMPOSER RATE", m, c, n);
       }
