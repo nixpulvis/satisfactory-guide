@@ -33,6 +33,7 @@ import { CHAPTERS, PIECES, groupsOf } from "../data/98-chapters.js";
 import { ALTS } from "../data/35-alternates.js";
 import { SIZES } from "../data/1-blueprints.js";
 import { FOLDERS, blueprintName, layoutName, saveAs } from "../data/93-folders.js";
+import { composerLink } from "../data/975-composer.js";
 import { fileOf } from "../data/99-files.js";
 import { flip } from "../data/9-trains.js";
 import { late } from "../late.js";
@@ -330,6 +331,7 @@ const pieces = (id) => {
         .join("");
     $(info).innerHTML =
       `<p>${b.use}</p>` +
+      (b.hub ? `<p><a class="composer" target="_blank" rel="noopener">Open this factory in Composer</a>, with the same blueprints, places and rates.</p>` : "") +
       (b.flip ? "<p>You can't flip a blueprint in the game, so save one of each side.</p>" : "") +
       (b.ex
         ? (b.facts ? rowsOut(b.facts) : "") + (b.stored ? "<h3>To storage</h3>" + rowsOut(b.stored) : "") + "<h3>Blueprints to stamp</h3>" + stamps(b.uses)
@@ -346,6 +348,9 @@ const pieces = (id) => {
         ? ""
         : `<h3 id="${id}-own">${b.own ? `What to build the ${b.n.toLowerCase()} from` : "What to build it from"}</h3><ul class="pl">${b.parts.map((x) => `<li>${x}</li>`).join("")}</ul>`) +
       (b.todo ? `<h3>Still to build</h3><ul class="pl">${b.todo.map((x) => `<li>${x}</li>`).join("")}</ul>` : "");
+    // The browser packs the plan, which takes a moment.
+    const link = $(info).querySelector(".composer");
+    if (link) composerLink(b).then((url) => (link.href = url));
   };
   const open = (k) => {
     now = k;

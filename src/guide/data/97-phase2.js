@@ -898,6 +898,9 @@ const PHASE2 = {};
         ],
         ["Unlocks at", "Tier 4, and caterium research in the MAM"],
       ],
+      // For the link to Composer: the middle of the storage hub, and the clock speed.
+      hub: [0, HUBZ - 8],
+      fast,
       stored: [...stored.map(([n, v]) => [n, `${rate(v)}/min`]), ["All of it, on the storage belt", `${rate(total)}/min`]],
       steps: [
         "Start with the Smart Plating Hall and its smelter, because that part takes the longest.",
