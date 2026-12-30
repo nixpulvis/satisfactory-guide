@@ -1410,7 +1410,7 @@ for (const k in LINES)
       room(LINES[k].make ? LINES[k].make("Roofs").p : b.p, (p) => p);
       const [x0, x1, z0, z1] = [0, 2].flatMap((i) => [Math.min(...boxes.map((q) => q[1][i])), Math.max(...boxes.map((q) => q[2][i]))]);
       if (x1 - x0 > 256 || z1 - z0 > 224) say("PHASE 2 IS TOO LARGE", k, x1 - x0, z1 - z0);
-      // There is a floor everywhere, but not at the place of the optional hall if it is not there. On the second floor, the only hole is for the stairs.
+      // There is a floor everywhere, but not at the place of the optional hall if it is not there. The second floor is only at the back of the Smelting Hall.
       const floor = new Set(),
         lay = (l, f) => {
           const add = (x, y, z, w, d) => {
@@ -1431,7 +1431,7 @@ for (const k in LINES)
       lay(X.PHASE2.phase2.make("Walls", ...k.split(" ").slice(1)).p, (p) => p);
       for (const [y, x0, xs, zs, free] of [
         [0, 0, 256, 224, / On \w+$/.test(k) ? [0, 0, 0, 0] : [0, 80, 80, 144]],
-        ...(/On$/.test(k) ? [[16, 128, 256, 80, [208, 224, 56, 64]]] : []),
+        ...(/On$/.test(k) ? [[16, 128, 208, 80, [128, 208, 0, 16]]] : []),
       ])
         for (let x = x0 + 1; x < xs; x += 2)
           for (let z = 1; z < zs; z += 2) if (!floor.has([x, y, z].join()) && !(x > free[0] && x < free[1] && z > free[2] && z < free[3])) say("A HOLE IN THE FLOOR", k, x, y, z);

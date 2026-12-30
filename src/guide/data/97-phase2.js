@@ -64,24 +64,26 @@ const PHASE2 = {};
     };
   };
   // The building: W by D inside, with F floors of walls. gates has the pieces of each side of the first floor, from its start: w is a wall of 16 m and g is a gate of 8 m. The floors above it have walls.
-  // upper has the gates of the floors above the first one. gallery is false if those have a floor of their own.
-  const shell = (W, D, F, gates, show, upper = {}, gallery = true) => {
+  // open(x, z) is true where a piece of the roof is left out.
+  const shell = (W, D, F, gates, show, open = () => false) => {
     const p = [];
     for (let f = 0; f < F; f++) {
       const q = around(W, D, FLOOR * f);
       p.push(...q.corners("fcorner"));
       for (const [side, list] of Object.entries(gates)) {
         let s = 0;
-        for (const n of f ? (upper[side] ?? "w".repeat((/left|right/.test(side) ? D : W) / 16)) : list) {
+        for (const n of f ? "w".repeat((/left|right/.test(side) ? D : W) / 16) : list) {
           const [key, w] = n === "w" ? ["fwall", 16] : ["fgate", 8];
           p.push(q[side](key, s, w));
           s += w;
         }
       }
       const y = FLOOR * f + 1;
-      if (f && gallery) p.push(["rail", 0, -0.3, W, -0.3, y], ["rail", 0, D + 0.3, W, D + 0.3, y], ["rail", -0.3, 0, -0.3, D, y], ["rail", W + 0.3, 0, W + 0.3, D, y]);
+      if (f) p.push(["rail", 0, -0.3, W, -0.3, y], ["rail", 0, D + 0.3, W, D + 0.3, y], ["rail", -0.3, 0, -0.3, D, y], ["rail", W + 0.3, 0, W + 0.3, D, y]);
     }
-    const roof = seq((W + 16) / 16, (i) => seq((D + 16) / 16, (k) => ["use", "froof", 16 * i - 8, FLOOR * F, 16 * k - 8])).flat();
+    const roof = seq((W + 16) / 16, (i) => seq((D + 16) / 16, (k) => ["use", "froof", 16 * i - 8, FLOOR * F, 16 * k - 8]))
+      .flat()
+      .filter(([, , x, , z]) => !open(x, z));
     return { all: [...p, ...roof], seen: show === "Machines" ? [] : show === "Walls" ? p : [...p, ...roof] };
   };
   // The pieces of a side that is D long, with a gate at each of the places in l. The rest is walls, and gates where a wall does not fit.
@@ -319,11 +321,11 @@ const PHASE2 = {};
             { x: 24, w: rest, a: out + 1, b: out - 3 },
           ],
           FRONT,
-          1,
+          -1,
         );
       return {
         W: 48,
-        D: 64,
+        D: 48,
         made: e.out,
         out: v,
         at: at[0],
@@ -336,8 +338,7 @@ const PHASE2 = {};
           ["Encased Beam", e.out],
         ],
         p,
-        // hole is a place without a floor, for the stairs.
-        list: (hole) => [...p, ...fill(0, 0, 48, 64, [...area(p), ...(hole ? [hole] : [])]), ...asParts(t)],
+        list: () => [...p, ...fill(0, 0, 48, 48, area(p)), ...asParts(t)],
       };
     },
     // What goes in and out of a blueprint at a part of its speed.
@@ -379,7 +380,7 @@ const PHASE2 = {};
   // Each ore belt ends at the smelters before the next one turns off, thus they never cross. The iron for the smart plating and the motors leaves at the left too: it goes over the steel, 5 m up.
   const SMELT = { W: 112, D: 64 },
     // The ore belts, from the left. The limestone goes up to the second floor.
-    ORE = { copper: 50, coal: 54, steel: 58, lime: 62, framework: 66, left: 70 },
+    ORE = { copper: 50, coal: 54, steel: 58, lime: 61, framework: 66, left: 70 },
     // The gates for the ingots: the places at the back, and those at the left.
     BACKS = { steel: 27, framework: 34, basic: 106 },
     LEFTS = { plating: 62, iron: 58, copper: 52 },
@@ -457,13 +458,13 @@ const PHASE2 = {};
         belt(0, toWire, [2, COPPERS[1] + 2], [2, COPPERS[0]], [-RIM, COPPERS[0]]),
       ];
     };
-  // The walls of the Smelting Hall. With the concrete, it has a second floor.
-  const UPZ = { beams: 28, concrete: 36 },
-    smeltShell = (show, motor, concrete) =>
-      shell(
+  // The walls of the Smelting Hall. With the concrete, a part of it has a second floor. UPPER is that part, without its ring: it is at the corner next to the hub, and the roof of the first floor goes around it.
+  const UPPER = { x: 0, z: 16, W: 64, D: 48, back: [28, 36], left: [4] },
+    smeltShell = (show, motor, concrete) => {
+      const first = shell(
         SMELT.W,
         SMELT.D,
-        concrete ? 2 : 1,
+        1,
         {
           front: gatesAt(SMELT.W, [ORE.copper, ORE.coal, ORE.steel, ...(concrete ? [ORE.lime] : []), ORE.framework, ORE.left]),
           back: gatesAt(SMELT.W, Object.values(BACKS)),
@@ -471,9 +472,19 @@ const PHASE2 = {};
           right: gatesAt(SMELT.D, []),
         },
         show,
-        { back: gatesAt(SMELT.W, Object.values(UPZ)) },
-        false,
+        concrete ? (x, z) => x < UPPER.x + UPPER.W + RIM && z >= UPPER.z - RIM : undefined,
       );
+      if (!concrete) return first;
+      const { W, D, back, left } = UPPER,
+        // A gate that nothing goes through has a railing.
+        second = shell(W, D, 1, { front: gatesAt(W, []), back: gatesAt(W, back), left: gatesAt(D, left), right: gatesAt(D, []) }, show),
+        rails = [
+          ["rail", 17, D + 7.4, 23, D + 7.4, 1],
+          ["rail", 57, D + 7.4, 63, D + 7.4, 1],
+          ["rail", -7.4, 41, -7.4, 47, 1],
+        ];
+      return Object.fromEntries(["all", "seen"].map((k) => [k, [...first[k], ["use", [...second[k], ...(second[k].length ? rails : [])], UPPER.x, FLOOR, UPPER.z, 0]]]));
+    };
   const SHOW = ["Machines", "Walls", "Roofs"],
     each = (l) => l.map(([n, v]) => `${n} ${num2(v)}`).join(", ");
   function num2(v) {
@@ -639,7 +650,7 @@ const PHASE2 = {};
       n: "Concrete Floor",
       use: `Optional. Makes concrete from limestone, and ${num2(b.made * fast)} encased beams/min from some of it and the steel beams that are left.`,
       steps: [
-        "Build it on the second floor of the Smelting Hall. Give the hall a second ring of walls, with a floor between them.",
+        "Build it on the second floor of the Smelting Hall. It takes half of the roof, and has walls of its own. The Stairs are outside, and end at a gate.",
         "Stamp the two rows, with an Overflow Splitter behind the concrete.",
         `Set the assembler to ${speed(0.5 * fast)}. At twice that, it takes almost all the steel beams that go to storage.`,
         "In the storage belt between the Versatile Framework Hall and the Storage Hub, put a Smart Splitter: Steel Beam to the side, and Overflow straight on. A lift takes the beams up to a gate.",
@@ -710,7 +721,7 @@ const PHASE2 = {};
   // The whole site.
   const [WIDE, DEEP] = [256, 224],
     // The place of each hall, and how many quarter turns it has.
-    AT = { smelt: [136, 8, 0], wiring: [72, 72, 2], motor: [72, 136, 2], plating: [104, 216, 2], framework: [152, 152, 0], basic: [184, 136, 1], concrete: [224, 72, 2] },
+    AT = { smelt: [136, 8, 0], wiring: [72, 72, 2], motor: [72, 136, 2], plating: [104, 216, 2], framework: [152, 152, 0], basic: [184, 136, 1], concrete: [192, 72, 2] },
     // The middle of the storage hub, and its start. It grows toward the smelters.
     HUB = [128, 128],
     // The lane in front of the hub, where all the storage belts meet.
@@ -798,28 +809,24 @@ const PHASE2 = {};
       // From the storage belt in the Automated Wiring Hall, through two gates, to the motors.
       tap = motor ? { x: 14, v: stators } : undefined,
       toMotors = motor ? [riser(tap.x, -1, HIGH[1], HIGH[2]), belt(2, stators, [tap.x + 1, -1], [STATOR, -1], [STATOR, -RIM])] : [],
-      // The second floor of the Smelting Hall. It has a place for the stairs, STAIR, in the coordinates of the smelters.
-      STAIR = [72, 88, 48, 56],
+      // The second floor of the Smelting Hall.
       [CX, CZ] = [AT.concrete[0] - SX, AT.concrete[1] - SZ],
       up = (...l) => ["use", l, 0, FLOOR, 0, 0],
       second = concrete
         ? [
-            put("concrete", B.concrete.list([CX - STAIR[1], CX - STAIR[0], CZ - STAIR[3], CZ - STAIR[2]]), FLOOR),
-            up(turnedTo(fill(0, 0, SMELT.W, SMELT.D, [[CX - B.concrete.W, CX, 0, SMELT.D]]), SX, SZ, 0)),
-            ["use", "stairs", SX + STAIR[0], 0, SZ + STAIR[3], 1],
-            // The landing at the top of the stairs, and the railings around them.
-            ["b", SX + STAIR[0], FLOOR + 0.8, SZ + STAIR[2], SX + STAIR[0] + 4, FLOOR + 1, SZ + STAIR[3], "path"],
-            ["rail", SX + STAIR[0], SZ + STAIR[2] - 0.3, SX + STAIR[1], SZ + STAIR[2] - 0.3, FLOOR + 1],
-            ["rail", SX + STAIR[0], SZ + STAIR[3] + 0.3, SX + STAIR[1], SZ + STAIR[3] + 0.3, FLOOR + 1],
-            ["rail", SX + STAIR[1] + 0.3, SZ + STAIR[2], SX + STAIR[1] + 0.3, SZ + STAIR[3], FLOOR + 1],
+            put("concrete", B.concrete.list(), FLOOR),
+            up(turnedTo(fill(UPPER.x, UPPER.z, UPPER.x + UPPER.W, UPPER.z + UPPER.D, [[CX - B.concrete.W, CX, CZ - B.concrete.D, CZ]]), SX, SZ, 0)),
+            // The stairs are outside, and end at a gate. The landing is at their top.
+            ["use", "stairs", SX - RIM, 0, SZ + UPPER.z + 8, 2],
+            ["b", SX - 2 * RIM, FLOOR + 0.8, SZ + UPPER.z + 4, SX - RIM, FLOOR + 1, SZ + UPPER.z + 8, "path"],
             // The steel beams go up along the wall, and in through a gate.
             ...line("z", 164, LANE - 2, 84, taken, [136]),
             riser(164, 83, HIGH[2], FLOOR + HIGH[0]),
-            up(belt(0, taken, [164, 82], [164, 78], [196, 78], [196, 70], [192, 70])),
-            // The limestone goes up through the floor.
-            belt(0, lime, [SX + ORE.lime, 0], [SX + ORE.lime, 18]),
-            riser(SX + ORE.lime, 19, HIGH[0], FLOOR + HIGH[0]),
-            up(belt(0, lime, [SX + ORE.lime, 20], [SX + ORE.lime, 22], [228, 22], [228, 46], [224, 46])),
+            up(belt(0, taken, [164, 82], [164, 70], [160, 70])),
+            // The limestone goes up through the floor, right at the start of its row.
+            belt(0, lime, [SX + ORE.lime, 0], [SX + ORE.lime, 45]),
+            riser(SX + ORE.lime, 46, HIGH[0], FLOOR + HIGH[0]),
+            up(belt(0, lime, [SX + ORE.lime - 1, 46], [192, 46])),
             // The concrete and the encased beams come out through a gate, and down to the storage belt.
             up(lift(172, 76, 1, 2, B.concrete.out), belt(2, B.concrete.out, [172, 77], [172, 82])),
             riser(172, 83, FLOOR + HIGH[2], HIGH[2]),
@@ -877,7 +884,7 @@ const PHASE2 = {};
       ],
       make: (s, m = "Off", c = "Off") => site(s, shards, m === "On", c === "On"),
       withShards: (n) => site(show, n, motor, concrete),
-      use: "All three parts from ore, with a building for each one around the Storage Hub. Everything is made a little faster than it's used, and the rest goes to storage. Motors adds a hall for motors and copper sheets, and Concrete adds a second floor to the Smelting Hall, for concrete and encased beams.",
+      use: "All three parts from ore, with a building for each one around the Storage Hub. Everything is made a little faster than it's used, and the rest goes to storage. Motors adds a hall for motors and copper sheets, and Concrete adds a small second floor to the Smelting Hall, for concrete and encased beams.",
       ...((q) => ({ ...q, uses: hide(q.uses, show) }))(lists([...core, ...walls("all")])),
       facts: [
         ["Smart plating", `${rate(B.plating.made)}/min, 1,000 in ${timeFor(1000, B.plating.made * fast)}`],
