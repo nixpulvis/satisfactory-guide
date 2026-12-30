@@ -183,6 +183,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - The color of the icon is the category, because the color is in the file and the category is not.
 
 ### Hypertubes
+- A hypertube entrance is always on a support, never on the floor (the owner, 2026-12-30). The support is right below its opening, as in the owner's saves, thus the entrance is 0.75 m above the floor and its tube stays level. In a stop, the opening is level with the back of the door frame, so that the power line does not go through the beam above the door.
 - A stop is in the middle of the entrance or the deck that it joins. If the entrance is two foundations wide, the stop moves 4 m to the side. Only the card of the Hypertube Stop says how, and the other cards have a link to it. The Port Hypertube Stop has its own arm of 8 m, thus it stays on the grid.
 - One tube in both directions, and one door for each stop. The Hypertube Stop is for a stop along a line, and the End Stop is for the end of a line. The owner plays alone and uses the Hypertube Stations mod and the Hypertube Regulator mod.
 

@@ -643,7 +643,7 @@ const RAILS = {
     parts: [
       "1 hypertube entrance",
       "Hypertube Regulator (mod)",
-      "Hypertube support",
+      "2 hypertube supports, one under the entrance",
       `12 foundations of 1 m, 6 of them ${PAINTED}, and one Straight Arrow`,
       "2 Big Pillar Supports, wide side up, and 2 Big Metal Pillars",
       "9 angled Painted Beams",
