@@ -9,11 +9,11 @@ import { flow } from "./4-lanes.js";
 const COMPOSER = "https://nixpulvis.com/satisfactory-composer/",
   EPS = 1e-6;
 
-// Each blueprint in a list, with its middle on the site. turn is a number of quarter turns, as in "use".
-function stampsOf(list, put = (x, z) => [x, z], turn = 0) {
+// Each blueprint in a list, with its middle on the site. turn is a number of quarter turns, as in "use", and y is the height of its floor.
+function stampsOf(list, put = (x, z) => [x, z], turn = 0, y = 0) {
   return list.flatMap(([t, ...a]) => {
     if (t === "use" && Array.isArray(a[0])) {
-      const [inner, dx, , dz, q = 0] = a;
+      const [inner, dx, dy, dz, q = 0] = a;
       return stampsOf(
         inner,
         (x, z) => {
@@ -21,6 +21,7 @@ function stampsOf(list, put = (x, z) => [x, z], turn = 0) {
           return put(x + dx, z + dz);
         },
         (turn + q) % 4,
+        y + dy,
       );
     }
     if (t !== "blueprint") return [];
@@ -28,7 +29,7 @@ function stampsOf(list, put = (x, z) => [x, z], turn = 0) {
       it = sized(itemOf(id), n),
       [w, d] = [wide(it.c), deepOf(it.c)],
       [mx, mz] = put(x + w / 2, z + d / 2);
-    return [{ it, key: n ? `${id}:${n}` : id, x: mx, z: mz, w, turn, rate: lanes.O, speed }];
+    return [{ it, key: n ? `${id}:${n}` : id, x: mx, y, z: mz, w, turn, rate: lanes.O, speed }];
   });
 }
 
@@ -38,7 +39,7 @@ function rowsOf(stamps) {
   for (const s of stamps) {
     const along = s.turn % 2 ? "z" : "x",
       across = s.turn % 2 ? "x" : "z",
-      row = rows.find((r) => r.key === s.key && r.turn === s.turn && r[across] === s[across] && r.all.some((o) => Math.abs(o[along] - s[along]) < s.w + EPS));
+      row = rows.find((r) => r.key === s.key && r.turn === s.turn && r.y === s.y && r[across] === s[across] && r.all.some((o) => Math.abs(o[along] - s[along]) < s.w + EPS));
     if (!row) {
       rows.push({ ...s, all: [s] });
       continue;
@@ -85,7 +86,7 @@ function composerPlan({ p, hub, fast }) {
         id: r.id,
         source: "example:" + r.key,
         x: r.x,
-        y: 0,
+        y: r.y,
         z: r.z,
         turn: r.turn,
         goal: { item: itemClass(r.item), rate: r.rate },

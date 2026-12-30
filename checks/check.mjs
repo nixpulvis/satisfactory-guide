@@ -598,7 +598,8 @@ for (const { area, blueprint } of generalBlueprints()) {
   for (const b of blueprint.buildings.filter((q) => q.type.startsWith("PowerPoleWall"))) {
     const [x, , z] = placed(b, [0.8, 0, 0]);
     // The box has even meters, thus a blueprint with an odd size has 1 m left at its far end.
-    if ([x, z].some((v, i) => v < area[0][i] - 0.05 || v > area[0][i] + 0.05 + 2 * Math.ceil((area[1][i] - area[0][i]) / 2))) say("AN OUTLET STICKS OUT", blueprint.name, b.position);
+    if ([x, z].some((v, i) => v < area[0][i] - 0.05 || v > area[0][i] + 0.05 + 2 * Math.ceil((area[1][i] - area[0][i]) / 2)))
+      say("AN OUTLET STICKS OUT", blueprint.name, b.position);
   }
   // The line of a lamp goes to the outlet that looks to the lamp, and not through the beam to the one behind it (the owner, 2026-12-30).
   for (const w of blueprint.buildings.filter((q) => q.wire)) {
@@ -609,7 +610,9 @@ for (const { area, blueprint } of generalBlueprints()) {
   }
   // The Mine Frame stands on the edges of 2 x 3 foundations, with its middle posts in the middle (the owner, 2026-12-30).
   if (blueprint.name === "Mine Frame") {
-    const posts = [...new Set(blueprint.buildings.filter((b) => b.type.startsWith("Beam") && b.position[1] < 0.1).map((b) => (b.position[2] - area[0][1]).toFixed(1)))].sort((a, b) => a - b);
+    const posts = [...new Set(blueprint.buildings.filter((b) => b.type.startsWith("Beam") && b.position[1] < 0.1).map((b) => (b.position[2] - area[0][1]).toFixed(1)))].sort(
+      (a, b) => a - b,
+    );
     if (posts.join() !== "0.5,12.0,23.5") say("THE MINE FRAME DOES NOT FIT 2 x 3 FOUNDATIONS", posts);
   }
   // A person never sees the end of a beam (the owner, 2026-12-30). The older pieces are not all changed yet, thus this has the names of those that are.
@@ -766,34 +769,31 @@ if (
     }
   };
   // The card lists everything that the factory makes, and that is all of what is on the storage belt.
-  for (const m of ["Off", "On"])
-    for (const c of ["Off", "On"]) {
-      const { stored, how } = X.PHASE2.phase2.make("Machines", m, c),
-        [belt, ...l] = stored.map(([, v]) => parseFloat(v)).reverse();
-      if (
-        !how.includes(`makes ${l.length} items`) ||
-        new Set(stored.map(([n]) => n)).size !== stored.length ||
-        l.some((v) => !(v > 0)) ||
-        Math.abs(l.reduce((a, v) => a + v, 0) - belt) > 0.5 ||
-        belt > 270
-      )
-        say("WHAT GOES TO STORAGE", m, c, JSON.stringify(stored));
-    }
+  {
+    const { stored, how } = X.PHASE2.phase2,
+      [belt, ...l] = stored.map(([, v]) => parseFloat(v)).reverse();
+    if (
+      !how.includes(`makes ${l.length} items`) ||
+      new Set(stored.map(([n]) => n)).size !== stored.length ||
+      l.some((v) => !(v > 0)) ||
+      Math.abs(l.reduce((a, v) => a + v, 0) - belt) > 0.5 ||
+      belt > 270
+    )
+      say("WHAT GOES TO STORAGE", JSON.stringify(stored));
+  }
   // The link to Composer has the same blueprints, at the same places, and brings the same parts to the storage.
-  for (const m of ["Off", "On"])
-    for (const c of ["Off", "On"])
-      for (const n of [0, 3]) {
-        const b = X.PHASE2.phase2.make("Walls", m, c).withShards(n),
-          { places, links, stored, short } = composerPlan(b),
-          want = Object.fromEntries(b.stored.slice(0, -1).map(([k, v]) => [k, parseFloat(v)])),
-          ends = new Set(places.map((q) => q.id));
-        if (stored.length !== Object.keys(want).length || stored.some(([k, v]) => !(Math.abs(v - want[k]) < 0.06))) say("COMPOSER STORAGE", m, c, n, JSON.stringify(stored));
-        if (short.length) say("COMPOSER SHORT", m, c, n, JSON.stringify(short));
-        if (links.some((l) => !l.item || !ends.has(l.from) || !ends.has(l.to))) say("COMPOSER LINK", m, c, n);
-        if (places.some((q) => q.goal && !(q.goal.item && q.goal.rate > 0))) say("COMPOSER RATE", m, c, n);
-      }
-  const all = { ...X.PHASE2, "phase2 with all": X.PHASE2.phase2.make("Walls", "On", "On") };
-  for (const [k, b] of Object.entries(all))
+  for (const n of [0, 3]) {
+    const b = X.PHASE2.phase2.withShards(n),
+      { places, links, stored, short } = composerPlan(b),
+      want = Object.fromEntries(b.stored.slice(0, -1).map(([k, v]) => [k, parseFloat(v)])),
+      ends = new Set(places.map((q) => q.id));
+    if (!places.some((q) => q.y === 16) || places.some((q) => q.y !== 0 && q.y !== 16)) say("COMPOSER FLOOR", n);
+    if (stored.length !== Object.keys(want).length || stored.some(([k, v]) => !(Math.abs(v - want[k]) < 0.06))) say("COMPOSER STORAGE", n, JSON.stringify(stored));
+    if (short.length) say("COMPOSER SHORT", n, JSON.stringify(short));
+    if (links.some((l) => !l.item || !ends.has(l.from) || !ends.has(l.to))) say("COMPOSER LINK", n);
+    if (places.some((q) => q.goal && !(q.goal.item && q.goal.rate > 0))) say("COMPOSER RATE", n);
+  }
+  for (const [k, b] of Object.entries(X.PHASE2))
     for (const n of [1, 2, 3]) {
       const q = b.withShards(n);
       walk(q.p, k + " " + n);
@@ -862,12 +862,6 @@ if (
   // The same for each factory hall.
   for (const n of [1, 2, 3, 4]) for (const f of [1, 2]) for (const r of f > 1 ? [1, 2] : [1, 2, 3, 4]) R[["hall", n, r, f].join(" ")] = R.fhall.make(n, r, f, "On");
   R["phase2 roofs"] = X.PHASE2.phase2.make("Roofs");
-  for (const [m, c] of [
-    ["On", "Off"],
-    ["Off", "On"],
-    ["On", "On"],
-  ])
-    R[["phase2", m, c].join(" ")] = X.PHASE2.phase2.make("Roofs", m, c);
   // The same for each miner, at each place in the orange square.
   for (const m of [1, 2, 3]) for (const x of [-4, 0, 3]) for (const z of [-4, 0, 4]) R[["mine", m, x, z].join(" ")] = R.mine.make(m, x, z);
   const find = (n) => R[n] || X.STOPS[n] || X.POWER[n],
@@ -1291,17 +1285,9 @@ if (
   }
 }
 // The factory for Phase 2, the Rack Line and the Full Row: each belt must join something at both ends, each lane that a blueprint uses must have a belt, and no belt is faster than Mk.3. The only open ends are the ores, the ingots of a single building, and the storage belt.
-// The factory with its optional buildings too. The limestone is one more open end.
 const LINES = {
     ...X.PHASE2,
     rackline: X.GENERAL.rackline,
-    ...Object.fromEntries(
-      [
-        ["On", "Off"],
-        ["Off", "On"],
-        ["On", "On"],
-      ].map((q) => ["phase2 " + q.join(" "), { ...X.PHASE2.phase2.make("Machines", ...q), make: 0 }]),
-    ),
   },
   // The Full Row has one open end for each of the lanes 1 and 4, and one for the product. A splitter has no belt at its end.
   ROWS = Object.fromEntries([1, 2, 3, 4].map((n) => ["fullrow " + n, Math.min(n, 2) + 1]));
@@ -1359,24 +1345,102 @@ for (const k in LINES)
       dry = need.filter(([p], i) => !ends.some(([q]) => near(p, q)) && ports.filter((q) => near(p, q)).length < 2);
     // The open ends that must be there.
     const want = {
-      phase2: 5,
-      smeltb: 11,
-      platingb: 3,
+      phase2: 6,
+      smeltb: 14,
+      platingb: 2,
       frameworkb: 3,
       wiringb: 4,
-      basicb: 4,
+      basicb: 2,
       motorb: 4,
       concreteb: 3,
-      "phase2 On Off": 5,
-      "phase2 Off On": 6,
-      "phase2 On On": 6,
       rackline: 3,
       ...ROWS,
     }[k];
     if (open.length !== want) say("OPEN BELTS", k, show, open.length, "not", want, JSON.stringify(open));
     if (dry.length) say("LANE WITHOUT A BELT", k, JSON.stringify(dry));
+    // The whole factory fits on 32 by 28 foundations, and no blueprint and no belt by hand is inside a blueprint.
+    if (k === "phase2") {
+      const boxes = [],
+        lines = [],
+        walls = [],
+        room = (l, f, wall) => {
+          for (const [t, ...a] of l) {
+            const box = (name, w, d, h, x = 0, y = 0, z = 0) => {
+              const [p, q] = [f([x, y, z]), f([x + w, y + h, z + d])];
+              boxes.push([name, p.map((v, i) => Math.min(v, q[i]) + 0.01), p.map((v, i) => Math.max(v, q[i]) - 0.01)]);
+            };
+            if (t === "use") {
+              const piece = Array.isArray(a[0]) ? null : [X.GENERAL, X.STORE, X.STOPS].map((q) => q[a[0]]).find(Boolean),
+                [, x, y, z, n = 0] = a,
+                g = ([u, v, w]) => {
+                  for (let i = 0; i < n; i++) [u, w] = [w, -u];
+                  return f([u + x, v + y, w + z]);
+                };
+              if (piece) room(piece.p, g, /^f(wall|gate|corner)$/.test(a[0]));
+              else room(a[0], g);
+            } else if (t === "blueprint") {
+              const c = X.sized(X.itemOf(a[0]), a[5]).c;
+              box(a[0], X.wide(c), X.deepOf(c), X.SIZES[X.itemOf(a[0]).c] || X.deepOf(c) < 32 ? 13 : 28, a[1], 1, a[2]);
+            } else if (t === "b" && wall && a[4] - a[1] !== 1) {
+              const [p, q] = [f(a.slice(0, 3)), f(a.slice(3, 6))];
+              walls.push([p.map((v, i) => Math.min(v, q[i])), p.map((v, i) => Math.max(v, q[i]))]);
+            } else if (t === "b") box("", a[3] - a[0], a[5] - a[2], a[4] - a[1], a[0], a[1], a[2]);
+            else if (t === "belt") a[1].slice(1).forEach((q, i) => lines.push([a[1][i], q].map(([x, z]) => f([x, HIGH[a[0]], z]))));
+            else if (t === "lift") lines.push([a[2], a[3]].map((d) => f([a[0], HIGH[d], a[1]])));
+            else if (t === "riser") lines.push([a[2], a[3]].map((y) => f([a[0], y, a[1]])));
+          }
+        };
+      room(X.PHASE2.phase2.make("Roofs").p, (p) => p);
+      const [x0, x1, z0, z1] = [0, 2].flatMap((i) => [Math.min(...boxes.map((q) => q[1][i])), Math.max(...boxes.map((q) => q[2][i]))]);
+      if (x1 - x0 > 256 || z1 - z0 > 224) say("PHASE 2 IS TOO LARGE", k, x1 - x0, z1 - z0);
+      // There is a floor everywhere, but not in front of the two long halls. The second floor is only at one corner of the Smelting Hall.
+      const floor = new Set(),
+        lay = (l, f) => {
+          const add = (x, y, z, w, d) => {
+            for (let u = x + 1; u < x + w; u += 2) for (let v = z + 1; v < z + d; v += 2) floor.add(f([u, y, v]).join());
+          };
+          X.floorOf(l).forEach(([x, z]) => add(x, 0, z, 8, 8));
+          for (const [t, ...a] of l)
+            if (t === "b" && a[4] - a[1] === 1) add(a[0], a[1], a[2], a[3] - a[0], a[5] - a[2]);
+            else if (t === "use") {
+              const [q, x, y, z, n = 0] = a;
+              lay(Array.isArray(q) ? q : [X.GENERAL, X.STORE, X.STOPS].map((all) => all[q]).find(Boolean).p, ([u, v, w]) => {
+                for (let i = 0; i < n; i++) [u, w] = [w, -u];
+                return f([u + x, v + y, w + z]);
+              });
+            }
+        };
+      // The ring of the walls is a part of the floor.
+      lay(X.PHASE2.phase2.p, (p) => p);
+      const free = [
+          [0, 80, 192, 224],
+          [176, 256, 192, 224],
+        ],
+        out = (l, x, z) => l.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
+      for (let x = 1; x < 256; x += 2)
+        for (let z = 1; z < 224; z += 2) {
+          if (!floor.has([x, 0, z].join()) && !out(free, x, z)) say("A HOLE IN THE FLOOR", k, x, 0, z);
+          if (out([[128, 192, 16, 80]], x, z) && !floor.has([x, 16, z].join())) say("A HOLE IN THE FLOOR", k, x, 16, z);
+        }
+      // No belt is in a wall. A belt is almost 2 m wide.
+      for (const [p, q] of lines) {
+        const wide = [0, 2].map((i) => (p[i] === q[i] ? 0.85 : 0)),
+          [l, h] = [Math.min, Math.max].map((m, s) => p.map((v, j) => m(v, q[j]) + (j === 1 ? 0.1 + 0.8 * s : (s ? 1 : -1) * wide[j / 2])));
+        for (const [lo, hi] of walls) if ([0, 1, 2].every((j) => l[j] < hi[j] - 0.03 && h[j] > lo[j] + 0.03)) say("A BELT IN A WALL", k, p.join(), q.join());
+      }
+      const named = boxes.filter((q) => q[0]);
+      named.forEach(([n, lo, hi], i) => {
+        const inside = (l, h) => [0, 1, 2].every((j) => l[j] < hi[j] && h[j] > lo[j]);
+        for (const q of boxes) if (named.indexOf(q) < i && q[0] !== n && inside(q[1], q[2])) say("ONE IN A BLUEPRINT", k, n, q[0], q[1].map(Math.round).join());
+        for (const [p, q] of lines) {
+          const [l, h] = [Math.min, Math.max].map((m, s) => p.map((v, j) => m(v, q[j]) + (j === 1 ? 0.1 : s ? 0.9 : -0.9)));
+          // A belt ends at the edge of a blueprint, thus only what goes in further counts.
+          if ([0, 1, 2].every((j) => l[j] < hi[j] - (j === 1 ? 0 : 1) && h[j] > lo[j] + (j === 1 ? 0 : 1))) say("A BELT IN A BLUEPRINT", k, n, p.join(), q.join());
+        }
+      });
+    }
     // Nothing by hand stands in something else, and no belt goes through a post of a rack.
-    if (k.startsWith("phase2") || X.PHASE2[k]) {
+    if (X.PHASE2[k]) {
       const L = { belts: [], splitters: [], posts: [] },
         turn = (l, f) => {
           for (const [t, ...a] of l)
