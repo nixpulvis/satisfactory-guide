@@ -7,6 +7,7 @@ Read this before you change the guide. These are the decisions that the owner of
 ### Blueprints
 - Use the smallest blueprint that makes sense. The sizes are Mk.1 (32 m, Tier 4), Mk.2 (40 m, Tier 6) and Mk.3 (48 m, Tier 9).
 - A factory blueprint is as small as it can be (the owner, 2026-12-28, after stamping the Smelter in the game). `compact` in `src/guide/data/1-blueprints.js` makes the smelter, foundry, constructor and assembler rows: one deck, 16 m deep for smelters and constructors, 20 m for foundries and 24 m for assemblers. A foundry and an assembler take 10 m of a row. The product leaves on the floor at the back. The splitters and mergers are as near to the machines as in 30 blueprints that players shared: 4 m between two of them, 6 m from the middle of a constructor or a smelter to the middle of its splitter, 10 m from an assembler to its splitter and 8 m to its merger. The game permits lifts from 4 m.
+- A blueprint must never give free parts (the owner, 2026-12-30: "we're making cheat blueprints", after building and deleting Mine Frames gave Steel Beams). The game charges the cost in the file, but gives back the real cost. The library counts the cost, so fix it there, never in a file.
 - Tell the owner before you use a larger one. A larger one is acceptable if it unlocks at the same tier as the item. Do not make the owner rebuild items from an earlier tier.
 - Make modules that go together in different ways. Do not make a blueprint for one simple part, such as a stair.
 - Use only two words. A **blueprint** is one thing that you save and stamp. A **design** is more than one blueprint put together, with the parts that you build by hand. Keep the two apart in each list. Orange is for a blueprint and blue is for a design. All accents of a panel use that color: the bar, the selected buttons, the tabs, the tag and the large numbers (`--kind`, `--big`). All blueprint badges are orange. Do not show this with colors in the 3D view.
@@ -386,6 +387,7 @@ The names of the sources are in brackets. The files are those of the public modd
 
 ## Not tested in the game
 
+- TODO: verify the guessed costs in the blueprint files. Build and delete the blueprint, and see if you have the same parts as before: the Leg (ladder: 2 Iron Rods for each 2 m), the Tube Hub (hypertube: 1 set for each 4 m), the Refinery (pipe: the same) and the Utility Line Stop (Personnel Elevator: 1 set for each 4 m, and beams a few cm over a multiple of 4 m). Each guess has a TODO at `units` in `src/blueprint/write.ts` of the library.
 - The files of the factory blueprints (`tools/blueprints.mjs`): the game lists them (the owner, 2026-12-28), but not if one can be built, and if the belts, the pipes and the power work at once.
 - The factory blueprints without a floor and with whole lanes: if each one snaps to a floor on the grid, runs, and if two ends at the same place join, with Auto Connect and without it. The owner built the old, bigger Smelter once.
 - The lines in front of rows and floors ("Lines to build by hand"): if a splitter snaps to the end of a lift and to the lift behind it, and if a pipe goes up through its floor hole.
