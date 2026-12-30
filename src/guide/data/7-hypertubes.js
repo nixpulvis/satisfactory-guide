@@ -290,7 +290,7 @@ const STOPS = {
     parts: [
       "1 hypertube entrance",
       "Hypertube Regulator (mod)",
-      "Hypertube support",
+      "2 hypertube supports, one under the entrance",
       `2 foundations of 1 m, one of them ${PAINTED} with a Straight Arrow`,
       "9 metal beams, for the posts, the roof and above the door",
       "4 Painted Beams in orange, for the door and the front",
@@ -308,11 +308,11 @@ const STOPS = {
         "path",
         [
           [0, 2.3, 4],
-          [6, 2.3, 4],
+          [5, 2.3, 4],
         ],
       ],
       ["reg", 2.7, 2.3, 4, "x"],
-      ["ring", 6, 2.3, 4, "or"],
+      ["ring", 5, 2.3, 4, "or"],
       // The frame of the door, with an opening of 4 x 4 m.
       ...[1, 6].map((z) => ["b", 5, 1, z, 6, 5, z + 1, "or"]),
       ["b", 5, 4.5, 1, 6, 5.5, 7, "or"],
@@ -357,7 +357,7 @@ const STOPS = {
     parts: [
       "1 hypertube entrance",
       "Hypertube Regulator (mod)",
-      "Hypertube support",
+      "2 hypertube supports, one under the entrance",
       `4 foundations of 1 m, two of them ${PAINTED}`,
       "2 stairs, 4 m high each",
       "1 Big Pillar Support, wide side up, and 1 Big Metal Pillar",
@@ -489,7 +489,7 @@ const STOPS = {
       ...stopBase,
       ["use", "leg", 16, 0, 0],
       ["use", "leg", 24, 0, 0],
-      ...((q) => [["path", q], ...rideTo(q)])([...noodle([9.4, JY, 4], [1, 0, 0], [16, 18.3, 4], [1, 0, 0], 0.45), [22, 18.3, 4]]),
+      ...((q) => [["path", q], ...rideTo(q)])([...noodle([9.4, JY, 4], [1, 0, 0], [16, 18.3, 4], [1, 0, 0], 0.45), [21, 18.3, 4]]),
       ["use", "platform", 16, 16, 0],
       ["use", "deck", 16, 16, 8],
       ["use", "deck", 32, 16, 0, 2],

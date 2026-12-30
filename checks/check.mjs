@@ -595,6 +595,12 @@ for (const { area, blueprint } of generalBlueprints()) {
     if (!edge && !level && y > 0.5) say("THE END OF A BEAM IS OPEN", blueprint.name, b.type, at);
   }
   for (const b of twisted(blueprint.buildings)) say("A BEAM IS TWISTED", blueprint.name, b.type, b.position);
+  // A hypertube entrance never lies on the floor (the owner, 2026-12-30). A support of its own height is right below its opening.
+  for (const b of blueprint.buildings.filter((q) => q.type === "PipeHyperStart")) {
+    const mouth = placed(b, [-1.91, 1, 0]);
+    if (!blueprint.buildings.some((q) => q.type === "PipeHyperSupport" && Math.hypot(...placed(q, [0, q.length, 0]).map((v, i) => v - mouth[i])) < 0.02))
+      say("A HYPERTUBE ENTRANCE HAS NO SUPPORT", blueprint.name, b.position);
+  }
 }
 // The power lines of a design, as [from, to]. None of them goes through a machine. A socket is up to IN meters inside the size of its machine.
 const IN = 0.5;
