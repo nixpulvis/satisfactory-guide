@@ -95,7 +95,7 @@ await Promise.all([
     await press("#phase-pick [data-g='2']");
     await press(".pieces [data-t=phase2]");
     check(
-      "phase 2 factory: starts without the optional buildings",
+      "phase 2 factory: starts without the optional sections",
       !/Limestone|Motor 1/.test(await text()) && /To storage .*Stator 2.5\/min/.test(await text()) && (await text()).includes("has 16 bays, and the factory makes 14 items"),
     );
     // The link has the plan of what the card shows now.
@@ -111,17 +111,20 @@ await Promise.all([
       small.page === "https://nixpulvis.com/satisfactory-composer/" && small.name === "Phase 2 Factory" && small.length < 2000,
     );
     await press('#phase2-set [data-o="1"][data-v=On]');
-    check("phase 2 factory: the Motor Hall adds motors and copper sheets", /Stator 0.4\/min .*Motor 1.1\/min Copper Sheet 10\/min/.test(await text()));
+    check("phase 2 factory: Motors adds motors and copper sheets", /Stator 0.4\/min .*Motor 1.1\/min Copper Sheet 10\/min/.test(await text()));
     await press('#phase2-set [data-o="2"][data-v=On]');
     const whole = await plan();
-    check("phase 2 factory: the link has the optional buildings too", small.places.length < whole.places.length && whole.places.some((p) => p.source === "example:motor:1"));
+    check(
+      "phase 2 factory: the link has the optional sections too, on their floor",
+      small.places.length < whole.places.length && whole.places.some((p) => p.source === "example:motor:1" && p.y === 16),
+    );
     const card = await text();
     check(
-      "phase 2 factory: both buildings together",
-      /Motor 1.1\/min/.test(card) && /Limestone 135\/min/.test(card) && card.includes("has 18 bays, and the factory makes 18 items"),
+      "phase 2 factory: both sections together",
+      /Motor 1.1\/min/.test(card) && /Limestone 135\/min/.test(card) && card.includes("has 18 bays, and the factory makes 18 items") && card.includes("32 × 20 foundations"),
     );
     await page.locator("#phase2 .shards button").last().click();
-    check("phase 2 factory: Power Shards keep both buildings", /Limestone 202.5\/min/.test(await text()));
+    check("phase 2 factory: Power Shards keep both sections", /Limestone 202.5\/min/.test(await text()));
   }),
   visit("shards on a phone", "", { width: 390, height: 844 }, async (page) => {
     check("shards on a phone: the page is not wider than the screen", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

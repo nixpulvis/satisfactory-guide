@@ -103,43 +103,43 @@ const pair2 = (a, b, end) => (n, need, fast) => {
     floor: [[64, z - 8, z + Math.max(deep(b), deep(end))]],
   };
 };
+// The automated wiring. The steel pipes and the wire feed the stators, and those and the cable feed the last row. s is where the stators start, and y is where the cable starts.
+// e is the end of the stator row. That row starts after the aisle, which ends at x = 40, and it ends where a foundation ends.
+const wiringAt = (s, y) => (n, need, fast) => {
+  const z = deep("steel-pipe"),
+    first = rowFrom(40, s, "stator", Math.ceil(need.stator / (5 * fast("stator")) - 1e-9)),
+    e = onGrid(endOf(first)),
+    gap = e - endOf(first);
+  return {
+    stamps: [
+      ...fill(32, 0, "steel-pipe", need["steel-pipe"], fast),
+      ...fill(32, z, "wire", need.wire, fast),
+      ...first.map(([x, ...q]) => [x + gap, ...q]),
+      ...fill(e, y, "cable", need.cable, fast),
+      ...rowFrom(e + 8, y, "automated-wiring", n),
+    ],
+    links: [
+      { id: "steel-pipe", x: 32, z: outZ("steel-pipe", 0), to: s + 2, gap },
+      { id: "wire", x: 32, z: outZ("wire", z), to: upperZ("stator", s), level: 2, gap },
+      { id: "stator", x: e, z: outZ("stator", s), to: y + 2 },
+      { id: "cable", x: e, z: outZ("cable", y), to: upperZ("automated-wiring", y), level: 2 },
+    ],
+    floor: [
+      [32, z - 8, Math.max(2 * z, s + deep("stator"))],
+      [e, y - 8, y + deep("cable")],
+    ],
+  };
+};
 // links has the way of the product of each row to the next one. outs has the rows that need more than that: the belts for those are in more.
 // If a design also fills the storage, at() gets store: the flow of each item that the next rows use.
 const PLAN = {
   "smart-plating": { goal: 1000, max: 8, rows: ["reinforced-plate", "rotor"], at: pair2("reinforced-plate", "rotor", "smart-plating") },
   "versatile-framework": { goal: 1000, max: 8, rows: ["modular-frame", "steel-beam"], at: pair2("modular-frame", "steel-beam", "versatile-framework") },
-  // e is the end of the stator row. That row starts after the aisle, which ends at x = 40, and it ends where a foundation ends.
   "automated-wiring": {
     goal: 100,
     max: 8,
     rows: ["steel-pipe", "wire", "stator", "cable"],
-    at: (n, need, fast) => {
-      const z = deep("steel-pipe"),
-        y = z + deep("stator"),
-        first = rowFrom(40, z, "stator", Math.ceil(need.stator / (5 * fast("stator")) - 1e-9)),
-        e = onGrid(endOf(first)),
-        gap = e - endOf(first),
-        s = first.map(([x, ...q]) => [x + gap, ...q]);
-      return {
-        stamps: [
-          ...fill(32, 0, "steel-pipe", need["steel-pipe"], fast),
-          ...fill(32, z, "wire", need.wire, fast),
-          ...s,
-          ...fill(e, y, "cable", need.cable, fast),
-          ...rowFrom(e + 8, y, "automated-wiring", n),
-        ],
-        links: [
-          { id: "steel-pipe", x: 32, z: outZ("steel-pipe", 0), to: z + 2, gap },
-          { id: "wire", x: 32, z: outZ("wire", z), to: upperZ("stator", z), level: 2, gap },
-          { id: "stator", x: e, z: outZ("stator", z), to: y + 2 },
-          { id: "cable", x: e, z: outZ("cable", y), to: upperZ("automated-wiring", y), level: 2 },
-        ],
-        floor: [
-          [32, z - 8, y],
-          [e, y - 8, y + deep("cable")],
-        ],
-      };
-    },
+    at: wiringAt(16, 40),
   },
   computer: {
     goal: 200,
@@ -295,9 +295,10 @@ const SPILL = 3,
   });
 // The storage belts of a design, on level 1. Each aisle has one belt that goes to the front, and one belt along the front joins them. dir is its direction: 1 is +x, and -1 is -x.
 // An entry of outs is one row that joins the belt of its aisle: x is the start of the aisle, w is the flow, a is the side of its merger where the belt comes in, and b is the side where it goes out.
-function gather(m, outs, front, dir) {
+// more is what is already on the belt along the front, from other rows behind these.
+function gather(m, outs, front, dir, more = 0) {
   const xs = [...new Set(outs.map((o) => o.x))].sort((p, q) => dir * (p - q));
-  let sum = 0;
+  let sum = more;
   xs.forEach((x, k) => {
     const l = outs.filter((o) => o.x === x).sort((p, q) => q.b - p.b),
       at = x + SPILL,
@@ -307,11 +308,11 @@ function gather(m, outs, front, dir) {
     l.forEach((o, j) => {
       w += o.w;
       if (l[j + 1]) o.b > l[j + 1].a && m.b.push([1, [at, o.b], [at, l[j + 1].a], w]);
-      else if (k) m.b.push([1, [at, o.b], [at, front + 2], w]);
+      else if (k || more) m.b.push([1, [at, o.b], [at, front + 2], w]);
       else m.b.push([1, [at, o.b], [at, front], [to, front], w]);
     });
     sum += w;
-    if (k) {
+    if (k || more) {
       m.s.push([1, at, front, "merger"]);
       m.b.push([1, [at + 2 * dir, front], [to, front], sum]);
     }
@@ -320,8 +321,9 @@ function gather(m, outs, front, dir) {
 }
 // The same design with extra machines in each row before the last one, and their overflow to the storage. All machines run at 100%, or as fast as their Power Shards let them.
 // extra is one number for all rows, or an object with a number for some of them.
-function withStorage(id, i, extra, shards = 0) {
-  const { rows, at } = PLAN[id],
+// place is a different place for the rows, for a building that has no room for the usual one.
+function withStorage(id, i, extra, shards = 0, place) {
+  const { rows, at = place } = { ...PLAN[id], ...(place && { at: place }) },
     fast = speedsOf(id, shards),
     base = stepsOf(id, 0, shards)[i],
     ids = [...rows, id],
@@ -450,6 +452,7 @@ export {
   floorUnder,
   onGrid,
   PLAN,
+  wiringAt,
   DESIGNS,
   SPILL,
   linkParts,

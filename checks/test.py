@@ -197,7 +197,7 @@ def quick(browser, width):
     press(p, "#phase-speed button >> nth=0")
     p.click("#phase-bars [data-l=smart-plating]")
     # In an example, the walls and the roofs are a choice.
-    pick(p, "platingb")
+    pick(p, "phase2")
     press(p, "#phase2-set [data-v=Roofs]")
     if "hidden now" in p.inner_text("#phase2-info"):
         say(f"the roofs do not show at {width}")
