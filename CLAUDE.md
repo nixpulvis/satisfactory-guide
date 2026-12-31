@@ -22,6 +22,7 @@ Two other repositories belong to it:
 - Belts part only on level ground, and two lifts never share a column. Lines outside the blueprints are fine if the card says how to build them.
 - Write rates as 30/min or 30 m³/min.
 - Descriptions of items are the text of the game or the wiki, never our own.
+- Use the words of the game in texts and code, such as Input, Output, Efficiency, Clock speed, Consumption and Production. If you don't know the word, look it up.
 - Look up sizes and facts of the game. Do not guess them.
 - Text on the page is short and plain English.
 
