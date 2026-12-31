@@ -4,7 +4,7 @@ import { Beam, Building, Hypertube, Machine, PowerLine, Railway, Sign } from "sa
 import * as LIBRARY from "satisfactory-engine/model";
 
 // The colors that have a shorter name in the data than in the library.
-const COLORS = { or: "orange", conc: "concrete", gen: "generator", ext: "extractor", plat: "platform", glassf: "glassFloor" };
+const COLORS = { or: "primary", slate: "secondary", conc: "concrete", gen: "generator", ext: "extractor", plat: "platform", glassf: "glassFloor" };
 const material = (name) => LIBRARY.MATERIALS[COLORS[name] ?? name];
 const at = (x, y, z) => ({ at: [x, y, z] });
 const turnedAt = (x, y, z, turns) => ({ at: [x, y, z], turns });
