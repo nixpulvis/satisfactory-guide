@@ -33,9 +33,8 @@ import { beltIn, fileOf, portsOf } from "../src/guide/data/99-files.js";
 import { linesOf, splitterPorts } from "../src/guide/js/16-ports.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
-import { wireCurve } from "satisfactory-engine/model";
 import { placed } from "satisfactory-engine/blueprint";
-import { Factory } from "satisfactory-engine/factory";
+import { Factory, PowerLine } from "satisfactory-engine/factory";
 import { BELTS, PIPES, clashes, linesIn, markFor } from "satisfactory-engine/plan";
 
 // The checks below change the layouts, for example to look at rows, so these come first.
@@ -682,7 +681,7 @@ for (const [k, b, shards] of plants) {
     mw = (n * G.mw * fast).toLocaleString("en");
   // The lines between the poles of fuel generators hang over the low arms, and nobody measured in the game if they touch them.
   for (const [from, to] of wiresIn(b.p).filter((w) => kind === "coal" || w[1][1] !== w[0][1])) {
-    const curve = wireCurve({ from, to }),
+    const curve = new PowerLine(from, to).curve,
       long = curve.v0.distanceTo(curve.v2);
     for (let i = 1; i < 60; i++) {
       const { x, y, z } = curve.getPoint(i / 60),

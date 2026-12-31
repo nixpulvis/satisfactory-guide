@@ -1,7 +1,8 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-engine. This file turns the data of the guide into models.
-import { MATERIALS, beltJoint, box, branches, createViewer, floorHole, frame, smooth, turned } from "satisfactory-engine/model";
+import { MATERIALS, beltJoint, box, branches, createViewer, frame, turned } from "satisfactory-engine/model";
 import { kindOf } from "satisfactory-engine/blueprint";
+import { Belt, Building } from "satisfactory-engine/factory";
 import { PIPES, markFor } from "satisfactory-engine/plan";
 import { Box3, Vector3 } from "three";
 import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js";
@@ -44,14 +45,22 @@ const addHoles = (model) => {
       // The hole is a part of the floor, so it moves with the upper deck.
       const middle = new Vector3(low.x, (box.min.y + box.max.y) / 2, low.z);
       model.note("hole", g);
-      floorHole(g, { at: g.worldToLocal(middle).toArray(), joins: "lift", thickness: box.max.y - box.min.y });
+      new Building("FoundationPassthrough_Lift", { at: g.worldToLocal(middle).toArray(), length: box.max.y - box.min.y }).draw(model, { group: g });
     }
   }
 };
-// A path of the data, on the level d. The points of a belt are on its top, and those of a pipe are in its middle.
+const drawBelt = (model, group, points, flow) => {
+  const { mark, moving } = belt(flow);
+  new Belt(points, { mark }).draw(model, { group, moving });
+};
+// A path of the data, on the level d. The points of a belt are where it joins, and those of a pipe are in its middle.
 const addBelt = (model, g, d, p, flow) => {
-  const path = smooth(p).map(([x, z]) => [x, HIGH[d] + 1.1, z]);
-  model.belt(g, path, belt(flow));
+  drawBelt(
+    model,
+    g,
+    p.map(([x, z]) => [x, HIGH[d] + 1, z]),
+    flow,
+  );
 };
 const PIPE_UP = 1.75, // The height of a pipe at a machine of the game, above its floor.
   inPipe = (d, [x, z]) => [x, HIGH[d] + PIPE_UP, z];
@@ -178,10 +187,11 @@ const DRAW = {
   belt: (model, g, d, p, v) => addBelt(model, g, d, p, v),
   // A belt in a straight line between two heights, from the floor at a to the floor at b. Both points are x, y, z, and the belt goes along x.
   beltup: (model, g, a, b, v) =>
-    model.belt(
+    drawBelt(
+      model,
       g,
-      [a, b].map(([x, y, z]) => [x, y + 1.1, z]),
-      belt(v),
+      [a, b].map(([x, y, z]) => [x, y + 1, z]),
+      v,
     ),
   lift: (model, g, x, z, a, b, v) => addLift(model, g, x, z, a, b, v),
   // tall is the height of the thin box, for a blueprint inside a building. n is the number of machines, for a blueprint that comes in sizes.

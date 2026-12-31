@@ -1,8 +1,8 @@
 // Makes a blueprint of the game from a layout in src/guide/data/1-blueprints.js. The layout says where the machines are and how the belts and
 // the pipes run. Here each building gets the direction, the connectors and the height that it has in the game, from the measured places in
 // the library. What does not fit is an error.
-import { Building } from "satisfactory-engine/factory";
-import { iconOf, placed, lineThrough } from "satisfactory-engine/blueprint";
+import { Belt, Building } from "satisfactory-engine/factory";
+import { iconOf, placed } from "satisfactory-engine/blueprint";
 import { BELTS, PIPES, RECIPES, isFluid as isFluidItem, markFor } from "satisfactory-engine/plan";
 import { BLUEPRINTS, HIGH, MACHINE, SIZES, deepOf, wide } from "../src/guide/data/1-blueprints.js";
 import { isFluid, recipeClass } from "../src/guide/data/2-recipes.js";
@@ -196,7 +196,8 @@ export function toBlueprint(it) {
   }
 
   // The belts end at the real connectors, or in the middle of a lift.
-  const beltType = (flow) => (flow > BELTS.at(-1) ? fail("too much for a belt") : "ConveyorBeltMk" + markFor(flow));
+  const beltMark = (flow) => (flow > BELTS.at(-1) ? fail("too much for a belt") : markFor(flow)),
+    beltType = (flow) => "ConveyorBeltMk" + beltMark(flow);
   const belt = (points, flow) => {
     points = points.filter((p, i) => !i || !same(p, points[i - 1]));
     points.slice(1).forEach((p, i) => {
@@ -207,7 +208,7 @@ export function toBlueprint(it) {
       if (Math.hypot(x, z) < needs - NEAR) fail("no room for the bend of a belt", points[i], p);
     });
     const type = beltType(flow),
-      b = lineThrough(type, points, { id: `${type} ${buildings.length}`, radius: BEND, ends: [] });
+      b = { ...new Belt(points, { mark: beltMark(flow), id: `${type} ${buildings.length}`, radius: BEND, ends: [] }) };
     buildings.push(b);
     return b;
   };
