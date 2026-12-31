@@ -1,4 +1,4 @@
-import { MAT, cssColor, pipeMaterial } from "satisfactory-blueprint-viewer/model";
+import { MAT, cssColor, pipeMaterial } from "satisfactory-engine/model";
 import { state } from "../state.js";
 
 // Makes the panels. A chapter only has <div class="wd"></div>, and this file puts all the parts of a panel in it.

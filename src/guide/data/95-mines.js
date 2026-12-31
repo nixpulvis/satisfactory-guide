@@ -1,7 +1,7 @@
 import { inFoundations } from "./1-blueprints.js";
 import { around } from "./94-buildings.js";
 import { TOP, TOPT } from "./9-trains.js";
-import { powerAt } from "satisfactory-blueprint-viewer/plan";
+import { powerAt } from "satisfactory-engine/plan";
 import { speedWith } from "./4-lanes.js";
 import { GENERAL } from "./92-general.js";
 import { tiles } from "./7-hypertubes.js";

@@ -1,6 +1,6 @@
 import { inFoundations } from "./1-blueprints.js";
 import { PAINTED, PLATFORM, STOPS, noodle, tiles } from "./7-hypertubes.js";
-import { BELTS } from "satisfactory-blueprint-viewer/plan";
+import { BELTS } from "satisfactory-engine/plan";
 import { pip } from "./8-power.js";
 import { late } from "../late.js";
 

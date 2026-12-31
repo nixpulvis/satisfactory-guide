@@ -5,8 +5,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { unzipSync } from "fflate";
-import { readBlueprint } from "satisfactory-blueprint-viewer/blueprint";
-import { planIn } from "satisfactory-blueprint-viewer/plan";
+import { readBlueprint } from "satisfactory-engine/blueprint";
+import { planIn } from "satisfactory-engine/plan";
 import { folder, launch, open } from "./browser.mjs";
 import { blueprints } from "./game-files.mjs";
 

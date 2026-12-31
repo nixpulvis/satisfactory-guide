@@ -1,8 +1,8 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
-// The shapes, the camera and the plates come from the library satisfactory-blueprint-viewer. This file turns the data of the guide into models.
-import { MAT, box, branches, createViewer, floorHole, frame, machineTip, smooth, splitter, turned } from "satisfactory-blueprint-viewer/model";
-import { drawCopy, kindOf, placed } from "satisfactory-blueprint-viewer/blueprint";
-import { PIPES, markFor } from "satisfactory-blueprint-viewer/plan";
+// The shapes, the camera and the plates come from the library satisfactory-engine. This file turns the data of the guide into models.
+import { MAT, box, branches, createViewer, floorHole, frame, machineTip, smooth, splitter, turned } from "satisfactory-engine/model";
+import { drawCopy, kindOf, placed } from "satisfactory-engine/blueprint";
+import { PIPES, markFor } from "satisfactory-engine/plan";
 import { Box3, Vector3 } from "three";
 import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js";
 import { RC, isFluid, recipeOf } from "../data/2-recipes.js";
@@ -399,7 +399,7 @@ function drawStack(model, it, shape) {
   for (const { port, ...feed } of stack.feeds) {
     const { v } = laneOf(it, port),
       g = port.upper && split ? upper : lines;
-    branches(model, g, { ...feed, pipe: port.pipe, arrows: true, style: (share) => (port.pipe ? pipeStyle : belt)(v * all * share) });
+    branches(model, g, { ...feed, pipe: port.pipe, merges: port.out, arrows: true, style: (share) => (port.pipe ? pipeStyle : belt)(v * all * share) });
     if (!port.pipe) model.note(port.out ? "merger" : "splitter", g);
   }
   for (const port of stack.piece.ports) {

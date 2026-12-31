@@ -2,7 +2,7 @@
 // the build puts it in the page (vite.config.js), and Node uses this file.
 import fs from "node:fs";
 import path from "node:path";
-import { usualPaint } from "satisfactory-blueprint-viewer/blueprint";
+import { usualPaint } from "satisfactory-engine/blueprint";
 import { blueprintName, layoutName } from "../src/guide/data/93-folders.js";
 import { factoryItems, factoryLayouts } from "./to-blueprint.mjs";
 import { CHAINED, FACTORY } from "./folders.mjs";

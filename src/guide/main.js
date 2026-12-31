@@ -1,4 +1,4 @@
-import "satisfactory-blueprint-viewer/viewer.css";
+import "satisfactory-engine/viewer.css";
 import "./js/0-panel.js";
 import "./data/1-blueprints.js";
 import "./data/2-recipes.js";

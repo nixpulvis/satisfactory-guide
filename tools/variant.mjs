@@ -1,8 +1,8 @@
 // Makes the blueprint of one item from the file of its layout, for example an Iron Plate Constructor x4 from the Constructor x4. The guide
 // draws its models from these. What is in the file stays: the places, the paint, and all that a player added. Only this changes: the
 // recipes and the clock speeds, the marks of the belts and the pipes, and the belts and pipes that the recipe does not use.
-import { readBlueprint } from "satisfactory-blueprint-viewer/blueprint";
-import { markFor } from "satisfactory-blueprint-viewer/plan";
+import { readBlueprint } from "satisfactory-engine/blueprint";
+import { markFor } from "satisfactory-engine/plan";
 import { MACHINE } from "../src/guide/data/1-blueprints.js";
 import { toBlueprint } from "./to-blueprint.mjs";
 

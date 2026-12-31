@@ -1,4 +1,4 @@
-import { machinePower } from "satisfactory-blueprint-viewer/plan";
+import { machinePower } from "satisfactory-engine/plan";
 import { RC, isFluid, makes } from "./2-recipes.js";
 
 // Units are meters. x runs along the belts, z runs front to back. deep is the depth of a blueprint that is not a square.

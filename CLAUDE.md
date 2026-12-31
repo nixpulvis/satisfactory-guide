@@ -3,7 +3,7 @@
 A static site with one page, the guide (`index.html`, `src/guide`). The README has the folders and the commands.
 
 Two other repositories belong to it:
-- [satisfactory-blueprint-viewer](https://github.com/nixpulvis/satisfactory-blueprint-viewer): the library that draws, reads blueprint files and has the recipes. The standalone viewer page is there too.
+- [satisfactory-engine](https://github.com/nixpulvis/satisfactory-engine): the library that draws, reads blueprint files and has the recipes. Its demo app, the Blueprint Viewer, is there too.
 - [satisfactory-composer](https://github.com/nixpulvis/satisfactory-composer): the tool that plans factories. It uses the same library.
 
 ## Before you change something

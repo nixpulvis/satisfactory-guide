@@ -33,9 +33,9 @@ import { beltIn, fileOf, portsOf } from "../src/guide/data/99-files.js";
 import { linesOf, splitterPorts } from "../src/guide/js/16-ports.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
-import { wireCurve } from "satisfactory-blueprint-viewer/model";
-import { placed, readBlueprint } from "satisfactory-blueprint-viewer/blueprint";
-import { BELTS, PIPES, clashes, linesIn, markFor } from "satisfactory-blueprint-viewer/plan";
+import { wireCurve } from "satisfactory-engine/model";
+import { placed, readBlueprint } from "satisfactory-engine/blueprint";
+import { BELTS, PIPES, clashes, linesIn, markFor } from "satisfactory-engine/plan";
 
 // The checks below change the layouts, for example to look at rows, so these come first.
 const GAME_FILES = makeAll();

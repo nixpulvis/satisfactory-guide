@@ -1,4 +1,4 @@
-import { linkTo } from "satisfactory-blueprint-viewer/plan";
+import { linkTo } from "satisfactory-engine/plan";
 import { deepOf, wide } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { sized } from "./3-items.js";
