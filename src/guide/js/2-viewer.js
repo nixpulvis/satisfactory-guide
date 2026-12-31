@@ -45,7 +45,7 @@ const addHoles = (model) => {
       // The hole is a part of the floor, so it moves with the upper deck.
       const middle = new Vector3(low.x, (box.min.y + box.max.y) / 2, low.z);
       model.note("hole", g);
-      new Building("FoundationPassthrough_Lift", { at: g.worldToLocal(middle).toArray(), length: box.max.y - box.min.y }).draw(model, { group: g });
+      new Building("FoundationPassthrough_Lift", { at: g.worldToLocal(middle).toArray(), height: box.max.y - box.min.y }).draw(model, { group: g });
     }
   }
 };

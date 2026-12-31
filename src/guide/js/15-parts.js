@@ -46,9 +46,9 @@ const BUILDINGS = {
   lamp: (x, y, z, direction = 0) => new Building("StreetLight", turnedAt(x, y, z, 1 - direction)),
   flood: (x, y, z) => new Building("FloodlightWall", turnedAt(x, y, z, -1)),
   pole: (x, y, z) => new Building("PowerPoleMk1", at(x, y, z)),
-  ladder: (x, y, z, length, turns) => new Building("Ladder", { ...turnedAt(x, y, z, turns), length }),
+  ladder: (x, y, z, height, turns) => new Building("Ladder", { ...turnedAt(x, y, z, turns), height }),
   // The shaft of a Personnel Elevator, and its stops. turns is 0 for a door at +x.
-  elev: (x, y, z, length) => new Building("Elevator", { ...at(x, y, z), length }),
+  elev: (x, y, z, height) => new Building("Elevator", { ...at(x, y, z), height }),
   path: (points) => new Hypertube(points),
   // A branch, with the direction of each opening. They are 120 degrees apart, and one of them goes to +z without a turn.
   split: (x, y, z, [[dx, , dz]]) => new Building("HyperTubeJunction", turnedAt(x, y, z, 1 - Math.atan2(dz, dx) / (Math.PI / 2))),
