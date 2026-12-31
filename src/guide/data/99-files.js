@@ -1,6 +1,7 @@
 import packed from "#factory";
 import { markOf, placed, upperFloor } from "satisfactory-engine/blueprint";
-import { BELTS, PIPES, flowsOf, lanesOf as lanesIn, markFor, pieceOf, pipeRuns, throughOf } from "satisfactory-engine/plan";
+import { Factory } from "satisfactory-engine/factory";
+import { BELTS, PIPES, markFor, pipeRuns } from "satisfactory-engine/plan";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { laneMap, lanesOf, middleOf, openingOf } from "./4-lanes.js";
@@ -15,7 +16,7 @@ const all = packed.buildings.map((b) => ({ rotation: [0, 0, 0, 1], scale: [1, 1,
 const isHole = (b) => b.type === "FoundationPassthrough_Lift";
 
 /**
- * The file of an item: its buildings, and
+ * The file of an item: its factory and that as a blueprint, and
  * - lanes: for each lane of the guide (L1 to L6 and O) its line in the file, with the places at and next, and the ids of its lines.
  * - tails: the belt or the pipe of each lane between its last machine and the next copy, with its path in the direction of the items. At the end of a row nothing is on it.
  * - flows: how much goes through each belt, lift and pipe.
@@ -32,9 +33,10 @@ function fileOf(it) {
   if (!base) throw new Error(`blueprints/factory has no ${name}. Run: npm run blueprints`);
   const { without, extra } = packed.chained[name],
     list = state.chained ? [...base.filter((i) => !without.includes(i)), ...extra] : base,
-    blueprint = { name, description: "", designer: [size / 8, size / 8, size / 8], cost: [], buildings: list.map((i) => all[i]), gameBuild: 0 },
+    factory = new Factory({ name, designer: [size / 8, size / 8, size / 8], buildings: list.map((i) => all[i]) }),
+    blueprint = factory.toBlueprint(),
     middle = middleOf(it),
-    free = lanesIn(blueprint, pieceOf(blueprint).ports),
+    free = factory.analysis.lanes,
     lanes = {},
     items = new Map();
   for (const q of lanesOf(it)) {
@@ -46,7 +48,7 @@ function fileOf(it) {
     lanes[q.key] = lane;
     items.set(lane.port.id, itemClass(q.item));
   }
-  const flows = flowsOf(blueprint, (port) => items.get(port.id));
+  const flows = factory.analysis.ratesWith((port) => items.get(port.id));
   const tails = new Map(
     Object.entries(lanes).flatMap(([lane, { port, next, lines }]) => {
       const last = blueprint.buildings.find((b) => b.id === [...lines].at(-1)),
@@ -55,7 +57,7 @@ function fileOf(it) {
       return ends && far >= 0 ? [[last.id, { lane, path: (far === 1) !== port.out ? ends : ends.reverse() }]] : [];
     }),
   );
-  return (known[key] = { blueprint, lanes, tails, flows, upper: upperFloor(blueprint) !== undefined, holes: blueprint.buildings.some(isHole) });
+  return (known[key] = { factory, blueprint, lanes, tails, flows, upper: upperFloor(blueprint) !== undefined, holes: blueprint.buildings.some(isHole) });
 }
 /** How much is on a belt or a pipe of a file, if lanes has the flows of the lanes, and its mark. A faster one that a player chose stays. */
 function beltIn(it, b, lanes) {
@@ -75,10 +77,7 @@ const portsOf = (it) => {
     file = fileOf(it),
     { lanes } = file,
     // The ways of the pipes to the next row and the next floor, inside the blueprint.
-    ways = (file.ways ??= throughOf(
-      file.blueprint,
-      Object.values(lanes).map((l) => l.port),
-    )),
+    ways = file.factory.analysis.through,
     moved = (p) => p.map((v, i) => v + middle[i]);
   return lanesOf(it).map((q) => {
     const { at, port: opening } = lanes[q.key],

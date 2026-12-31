@@ -4,7 +4,7 @@ import * as LIBRARY from "satisfactory-engine/model";
 
 // The colors that have a shorter name in the data than in the library.
 const COLORS = { or: "orange", conc: "concrete", gen: "generator", ext: "extractor", plat: "platform", glassf: "glassFloor" };
-const material = (name) => LIBRARY.MAT[COLORS[name] ?? name];
+const material = (name) => LIBRARY.MATERIALS[COLORS[name] ?? name];
 const at = (x, y, z) => ({ at: [x, y, z] });
 const turnedAt = (x, y, z, turns) => ({ at: [x, y, z], turns });
 const facing = (x, y, z, direction) => ({ at: [x, y, z], direction });

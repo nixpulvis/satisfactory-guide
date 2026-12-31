@@ -1,4 +1,4 @@
-import { MAT, cssColor, pipeMaterial } from "satisfactory-engine/model";
+import { MATERIALS, cssColor, pipeMaterial } from "satisfactory-engine/model";
 import { state } from "../state.js";
 
 // Makes the panels. A chapter only has <div class="wd"></div>, and this file puts all the parts of a panel in it.
@@ -9,7 +9,7 @@ import { state } from "../state.js";
 // because a person does not have enough shards for everything. Another part of a chapter can have <div data-shards="factory"></div> too.
 // A chapter can put its own .pick or .info in the panel. If not, the panel makes an empty one. The Upgrades chapter has one blueprint, thus it has no list.
 const colorOf = (material) => cssColor(material.color.getHex()),
-  color = (name) => colorOf(MAT[name]);
+  color = (name) => colorOf(MATERIALS[name]);
 // The parts that a legend can show: the name and the color. The viewer notes each part that it draws, and shows only those (PART in 2-viewer.js).
 // Parts with the same color share one entry. The machines of a factory blueprint are not here. They have icons (KIND in 1-ui.js).
 // The belts have the colors of the Mk. tags (theme.css, and .mk5 and .mk6 in 01-shared.html), which are lighter so that a text on them is easy to read.

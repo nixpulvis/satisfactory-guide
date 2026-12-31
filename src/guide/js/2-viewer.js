@@ -1,6 +1,6 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-engine. This file turns the data of the guide into models.
-import { MAT, box, branches, createViewer, floorHole, frame, machineTip, smooth, splitter, turned } from "satisfactory-engine/model";
+import { MATERIALS, beltJoint, box, branches, createViewer, floorHole, frame, machineTip, smooth, turned } from "satisfactory-engine/model";
 import { drawCopy, kindOf, placed } from "satisfactory-engine/blueprint";
 import { PIPES, markFor } from "satisfactory-engine/plan";
 import { Box3, Vector3 } from "three";
@@ -166,9 +166,9 @@ function drawFloor(g, tiles) {
       from = xs[i + 1];
     });
   }
-  for (const { from, to, start, end } of boxes) box(g, { size: [to - from, 1, end - start], at: [(from + to) / 2, 0.5, (start + end) / 2], material: MAT.slab, edges: true });
+  for (const { from, to, start, end } of boxes) box(g, { size: [to - from, 1, end - start], at: [(from + to) / 2, 0.5, (start + end) / 2], material: MATERIALS.slab, edges: true });
 }
-const floorBelow = (g, it, x, z) => box(g, { size: [wide(it.c), 1, deepOf(it.c)], at: [x + wide(it.c) / 2, 0.5, z + deepOf(it.c) / 2], material: MAT.slab, edges: true });
+const floorBelow = (g, it, x, z) => box(g, { size: [wide(it.c), 1, deepOf(it.c)], at: [x + wide(it.c) / 2, 0.5, z + deepOf(it.c) / 2], material: MATERIALS.slab, edges: true });
 
 // The kinds of parts that need the data of the guide. All others are in the library.
 const DRAW = {
@@ -234,7 +234,7 @@ function drawParts(model, g, list) {
         a[6] = besides(list.filter((q) => q[0] === k).map(at), at([k, ...a]));
       }
       if (k === "b" && FLOORS.has(a[6])) noteFloor(model, g, a.slice(0, 3), a.slice(3, 6));
-      if (k === "split4" || k === "merge4") return splitter(g, { at: a.slice(0, 3), ports: splitterPorts(a.slice(0, 3), lines, a[3], k === "merge4") });
+      if (k === "split4" || k === "merge4") return beltJoint(g, { at: a.slice(0, 3), ports: splitterPorts(a.slice(0, 3), lines, a[3], k === "merge4") });
       return DRAW[k] ? DRAW[k](model, g, ...a) : drawPart(g, k, ...a);
     }
     const [piece, x, y, z, turns, bare] = a;
@@ -352,7 +352,7 @@ function drawDesign(model, id, l) {
       const g = deck(d),
         at = [x, HIGH[d], z];
       model.note(kind, g);
-      splitter(g, { at, ports: splitterPorts(at, lines, kind === "smart" && "side", kind === "merger") });
+      beltJoint(g, { at, ports: splitterPorts(at, lines, kind === "smart" && "side", kind === "merger") });
     });
     l.more.l.forEach(([x, z, a, b, v]) => (v === "pipe" ? pipes.push(riseAt(x, z, a, b)) : addLift(model, low, x, z, a, b, v)));
     model.pipes(low, pipes);
