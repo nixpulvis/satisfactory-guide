@@ -125,7 +125,7 @@ document.querySelectorAll(".wd").forEach((wd) => {
   const id = wd.closest("section").id,
     { decks, power, shards } = wd.dataset,
     own = (part, html) => wd.querySelector(":scope > ." + part)?.outerHTML ?? html;
-  const deck = Object.entries({ split: "Decks apart", built: "As built", low: "Lower deck", up: "Upper deck" })
+  const deck = Object.entries({ split: "Decks apart", built: "As built", lower: "Lower deck", upper: "Upper deck" })
     .map(([v, name]) => `<button data-v="${v}" aria-pressed="${v === "split"}">${name}</button>`)
     .join("");
   wd.innerHTML = `

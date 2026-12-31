@@ -1,7 +1,7 @@
 import packed from "#factory";
-import { markOf, placed, upperFloor } from "satisfactory-engine/blueprint";
+import { markOf, placed } from "satisfactory-engine/blueprint";
 import { Factory } from "satisfactory-engine/factory";
-import { BELTS, PIPES, markFor, pipeRuns } from "satisfactory-engine/plan";
+import { BELTS, PIPES, markFor } from "satisfactory-engine/plan";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { laneMap, lanesOf, middleOf, openingOf } from "./4-lanes.js";
@@ -16,10 +16,10 @@ const all = packed.buildings.map((b) => ({ rotation: [0, 0, 0, 1], scale: [1, 1,
 const isHole = (b) => b.type === "FoundationPassthrough_Lift";
 
 /**
- * The file of an item: its factory and that as a blueprint, and
+ * The file of an item: its factory, and
  * - lanes: for each lane of the guide (L1 to L6 and O) its line in the file, with the places at and next, and the ids of its lines.
  * - tails: the belt or the pipe of each lane between its last machine and the next copy, with its path in the direction of the items. At the end of a row nothing is on it.
- * - flows: how much goes through each belt, lift and pipe.
+ * - flows: what each belt, lift and pipe carries.
  * - upper: if it has an upper floor. holes: if a lift goes through that.
  * With chained power (state.chained), it has no poles, and its power lines go from machine to machine.
  * All places are those of the file, where 0 is the middle of the designer and the top of the floor. middleOf has that place in the guide.
@@ -34,7 +34,6 @@ function fileOf(it) {
   const { without, extra } = packed.chained[name],
     list = state.chained ? [...base.filter((i) => !without.includes(i)), ...extra] : base,
     factory = new Factory({ name, designer: [size / 8, size / 8, size / 8], buildings: list.map((i) => all[i]) }),
-    blueprint = factory.toBlueprint(),
     middle = middleOf(it),
     free = factory.analysis.lanes,
     lanes = {},
@@ -48,23 +47,24 @@ function fileOf(it) {
     lanes[q.key] = lane;
     items.set(lane.port.id, itemClass(q.item));
   }
-  const flows = factory.analysis.ratesWith((port) => items.get(port.id));
+  const itemAt = (port) => items.get(port.id),
+    flows = factory.analysis.flowsWith(itemAt);
   const tails = new Map(
     Object.entries(lanes).flatMap(([lane, { port, next, lines }]) => {
-      const last = blueprint.buildings.find((b) => b.id === [...lines].at(-1)),
+      const last = factory.buildings.find((b) => b.id === [...lines].at(-1)),
         ends = last?.path && [placed(last, last.path[0]), placed(last, last.path.at(-1))],
         far = ends?.findIndex((p) => next && Math.hypot(...p.map((v, i) => v - next[i])) < 0.05);
       return ends && far >= 0 ? [[last.id, { lane, path: (far === 1) !== port.out ? ends : ends.reverse() }]] : [];
     }),
   );
-  return (known[key] = { factory, blueprint, lanes, tails, flows, upper: upperFloor(blueprint) !== undefined, holes: blueprint.buildings.some(isHole) });
+  return (known[key] = { factory, lanes, tails, itemAt, flows, upper: factory.upperFloor !== undefined, holes: factory.buildings.some(isHole) });
 }
 /** How much is on a belt or a pipe of a file, if lanes has the flows of the lanes, and its mark. A faster one that a player chose stays. */
 function beltIn(it, b, lanes) {
   const { lanes: lines, flows } = fileOf(it),
     [key] = Object.entries(lines).find(([, l]) => l.lines.has(b.id)) ?? [],
     // The flows in the file are those at 100%.
-    flow = key ? lanes[key] || 0 : Math.abs(flows.get(b.id) ?? 0) * (it.boost ?? 1),
+    flow = key ? lanes[key] || 0 : Math.abs(flows.get(b.id)?.perMinute ?? 0) * (it.boost ?? 1),
     own = key ? laneMap(lanesOf(it))[key] : flow,
     pipe = b.type.startsWith("Pipeline"),
     least = (v) => markFor(v, pipe) || (pipe ? PIPES : BELTS).length,
@@ -90,18 +90,17 @@ const portsOf = (it) => {
 };
 /** The parts of the pipes of a copy in a Stack, each in the direction of its fluid, by the id of the pipe. A copy that joins no other row or floor has none. */
 function runsOf(it, stack, copy) {
-  const { blueprint, lanes, flows } = fileOf(it),
+  const { factory, lanes, itemAt } = fileOf(it),
     middle = middleOf(it),
     list = lanesOf(it).flatMap((q) => {
       const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
         taps = port.pipe ? stack.taps(port, copy) : [];
       return taps.length
         ? [
-            ...(pipeRuns(
-              blueprint,
+            ...(factory.analysis.pipeRuns(
               lanes[q.key],
-              flows,
               taps.map((t) => ({ ...t, at: t.at?.map((v, i) => v - middle[i]) })),
+              itemAt,
             ) ?? []),
           ]
         : [];

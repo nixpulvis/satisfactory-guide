@@ -1,7 +1,7 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-engine. This file turns the data of the guide into models.
 import { MATERIALS, beltJoint, box, branches, createViewer, floorHole, frame, machineTip, smooth, turned } from "satisfactory-engine/model";
-import { drawCopy, kindOf, placed } from "satisfactory-engine/blueprint";
+import { kindOf, placed } from "satisfactory-engine/blueprint";
 import { PIPES, markFor } from "satisfactory-engine/plan";
 import { Box3, Vector3 } from "three";
 import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js";
@@ -61,7 +61,7 @@ const pipeAt = (d, p) => p.map((q) => inPipe(d, q));
 const addLift = (model, g, x, z, a, b, flow) => {
   const [low, high] = [a, b].map((d) => HIGH[d]).sort((p, q) => p - q);
   noteLift(model, g, x, z, low, high + 1);
-  if (high === HIGH[1]) model.deckLift(g, { at: [x, z], down: a === 1, bottom: low, ...belt(flow) });
+  if (high === HIGH[1]) model.floorLift(g, { at: [x, z], down: a === 1, bottom: low, ...belt(flow) });
   else model.lift(g, { at: [x, z], bottom: low + 0.6, top: high + 1.6, down: HIGH[a] > HIGH[b], ...belt(flow) });
 };
 // A pipe that goes up or down, from the level a to the level b.
@@ -69,7 +69,7 @@ const riseAt = (x, z, a, b) => [a, b].map((d) => inPipe(d, [x, z]));
 // The last entry of a path in the data can be the word pipe.
 const pathOf = (p) => (p.at(-1) === "pipe" ? [p.slice(0, -1), true] : [p, false]);
 // The plate at the end of a lane.
-const lanePlate = (model, text, p, deck, sub) => model.label(text, p, { sub, deck, lane: true, out: /Out$/.test(text) });
+const lanePlate = (model, text, p, floor, sub) => model.label(text, p, { sub, floor, lane: true, out: /Out$/.test(text) });
 
 // The place and the deck of the plate of a lane. What goes in is at the start, and what goes out is at the end, on the floor too.
 const laneEnd = (it, { n, way }) => {
@@ -108,21 +108,22 @@ const topOf = ({ type, position }) => {
 let drawn = 0;
 function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), joins, tall = 0, near = [false, false], back, runs } = {}) {
   drawn++;
-  const { blueprint, tails, flows } = fileOf(it),
+  const { factory, tails, flows } = fileOf(it),
     Q = deepOf(it.c),
     W = wide(it.c),
     g = turned(parent, { at: [ox, 0, oz] }),
     middle = middleOf(it),
     outs = new Set(lanesOf(it).flatMap((q) => (q.way === "Out" ? [q.key] : []))),
     goesOn = ({ lane }) => lane === back || (joins ? joins[lane] : near[outs.has(lane) ? 0 : 1] && lanes[lane]) > 0;
-  drawCopy(model, g, blueprint, {
+  factory.drawCopy(model, {
+    group: g,
     at: middle,
     style: (b) => {
       const { flow, mark } = beltIn(it, b, lanes),
         tail = tails.get(b.id);
       return { mark, moving: tail ? goesOn(tail) : flow > 0 };
     },
-    against: (b) => flows.get(b.id) < 0,
+    against: (b) => flows.get(b.id)?.perMinute < 0,
     runs(b) {
       const tail = tails.get(b.id);
       return runs?.get(b.id) ?? (tail && [{ path: tail.lane === back ? [...tail.path].reverse() : tail.path, moving: goesOn(tail) }]);
@@ -130,7 +131,7 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     nameOf: (b) => NAMES[b.type],
   });
   // The place of a building in this group.
-  const machines = blueprint.buildings.filter((b) => b.recipeClass).map((b) => ({ b, shape: kindOf(b.type).shape })),
+  const machines = factory.buildings.filter((b) => b.recipeClass).map((b) => ({ b, shape: kindOf(b.type).shape })),
     inGroup = (b, p) => placed(b, p).map((v, i) => v + middle[i]);
   if (!whole) {
     for (const { b, shape } of machines) {
@@ -139,14 +140,14 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
         speed = (b.clock ?? 1) * (it.boost ?? 1);
       model.label(name, inGroup(b, machineTip({ kind, at: [0, 0, 0], width, length, height })), {
         sub: num(RC[name][1] * speed) + "/min" + atSpeed(speed),
-        deck: +(b.position[1] >= HIGH[1]),
+        floor: +(b.position[1] >= HIGH[1]),
         color: KIND[NAMES[b.type]][1],
       });
     }
     lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), ...laneEnd(it, q)));
   }
   const height = tall || Q;
-  if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...blueprint.buildings.filter((b) => !b.wire).map(topOf)), Q / 2], size: Math.min(W, Q) });
+  if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...factory.buildings.filter((b) => !b.wire).map(topOf)), Q / 2], size: Math.min(W, Q) });
   // The box stands on the floor, as the machines do.
   model.addFrame(frame(g, { size: [W, height - HIGH[0], Q], at: [W / 2, (height + HIGH[0]) / 2, Q / 2] }));
 }
@@ -385,8 +386,8 @@ function drawStack(model, it, shape) {
     [lines, upper] = [turned(model.root), turned(model.root)],
     split = floors === 1;
   if (split) {
-    model.lows.push(lines);
-    model.ups.push(upper);
+    model.lowerFloors.push(lines);
+    model.upperFloors.push(upper);
   }
   for (let f = 0; f < floors; f++) {
     const floor = turned(model.root, { at: [0, f * stack.floorHeight, 0] });
@@ -440,22 +441,22 @@ function sceneOf(s) {
     label: (c.of ? ", " + c.name.toLowerCase() : " blueprint") + (n > 1 ? `, ${n} in a row` : "") + (rows > 1 ? `, ${rows} rows` : "") + (floors > 1 ? `, ${floors} floors` : ""),
     // A long row needs a camera that is farther away in a narrow view.
     ...(long > 48 || stack ? { wide: 1.5, spare: 1.2 } : {}),
-    decks: v,
+    floors: v,
     hideLower: v === "built" && c.deck?.[0] === 0,
     build: (model) => (stack ? drawStack(model, s.item, { n, rows, floors }) : n > 1 ? drawRow(model, s.item, n) : addBlueprint(model, model.root, 0, 0, s.item)),
     camera: () => ({
       az: -2.45,
-      el: v === "low" || v === "up" ? 0.85 : 0.5,
+      el: v === "lower" || v === "upper" ? 0.85 : 0.5,
       dist: Math.max(near, (stack ? Math.hypot(long + 16, deep, tall) : long) * 1.1 + near * 0.5),
       cx: wide(s.item.c) - long / 2,
       cz: deep / 2,
     }),
-    height: (gap) => (tall ? tall / 2 : v === "low" ? 4 : v === "up" ? 16 : c.deck ? 11 + gap / 2 : 5),
+    height: (gap) => (tall ? tall / 2 : v === "lower" ? 4 : v === "upper" ? 16 : c.deck ? 11 + gap / 2 : 5),
   };
 }
 
 // One 3D viewer. show(scene) draws a new scene. Each viewer draws only while it is on the screen.
-// A scene has a key, a view, a name, and what to show: an item (split, built, low or up), a design, or a piece b (stop).
+// A scene has a key, a view, a name, and what to show: an item (split, built, lower or upper), a design, or a piece b (stop).
 function viewer(view, controls) {
   const panel = view.closest(".wd"),
     v = createViewer(view, {

@@ -9,7 +9,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { chainPower, readBlueprint, writeBlueprint } from "satisfactory-engine/blueprint";
+import { Factory } from "satisfactory-engine/factory";
 import { FOLDERS, chainedName, saveAs } from "../src/guide/data/93-folders.js";
 import { CHAINED, FACTORY, GENERAL } from "./folders.mjs";
 import { generalBlueprints } from "./pieces.mjs";
@@ -46,20 +46,22 @@ export const blueprints = () => [
 export function makeAll({ fixed } = readLog()) {
   return blueprints().flatMap(({ plan, dir, chainedText }) => {
     const about = { name: plan.name, title: plan.name, dir },
-      both = (blueprint, files, original) => [
+      both = (factory, files, original) => [
         { ...about, ...files },
         ...(chainedText
-          ? [{ name: plan.name, title: chainedName(plan.name), dir: CHAINED, ...writeBlueprint({ ...chainPower(blueprint), description: chainedText }, original) }]
+          ? [{ name: plan.name, title: chainedName(plan.name), dir: CHAINED, ...factory.withChainedPower().with({ description: chainedText }).write({ original }) }]
           : []),
       ];
-    if (!fixed.includes(plan.name)) return both(plan, writeBlueprint(plan));
+    if (!fixed.includes(plan.name)) {
+      const factory = new Factory(plan);
+      return both(factory, factory.write());
+    }
     const file = path.join(FIXED, plan.name),
       content = bytes(file + ".sbp"),
       config = file + ".sbpcfg",
-      { icon, color } = readBlueprint(plan.name, content, fs.existsSync(config) ? bytes(config) : undefined),
-      blueprint = { ...readBlueprint(plan.name, content), icon: icon ?? plan.icon, color: color ?? plan.color, description: plan.description },
-      { sbpcfg } = writeBlueprint(blueprint, content);
-    return both(blueprint, { sbp: new Uint8Array(content), sbpcfg }, content);
+      { icon, color } = Factory.read(plan.name, content, fs.existsSync(config) ? bytes(config) : undefined),
+      factory = Factory.read(plan.name, content).with({ icon: icon ?? plan.icon, color: color ?? plan.color, description: plan.description });
+    return both(factory, { sbp: new Uint8Array(content), sbpcfg: factory.write({ original: content }).sbpcfg }, content);
   });
 }
 
@@ -140,7 +142,7 @@ export function take(places) {
     }
     if (known.has(hash(content)) || same(path.join(FIXED, name + ".sbp"), content)) continue;
     try {
-      const blueprint = readBlueprint(name, content),
+      const blueprint = Factory.read(name, content),
         machines = machinesOf(blueprint, plan),
         hasPole = ({ buildings }) => buildings.some((b) => b.type.startsWith("PowerPole")),
         open = missing(machines);

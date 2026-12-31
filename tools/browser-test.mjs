@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { unzipSync } from "fflate";
-import { readBlueprint } from "satisfactory-engine/blueprint";
+import { Factory } from "satisfactory-engine/factory";
 import { planIn } from "satisfactory-engine/plan";
 import { folder, launch, open } from "./browser.mjs";
 import { blueprints } from "./game-files.mjs";
@@ -162,12 +162,12 @@ await Promise.all([
       names.every((name) => places(name.slice(0, -4)) === 1),
     );
     const [, plates] = files.find(([name]) => name === "Constructor x4.sbp");
-    check("guide: the viewer reads a downloaded file", readBlueprint("x", plates.slice().buffer).buildings.filter((b) => b.type === "ConstructorMk1" && !b.recipe).length === 4);
+    check("guide: the viewer reads a downloaded file", Factory.read("x", plates.slice().buffer).buildings.filter((b) => b.type === "ConstructorMk1" && !b.recipe).length === 4);
 
     const poles = (l) =>
       l
         .filter(([name]) => /^(Constructor|Assembler|Smelter|Refinery).*\.sbp$/.test(name))
-        .flatMap(([name, q]) => readBlueprint(name, q.slice().buffer).buildings.filter((b) => b.type === "PowerPoleMk1")).length;
+        .flatMap(([name, q]) => Factory.read(name, q.slice().buffer).buildings.filter((b) => b.type === "PowerPoleMk1")).length;
     check("guide: each set has the same names", other.map(([name]) => name).join() === files.map(([name]) => name).join());
     check("guide: only the base has poles at the machines", poles(files) > 0 && !poles(other));
 

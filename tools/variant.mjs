@@ -1,7 +1,7 @@
 // Makes the blueprint of one item from the file of its layout, for example an Iron Plate Constructor x4 from the Constructor x4. The guide
 // draws its models from these. What is in the file stays: the places, the paint, and all that a player added. Only this changes: the
 // recipes and the clock speeds, the marks of the belts and the pipes, and the belts and pipes that the recipe does not use.
-import { readBlueprint } from "satisfactory-engine/blueprint";
+import { Factory } from "satisfactory-engine/factory";
 import { markFor } from "satisfactory-engine/plan";
 import { MACHINE } from "../src/guide/data/1-blueprints.js";
 import { toBlueprint } from "./to-blueprint.mjs";
@@ -45,7 +45,7 @@ export const missing = (machines, slotOf = (s) => s) =>
 
 /** file: the content of the .sbp file. from: its layout. to: the item of the guide. */
 export function variant(file, from, to) {
-  const b = readBlueprint("file", file),
+  const b = Factory.read("file", file),
     [source, target] = [from, to].map(toBlueprint),
     machines = machinesOf(b, source),
     slotOf = (s) => target.buildings.find((q) => q.slot === s.slot),
