@@ -1,6 +1,6 @@
 import { PAINTED, tiles } from "./7-hypertubes.js";
 import { TOP, TOPT, named, straightBelt } from "./9-trains.js";
-import { BELTS } from "satisfactory-blueprint-viewer/plan";
+import { BELTS } from "satisfactory-engine/plan";
 import { HIGH, inFoundations } from "./1-blueprints.js";
 import { SPILL, spillAt } from "./5-designs.js";
 

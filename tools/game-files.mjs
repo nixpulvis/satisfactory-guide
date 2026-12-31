@@ -9,7 +9,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { chainPower, readBlueprint, writeBlueprint } from "satisfactory-blueprint-viewer/blueprint";
+import { chainPower, readBlueprint, writeBlueprint } from "satisfactory-engine/blueprint";
 import { FOLDERS, chainedName, saveAs } from "../src/guide/data/93-folders.js";
 import { CHAINED, FACTORY, GENERAL } from "./folders.mjs";
 import { generalBlueprints } from "./pieces.mjs";

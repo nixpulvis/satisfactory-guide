@@ -1,6 +1,6 @@
 import packed from "#factory";
-import { markOf, placed, upperFloor } from "satisfactory-blueprint-viewer/blueprint";
-import { BELTS, PIPES, flowsOf, lanesOf as lanesIn, markFor, pieceOf, pipeRuns, throughOf } from "satisfactory-blueprint-viewer/plan";
+import { markOf, placed, upperFloor } from "satisfactory-engine/blueprint";
+import { BELTS, PIPES, flowsOf, lanesOf as lanesIn, markFor, pieceOf, pipeRuns, throughOf } from "satisfactory-engine/plan";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { laneMap, lanesOf, middleOf, openingOf } from "./4-lanes.js";

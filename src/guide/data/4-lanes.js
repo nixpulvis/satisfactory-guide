@@ -1,4 +1,4 @@
-import { BELTS, PIPES, Stack, shardsFor } from "satisfactory-blueprint-viewer/plan";
+import { BELTS, PIPES, Stack, shardsFor } from "satisfactory-engine/plan";
 import { BLUEPRINTS, CARRY, HIGH, carried, deepOf, wide } from "./1-blueprints.js";
 import { clock } from "./3-items.js";
 import { product } from "./35-alternates.js";

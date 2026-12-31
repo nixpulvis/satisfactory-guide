@@ -1,5 +1,5 @@
-import { MACHINE_COLORS, cssColor } from "satisfactory-blueprint-viewer/model";
-import { BELTS, PIPES, markFor, powerAt, shardsFor, wiringOf, wiringSteps } from "satisfactory-blueprint-viewer/plan";
+import { MACHINE_COLORS, cssColor } from "satisfactory-engine/model";
+import { BELTS, PIPES, markFor, powerAt, shardsFor, wiringOf, wiringSteps } from "satisfactory-engine/plan";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
 import { MOST, faster, roomOf, shardsIn, speedWith, flow, frontOf, gatesOf, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";

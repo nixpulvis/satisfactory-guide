@@ -1,5 +1,5 @@
 // Places, directions and curves, for the scripts that make blueprints of the game.
-import { connectorsOf, placed } from "satisfactory-blueprint-viewer/blueprint";
+import { connectorsOf, placed } from "satisfactory-engine/blueprint";
 
 export const NEAR = 0.05;
 const EASE = 2; // A belt, a pipe or a tube that climbs starts and ends level, so that it joins the next one. The bend for that has this length.

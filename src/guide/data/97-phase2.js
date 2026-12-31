@@ -1,4 +1,4 @@
-import { BELTS, markFor, powerAt, shardsFor } from "satisfactory-blueprint-viewer/plan";
+import { BELTS, markFor, powerAt, shardsFor } from "satisfactory-engine/plan";
 import { BLUEPRINTS, HIGH, MW, SIZES, deepOf, inFoundations, wide } from "./1-blueprints.js";
 import { clock, sized } from "./3-items.js";
 import { itemOf, product } from "./35-alternates.js";

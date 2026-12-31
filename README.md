@@ -4,9 +4,9 @@ A static website: a guide to Satisfactory blueprints, with a 3D model of each on
 
 There is no server part. `npm run build` makes a folder of files that any web host can serve.
 
-The [blueprint viewer](https://nixpulvis.com/satisfactory-blueprint-viewer/) is a page of the library, and the old address `viewer.html` goes there. The bar at the top of the guide links to the viewer and to [Composer](https://nixpulvis.com/satisfactory-composer/).
+The page [Satisfactory Engine](https://nixpulvis.com/satisfactory-engine/) shows the library, and the old address `viewer.html` goes there. The bar at the top of the guide links to it and to [Composer](https://nixpulvis.com/satisfactory-composer/).
 
-The 3D models and the reader of blueprint files come from a library of their own: [satisfactory-blueprint-viewer](https://github.com/nixpulvis/satisfactory-blueprint-viewer).
+The 3D models and the reader of blueprint files come from a library of their own: [satisfactory-engine](https://github.com/nixpulvis/satisfactory-engine).
 
 ## Start
 
@@ -37,7 +37,7 @@ Any other static host works too: run `npm run build` and copy the content of `di
 
 ## Get a new version of the library
 
-`package.json` has the library as a commit of [satisfactory-blueprint-viewer](https://github.com/nixpulvis/satisfactory-blueprint-viewer), and `npm install` builds it. Thus the site builds with exactly the version that was tested with it. Push the library first. Then:
+`package.json` has the library as a commit of [satisfactory-engine](https://github.com/nixpulvis/satisfactory-engine), and `npm install` builds it. Thus the site builds with exactly the version that was tested with it. Push the library first. Then:
 
 ```sh
 npm run update-library
@@ -46,7 +46,7 @@ npm test
 
 This takes the newest commit on `master`. For a different one, use `npm run update-library -- FULL_HASH`.
 
-To try a change of the library that is not on GitHub, clone it next to this folder, run `npm install` and `npm run build` there, and then `npm link ../satisfactory-blueprint-viewer` here. `npm ci` goes back to the commit.
+To try a change of the library that is not on GitHub, clone it next to this folder, run `npm install` and `npm run build` there, and then `npm link ../satisfactory-engine` here. `npm ci` goes back to the commit.
 
 ## Files for the game
 

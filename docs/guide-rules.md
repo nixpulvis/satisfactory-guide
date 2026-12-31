@@ -98,7 +98,7 @@ Read this before you change the guide. These are the decisions that the owner of
 - Curves stay inside a blueprint. The connection between two blueprints is straight.
 
 ### Shared code
-- The guide, the viewer page and Composer use the same code for the same thing, and it is in the library `satisfactory-blueprint-viewer` (the owner). Do not write a number or a shape again that the library has: recipes, rates, fluids and the power of machines (`RECIPES`, `machinePower`, `powerAt`), the speeds of belts and pipes (`BELTS`, `PIPES`, `markFor`), the colors (`MAT`, `MACHINE_COLORS`), and the drawing of belts, lifts, pipes, junctions and machines.
+- The guide, the page of the library and Composer use the same code for the same thing, and it is in the library `satisfactory-engine` (the owner). Do not write a number or a shape again that the library has: recipes, rates, fluids and the power of machines (`RECIPES`, `machinePower`, `powerAt`), the speeds of belts and pipes (`BELTS`, `PIPES`, `markFor`), the colors (`MAT`, `MACHINE_COLORS`), and the drawing of belts, lifts, pipes, junctions and machines.
 - `src/guide/data/2-recipes.js` only gives the recipes of the library the shorter names of the guide. An alternate in `src/guide/data/35-alternates.js` has only its name, its blueprint and what a person needs first.
 
 ### General

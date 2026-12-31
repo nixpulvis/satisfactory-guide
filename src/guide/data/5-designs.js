@@ -3,7 +3,7 @@ import { itemOf, product } from "./35-alternates.js";
 import { BLUEPRINTS, CARRY, SIZES, deepOf, wide } from "./1-blueprints.js";
 import { atRate, faster, flow, laneMap, laneZ, lanesOf } from "./4-lanes.js";
 import { RC, isFluid, makes } from "./2-recipes.js";
-import { markFor } from "satisfactory-blueprint-viewer/plan";
+import { markFor } from "satisfactory-engine/plan";
 
 // The factory designs. A stamp is one blueprint in a design: [x, z, item id, n, k]. n is the number of machines, for a blueprint that comes in sizes. k is how fast they are, if they have Power Shards.
 const stamped = ([, , id, n, k = 1]) => atRate(sized(itemOf(id), n), k);

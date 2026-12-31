@@ -1,4 +1,4 @@
-import { RECIPES, isGenerator, isFluid as isFluidItem, itemName } from "satisfactory-blueprint-viewer/plan";
+import { RECIPES, isGenerator, isFluid as isFluidItem, itemName } from "satisfactory-engine/plan";
 
 // The recipes come from the data of the game in the library. This file only gives them the shape and the names that the guide uses.
 // The guide has shorter names for three items.

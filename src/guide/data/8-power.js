@@ -1,4 +1,4 @@
-import { BELTS, PIPES, markFor, powerAt, shardsFor } from "satisfactory-blueprint-viewer/plan";
+import { BELTS, PIPES, markFor, powerAt, shardsFor } from "satisfactory-engine/plan";
 import { MW, wide } from "./1-blueprints.js";
 import { RC } from "./2-recipes.js";
 import { itemOf } from "./35-alternates.js";

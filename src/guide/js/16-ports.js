@@ -1,5 +1,5 @@
 // Where the belts and the lifts join the splitters and the mergers that are not in a blueprint file. The arrows on them show it.
-import { portsAt } from "satisfactory-blueprint-viewer/model";
+import { portsAt } from "satisfactory-engine/model";
 import { HIGH } from "../data/1-blueprints.js";
 
 // The belts and the lifts of a list, as lines in the direction of their items. The heights are those of the top of the belts.
@@ -18,7 +18,7 @@ const upright = (path) => path[0][1] !== path.at(-1)[1];
 const near = ([a, b, c], [x, y, z], most) => Math.abs(b - y) < 0.1 && Math.min(Math.abs(a - x), Math.abs(c - z)) < 0.1 && Math.hypot(a - x, c - z) < most + 0.1;
 // The ports of a splitter or a merger. The belts of the data end at its side, 2 m from its middle, and a lift beside it is 3 m from there.
 // overflow is where a Smart Splitter sends what is too much: "side", or "on" for straight on. Then its item goes to the side.
-export function splitterPorts([x, y, z], lines, overflow, merger) {
+export function splitterPorts([x, y, z], lines, overflow, merger = false) {
   const middle = [x, y + 1.1, z],
     ends = lines.filter((path) => !upright(path)).flatMap((path) => [path[0], path.at(-1)]),
     // A lift that has a belt at this end does not touch the splitter.
@@ -26,11 +26,10 @@ export function splitterPorts([x, y, z], lines, overflow, merger) {
     ports = portsAt(
       middle,
       lines.map((path) => ({ path: [...(joins(path[0], path) ? [middle] : []), ...path, ...(joins(path.at(-1), path) ? [middle] : [])] })),
+      { merges: merger },
     );
   // At the end of a row, the items come straight out of the last blueprint, and the rows go along x.
   if (ports.length && ports.every((p) => p.out)) ports.push({ way: [-1, 0], out: false });
-  // The library puts the sides without a line after the others. With one belt in, it takes a merger for a splitter.
-  if (merger && ports.filter((p) => p.out).length > 1) return ports.map((p, i) => (i < 2 ? p : { ...p, out: false }));
   const from = ports.find((p) => !p.out);
   if (!overflow || !from) return ports;
   // What it sends straight on can go into the next splitter, without a belt.

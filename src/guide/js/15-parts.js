@@ -1,6 +1,6 @@
 // Draws the parts in the lists of the data files. An entry of such a list is short: ["lamp", x, y, z, direction].
 // This file gives each kind of entry its function in the library, and turns the numbers into the options of that function.
-import * as LIBRARY from "satisfactory-blueprint-viewer/model";
+import * as LIBRARY from "satisfactory-engine/model";
 
 // The colors that have a shorter name in the data than in the library.
 const COLORS = { or: "orange", conc: "concrete", gen: "generator", ext: "extractor", plat: "platform", glassf: "glassFloor" };

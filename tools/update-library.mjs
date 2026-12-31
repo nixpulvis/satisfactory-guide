@@ -1,4 +1,4 @@
-// Moves the site to a commit of satisfactory-blueprint-viewer: the newest one on master, or the one in the first argument.
+// Moves the site to a commit of satisfactory-engine: the newest one on master, or the one in the first argument.
 //
 //   npm run update-library
 //   npm run update-library -- 575221acb699cf690d6a12a411314f9bcc9843e3
@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, ".."),
-  NAME = "satisfactory-blueprint-viewer",
+  NAME = "satisfactory-engine",
   REPO = `https://github.com/nixpulvis/${NAME}.git`;
 const run = (...args) => execFileSync("npm", args, { cwd: ROOT, stdio: "inherit" });
 const commit = process.argv[2] ?? execFileSync("git", ["ls-remote", REPO, "refs/heads/master"], { encoding: "utf8" }).split(/\s/)[0];
