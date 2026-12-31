@@ -140,7 +140,7 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     nameOf: (b) => NAMES[b.type],
   });
   // The place of a building in this group.
-  const machines = factory.buildings.filter((b) => b.recipe);
+  const { machines } = factory;
   if (!whole) {
     for (const b of machines) {
       const name = recipeOf(b.recipe),
