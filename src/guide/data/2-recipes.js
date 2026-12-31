@@ -1,4 +1,4 @@
-import { RECIPES, isGenerator, isFluid as isFluidItem, itemName } from "satisfactory-engine/plan";
+import { RECIPES, isGenerator, Item } from "satisfactory-engine/plan";
 
 // The recipes come from the data of the game in the library. This file only gives them the shape and the names that the guide uses.
 // The guide has shorter names for three items.
@@ -17,20 +17,20 @@ for (const [id, r] of Object.entries(RECIPES)) {
   // What miners and pumps bring up and what generators burn are not recipes here.
   if (!r.in.length || isGenerator(r.machine)) continue;
   const name = recipeName(r.name),
-    [made, by] = r.out.map(([item, n]) => [short(itemName(item)), (n * 60) / r.time]),
-    inputs = r.in.map(([item, n]) => [short(itemName(item)), (n * 60) / r.time]),
+    [made, by] = r.out.map(([item, n]) => [short(Item.of(item).name), (n * 60) / r.time]),
+    inputs = r.in.map(([item, n]) => [short(Item.of(item).name), (n * 60) / r.time]),
     first = (FIRST[name] ?? []).map((k) => inputs.find(([item]) => item === k));
   RC[name] = [Object.fromEntries([...first, ...inputs]), made[1], made[0], by, id];
 }
 // The class of an item in the library, from its name in the guide.
-const CLASSES = Object.fromEntries(Object.values(RECIPES).flatMap((r) => [...r.in, ...r.out].map(([item]) => [short(itemName(item)), item]))),
+const CLASSES = Object.fromEntries(Object.values(RECIPES).flatMap((r) => [...r.in, ...r.out].map(([item]) => [short(Item.of(item).name), item]))),
   itemClass = (n) => CLASSES[n];
 // Fluids go in pipes. All other items go on belts.
 const FLUIDS = new Set(
     Object.values(RECIPES)
       .flatMap((r) => [...r.in, ...r.out])
-      .filter(([item]) => isFluidItem(item))
-      .map(([item]) => short(itemName(item))),
+      .filter(([item]) => Item.of(item).isFluid)
+      .map(([item]) => short(Item.of(item).name)),
   ),
   isFluid = (n) => FLUIDS.has(n);
 const makes = (r) => RC[r][2],

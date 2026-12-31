@@ -1,6 +1,6 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-engine. This file turns the data of the guide into models.
-import { MATERIALS, beltJoint, box, branches, createViewer, frame, turned } from "satisfactory-engine/model";
+import { MATERIALS, beltJoint, box, branches, createViewer, frame, groupAt } from "satisfactory-engine/model";
 import { kindOf } from "satisfactory-engine/blueprint";
 import { Belt, Building } from "satisfactory-engine/factory";
 import { PIPES, markFor } from "satisfactory-engine/plan";
@@ -120,7 +120,7 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
   const { factory, tails, flows } = fileOf(it),
     Q = deepOf(it.c),
     W = wide(it.c),
-    g = turned(parent, { at: [ox, 0, oz] }),
+    g = groupAt(parent, { at: [ox, 0, oz] }),
     middle = middleOf(it),
     outs = new Set(lanesOf(it).flatMap((q) => (q.way === "Out" ? [q.key] : []))),
     goesOn = ({ lane }) => lane === back || (joins ? joins[lane] : near[outs.has(lane) ? 0 : 1] && lanes[lane]) > 0;
@@ -207,7 +207,7 @@ const DRAW = {
     model.lift(g, { at: [x, z], bottom: low, top: high, down: y0 > y1, mark: markFor(TOP), moving: true });
   },
   // The arm of a lamp goes to a side, or between two sides: 0.5 is at 45 degrees.
-  lamp: (model, g, x, y, z, way) => (way % 1 ? drawPart(model, turned(g, { at: [x, y, z], turns: -way }), "lamp", 0, 0, 0, 0) : drawPart(model, g, "lamp", x, y, z, way)),
+  lamp: (model, g, x, y, z, way) => (way % 1 ? drawPart(model, groupAt(g, { at: [x, y, z], turns: -way }), "lamp", 0, 0, 0, 0) : drawPart(model, g, "lamp", x, y, z, way)),
   ride: (model, g, p, once) => model.rider(g, p, once),
 };
 // The kinds of pipes, with the points in the middle of the pipe. pipe is on one level. pipeup has points with a height, x, y, z, and y is the floor below the pipe.
@@ -253,7 +253,7 @@ function drawParts(model, g, list) {
     const [piece, x, y, z, turns, bare] = a;
     drawParts(
       model,
-      turned(g, { at: [x, y, z], turns }),
+      groupAt(g, { at: [x, y, z], turns }),
       (Array.isArray(piece) ? piece : pieceOf(piece).p).filter((q) => q[0] !== "ride" && !(bare && /path|wire/.test(q[0]))),
     );
   });
@@ -285,7 +285,7 @@ const bounds = (p, o = [0, 0, 0], B = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]) => {
 function boxes(model, g, list) {
   list.forEach(([k, piece, x, y, z, turns]) => {
     if (k !== "use") return;
-    const h = turned(g, { at: [x, y, z], turns }),
+    const h = groupAt(g, { at: [x, y, z], turns }),
       l = Array.isArray(piece);
     if (l && !piece.nm) return boxes(model, h, piece);
     const s = POWER[piece] ? POWER[piece].size.match(/\d+/g).map(Number) : 0,
@@ -300,7 +300,7 @@ function boxes(model, g, list) {
 }
 // Draw a piece of one of the chapters: a blueprint, or a design with a box around each of its blueprints.
 function drawPiece(model, b) {
-  const g = turned(model.root);
+  const g = groupAt(model.root);
   drawParts(model, g, b.p);
   if (b.ex) boxes(model, g, b.p);
   b.l.forEach(([t, u, ...p]) => model.label(t, p, { sub: u }));
@@ -320,8 +320,8 @@ function drawDesign(model, id, l) {
   const rows = rowsOf(id, l),
     made = madeIn(l),
     laneAt = (z, id) => rows.find((q) => q.z === z && q.t.id === id).lanes,
-    low = turned(model.root),
-    high = turned(model.root),
+    low = groupAt(model.root),
+    high = groupAt(model.root),
     deck = (d) => (d === 1 ? high : low),
     inputs = {};
   l.stamps.forEach((q) => {
@@ -395,14 +395,14 @@ function drawStack(model, it, shape) {
     stack = stackOf(it, shape, portsOf(it)),
     all = n * rows * floors,
     // The two decks can move apart only if there is no other floor above them.
-    [lines, upper] = [turned(model.root), turned(model.root)],
+    [lines, upper] = [groupAt(model.root), groupAt(model.root)],
     split = floors === 1;
   if (split) {
     model.lowerFloors.push(lines);
     model.upperFloors.push(upper);
   }
   for (let f = 0; f < floors; f++) {
-    const floor = turned(model.root, { at: [0, f * stack.floorHeight, 0] });
+    const floor = groupAt(model.root, { at: [0, f * stack.floorHeight, 0] });
     for (let r = 0; r < rows; r++)
       rowOf(it, n).forEach(({ x, ...row }, i) => {
         floorBelow(floor, it, x, r * deepOf(it.c));
