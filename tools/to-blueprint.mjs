@@ -1,7 +1,7 @@
 // Makes a blueprint of the game from a layout in src/guide/data/1-blueprints.js. The layout says where the machines are and how the belts and
 // the pipes run. Here each building gets the direction, the connectors and the height that it has in the game, from the measured places in
 // the library. What does not fit is an error.
-import { connectorsOf, iconOf, placed, roundedSpline } from "satisfactory-engine/blueprint";
+import { connectorsOf, iconOf, placed, lineThrough } from "satisfactory-engine/blueprint";
 import { BELTS, PIPES, RECIPES, isFluid as isFluidItem, markFor } from "satisfactory-engine/plan";
 import { BLUEPRINTS, HIGH, MACHINE, SIZES, deepOf, wide } from "../src/guide/data/1-blueprints.js";
 import { isFluid, recipeClass } from "../src/guide/data/2-recipes.js";
@@ -205,11 +205,10 @@ export function toBlueprint(it) {
       const needs = (i > 0 ? BEND : 0) + (i < points.length - 2 ? BEND : 0);
       if (Math.hypot(x, z) < needs - NEAR) fail("no room for the bend of a belt", points[i], p);
     });
-    const spline = roundedSpline(
-      points.map((p) => minus(p, points[0])),
-      BEND,
-    );
-    return add(beltType(flow), points[0], { spline, path: spline.map((p) => p.at), ends: [] });
+    const type = beltType(flow),
+      b = lineThrough(type, points, { id: `${type} ${buildings.length}`, radius: BEND, ends: [] });
+    buildings.push(b);
+    return b;
   };
   const placeOf = (e) => (e.joint ? e.joint.at : e.mate?.lift ? [e.x === e.mate.x ? e.x : e.mate.x, HIGH[e.d] + BELT, e.z === e.mate.z ? e.z : e.mate.z] : undefined);
   for (const q of belts) {

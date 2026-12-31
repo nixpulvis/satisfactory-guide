@@ -1,7 +1,7 @@
 // The blueprints that are not for a recipe, as files for the game. Those of the General part and the Belt Elevators are lists of buildings here. All others come from
 // the parts of their model (from-model.mjs). The places are the same as in the model of the guide: 0 is a corner of the piece, on the ground.
 // The directions and the origins of the buildings are measured in a save of the owner.
-import { iconOf, roundedSpline } from "satisfactory-engine/blueprint";
+import { iconOf, lineThrough } from "satisfactory-engine/blueprint";
 import { FLOOR } from "../src/guide/data/91-storage.js";
 import { ELEVATOR } from "../src/guide/data/958-elevator.js";
 import { PIECES, versionsOf } from "../src/guide/data/98-chapters.js";
@@ -268,10 +268,10 @@ const elevator = (n, go) => ({
         [a, b, c, d] = go === "Down" ? points.reverse() : points,
         // A lift is open toward its +x. Both look into the frame, because the belts to the other elevators are there.
         lift = (from, to) => line("ConveyorLiftMk1", from, from[0] === LOW ? 2 : 0, { top: minus(to, from) }),
-        spline = roundedSpline([[0, 0, 0], minus(c, b)]),
         first = lift(a, b),
-        between = line("ConveyorBeltMk1", b, 0, { spline, path: spline.map((p) => p.at) }),
-        last = lift(c, d);
+        between = lineThrough("ConveyorBeltMk1", [b, c], { id: `ConveyorBeltMk1 ${buildings.length}`, ends: [] });
+      buildings.push(between);
+      const last = lift(c, d);
       join(first, "ConveyorAny1", between, "ConveyorAny0");
       join(between, "ConveyorAny1", last, "ConveyorAny0");
     }
