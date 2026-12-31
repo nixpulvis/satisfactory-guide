@@ -4,7 +4,7 @@ A static website: a guide to Satisfactory blueprints, with a 3D model of each on
 
 There is no server part. `npm run build` makes a folder of files that any web host can serve.
 
-The [blueprint viewer](https://nixpulvis.com/satisfactory-engine/) is the demo app of the library, and the old address `viewer.html` goes there. The bar at the top of the guide links to the viewer and to [Composer](https://nixpulvis.com/satisfactory-composer/).
+The page [Satisfactory Engine](https://nixpulvis.com/satisfactory-engine/) shows the library, and the old address `viewer.html` goes there. The bar at the top of the guide links to it and to [Composer](https://nixpulvis.com/satisfactory-composer/).
 
 The 3D models and the reader of blueprint files come from a library of their own: [satisfactory-engine](https://github.com/nixpulvis/satisfactory-engine).
 
