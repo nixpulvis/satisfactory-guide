@@ -851,7 +851,7 @@ const PHASE2 = {};
         ...[80, 96, 128, 144, 160].map((x) => ["use", "walk", x + 16, FLOOR, 168, 2]),
         ...[112, 120].map((x) => ["use", "wcross", x + 8, FLOOR, 168, 2]),
         ["rail", 112, 167.7, 122, 167.7, FLOOR + 1],
-        ["rail", 126, 167.7, 128, 167.7, FLOOR + 1],
+        ["rail", 126, 167.7, 130, 167.7, FLOOR + 1],
         // The gate of the Motor Hall is at x = 112 to 120.
         ["rail", 120, 160.3, 128, 160.3, FLOOR + 1],
         ...steps.flatMap(([y, a, b, y1]) => [flat(y, a, b, y1), ...side(y, a, b, y1)]),
