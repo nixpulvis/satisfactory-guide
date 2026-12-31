@@ -1,5 +1,6 @@
 // Places, directions and curves, for the scripts that make blueprints of the game.
-import { connectorsOf, placed } from "satisfactory-engine/blueprint";
+import { placed } from "satisfactory-engine/blueprint";
+import { Building } from "satisfactory-engine/factory";
 
 export const NEAR = 0.05;
 const EASE = 2; // A belt, a pipe or a tube that climbs starts and ends level, so that it joins the next one. The bend for that has this length.
@@ -39,7 +40,7 @@ export const QUARTERS = [0, 1, 2, 3].map(quarter),
   turned = (rotation, p) => placed({ position: [0, 0, 0], rotation }, p),
   /** The quarter turn that points the direction a of a building to the direction b. */
   turnTo = (a, b) => QUARTERS.findIndex((r) => same(turned(r, a), b)),
-  connectors = (b) => connectorsOf(b.type).map((c) => ({ ...c, at: placed(b, c.at), way: turned(b.rotation, c.way) }));
+  connectors = (b) => Building.from(b).ports;
 
 /** Joins an end of a building to an end of another one. */
 export function join(a, end, b, otherEnd) {

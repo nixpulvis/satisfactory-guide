@@ -1,7 +1,7 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-engine. This file turns the data of the guide into models.
-import { MATERIALS, beltJoint, box, branches, createViewer, floorHole, frame, machineTip, smooth, turned } from "satisfactory-engine/model";
-import { kindOf, placed } from "satisfactory-engine/blueprint";
+import { MATERIALS, beltJoint, box, branches, createViewer, floorHole, frame, smooth, turned } from "satisfactory-engine/model";
+import { kindOf } from "satisfactory-engine/blueprint";
 import { PIPES, markFor } from "satisfactory-engine/plan";
 import { Box3, Vector3 } from "three";
 import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js";
@@ -131,18 +131,20 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     nameOf: (b) => NAMES[b.type],
   });
   // The place of a building in this group.
-  const machines = factory.buildings.filter((b) => b.recipeClass).map((b) => ({ b, shape: kindOf(b.type).shape })),
-    inGroup = (b, p) => placed(b, p).map((v, i) => v + middle[i]);
+  const machines = factory.buildings.filter((b) => b.recipe);
   if (!whole) {
-    for (const { b, shape } of machines) {
-      const { w: width, l: length, h: height, kind } = shape,
-        name = recipeOf(b.recipeClass),
+    for (const b of machines) {
+      const name = recipeOf(b.recipe),
         speed = (b.clock ?? 1) * (it.boost ?? 1);
-      model.label(name, inGroup(b, machineTip({ kind, at: [0, 0, 0], width, length, height })), {
-        sub: num(RC[name][1] * speed) + "/min" + atSpeed(speed),
-        floor: +(b.position[1] >= HIGH[1]),
-        color: KIND[NAMES[b.type]][1],
-      });
+      model.label(
+        name,
+        b.tip.map((v, i) => v + middle[i]),
+        {
+          sub: num(RC[name][1] * speed) + "/min" + atSpeed(speed),
+          floor: +(b.position[1] >= HIGH[1]),
+          color: KIND[NAMES[b.type]][1],
+        },
+      );
     }
     lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), ...laneEnd(it, q)));
   }
@@ -195,7 +197,7 @@ const DRAW = {
     model.lift(g, { at: [x, z], bottom: low, top: high, down: y0 > y1, mark: markFor(TOP), moving: true });
   },
   // The arm of a lamp goes to a side, or between two sides: 0.5 is at 45 degrees.
-  lamp: (model, g, x, y, z, way) => (way % 1 ? drawPart(turned(g, { at: [x, y, z], turns: -way }), "lamp", 0, 0, 0, 0) : drawPart(g, "lamp", x, y, z, way)),
+  lamp: (model, g, x, y, z, way) => (way % 1 ? drawPart(model, turned(g, { at: [x, y, z], turns: -way }), "lamp", 0, 0, 0, 0) : drawPart(model, g, "lamp", x, y, z, way)),
   ride: (model, g, p, once) => model.rider(g, p, once),
 };
 // The kinds of pipes, with the points in the middle of the pipe. pipe is on one level. pipeup has points with a height, x, y, z, and y is the floor below the pipe.
@@ -236,7 +238,7 @@ function drawParts(model, g, list) {
       }
       if (k === "b" && FLOORS.has(a[6])) noteFloor(model, g, a.slice(0, 3), a.slice(3, 6));
       if (k === "split4" || k === "merge4") return beltJoint(g, { at: a.slice(0, 3), ports: splitterPorts(a.slice(0, 3), lines, a[3], k === "merge4") });
-      return DRAW[k] ? DRAW[k](model, g, ...a) : drawPart(g, k, ...a);
+      return DRAW[k] ? DRAW[k](model, g, ...a) : drawPart(model, g, k, ...a);
     }
     const [piece, x, y, z, turns, bare] = a;
     drawParts(

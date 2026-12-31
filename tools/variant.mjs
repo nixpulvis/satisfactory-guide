@@ -143,8 +143,8 @@ export function variant(file, from, to) {
   }
   if (!target.buildings.some((q) => isFloor(q) && q.position[1] > UPPER)) for (const q of b.buildings) if (isFloor(q) && q.position[1] > UPPER) gone.add(q);
   for (const [m, s] of machines) {
-    const { recipe, recipeClass, clock } = slotOf(s);
-    Object.assign(m, { recipe, recipeClass, clock });
+    const { recipe, clock } = slotOf(s);
+    Object.assign(m, { recipe, clock });
   }
   const { name, description, color, icon } = target;
   const buildings = b.buildings.filter((q) => !gone.has(q)),

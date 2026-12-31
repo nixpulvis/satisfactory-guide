@@ -1,7 +1,8 @@
 // Makes a blueprint of the game from a layout in src/guide/data/1-blueprints.js. The layout says where the machines are and how the belts and
 // the pipes run. Here each building gets the direction, the connectors and the height that it has in the game, from the measured places in
 // the library. What does not fit is an error.
-import { connectorsOf, iconOf, placed, lineThrough } from "satisfactory-engine/blueprint";
+import { Building } from "satisfactory-engine/factory";
+import { iconOf, placed, lineThrough } from "satisfactory-engine/blueprint";
 import { BELTS, PIPES, RECIPES, isFluid as isFluidItem, markFor } from "satisfactory-engine/plan";
 import { BLUEPRINTS, HIGH, MACHINE, SIZES, deepOf, wide } from "../src/guide/data/1-blueprints.js";
 import { isFluid, recipeClass } from "../src/guide/data/2-recipes.js";
@@ -37,7 +38,7 @@ const minus = (a, b) => a.map((v, i) => v - b[i]),
 const isFloor = ({ type }) => type.startsWith("Foundation_");
 
 /** The connectors of a building in the blueprint. */
-export const connectors = (b) => connectorsOf(b.type).map((c) => ({ ...c, at: placed(b, c.at), way: turned(b.rotation, c.way) }));
+export const connectors = (b) => Building.from(b).ports;
 
 /** Each item of the guide that a factory blueprint makes, with one for each size. */
 const FACTORY_ITEMS = [...ITEMS, ...ALTS, ...UP].flatMap((it) => (SIZES[it.c] ? Array.from({ length: slots(it) }, (_, i) => sized(it, i + 1)) : [it]));
@@ -104,7 +105,7 @@ export function toBlueprint(it) {
         b = joint
           ? add(m.k === "s" ? "ConveyorAttachmentSplitter" : "ConveyorAttachmentMerger", [m.x, HIGH[m.d] + BELT, m.z])
           : add(MACHINE[m.k], [m.x, HIGH[m.d], m.z], {
-              ...(it.s[m.id] && { recipeClass: recipeClass(it.s[m.id][0]), recipe: it.s[m.id][0], clock: clock(it.s[m.id]) }),
+              ...(it.s[m.id] && { recipe: recipeClass(it.s[m.id][0]), clock: clock(it.s[m.id]) }),
               slot: m.id,
               flows: {},
             });
@@ -400,8 +401,8 @@ export function problemsOf({ buildings, designer }, { corner = false, grid = TIL
   }
   for (const { id, position } of buildings) if (Math.max(Math.abs(position[0]), Math.abs(position[2])) > side) found.push(`${id} is outside the designer`);
   // Each machine has a belt or a pipe for each item of its recipe.
-  for (const b of buildings.filter((q) => q.recipeClass)) {
-    const r = RECIPES[b.recipeClass],
+  for (const b of buildings.filter((q) => q.recipe)) {
+    const r = RECIPES[b.recipe],
       count = (list, pipe) => list.filter(([item]) => isFluidItem(item) === pipe).length;
     for (const [way, list] of [
       ["In", r.in],

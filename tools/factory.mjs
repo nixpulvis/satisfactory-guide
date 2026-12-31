@@ -42,9 +42,9 @@ export function pack() {
       used.set(id, n + 1);
       ids.set(b.id, n ? `${id} ${n}` : id);
     }
-    return list.map(({ id, type, position, rotation, scale, path, top, topTurn, holes, length, paint, recipe, recipeClass, clock, boost, ends, wire, line }) => {
+    return list.map(({ id, type, position, rotation, scale, path, top, topTurn, holes, length, paint, recipe, clock, boost, ends, wire, line }) => {
       const text = JSON.stringify({
-        ...{ id: ids.get(id), type, position: round(position), path: round(path), top: round(top), topTurn: round(topTurn), length, recipe, recipeClass, clock, boost },
+        ...{ id: ids.get(id), type, position: round(position), path: round(path), top: round(top), topTurn: round(topTurn), length, recipe, clock, boost },
         rotation: isStraight(rotation) ? undefined : round(rotation),
         scale: isPlain(scale) ? undefined : round(scale),
         paint: paint === usualPaint(type) ? undefined : paint,
