@@ -790,7 +790,7 @@ if (
       } = composerPlan(b),
       want = Object.fromEntries(b.stored.slice(0, -1).map(([k, v]) => [k, parseFloat(v)])),
       ends = new Set(places.map((q) => q.id));
-    if (!places.some((q) => q.y === 16) || places.some((q) => q.y !== 0 && q.y !== 16)) say("COMPOSER FLOOR", n);
+    if (!places.some((q) => q.at[1] === 16) || places.some((q) => q.at[1] !== 0 && q.at[1] !== 16)) say("COMPOSER FLOOR", n);
     if (stored.length !== Object.keys(want).length || stored.some(([k, v]) => !(Math.abs(v - want[k]) < 0.06))) say("COMPOSER STORAGE", n, JSON.stringify(stored));
     if (short.length) say("COMPOSER SHORT", n, JSON.stringify(short));
     if (links.some((l) => !l.item || !ends.has(l.from) || !ends.has(l.to))) say("COMPOSER LINK", n);

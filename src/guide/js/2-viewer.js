@@ -419,12 +419,14 @@ function drawStack(model, it, shape) {
   }
 }
 const laneOf = (it, port) => lanesOf(it).find((q) => "L" + q.n === port.id);
+// The camera of an item of the guide, as the viewer takes it. The items have short names for it.
+const cameraOf = ({ az, el, dist, cx, cy, cz }) => ({ azimuth: az, elevation: el, distance: dist, ...([cx, cy, cz].includes(undefined) ? {} : { target: [cx, cy, cz] }) });
 // What the viewer draws for a scene of the guide, and how it shows it: the end of the label, the camera and the light.
 function sceneOf(s) {
   const v = s.view;
   if (v === "stop") {
     const { b } = s;
-    return { draw: (model) => drawPiece(model, b), label: "", camera: b, sun: Math.cos(b.az) > 0 ? [50, 60, 14] : undefined };
+    return { draw: (model) => drawPiece(model, b), label: "", camera: cameraOf(b), sun: Math.cos(b.az) > 0 ? [50, 60, 14] : undefined };
   }
   if (v === "design") {
     const [x0, x1, z0, z1] = spanOf(s.design);
@@ -433,7 +435,7 @@ function sceneOf(s) {
       label: ` design, ${plural(s.design.stamps.length, "blueprint")} making ${s.design.n}`,
       wide: 1.5,
       spare: 1.2,
-      camera: { el: 0.6, dist: Math.hypot(x1 - x0, z1 - z0) * 1.2 + 24, cx: (x0 + x1) / 2, cy: 6, cz: (z0 + z1) / 2 },
+      camera: { elevation: 0.6, distance: Math.hypot(x1 - x0, z1 - z0) * 1.2 + 24, target: [(x0 + x1) / 2, 6, (z0 + z1) / 2] },
     };
   }
   const c = BLUEPRINTS[s.item.c],
@@ -454,11 +456,9 @@ function sceneOf(s) {
     floors: v,
     hideLower: v === "built" && c.deck?.[0] === 0,
     camera: {
-      el: v === "lower" || v === "upper" ? 0.85 : 0.5,
-      dist: Math.max(near, (stack ? Math.hypot(long + 16, deep, tall) : long) * 1.1 + near * 0.5),
-      cx: wide(s.item.c) - long / 2,
-      cy: tall ? tall / 2 : v === "lower" ? 4 : v === "upper" ? 16 : c.deck ? 11 : 5,
-      cz: deep / 2,
+      elevation: v === "lower" || v === "upper" ? 0.85 : 0.5,
+      distance: Math.max(near, (stack ? Math.hypot(long + 16, deep, tall) : long) * 1.1 + near * 0.5),
+      target: [wide(s.item.c) - long / 2, tall ? tall / 2 : v === "lower" ? 4 : v === "upper" ? 16 : c.deck ? 11 : 5, deep / 2],
     },
   };
 }

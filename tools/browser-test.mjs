@@ -115,7 +115,7 @@ await Promise.all([
     );
     check(
       "phase 2 factory: the link has the motors, and the concrete on its floor",
-      whole.places.some((p) => p.source === "example:motor:1" && p.y === 0) && whole.places.some((p) => p.source === "example:concrete:3" && p.y === 16),
+      whole.places.some((p) => p.source === "example:motor:1" && p.at[1] === 0) && whole.places.some((p) => p.source === "example:concrete:3" && p.at[1] === 16),
     );
     await page.locator("#phase2 .shards button").last().click();
     check("phase 2 factory: Power Shards speed up the concrete too", /Limestone 202.5\/min/.test(await text()));
