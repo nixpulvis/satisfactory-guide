@@ -99,7 +99,7 @@ const fuelP = [
   ["pole", 0.7, 1, 23.2, 7],
   ["wire", [0.7, 8, 23.2], [10, 10.2, 19.4]],
 ];
-const pcam = (dist, cx, cy, cz, az = -2.45, el = 0.5) => ({ az, el, dist, cx, cy, cz });
+const pcam = (distance, x, y, z, azimuth = -2.45, elevation = 0.5) => ({ azimuth, elevation, distance, target: [x, y, z] });
 // The lines for a line of generators on a card: how many blueprints one belt or pipe feeds, for the two slowest ones that feed any.
 const feeds = (one, speeds, mark) =>
   speeds
@@ -209,7 +209,7 @@ const oilFor = (crude, k) => {
   return { supplies: supply(some(n, "oil extractor"), n, EXT.oil.mw, clock, true), hand: [pure ? "1 or 2" : n, "Oil extractor" + at(clock)] };
 };
 // The camera of a plant that is this much shorter than the full one.
-const closer = ([dist, x, ...q], less, full) => pcam(dist * (1 - (0.6 * less) / full), x - less / 2, ...q);
+const closer = ([distance, x, ...q], less, full) => pcam(distance * (1 - (0.6 * less) / full), x - less / 2, ...q);
 // Two rows of fuel generators that face each other. The first one has a generator more if the number is odd. ends has the lengths of the rows.
 const facing = (n) => {
   const rows = [Math.ceil(n / 2), Math.floor(n / 2)],

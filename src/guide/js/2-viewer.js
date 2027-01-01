@@ -419,14 +419,12 @@ function drawStack(model, it, shape) {
   }
 }
 const laneOf = (it, port) => lanesOf(it).find((q) => "L" + q.n === port.id);
-// The camera of an item of the guide, as the viewer takes it. The items have short names for it.
-const cameraOf = ({ az, el, dist, cx, cy, cz }) => ({ azimuth: az, elevation: el, distance: dist, ...([cx, cy, cz].includes(undefined) ? {} : { target: [cx, cy, cz] }) });
 // What the viewer draws for a scene of the guide, and how it shows it: the end of the label, the camera and the light.
 function sceneOf(s) {
   const v = s.view;
   if (v === "stop") {
     const { b } = s;
-    return { draw: (model) => drawPiece(model, b), label: "", camera: cameraOf(b), sun: Math.cos(b.az) > 0 ? [50, 60, 14] : undefined };
+    return { draw: (model) => drawPiece(model, b), label: "", camera: b, sun: Math.cos(b.azimuth) > 0 ? [50, 60, 14] : undefined };
   }
   if (v === "design") {
     const [x0, x1, z0, z1] = spanOf(s.design);
