@@ -14,8 +14,6 @@ const recipeName = (name) => {
 // For each recipe: [the inputs, the output, the item that it makes, the second product as [item, rate] if there is one, the key in the library]. All rates are for one machine at 100%, for each minute.
 const RC = {};
 for (const r of Recipe.all) {
-  // What miners and pumps bring up and what generators burn are not recipes here.
-  if (!r.in.length || r.production) continue;
   const name = recipeName(r.name),
     [made, by] = r.rates.out.map(([item, rate]) => [short(item.name), rate]),
     inputs = r.rates.in.map(([item, rate]) => [short(item.name), rate]),

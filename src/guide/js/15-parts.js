@@ -1,6 +1,6 @@
 // Draws the parts in the lists of the data files. An entry of such a list is short: ["lamp", x, y, z, direction].
 // This file gives each kind of entry its building or its function in the library, and turns the numbers into the options of that.
-import { Beam, Building, Hypertube, Machine, PowerLine, Railway, Sign } from "satisfactory-engine/factory";
+import { Beam, Building, Extractor, Generator, Hypertube, PowerLine, Railway, Sign } from "satisfactory-engine/factory";
 import * as LIBRARY from "satisfactory-engine/model";
 
 // The colors that have a shorter name in the data than in the library.
@@ -31,10 +31,10 @@ const SIGNS = { "8 4": "Large", "2 1": "Medium", "1.6 1.1": "Medium", "4 0.5": "
 const sign = (turns) => (x, y, z, width, height, text) => new Sign({ ...turnedAt(x, y, z, turns), size: SIGNS[`${width} ${height}`], text });
 const PLATFORMS = { station: "TrainStation", item: "TrainDockingStation", fluid: "TrainDockingStationLiquid" };
 const BUILDINGS = {
-  coal: (x, y, z, turns) => new Machine("GeneratorCoal", turnedAt(x, y, z, turns)),
-  fuel: (x, y, z, turns) => new Machine("GeneratorFuel", turnedAt(x, y, z, turns)),
-  ext: (x, y, z, turns) => new Machine("WaterPump", turnedAt(x, y, z, turns)),
-  miner: (x, y, z, mark = 1) => new Machine("MinerMk" + mark, at(x, y, z)),
+  coal: (x, y, z, turns) => new Generator("GeneratorCoal", turnedAt(x, y, z, turns)),
+  fuel: (x, y, z, turns) => new Generator("GeneratorFuel", turnedAt(x, y, z, turns)),
+  ext: (x, y, z, turns) => new Extractor("WaterPump", turnedAt(x, y, z, turns)),
+  miner: (x, y, z, mark = 1) => new Extractor("MinerMk" + mark, at(x, y, z)),
   plat: (x, y, z, turns, kind = "station") => new Building(PLATFORMS[kind], turnedAt(x, y, z, turns)),
   cont: (x, y, z) => new Building("StorageContainerMk2", at(x, y, z)),
   sink: (x, y, z) => new Building("ResourceSink", turnedAt(x, y, z, 2)),
