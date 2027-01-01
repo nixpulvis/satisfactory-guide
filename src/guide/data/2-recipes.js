@@ -1,4 +1,4 @@
-import { Recipe } from "satisfactory-engine/plan";
+import { Recipe } from "satisfactory-engine/factory";
 
 // The recipes come from the data of the game in the library. This file only gives them the shape and the names that the guide uses.
 // The guide has shorter names for three items.

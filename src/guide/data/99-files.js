@@ -1,6 +1,5 @@
 import packed from "#factory";
-import { Factory, Belt, Pipe } from "satisfactory-engine/factory";
-import { Item } from "satisfactory-engine/plan";
+import { Factory, Belt, Pipe, Item } from "satisfactory-engine/factory";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { laneMap, lanesOf, middleOf, openingOf } from "./4-lanes.js";

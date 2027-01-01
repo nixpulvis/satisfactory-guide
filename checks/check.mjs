@@ -34,8 +34,7 @@ import { beltIn, fileOf, portsOf } from "../src/guide/data/99-files.js";
 import { linesOf, splitterPorts } from "../src/guide/js/16-ports.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
-import { Factory, PowerLine, Belt, Pipe } from "satisfactory-engine/factory";
-import { clashes } from "satisfactory-engine/plan";
+import { Factory, PowerLine, Belt, Pipe, clashes } from "satisfactory-engine/factory";
 
 // The checks below change the layouts, for example to look at rows, so these come first.
 const GAME_FILES = makeAll();

@@ -1,5 +1,4 @@
-import { Plan } from "satisfactory-engine/factory";
-import { Item } from "satisfactory-engine/plan";
+import { Plan, Item } from "satisfactory-engine/factory";
 import { deepOf, wide } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { sized } from "./3-items.js";
