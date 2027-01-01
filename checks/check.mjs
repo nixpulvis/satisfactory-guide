@@ -2,10 +2,10 @@
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
 import { CHAINED, FACTORY, GENERAL } from "../tools/folders.mjs";
 import { categoriesChanged, changed, makeAll } from "../tools/game-files.mjs";
-import { placed } from "../tools/geometry.mjs";
+import { connectors, placed } from "../tools/geometry.mjs";
 import { openEnds, shownEnds, twisted } from "../tools/faces.mjs";
 import { NO_FILE, generalBlueprints } from "../tools/pieces.mjs";
-import { connectors, factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
+import { factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
 import * as m0 from "../src/guide/data/1-blueprints.js";
 import * as m1 from "../src/guide/data/2-recipes.js";
 import * as m2 from "../src/guide/data/3-items.js";

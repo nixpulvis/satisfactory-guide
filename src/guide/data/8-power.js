@@ -1,6 +1,6 @@
-import { Belt, Pipe, Machine } from "satisfactory-engine/factory";
+import { Belt, Extractor, Generator, Item, Pipe, Machine } from "satisfactory-engine/factory";
 import { MW, wide } from "./1-blueprints.js";
-import { RC } from "./2-recipes.js";
+import { RC, itemClass } from "./2-recipes.js";
 import { itemOf } from "./35-alternates.js";
 import { faster, laneZ, speedWith } from "./4-lanes.js";
 import { floorOf, floorUnder } from "./5-designs.js";
@@ -9,9 +9,18 @@ import { tiles } from "./7-hypertubes.js";
 // Power blueprints and designs. They use the same format as 7-hypertubes.js, but x goes along the belts and z goes from front to back, as in the blueprints.
 // The sizes and the ports of the generators come from the clearance data of the game, in the public modding project.
 // One generator, for each minute.
-const GEN = { coal: { mw: 75, burn: 15, water: 45 }, fuel: { mw: 250, burn: 20 }, turbo: { mw: 250, burn: 7.5 } },
-  // What one takes at 100% from a normal node. The miner is a Mk.2.
-  EXT = { water: { out: 120, mw: 20 }, oil: { out: 120, mw: 40 }, miner: { out: 120, mw: 15 } };
+const generator = (type, fuel) => {
+    const g = new Generator(type, { fuel: Item.of(itemClass(fuel)) }),
+      [[, burn], [, water] = []] = g.rates.in;
+    return { mw: g.production, burn, ...(water && { water }) };
+  },
+  // What one takes at 100% from a normal node.
+  extractor = (type, item) => {
+    const e = new Extractor(type, { item: Item.of(itemClass(item)) });
+    return { out: e.rates.out[0][1], mw: e.consumption };
+  };
+const GEN = { coal: generator("GeneratorCoal", "Coal"), fuel: generator("GeneratorFuel", "Fuel"), turbo: generator("GeneratorFuel", "Turbofuel") },
+  EXT = { water: extractor("WaterPump", "Water"), oil: extractor("OilPump", "Crude Oil"), miner: extractor("MinerMk2", "Coal") };
 // Each generator burns and makes more with its clock speed, evenly. The power of all other machines grows faster than their speed. (wiki)
 // A machine of a blueprint that runs part of the time counts for that part. An extractor or a miner always counts in full.
 const supply = (name, n, mw, clock, always = false) => ({ name, n, mw, clock, always });

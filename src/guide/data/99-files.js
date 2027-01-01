@@ -64,8 +64,8 @@ function beltIn(it, b, lanes) {
     // The flows in the file are those at 100%.
     flow = key ? lanes[key] || 0 : Math.abs(flows.get(b.id)?.perMinute ?? 0) * (it.boost ?? 1),
     own = key ? laneMap(lanesOf(it))[key] : flow,
-    pipe = b.type.startsWith("Pipeline"),
-    least = (v) => (pipe ? Pipe : Belt).markFor(v) || (pipe ? Pipe : Belt).speeds.length,
+    Line = b instanceof Pipe ? Pipe : Belt,
+    least = (v) => Line.markFor(v) || Line.speeds.length,
     { mark } = b;
   return { flow, mark: Math.max(least(flow), mark > least(own) ? mark : 1) };
 }

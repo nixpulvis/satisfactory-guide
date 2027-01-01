@@ -9,7 +9,7 @@ import { ALTS } from "../src/guide/data/35-alternates.js";
 import { UP } from "../src/guide/data/6-upgrades.js";
 import { hasUpper, lanesOf, middleOf, partsOf } from "../src/guide/data/4-lanes.js";
 import { blueprintName, saveAs } from "../src/guide/data/93-folders.js";
-import { placed, turned } from "./geometry.mjs";
+import { NEAR, QUARTERS, both, connectors, dot, minus, placed, plus, quarter, same, size, times, turnTo, turned, unit } from "./geometry.mjs";
 
 const TILE = 8, // The width of a foundation.
   FLOOR = 1, // The height of a foundation.
@@ -18,25 +18,9 @@ const TILE = 8, // The width of a foundation.
   ARM = 1, // From the middle of a junction to its connectors.
   REACH = 3, // A lift joins a machine, a splitter or a merger that is up to 3 m in front of it. With more room, there is a belt between them.
   BEND = 2, // The smallest radius of a belt.
-  POLE_WIRES = 4,
-  NEAR = 0.05;
-
-const minus = (a, b) => a.map((v, i) => v - b[i]),
-  plus = (a, b) => a.map((v, i) => v + b[i]),
-  times = (a, k) => a.map((v) => v * k),
-  size = (v) => Math.hypot(...v),
-  unit = (v) => times(v, 1 / size(v)),
-  dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0),
-  same = (a, b) => size(minus(a, b)) < NEAR,
-  quarter = (n) => [0, Math.sin((n * Math.PI) / 4), 0, Math.cos((n * Math.PI) / 4)],
-  QUARTERS = [0, 1, 2, 3].map(quarter),
-  /** The quarter turn that points the direction a of a building to the direction b. */
-  turnTo = (a, b) => QUARTERS.find((r) => same(turned(r, a), b));
+  POLE_WIRES = 4;
 
 const isFloor = ({ type }) => type.startsWith("Foundation_");
-
-/** The connectors of a building in the blueprint. */
-export const connectors = (b) => Building.from(b).ports;
 
 /** Each item of the guide that a factory blueprint makes, with one for each size. */
 const FACTORY_ITEMS = [...ITEMS, ...ALTS, ...UP].flatMap((it) => (SIZES[it.c] ? Array.from({ length: slots(it) }, (_, i) => sized(it, i + 1)) : [it]));
@@ -231,7 +215,7 @@ export function toBlueprint(it) {
         // A lift can hang right on a splitter, with no room between them.
         return size(way) < NEAR ? times(e.joint.way, -1) : unit(way);
       }),
-      rotation = turnTo([1, 0, 0], ways[0]),
+      rotation = QUARTERS[turnTo([1, 0, 0], ways[0])],
       top = QUARTERS.findIndex((r) => same(turned(rotation, turned(r, [1, 0, 0])), ways[1]));
     const type = beltType(q.flow).replace("Belt", "Lift"),
       lift = (from, to, more) => add(type, [q.x, from, q.z], { rotation, top: [0, to - from, 0], ends: [], ...more }),
@@ -270,7 +254,7 @@ export function toBlueprint(it) {
       up = ways.find((w) => Math.abs(w[1]) > NEAR),
       flat = ways.find((w) => Math.abs(w[1]) < NEAR),
       // Its arms are along x and z. Turned around x, those along z go up.
-      rotation = up ? product(turnTo([1, 0, 0], flat), [Math.SQRT1_2, 0, 0, Math.SQRT1_2]) : quarter(0);
+      rotation = up ? both(QUARTERS[turnTo([1, 0, 0], flat)], [Math.SQRT1_2, 0, 0, Math.SQRT1_2]) : quarter(0);
     n.b = add("PipelineJunction_Cross", n.at, { rotation, ends: [] });
     n.arms = n.pieces.map((q, i) => connectors(n.b).find((c) => same(c.way, ways[i])) ?? fail("a pipe junction has no arm in this direction", n.at));
   }
@@ -300,11 +284,6 @@ export function toBlueprint(it) {
     buildings,
     gameBuild: 0,
   };
-}
-
-/** The product of two turns: first b, then a. */
-function product([ax, ay, az, aw], [bx, by, bz, bw]) {
-  return [aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz];
 }
 
 /** The power lines: the poles in a line, and each machine at the nearest pole that has room. */
