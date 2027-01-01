@@ -419,22 +419,21 @@ function drawStack(model, it, shape) {
   }
 }
 const laneOf = (it, port) => lanesOf(it).find((q) => "L" + q.n === port.id);
-// The start of the camera for a scene of the guide, and the height that it looks at.
+// What the viewer draws for a scene of the guide, and how it shows it: the end of the label, the camera and the light.
 function sceneOf(s) {
   const v = s.view;
   if (v === "stop") {
     const { b } = s;
-    return { label: "", sun: Math.cos(b.az) > 0 ? [50, 60, 14] : undefined, build: (model) => drawPiece(model, b), camera: () => b, height: () => b.cy };
+    return { draw: (model) => drawPiece(model, b), label: "", camera: b, sun: Math.cos(b.az) > 0 ? [50, 60, 14] : undefined };
   }
   if (v === "design") {
     const [x0, x1, z0, z1] = spanOf(s.design);
     return {
+      draw: (model) => drawDesign(model, s.id, s.design),
       label: ` design, ${plural(s.design.stamps.length, "blueprint")} making ${s.design.n}`,
       wide: 1.5,
       spare: 1.2,
-      build: (model) => drawDesign(model, s.id, s.design),
-      camera: () => ({ az: -2.45, el: 0.6, dist: Math.hypot(x1 - x0, z1 - z0) * 1.2 + 24, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 }),
-      height: () => 6,
+      camera: { el: 0.6, dist: Math.hypot(x1 - x0, z1 - z0) * 1.2 + 24, cx: (x0 + x1) / 2, cy: 6, cz: (z0 + z1) / 2 },
     };
   }
   const c = BLUEPRINTS[s.item.c],
@@ -448,20 +447,19 @@ function sceneOf(s) {
     [deep, tall] = [rows * side, stack && floors > 1 ? floors * stack.floorHeight : 0],
     near = ((v === "split" ? 104 : v === "built" ? 86 : 80) * (across + 6)) / 38;
   return {
+    draw: (model) => (stack ? drawStack(model, s.item, { n, rows, floors }) : n > 1 ? drawRow(model, s.item, n) : addBlueprint(model, model.root, 0, 0, s.item)),
     label: (c.of ? ", " + c.name.toLowerCase() : " blueprint") + (n > 1 ? `, ${n} in a row` : "") + (rows > 1 ? `, ${rows} rows` : "") + (floors > 1 ? `, ${floors} floors` : ""),
     // A long row needs a camera that is farther away in a narrow view.
     ...(long > 48 || stack ? { wide: 1.5, spare: 1.2 } : {}),
     floors: v,
     hideLower: v === "built" && c.deck?.[0] === 0,
-    build: (model) => (stack ? drawStack(model, s.item, { n, rows, floors }) : n > 1 ? drawRow(model, s.item, n) : addBlueprint(model, model.root, 0, 0, s.item)),
-    camera: () => ({
-      az: -2.45,
+    camera: {
       el: v === "lower" || v === "upper" ? 0.85 : 0.5,
       dist: Math.max(near, (stack ? Math.hypot(long + 16, deep, tall) : long) * 1.1 + near * 0.5),
       cx: wide(s.item.c) - long / 2,
+      cy: tall ? tall / 2 : v === "lower" ? 4 : v === "upper" ? 16 : c.deck ? 11 : 5,
       cz: deep / 2,
-    }),
-    height: (gap) => (tall ? tall / 2 : v === "lower" ? 4 : v === "upper" ? 16 : c.deck ? 11 + gap / 2 : 5),
+    },
   };
 }
 
@@ -472,8 +470,6 @@ function viewer(view, controls) {
     v = new Viewer(view, {
       controls,
       noGraphics: "This browser has no 3D graphics. The rates and recipes still work.",
-      // The bar at the top of the panel is orange for a blueprint and blue for a design. The style uses this.
-      onShow: ({ guide: s }) => (panel.dataset.kind = s.view === "design" || (s.view === "stop" && s.b.ex) ? "design" : "blueprint"),
       onParts(n) {
         panel.querySelector(".mach").innerHTML = Object.keys(KIND)
           .filter((k) => n.has(k))
@@ -485,14 +481,22 @@ function viewer(view, controls) {
   let last, powered;
   const show = (s) => {
     last = s;
-    const scene = sceneOf(s);
-    const build = (model) => {
-      const before = drawn;
-      scene.build(model);
-      powered = drawn > before;
-      addHoles(model);
-    };
-    v.show({ ...scene, build, key: s.key, view: s.view, label: "3D model of the " + s.name.toLowerCase() + scene.label, guide: s });
+    // The bar at the top of the panel is orange for a blueprint and blue for a design. The style uses this.
+    panel.dataset.kind = s.view === "design" || (s.view === "stop" && s.b.ex) ? "design" : "blueprint";
+    const { draw, label, ...options } = sceneOf(s),
+      name = s.name.toLowerCase();
+    v.show(
+      {
+        name,
+        draw(model) {
+          const before = drawn;
+          draw(model);
+          powered = drawn > before;
+          addHoles(model);
+        },
+      },
+      { ...options, key: s.key, label: "3D model of the " + name + label },
+    );
   };
   /** Draw the model again after a change of the power setting, if it has a factory blueprint. */
   show.again = () => powered && show(last);
