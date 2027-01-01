@@ -795,7 +795,7 @@ if (
     if (stored.length !== Object.keys(want).length || stored.some(([k, v]) => !(Math.abs(v - want[k]) < 0.06))) say("COMPOSER STORAGE", n, JSON.stringify(stored));
     if (short.length) say("COMPOSER SHORT", n, JSON.stringify(short));
     if (links.some((l) => !l.item || !ends.has(l.from) || !ends.has(l.to))) say("COMPOSER LINK", n);
-    if (places.some((q) => q.goal && !(q.goal.item && q.goal.rate > 0))) say("COMPOSER RATE", n);
+    if (places.some((q) => q.output && !(q.output.item && q.output.rate > 0))) say("COMPOSER RATE", n);
   }
   for (const [k, b] of Object.entries(X.PHASE2))
     for (const n of [1, 2, 3]) {

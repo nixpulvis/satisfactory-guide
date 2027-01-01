@@ -59,8 +59,8 @@ function composerPlan({ n, p, hub, fast }) {
     itemOfName = (name) => Item.of(itemClass(name)),
     rows = rowsOf(stampsOf(p)).map((r) => {
       const item = r.it.n,
-        goal = { item: itemOfName(item), rate: r.rate },
-        place = plan.add("example:" + r.key, { at: [r.x, r.y, r.z], turns: r.turn, goal, ...(fast > 1 && { clock: fast }) });
+        output = { item: itemOfName(item), rate: r.rate },
+        place = plan.add("example:" + r.key, { at: [r.x, r.y, r.z], turns: r.turn, output, ...(fast > 1 && { clock: fast }) });
       return { ...r, item, place, left: r.rate };
     }),
     store = plan.add("storage", { at: [hub[0], 0, hub[1]], turns: 3 }),
