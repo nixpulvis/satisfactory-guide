@@ -49,19 +49,19 @@ export function makeAll({ fixed } = readLog()) {
       both = (factory, files, original) => [
         { ...about, ...files },
         ...(chainedText
-          ? [{ name: plan.name, title: chainedName(plan.name), dir: CHAINED, ...factory.withChainedPower().with({ description: chainedText }).write({ original }) }]
+          ? [{ name: plan.name, title: chainedName(plan.name), dir: CHAINED, ...factory.withChainedPower().with({ description: chainedText }).writeBlueprint({ original }) }]
           : []),
       ];
     if (!fixed.includes(plan.name)) {
       const factory = new Factory(plan);
-      return both(factory, factory.write());
+      return both(factory, factory.writeBlueprint());
     }
     const file = path.join(FIXED, plan.name),
       content = bytes(file + ".sbp"),
       config = file + ".sbpcfg",
-      { icon, color } = Factory.read(plan.name, content, fs.existsSync(config) ? bytes(config) : undefined),
-      factory = Factory.read(plan.name, content).with({ icon: icon ?? plan.icon, color: color ?? plan.color, description: plan.description });
-    return both(factory, { sbp: new Uint8Array(content), sbpcfg: factory.write({ original: content }).sbpcfg }, content);
+      { icon, color } = Factory.readBlueprint(plan.name, content, fs.existsSync(config) ? bytes(config) : undefined),
+      factory = Factory.readBlueprint(plan.name, content).with({ icon: icon ?? plan.icon, color: color ?? plan.color, description: plan.description });
+    return both(factory, { sbp: new Uint8Array(content), sbpcfg: factory.writeBlueprint({ original: content }).sbpcfg }, content);
   });
 }
 
@@ -142,7 +142,7 @@ export function take(places) {
     }
     if (known.has(hash(content)) || same(path.join(FIXED, name + ".sbp"), content)) continue;
     try {
-      const blueprint = Factory.read(name, content),
+      const blueprint = Factory.readBlueprint(name, content),
         machines = machinesOf(blueprint, plan),
         hasPole = ({ buildings }) => buildings.some((b) => b.type.startsWith("PowerPole")),
         open = missing(machines);

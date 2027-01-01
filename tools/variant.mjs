@@ -44,7 +44,7 @@ export const missing = (machines, slotOf = (s) => s) =>
 
 /** file: the content of the .sbp file. from: its layout. to: the item of the guide. */
 export function variant(file, from, to) {
-  const read = Factory.read("file", file),
+  const read = Factory.readBlueprint("file", file),
     // The buildings of a factory do not change, thus these are copies.
     b = { ...read, buildings: read.buildings.map((q) => ({ ...q })) },
     [source, target] = [from, to].map(toBlueprint),

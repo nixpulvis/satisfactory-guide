@@ -162,12 +162,12 @@ await Promise.all([
       names.every((name) => places(name.slice(0, -4)) === 1),
     );
     const [, plates] = files.find(([name]) => name === "Constructor x4.sbp");
-    check("guide: the viewer reads a downloaded file", Factory.read("x", plates.slice().buffer).buildings.filter((b) => b.type === "ConstructorMk1" && !b.recipe).length === 4);
+    check("guide: the viewer reads a downloaded file", Factory.readBlueprint("x", plates.slice().buffer).buildings.filter((b) => b.type === "ConstructorMk1" && !b.recipe).length === 4);
 
     const poles = (l) =>
       l
         .filter(([name]) => /^(Constructor|Assembler|Smelter|Refinery).*\.sbp$/.test(name))
-        .flatMap(([name, q]) => Factory.read(name, q.slice().buffer).buildings.filter((b) => b.type === "PowerPoleMk1")).length;
+        .flatMap(([name, q]) => Factory.readBlueprint(name, q.slice().buffer).buildings.filter((b) => b.type === "PowerPoleMk1")).length;
     check("guide: each set has the same names", other.map(([name]) => name).join() === files.map(([name]) => name).join());
     check("guide: only the base has poles at the machines", poles(files) > 0 && !poles(other));
 

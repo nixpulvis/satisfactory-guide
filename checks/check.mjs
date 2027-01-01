@@ -62,7 +62,7 @@ for (const it of factoryItems())
 // Side by side, the lanes of two copies meet at exactly the same point, thus each open end has another one straight across the blueprint. No other belt
 // or pipe is open. The machines stand on a floor that is already there, so nothing in a file is below them. These are the files that a player downloads.
 for (const { name, title, dir, sbp } of GAME_FILES.filter((f) => f.dir !== GENERAL)) {
-  const { buildings } = Factory.read(name, Uint8Array.from(sbp).buffer),
+  const { buildings } = Factory.readBlueprint(name, Uint8Array.from(sbp).buffer),
     say = (...a) => GAME_PROBLEMS.push([...a, dir, title]),
     taken = new Set(buildings.flatMap((b) => (b.ends ?? []).flatMap((e) => (e.to ? [e.to.join(), [b.id, e.name].join()] : [])))),
     open = buildings
@@ -2098,7 +2098,7 @@ for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
     continue;
   }
   const { sbp } = file,
-    read = Factory.read(name, sbp.slice().buffer),
+    read = Factory.readBlueprint(name, sbp.slice().buffer),
     { buildings: all, designer } = read,
     // A file also lists the ends that join nothing.
     buildings = all.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })),
@@ -2140,7 +2140,7 @@ for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
 // The files of the Utility Bridges: all is joined inside, and nothing stands in something else. Each belt starts and ends in a lane at the edge of its piece, 1 m above
 // the floor of a deck or of the ground, thus two pieces always meet.
 for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utility Bridge/.test(f.name))) {
-  const { buildings, designer, analysis } = Factory.read(name, sbp.slice().buffer),
+  const { buildings, designer, analysis } = Factory.readBlueprint(name, sbp.slice().buffer),
     n = +name.match(/ x(\d)/)[1],
     // In the Entry and the Exit, the belts stop on the half foundation at the top, where the lifts go.
     frame = /Entry|Exit/.test(name),
@@ -2167,7 +2167,7 @@ for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utili
   for (const key of listed) if (!GAME_FILES.some((f) => f.dir === GENERAL && f.name.startsWith(X.PIECES[key].n))) say("NO FILE", key);
   for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && !isChecked(f.name))) {
     // The generators are 20 m wide, and all others end on the grid of the floors.
-    const { buildings, designer, analysis } = Factory.read(name, sbp.slice().buffer),
+    const { buildings, designer, analysis } = Factory.readBlueprint(name, sbp.slice().buffer),
       wrong = problemsOf(
         { designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) },
         { corner: true, grid: [X.POWER.coal.n, X.POWER.gas.n].includes(name) ? 2 : 4 },
@@ -2178,7 +2178,7 @@ for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utili
 }
 // With chained power, a blueprint is the same but for its poles, and one line goes through all of its machines, with a free connection at both ends.
 for (const f of GAME_FILES.filter((q) => q.dir === CHAINED)) {
-  const read = ({ name, sbp }) => Factory.read(name, sbp.slice().buffer).buildings,
+  const read = ({ name, sbp }) => Factory.readBlueprint(name, sbp.slice().buffer).buildings,
     rest = (l) =>
       l
         .filter((b) => !b.wire && !b.type.startsWith("PowerPole"))
