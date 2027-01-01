@@ -33,7 +33,7 @@ function fileOf(it) {
     list = state.chained ? [...base.filter((i) => !without.includes(i)), ...extra] : base,
     factory = new Factory({ name, designer: [size / 8, size / 8, size / 8], buildings: list.map((i) => all[i]) }),
     middle = middleOf(it),
-    free = factory.analysis.lanes,
+    free = factory.layout.lanes,
     lanes = {},
     items = new Map();
   for (const q of lanesOf(it)) {
@@ -46,7 +46,7 @@ function fileOf(it) {
     items.set(lane.port.id, Item.of(itemClass(q.item)));
   }
   const itemAt = (port) => items.get(port.id),
-    flows = factory.analysis.flowsWith(itemAt);
+    flows = factory.layout.flowsWith(itemAt);
   const tails = new Map(
     Object.entries(lanes).flatMap(([lane, { port, next, lines }]) => {
       const last = factory.buildings.find((b) => b.id === [...lines].at(-1)),
@@ -75,7 +75,7 @@ const portsOf = (it) => {
     file = fileOf(it),
     { lanes } = file,
     // The ways of the pipes to the next row and the next floor, inside the blueprint.
-    ways = file.factory.analysis.through,
+    ways = file.factory.layout.through,
     moved = (p) => p.map((v, i) => v + middle[i]);
   return lanesOf(it).map((q) => {
     const { at, port: opening } = lanes[q.key],
@@ -95,7 +95,7 @@ function runsOf(it, stack, copy) {
         taps = port.pipe ? stack.taps(port, copy) : [];
       return taps.length
         ? [
-            ...(factory.analysis.pipeRuns(
+            ...(factory.layout.pipeRuns(
               lanes[q.key],
               taps.map((t) => ({ ...t, at: t.at?.map((v, i) => v - middle[i]) })),
               itemAt,
