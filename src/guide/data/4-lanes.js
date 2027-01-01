@@ -1,4 +1,5 @@
-import { BELTS, PIPES, Stack, shardsFor } from "satisfactory-engine/plan";
+import { Belt, Pipe } from "satisfactory-engine/factory";
+import { Stack, shardsFor } from "satisfactory-engine/plan";
 import { BLUEPRINTS, CARRY, HIGH, carried, deepOf, wide } from "./1-blueprints.js";
 import { clock } from "./3-items.js";
 import { product } from "./35-alternates.js";
@@ -54,7 +55,7 @@ const speedWith = (shards) => 1 + shards / 2;
 const roomOf = (it) => {
   const K = CARRY[it.c],
     inside = Math.max(...[...K.b, ...K.l].map((q) => carried(q, it, {}))),
-    ways = [...lanesOf(it).map((q) => ({ item: q.item, n: q.n, v: q.v, most: (isFluid(q.item) ? PIPES : BELTS).at(-1) })), { v: inside, most: BELTS.at(-1) }],
+    ways = [...lanesOf(it).map((q) => ({ item: q.item, n: q.n, v: q.v, most: (isFluid(q.item) ? Pipe : Belt).speeds.at(-1) })), { v: inside, most: Belt.speeds.at(-1) }],
     way = ways.reduce((a, b) => (b.most / b.v < a.most / a.v ? b : a));
   return { ...way, k: Math.floor((way.most / way.v) * 1e6 + 1e-3) / 1e6 };
 };
@@ -110,7 +111,7 @@ const hasUpper = ({ b, l, m }) => b.some(([[d]]) => d === 1) || l.some(([[, , fr
 // A row of copies of one blueprint. The lanes run through all of them, thus the fastest belt and the fastest pipe set how long a row can be.
 // ROW is the longest row that the guide draws. Some items are so slow that a belt can take hundreds of copies.
 const ROW = 50,
-  fits = (q) => Math.floor((isFluid(q.item) ? PIPES : BELTS).at(-1) / q.v + 1e-9),
+  fits = (q) => Math.floor((isFluid(q.item) ? Pipe : Belt).speeds.at(-1) / q.v + 1e-9),
   // How many copies fit, and the lane that is full first.
   longest = (it) => {
     const lane = lanesOf(it).reduce((a, b) => (fits(b) < fits(a) ? b : a));

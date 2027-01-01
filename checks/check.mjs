@@ -34,8 +34,8 @@ import { linesOf, splitterPorts } from "../src/guide/js/16-ports.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
 import { placed } from "satisfactory-engine/blueprint";
-import { Factory, PowerLine } from "satisfactory-engine/factory";
-import { BELTS, PIPES, clashes, linesIn, markFor } from "satisfactory-engine/plan";
+import { Factory, PowerLine, Belt, Pipe } from "satisfactory-engine/factory";
+import { clashes, linesIn } from "satisfactory-engine/plan";
 
 // The checks below change the layouts, for example to look at rows, so these come first.
 const GAME_FILES = makeAll();
@@ -181,7 +181,7 @@ for (const it of ITEMS) {
     X.lanesOf(it).forEach((q) => {
       const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
         gates = stack.gates(port),
-        most = (port.pipe ? PIPES : BELTS).at(-1);
+        most = (port.pipe ? Pipe : Belt).speeds.at(-1);
       if (gates.reduce((sum, g) => sum + g.copies, 0) !== c * rows * floors) say("STACK COPIES", it.id, q.n);
       if (gates.length > 1 && q.v * c * rows * floors <= most) say("STACK SPLITS TOO EARLY", it.id, q.n);
       if (gates.some((g) => q.v * g.copies > most + 1e-6)) say("STACK LINE TOO SLOW", it.id, q.n);
@@ -228,7 +228,7 @@ for (const it of factoryItems()) {
 // A row of copies of each factory blueprint, up to the longest one: every belt and pipe is fast enough, and the longest row is really the longest.
 for (const it of ITEMS) {
   const { n, all, lane } = X.longest(it),
-    limit = (q) => (X.isFluid(q.item) ? PIPES : BELTS).at(-1),
+    limit = (q) => (X.isFluid(q.item) ? Pipe : Belt).speeds.at(-1),
     lanes = X.lanesOf(it);
   if (!(n >= 1) || lanes.some((q) => q.v * all > limit(q) + 1e-6) || lane.v * (all + 1) <= limit(lane)) say("LONGEST ROW", it.id, n, all);
   const row = X.rowOf(it, n);
@@ -422,8 +422,8 @@ for (const it of ITEMS) {
   const top = Math.max(...L.filter((q) => !X.isFluid(q.item)).map((q) => q.v), 0),
     K = X.CARRY[it.c],
     ins = Math.max(...[...K.b, ...K.l].map((q) => X.carried(q, it, {})));
-  if (top > BELTS.at(-1)) say("TOO FAST", it.id, top);
-  if (!quiet) console.log(it.id.padEnd(28), L.map((q) => `${q.n}:${q.item} ${+q.v.toFixed(2)} ${q.way}`).join(" | "), " inside Mk" + markFor(ins));
+  if (top > Belt.speeds.at(-1)) say("TOO FAST", it.id, top);
+  if (!quiet) console.log(it.id.padEnd(28), L.map((q) => `${q.n}:${q.item} ${+q.v.toFixed(2)} ${q.way}`).join(" | "), " inside Mk" + Belt.markFor(ins));
 }
 // The designs, and the same designs with extra machines for the storage.
 // With Power Shards too: each machine then has 3 at most, and no lane needs more than the fastest belt or pipe.
@@ -453,7 +453,7 @@ for (const [id, steps, shards] of Object.keys(DESIGNS).flatMap((k) =>
     );
     for (const r of X.rowsOf(id, s)) {
       // Without Power Shards, the card of a design says so if a lane needs two pipes.
-      for (const l of r.list) if (!markFor(l.v, X.isFluid(l.item)) && (shards || !X.isFluid(l.item))) say("A LANE IS TOO SLOW", id, s.n, l.item, l.v);
+      for (const l of r.list) if (!(X.isFluid(l.item) ? Pipe : Belt).markFor(l.v) && (shards || !X.isFluid(l.item))) say("A LANE IS TOO SLOW", id, s.n, l.item, l.v);
       for (const sub of r.sub) for (const u of Object.values(sub.s)) if (X.clock(u) * r.speed > X.speedWith(shards) + 1e-6) say("TOO FEW POWER SHARDS", id, s.n, r.t.id);
     }
     for (const k in N) if (N[k] > (cap[k] || 0) + 1e-6) say("SHORT", id, s.n, k, N[k], cap[k]);
@@ -506,7 +506,7 @@ for (const it of ITEMS)
     const f = X.faster(it, n),
       k = f.boost,
       K = X.CARRY[f.c],
-      room = (v, pipe) => v <= (pipe ? PIPES : BELTS).at(-1) + 1e-6,
+      room = (v, pipe) => v <= (pipe ? Pipe : Belt).speeds.at(-1) + 1e-6,
       full = (m) => {
         const g = X.atRate(it, m);
         return !X.lanesOf(g).every((q) => room(q.v, X.isFluid(q.item))) || ![...K.b, ...K.l].every((q) => room(X.carried(q, g, X.laneMap(X.lanesOf(g))), false));
@@ -748,7 +748,7 @@ for (const [k, b, shards] of plants) {
     wet = k === "coalplant" ? G.water * n * fast : k === "dilutedplant" ? needs("Diluted Fuel", burnt).find(([item]) => item === "Water")[1] : 0;
   if (Math.abs(water - wet) > 1e-6) say("WATER", k, n, shards, water, wet);
   for (const [name, rate] of b.facts)
-    for (const [, v] of rate.matchAll(/^([\d.]+) m³\/min/g)) if (+v > (k === "coalplant" ? 2 : 1) * PIPES.at(-1)) say("PIPE IS TOO SLOW", k, n, shards, name, v);
+    for (const [, v] of rate.matchAll(/^([\d.]+) m³\/min/g)) if (+v > (k === "coalplant" ? 2 : 1) * Pipe.speeds.at(-1)) say("PIPE IS TOO SLOW", k, n, shards, name, v);
   // Each pipe by hand starts and ends at another one, at a lane of a blueprint or at the end of the plant. A pipe is never a point.
   for (const [t, , path] of b.p) if (t === "pipe" && path.some((p, i) => i && p.join() === path[i - 1].join())) say("A PIPE WITHOUT A LENGTH", k, n, shards, path);
 }
@@ -764,8 +764,8 @@ if (
   const walk = (l, k) => {
     for (const [t, ...a] of l) {
       if (t === "use" && Array.isArray(a[0])) walk(a[0], k);
-      else if ((t === "belt" || t === "lift") && !markFor(a.at(-1))) say("PHASE 2 BELT", k, a.at(-1));
-      else if (t === "blueprint") for (const v of Object.values(a[3])) if (!markFor(v)) say("PHASE 2 LANE", k, a[0], v);
+      else if ((t === "belt" || t === "lift") && !Belt.markFor(a.at(-1))) say("PHASE 2 BELT", k, a.at(-1));
+      else if (t === "blueprint") for (const v of Object.values(a[3])) if (!Belt.markFor(v)) say("PHASE 2 LANE", k, a[0], v);
     }
   };
   // The card lists everything that the factory makes, and that is all of what is on the storage belt.

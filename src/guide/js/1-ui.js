@@ -1,5 +1,6 @@
 import { MACHINE_COLORS, cssColor } from "satisfactory-engine/model";
-import { BELTS, PIPES, markFor, powerAt, shardsFor, wiringOf, wiringSteps } from "satisfactory-engine/plan";
+import { Belt, Pipe } from "satisfactory-engine/factory";
+import { powerAt, shardsFor, wiringOf, wiringSteps } from "satisfactory-engine/plan";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
 import { MOST, faster, roomOf, shardsIn, speedWith, flow, frontOf, gatesOf, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
@@ -72,13 +73,13 @@ const goLink = ([chapter, key, version = ""], text) => `<a href="#${chapter}" da
 const goItem = (id, name, text = name) => goLink(["blueprints", id, (name.match(/ x(\d)$/) || [])[1]], text);
 const DESIGN_TAG = '<span class="tag dsg">Design</span>';
 const badge = (v) => {
-    const m = markFor(v);
+    const m = Belt.markFor(v);
     return `<span class="mk mk${m}">Mk.${m}</span>`;
   },
-  speedOf = (n, v) => (isFluid(n) ? ["2 pipes", "Pipe", "Mk.2 pipe"][markFor(v, true)] : "Mk." + markFor(v)),
+  speedOf = (n, v) => (isFluid(n) ? ["2 pipes", "Pipe", "Mk.2 pipe"][Pipe.markFor(v)] : "Mk." + Belt.markFor(v)),
   // The classes of the tag of a pipe. A Mk.2 has a color of its own, as in the models.
-  pipeTag = (v) => (markFor(v, true) === 1 ? "mkp" : "mkp mkp2"),
-  way = (n, v) => (isFluid(n) ? `<span class="mk ${pipeTag(v)}">${v > PIPES[0] ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
+  pipeTag = (v) => (Pipe.markFor(v) === 1 ? "mkp" : "mkp mkp2"),
+  way = (n, v) => (isFluid(n) ? `<span class="mk ${pipeTag(v)}">${v > Pipe.speeds[0] ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
   unit = (n) => (isFluid(n) ? " m³/min" : "/min");
 const rates = (l, b) => l.map(([n, v, t]) => `<strong>${num(v)}<small>${unit(n)}</small>${b ? way(n, v) : ""}</strong>${t || n}`).join("");
 const order = Object.keys(BLUEPRINTS),
@@ -150,7 +151,7 @@ function drawInputs() {
           no = p.filter((x) => !x.k);
         return `<tr><td data-l="Item"><span>${i.n}, <span style="white-space:nowrap">${num(i.o)}${unit(i.n)}</span></span></td><td data-l="Inputs"><span>${lanesOf(i)
           .filter((q) => q.way === "In")
-          .map((x) => `${x.item} ${num(x.v)}${unit(x.item)}${!isFluid(x.item) && markFor(x.v) > 1 ? " " + badge(x.v) : ""}`)
+          .map((x) => `${x.item} ${num(x.v)}${unit(x.item)}${!isFluid(x.item) && Belt.markFor(x.v) > 1 ? " " + badge(x.v) : ""}`)
           .join(", ")}</span></td><td data-l="Supply"><span>${k.map((x) => x.t).join(", ") || "Raw materials only"}</span></td></tr>`;
       })
       .join("")}</tbody></table></details>`;
@@ -169,7 +170,7 @@ function drawPower() {
     n = Math.ceil(needed / left);
   $("power-net").textContent = Math.round(left).toLocaleString("en-US");
   $("plants-needed").textContent = n === 1 ? "one is enough" : "build " + n;
-  $("power-pipe").textContent = Math.floor(PIPES[0] / (GEN.fuel.burn * speedWith(shards)));
+  $("power-pipe").textContent = Math.floor(Pipe.speeds[0] / (GEN.fuel.burn * speedWith(shards)));
   // The power that each plant leaves for the factory, as bars at the start of the power part.
   // The scale has room for three shards in each machine, so it never changes and a bar grows with the shards. The part without shards stays dark.
   const l = [
@@ -244,7 +245,7 @@ function belts(item, flows, starts = () => false) {
     if (!gap && runs.at(-1)?.b === b) runs.at(-1).n++;
     else runs.push({ b, n: 1, v, gap });
   });
-  return runs.map((u) => `<i class="mk ${isFluid(item) ? pipeTag(u.v) : "mk" + markFor(u.v)}${u.gap ? " gap" : ""}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("");
+  return runs.map((u) => `<i class="mk ${isFluid(item) ? pipeTag(u.v) : "mk" + Belt.markFor(u.v)}${u.gap ? " gap" : ""}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("");
 }
 // The part of a card about the columns: the belt that each lane needs, how many columns it is enough for, and why the row ends. n is the number that shows, if there is a choice.
 function columnsBox(item, n) {
@@ -296,7 +297,7 @@ function stackBox(item) {
         shares = sharesOf(item, stack, q),
         notes = [
           at.length > 1 &&
-            `${num(q.v * all)}${unit(q.item)} is too much for one ${fluid ? "Mk.2 pipe" : "Mk.6 belt"}, which carries ${num((fluid ? PIPES : BELTS).at(-1))}. Build ${shares}.`,
+            `${num(q.v * all)}${unit(q.item)} is too much for one ${fluid ? "Mk.2 pipe" : "Mk.6 belt"}, which carries ${num((fluid ? Pipe : Belt).speeds.at(-1))}. Build ${shares}.`,
           joins && rows > 1 && row && "From row to row, join the free ends of the junctions inside the blueprints.",
           joins && floors > 1 && floor && "From floor to floor, a pipe goes up through a Pipeline Floor Hole.",
         ].filter(Boolean),

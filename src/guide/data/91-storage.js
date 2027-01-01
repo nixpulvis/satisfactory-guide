@@ -1,6 +1,6 @@
 import { PAINTED, tiles } from "./7-hypertubes.js";
 import { TOP, TOPT, named, straightBelt } from "./9-trains.js";
-import { BELTS } from "satisfactory-engine/plan";
+import { Belt } from "satisfactory-engine/factory";
 import { HIGH, inFoundations } from "./1-blueprints.js";
 import { SPILL, spillAt } from "./5-designs.js";
 
@@ -82,7 +82,7 @@ const STORE = {
       "Smart Splitter",
       "Dimensional Depot Uploader",
       "Conveyor lift",
-      `3 conveyor belts, Mk.${BELTS.length} in the end`,
+      `3 conveyor belts, Mk.${Belt.speeds.length} in the end`,
       `4 foundations of 1 m for the floor, the one at the hall ${PAINTED}`,
       "2 foundations of 1 m for the deck",
       "11 metal beams, for the posts and under the next floor",
@@ -158,7 +158,7 @@ const STORE = {
       ["Unlocks at", "Tier 4, and caterium research in the MAM"],
     ],
     how: "Set the Smart Splitter: Any straight on, and Overflow toward the sink. The belt then never stops, so the machines before it keep running. To sink everything, set that side to Any. The sink is always on the right of the belt. It can't take fluids, and a few things jam it, such as power slugs and uranium waste.",
-    parts: ["AWESOME Sink", "Smart Splitter", `3 conveyor belts, Mk.${BELTS.length} in the end`, "6 foundations of 1 m", "Power pole", "Sign on two metal beams, 5 m high"],
+    parts: ["AWESOME Sink", "Smart Splitter", `3 conveyor belts, Mk.${Belt.speeds.length} in the end`, "6 foundations of 1 m", "Power pole", "Sign on two metal beams, 5 m high"],
     p: [
       ...tiles(0, 0, 16, 24, 1),
       ["sink", 10, 1, 15],
@@ -214,7 +214,7 @@ const STORE = {
       ["Unlocks at", "Tier 4, and caterium research in the MAM"],
     ],
     how: "Stamp it where the product comes out. Set the Smart Splitter: Any straight on, and Overflow to the side with the lift. The overflow goes up to the storage belt, which runs over the aisle. You add two things by hand: the belt to the next row, and the storage belt from one Overflow Splitter to the next.",
-    parts: ["Smart Splitter", "Merger", "Conveyor lift, 11 m", `Conveyor belt, Mk.${BELTS.length} in the end`, "1 foundation of 1 m"],
+    parts: ["Smart Splitter", "Merger", "Conveyor lift, 11 m", `Conveyor belt, Mk.${Belt.speeds.length} in the end`, "1 foundation of 1 m"],
     p: [
       ...tiles(0, 0, 8, 8, 1),
       ...(({ s, l }) => [

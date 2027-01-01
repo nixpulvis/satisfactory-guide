@@ -3,7 +3,7 @@ import { itemOf, product } from "./35-alternates.js";
 import { BLUEPRINTS, CARRY, SIZES, deepOf, wide } from "./1-blueprints.js";
 import { atRate, faster, flow, laneMap, laneZ, lanesOf } from "./4-lanes.js";
 import { RC, isFluid, makes } from "./2-recipes.js";
-import { markFor } from "satisfactory-engine/plan";
+import { Belt, Pipe } from "satisfactory-engine/factory";
 
 // The factory designs. A stamp is one blueprint in a design: [x, z, item id, n, k]. n is the number of machines, for a blueprint that comes in sizes. k is how fast they are, if they have Power Shards.
 const stamped = ([, , id, n, k = 1]) => atRate(sized(itemOf(id), n), k);
@@ -266,7 +266,9 @@ const speedsOf = (id, shards) => {
 const withSpeed = (stamps, fast) => stamps.map((q) => (fast(q[2]) === 1 ? q : [...q.slice(0, 3), q[3], fast(q[2])]));
 // If a belt or a pipe is fast enough for each flow of a step.
 const fits = (id, s) =>
-  [...rowsOf(id, s).flatMap((r) => r.list.map((l) => [l.v, isFluid(l.item)])), ...s.more.b.map((q) => [q.at(-1)])].every(([v, fluid]) => v === "pipe" || markFor(v, fluid) > 0);
+  [...rowsOf(id, s).flatMap((r) => r.list.map((l) => [l.v, isFluid(l.item)])), ...s.more.b.map((q) => [q.at(-1)])].every(
+    ([v, fluid]) => v === "pipe" || (fluid ? Pipe : Belt).markFor(v) > 0,
+  );
 // The steps of a design: one machine at the end, then two, and so on. With Power Shards, a design ends at the step where a lane needs more than the fastest belt or pipe.
 const plan = (id, shards) => {
   const { goal, max, rows, note, at, by = 1 } = PLAN[id],

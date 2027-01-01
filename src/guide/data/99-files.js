@@ -1,7 +1,6 @@
 import packed from "#factory";
 import { markOf, placed } from "satisfactory-engine/blueprint";
-import { Factory } from "satisfactory-engine/factory";
-import { BELTS, PIPES, markFor } from "satisfactory-engine/plan";
+import { Factory, Belt, Pipe } from "satisfactory-engine/factory";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { laneMap, lanesOf, middleOf, openingOf } from "./4-lanes.js";
@@ -67,7 +66,7 @@ function beltIn(it, b, lanes) {
     flow = key ? lanes[key] || 0 : Math.abs(flows.get(b.id)?.perMinute ?? 0) * (it.boost ?? 1),
     own = key ? laneMap(lanesOf(it))[key] : flow,
     pipe = b.type.startsWith("Pipeline"),
-    least = (v) => markFor(v, pipe) || (pipe ? PIPES : BELTS).length,
+    least = (v) => (pipe ? Pipe : Belt).markFor(v) || (pipe ? Pipe : Belt).speeds.length,
     mark = markOf(b);
   return { flow, mark: Math.max(least(flow), mark > least(own) ? mark : 1) };
 }

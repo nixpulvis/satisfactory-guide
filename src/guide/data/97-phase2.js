@@ -1,4 +1,5 @@
-import { BELTS, markFor, powerAt, shardsFor } from "satisfactory-engine/plan";
+import { Belt } from "satisfactory-engine/factory";
+import { powerAt, shardsFor } from "satisfactory-engine/plan";
 import { BLUEPRINTS, HIGH, MW, SIZES, deepOf, inFoundations, wide } from "./1-blueprints.js";
 import { clock, sized } from "./3-items.js";
 import { itemOf, product } from "./35-alternates.js";
@@ -511,7 +512,7 @@ const PHASE2 = {};
       ? list
       : list.map((q) => {
           const [t, ...a] = q,
-            up = (v) => (v < BELTS.at(-1) ? v * k : v);
+            up = (v) => (v < Belt.speeds.at(-1) ? v * k : v);
           if (t === "use" && Array.isArray(a[0])) return [t, Object.assign(boosted(a[0], k), { nm: a[0].nm, box: a[0].box }), ...a.slice(1)];
           if (t === "belt" || t === "lift") return [t, ...a.slice(0, -1), up(a.at(-1))];
           if (t !== "blueprint") return q;
@@ -520,7 +521,7 @@ const PHASE2 = {};
         });
   // The most that one belt carries, without the storage hub.
   const busiest = (list) =>
-    Math.max(0, ...list.map(([t, ...a]) => (t === "use" && Array.isArray(a[0]) ? busiest(a[0]) : (t === "belt" || t === "lift") && a.at(-1) < BELTS.at(-1) ? a.at(-1) : 0)));
+    Math.max(0, ...list.map(([t, ...a]) => (t === "use" && Array.isArray(a[0]) ? busiest(a[0]) : (t === "belt" || t === "lift") && a.at(-1) < Belt.speeds.at(-1) ? a.at(-1) : 0)));
   // The power and the Power Shards of a list, with all machines k times as fast.
   const powerFacts = (list, k, more = "") => {
     let mw = 0,
@@ -909,7 +910,7 @@ const PHASE2 = {};
         ["Copper ore", `${rate(COPPER + MORE.copper)}/min`],
         ["Limestone", `${rate(lime)}/min`],
         ...powerFacts(core, fast, ", without the miners"),
-        ["Fastest belt in the factory", `Mk.${markFor(busiest(core) * fast)}`],
+        ["Fastest belt in the factory", `Mk.${Belt.markFor(busiest(core) * fast)}`],
         ["Ground you need", inFoundations(WIDE, DEEP)],
         ["Unlocks at", "Tier 4, and caterium research in the MAM"],
       ],

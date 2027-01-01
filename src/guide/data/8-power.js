@@ -1,4 +1,5 @@
-import { BELTS, PIPES, markFor, powerAt, shardsFor } from "satisfactory-engine/plan";
+import { Belt, Pipe } from "satisfactory-engine/factory";
+import { powerAt, shardsFor } from "satisfactory-engine/plan";
 import { MW, wide } from "./1-blueprints.js";
 import { RC } from "./2-recipes.js";
 import { itemOf } from "./35-alternates.js";
@@ -43,8 +44,8 @@ const net = (k, shards = 0) => {
 // The mark of the belt or the pipe for a flow.
 const mkb = (n) => `<span class="mk mk${n}">Mk.${n}</span>`,
   pip = '<span class="mk mkp">Pipe</span>',
-  beltFor = (v) => mkb(markFor(v)),
-  pipeFor = (v) => (markFor(v, true) > 1 ? '<span class="mk mkp mkp2">Mk.2 pipe</span>' : pip),
+  beltFor = (v) => mkb(Belt.markFor(v)),
+  pipeFor = (v) => (Pipe.markFor(v) > 1 ? '<span class="mk mkp mkp2">Mk.2 pipe</span>' : pip),
   solid = (v) => `${round(v)}/min ${beltFor(v)}`,
   fluid = (v) => `${round(v)} m³/min ${pipeFor(v)}`;
 // Two coal generators. v is the coal that comes in on lane 4, and k is the clock speed. The top is 32 m above the floor, thus this blueprint has no foundations.
@@ -118,7 +119,7 @@ const coal = (shards = 0) => {
       ...shardFact(2 * shards),
       ["Lane 1: Water In", fluid(90 * k)],
       ["Lane 4: Coal In", solid(30 * k)],
-      ["Blueprints per belt", feeds(30 * k, BELTS, (i) => mkb(i + 1))],
+      ["Blueprints per belt", feeds(30 * k, Belt.speeds, (i) => mkb(i + 1))],
       ["Unlocks at", "Tier 3"],
     ],
     how: "Stamp one every 20 m on foundations you've already placed, and the belts and pipes join. The poles stand behind the generators. Connect them from copy to copy. If it doesn't work, make a blueprint of just the belt, splitters, lifts and pipe, and place the generators by hand.",
@@ -150,7 +151,7 @@ const gas = (shards = 0) => {
       ["Makes", `${250 * k} MW`],
       ...shardFact(shards),
       ["Lane 1: Fuel In", fluid(20 * k)],
-      ["Blueprints per pipe", String(Math.floor(PIPES[0] / (20 * k)))],
+      ["Blueprints per pipe", String(Math.floor(Pipe.speeds[0] / (20 * k)))],
       ["Unlocks at", "Tier 5"],
     ],
     how: `Turn a second row around so the two pipes run next to each other. The same blueprint burns turbofuel, at ${round(7.5 * k)} m³/min.`,
@@ -265,8 +266,8 @@ const coalplant = (n, shards = 0) => {
       ext === 1
         ? ""
         : `Feed the water pipe from both ends: ${low(ext - 1)} extractor${ext > 2 ? "s" : ""} at one end and one at the other. ${
-            water > PIPES[0] ? `${ext > 2 ? "All three" : "Both"} together are too much for one ${water > PIPES[1] ? "Mk.2" : "basic"} pipe. ` : ""
-          }${each * (ext - 1) > PIPES[0] ? "The pipe past the generators has to be a Mk.2 too. " : ""}`
+            water > Pipe.speeds[0] ? `${ext > 2 ? "All three" : "Both"} together are too much for one ${water > Pipe.speeds[1] ? "Mk.2" : "basic"} pipe. ` : ""
+          }${each * (ext - 1) > Pipe.speeds[0] ? "The pipe past the generators has to be a Mk.2 too. " : ""}`
     }An extractor only pushes water 10 m up, so a plant on higher ground needs a pump.`,
     p: [
       ...tiles(0, 0, W, 32, 1),

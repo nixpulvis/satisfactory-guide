@@ -2,8 +2,7 @@
 // The shapes, the camera and the plates come from the library satisfactory-engine. This file turns the data of the guide into models.
 import { MATERIALS, beltJoint, box, branches, createViewer, frame, groupAt } from "satisfactory-engine/model";
 import { kindOf } from "satisfactory-engine/blueprint";
-import { Belt, Building } from "satisfactory-engine/factory";
-import { PIPES, markFor } from "satisfactory-engine/plan";
+import { Belt, Building, Pipe } from "satisfactory-engine/factory";
 import { Box3, Vector3 } from "three";
 import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js";
 import { RC, isFluid, recipeOf } from "../data/2-recipes.js";
@@ -25,8 +24,8 @@ import { drawPart } from "./15-parts.js";
 import { linesOf, splitterPorts } from "./16-ports.js";
 
 // The style of a belt from its flow, in items per minute. A belt without a flow has no items on it.
-const belt = (flow = 0) => ({ mark: markFor(Math.abs(flow)), moving: flow > 0 });
-const pipeStyle = (flow) => ({ mark: markFor(flow, true) || PIPES.length });
+const belt = (flow = 0) => ({ mark: Belt.markFor(Math.abs(flow)), moving: flow > 0 });
+const pipeStyle = (flow) => ({ mark: Pipe.markFor(flow) || Pipe.speeds.length });
 // The floors and the lifts of each model. A lift that goes through a floor gets a floor hole there (addHoles).
 const crossings = new WeakMap();
 const crossingsOf = (model) => crossings.get(model) ?? crossings.set(model, { floors: [], lifts: [] }).get(model);
@@ -204,7 +203,7 @@ const DRAW = {
   riser(model, g, x, z, y0, y1) {
     const [low, high] = [y0, y1].sort((p, q) => p - q);
     noteLift(model, g, x, z, low, high);
-    model.lift(g, { at: [x, z], bottom: low, top: high, down: y0 > y1, mark: markFor(TOP), moving: true });
+    model.lift(g, { at: [x, z], bottom: low, top: high, down: y0 > y1, mark: Belt.markFor(TOP), moving: true });
   },
   // The arm of a lamp goes to a side, or between two sides: 0.5 is at 45 degrees.
   lamp: (model, g, x, y, z, way) => (way % 1 ? drawPart(model, groupAt(g, { at: [x, y, z], turns: -way }), "lamp", 0, 0, 0, 0) : drawPart(model, g, "lamp", x, y, z, way)),
@@ -217,7 +216,7 @@ const FLOORS = new Set(["conc", "light", "glassf"]);
 // The name in the legend (PARTS in 0-panel.js) of each part that has one. The belts, the pipes and the factory blueprints do this when they are drawn.
 const PART = {
   path: "tube",
-  riser: "mk" + markFor(TOP),
+  riser: "mk" + Belt.markFor(TOP),
   hq: "burner",
   ...Object.fromEntries(["pole", "outlet", "lamp", "flood", "coal", "fuel", "ext", "cont", "depot", "tank", "miner"].map((k) => [k, k])),
   b: (...a) => a[6] === "water" && "water",

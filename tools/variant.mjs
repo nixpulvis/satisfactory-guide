@@ -1,8 +1,7 @@
 // Makes the blueprint of one item from the file of its layout, for example an Iron Plate Constructor x4 from the Constructor x4. The guide
 // draws its models from these. What is in the file stays: the places, the paint, and all that a player added. Only this changes: the
 // recipes and the clock speeds, the marks of the belts and the pipes, and the belts and pipes that the recipe does not use.
-import { Factory } from "satisfactory-engine/factory";
-import { markFor } from "satisfactory-engine/plan";
+import { Factory, Belt } from "satisfactory-engine/factory";
 import { MACHINE } from "../src/guide/data/1-blueprints.js";
 import { toBlueprint } from "./to-blueprint.mjs";
 
@@ -125,8 +124,8 @@ export function variant(file, from, to) {
       if (now === 0) gone.add(q);
       else if (now) {
         // A faster belt that a player chose stays.
-        const chosen = before && mark(q) !== markFor(before) ? mark(q) : 1;
-        q.type = q.type.slice(0, -1) + Math.max(chosen, markFor(now));
+        const chosen = before && mark(q) !== Belt.markFor(before) ? mark(q) : 1;
+        q.type = q.type.slice(0, -1) + Math.max(chosen, Belt.markFor(now));
       }
     } else if (isPipe(q)) {
       const at = network(q);

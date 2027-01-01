@@ -1,9 +1,9 @@
 // Makes a blueprint of the game from a layout in src/guide/data/1-blueprints.js. The layout says where the machines are and how the belts and
 // the pipes run. Here each building gets the direction, the connectors and the height that it has in the game, from the measured places in
 // the library. What does not fit is an error.
-import { Belt, Building } from "satisfactory-engine/factory";
+import { Belt, Building, Pipe } from "satisfactory-engine/factory";
 import { iconOf, placed } from "satisfactory-engine/blueprint";
-import { BELTS, PIPES, RECIPES, Item, markFor } from "satisfactory-engine/plan";
+import { RECIPES, Item } from "satisfactory-engine/plan";
 import { BLUEPRINTS, HIGH, MACHINE, SIZES, deepOf, wide } from "../src/guide/data/1-blueprints.js";
 import { isFluid, recipeClass } from "../src/guide/data/2-recipes.js";
 import { ITEMS, clock, sized, slots } from "../src/guide/data/3-items.js";
@@ -196,7 +196,7 @@ export function toBlueprint(it) {
   }
 
   // The belts end at the real connectors, or in the middle of a lift.
-  const beltMark = (flow) => (flow > BELTS.at(-1) ? fail("too much for a belt") : markFor(flow)),
+  const beltMark = (flow) => (flow > Belt.speeds.at(-1) ? fail("too much for a belt") : Belt.markFor(flow)),
     beltType = (flow) => "ConveyorBeltMk" + beltMark(flow);
   const belt = (points, flow) => {
     points = points.filter((p, i) => !i || !same(p, points[i - 1]));
@@ -277,7 +277,7 @@ export function toBlueprint(it) {
     n.arms = n.pieces.map((q, i) => connectors(n.b).find((c) => same(c.way, ways[i])) ?? fail("a pipe junction has no arm in this direction", n.at));
   }
   const most = Math.max(0, ...(it.general ? [] : lanesOf(it)).flatMap((q) => (isFluid(q.item) ? [q.v] : []))),
-    pipeType = most > PIPES[0] ? "PipelineMK2" : "Pipeline";
+    pipeType = most > Pipe.speeds[0] ? "PipelineMK2" : "Pipeline";
   for (const { nodes: two } of pipes) {
     const piece = pipes.find((q) => q.nodes === two),
       joints = two.map((n) => (n.b ? { b: n.b, ...n.arms[n.pieces.indexOf(piece)] } : n.joint ? { b: n.box.b, ...n.joint } : { at: n.at })),

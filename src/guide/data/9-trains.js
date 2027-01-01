@@ -1,6 +1,6 @@
 import { inFoundations } from "./1-blueprints.js";
 import { PAINTED, PLATFORM, STOPS, noodle, tiles } from "./7-hypertubes.js";
-import { BELTS } from "satisfactory-engine/plan";
+import { Belt } from "satisfactory-engine/factory";
 import { pip } from "./8-power.js";
 import { late } from "../late.js";
 
@@ -105,8 +105,8 @@ const canopyH = [
 ];
 const bayFloor = (x) => [0, 8].flatMap((a) => tiles(a, 0, a + 8, 24, 1, a === x ? "path" : "conc"));
 // The bays show the fastest belt. In the game you start with a slower one and upgrade it.
-const TOP = BELTS.at(-1),
-  TOPT = `<span class="mk mk4">Mk.${BELTS.length}</span> ${TOP.toLocaleString("en-US")}/min`;
+const TOP = Belt.speeds.at(-1),
+  TOPT = `<span class="mk mk4">Mk.${Belt.speeds.length}</span> ${TOP.toLocaleString("en-US")}/min`;
 // Each bay has its own belt or pipe, straight out of the back. Thus each car can have a different item, and each platform can have a full belt.
 // OUT is the place of that belt or pipe along the bay. A belt leaves in the middle of a foundation, thus it is in line with a utility line and a rack. The container is 1 m to the side, because it is in line with the openings of the platform.
 const OUT = { Load: 4, Unload: 12, Fluid: 8 };
@@ -501,7 +501,7 @@ const RAILS = {
     heights: canopyH,
     parts: [
       "Industrial storage container",
-      `Conveyor belts, all Mk.${BELTS.length} in the end`,
+      `Conveyor belts, all Mk.${Belt.speeds.length} in the end`,
       `6 foundations of 1 m, 3 of them ${PAINTED}`,
       "6 metal beams, for the posts and the sides",
       "2 Painted Beams in orange",
@@ -535,7 +535,7 @@ const RAILS = {
     heights: canopyH,
     parts: [
       "Industrial storage container",
-      `Conveyor belts, all Mk.${BELTS.length} in the end`,
+      `Conveyor belts, all Mk.${Belt.speeds.length} in the end`,
       `6 foundations of 1 m, 3 of them ${PAINTED}`,
       "6 metal beams, for the posts and the sides",
       "2 Painted Beams in orange",
