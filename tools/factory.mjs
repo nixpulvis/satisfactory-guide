@@ -2,6 +2,7 @@
 // the build puts it in the page (vite.config.js), and Node uses this file.
 import fs from "node:fs";
 import path from "node:path";
+import { Building } from "satisfactory-engine/factory";
 import { blueprintName, layoutName } from "../src/guide/data/93-folders.js";
 import { factoryItems, factoryLayouts } from "./to-blueprint.mjs";
 import { CHAINED, FACTORY } from "./folders.mjs";
@@ -41,12 +42,12 @@ export function pack() {
       used.set(id, n + 1);
       ids.set(b.id, n ? `${id} ${n}` : id);
     }
-    return list.map(({ id, type, position, rotation, scale, path, top, topTurn, holes, length, paint, usualPaint, recipe, clock, boost, ends, wire, line }) => {
+    return list.map(({ id, type, position, rotation, scale, path, top, topTurn, holes, length, paint, recipe, clock, boost, ends, wire, line }) => {
       const text = JSON.stringify({
         ...{ id: ids.get(id), type, position: round(position), path: round(path), top: round(top), topTurn: round(topTurn), length, recipe, clock, boost },
         rotation: isStraight(rotation) ? undefined : round(rotation),
         scale: isPlain(scale) ? undefined : round(scale),
-        paint: paint === usualPaint ? undefined : paint,
+        paint: paint === Building.from({ type }).usualPaint ? undefined : paint,
         wire: wire?.map((end) => ids.get(end)),
         line: round(line),
         holes: holes?.map((hole) => hole && ids.get(hole)),
