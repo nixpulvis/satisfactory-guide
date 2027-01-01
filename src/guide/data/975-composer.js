@@ -1,4 +1,5 @@
-import { linkTo } from "satisfactory-engine/plan";
+import { Plan } from "satisfactory-engine/factory";
+import { Item } from "satisfactory-engine/plan";
 import { deepOf, wide } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { sized } from "./3-items.js";
@@ -52,11 +53,19 @@ function rowsOf(stamps) {
 }
 
 // hub is the place of the storage, and fast is the clock speed. Each row takes its parts from the nearest row that still has some, and all that is left goes to the storage.
-function composerPlan({ p, hub, fast }) {
-  const rows = rowsOf(stampsOf(p)).map((r, i) => ({ ...r, id: `p${i + 1}`, left: r.rate, item: r.it.n })),
-    links = [],
-    short = [],
-    join = (from, to, item) => links.push({ id: `l${links.length + 1}`, from: from.id, fromPort: "", to: to.id, toPort: "", item: itemClass(item) });
+// stored and short are for the checks: what goes to the storage, and the parts that the factory makes too few of.
+function composerPlan({ n, p, hub, fast }) {
+  const plan = new Plan({ name: n, data: { manual: true, places: [], links: [] } }),
+    itemOfName = (name) => Item.of(itemClass(name)),
+    rows = rowsOf(stampsOf(p)).map((r) => {
+      const item = r.it.n,
+        goal = { item: itemOfName(item), rate: r.rate },
+        place = plan.add("example:" + r.key, { at: [r.x, r.y, r.z], turns: r.turn, goal, ...(fast > 1 && { clock: fast }) });
+      return { ...r, item, place, left: r.rate };
+    }),
+    store = plan.add("storage", { at: [hub[0], 0, hub[1]], turns: 3 }),
+    parts = [],
+    short = [];
   for (const r of rows) {
     const { i, out } = flow(r.it);
     for (const [item, each] of Object.entries(i)) {
@@ -65,45 +74,20 @@ function composerPlan({ p, hub, fast }) {
       for (const o of from) {
         const v = Math.min(need, o.left);
         if (v < EPS) continue;
-        join(o, r, item);
+        parts.push([o, r, item]);
         o.left -= v;
         need -= v;
       }
       if (from.length && need > 0.01) short.push([item, need]);
     }
   }
-  const stored = rows.filter((r) => r.left > EPS),
-    store = { id: "s" };
+  const stored = rows.filter((r) => r.left > EPS);
   // Composer gives the first connections their way first. Those to the storage are the longest.
-  const parts = links.splice(0);
-  for (const r of stored) join(r, store, r.item);
-  links.push(...parts.map((l, i) => ({ ...l, id: `l${stored.length + i + 1}` })));
-  return {
-    planner: 1,
-    manual: true,
-    places: [
-      ...rows.map((r) => ({
-        id: r.id,
-        source: "example:" + r.key,
-        x: r.x,
-        y: r.y,
-        z: r.z,
-        turn: r.turn,
-        goal: { item: itemClass(r.item), rate: r.rate },
-        ...(fast > 1 && { clock: fast }),
-      })),
-      { id: store.id, source: "storage", x: hub[0], y: 0, z: hub[1], turn: 3 },
-    ],
-    links,
-    // For the checks: what goes to the storage, and the parts that the factory makes too few of.
-    stored: stored.map((r) => [r.item, r.left]),
-    short,
-  };
+  for (const r of stored) plan.connect(r.place, store, itemOfName(r.item));
+  for (const [from, to, item] of parts) plan.connect(from.place, to.place, itemOfName(item));
+  return { plan, stored: stored.map((r) => [r.item, r.left]), short };
 }
 
-const composerLink = (b) => {
-  const { stored, short, ...plan } = composerPlan(b);
-  return linkTo(COMPOSER, { name: b.n, text: JSON.stringify(plan) });
-};
+const composerLink = (b) => composerPlan(b).plan.linkTo(COMPOSER);
 
 export { composerLink, composerPlan };

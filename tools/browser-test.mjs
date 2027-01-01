@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { unzipSync } from "fflate";
 import { Factory } from "satisfactory-engine/factory";
-import { planIn } from "satisfactory-engine/plan";
+import { Plan } from "satisfactory-engine/factory";
 import { folder, launch, open } from "./browser.mjs";
 import { blueprints } from "./game-files.mjs";
 
@@ -106,8 +106,8 @@ await Promise.all([
     const plan = async () => {
         await page.waitForSelector("#phase2-info .composer[href]");
         const url = new URL(await page.getAttribute("#phase2-info .composer", "href")),
-          { name, text } = await planIn(url.hash);
-        return { page: url.origin + url.pathname, name, length: url.href.length, ...JSON.parse(text) };
+          { name, data } = await Plan.fromLink(url.href);
+        return { page: url.origin + url.pathname, name, length: url.href.length, ...data };
       },
       whole = await plan();
     check(

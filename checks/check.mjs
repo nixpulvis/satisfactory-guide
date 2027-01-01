@@ -784,7 +784,11 @@ if (
   // The link to Composer has the same blueprints, at the same places, and brings the same parts to the storage.
   for (const n of [0, 3]) {
     const b = X.PHASE2.phase2.withShards(n),
-      { places, links, stored, short } = composerPlan(b),
+      {
+        plan: { places, links },
+        stored,
+        short,
+      } = composerPlan(b),
       want = Object.fromEntries(b.stored.slice(0, -1).map(([k, v]) => [k, parseFloat(v)])),
       ends = new Set(places.map((q) => q.id));
     if (!places.some((q) => q.y === 16) || places.some((q) => q.y !== 0 && q.y !== 16)) say("COMPOSER FLOOR", n);
