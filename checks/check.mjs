@@ -35,7 +35,7 @@ import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
 import { placed } from "satisfactory-engine/blueprint";
 import { Factory, PowerLine, Belt, Pipe } from "satisfactory-engine/factory";
-import { clashes, linesIn } from "satisfactory-engine/plan";
+import { clashes } from "satisfactory-engine/plan";
 
 // The checks below change the layouts, for example to look at rows, so these come first.
 const GAME_FILES = makeAll();
@@ -179,7 +179,7 @@ for (const it of ITEMS) {
     if (stack.columns !== c || stack.rows !== rows || stack.floors !== floors) say("STACK SHAPE", it.id, c, rows, floors);
     if (stack.floorHeight % 16) say("STACK FLOOR", it.id, stack.floorHeight);
     X.lanesOf(it).forEach((q) => {
-      const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
+      const port = stack.factory.ports.find((p) => p.id === "L" + q.n),
         gates = stack.gates(port),
         most = (port.pipe ? Pipe : Belt).speeds.at(-1);
       if (gates.reduce((sum, g) => sum + g.copies, 0) !== c * rows * floors) say("STACK COPIES", it.id, q.n);
@@ -203,7 +203,7 @@ for (const it of ITEMS) {
 // No belt, lift, splitter or pipe of a factory blueprint stands in another one, and no line in front of the rows and floors does.
 for (const it of factoryItems()) {
   const middle = X.middleOf(it),
-    own = linesIn(fileOf(it).factory.buildings);
+    own = fileOf(it).factory.analysis.lines;
   for (const [n, rows, floors] of [
     [1, 1, 1],
     [1, 2, 1],
@@ -2094,7 +2094,8 @@ for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
     continue;
   }
   const { sbp } = file,
-    { buildings: all, designer } = Factory.read(name, sbp.slice().buffer),
+    read = Factory.read(name, sbp.slice().buffer),
+    { buildings: all, designer } = read,
     // A file also lists the ends that join nothing.
     buildings = all.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })),
     lifts = buildings.filter((b) => b.top),
@@ -2111,7 +2112,7 @@ for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
     next = version[1] === "Down" ? -X.FLOOR : X.FLOOR,
     [lower, upper] = next > 0 ? [ins, outs] : [outs, ins],
     whole = problemsOf({ buildings, designer }).filter((p) => !/ConveyorAny\d is open$/.test(p)),
-    two = [0, next].flatMap((up) => linesIn(buildings).belts.map((path) => path.map(([x, y, z]) => [x, y + up, z])));
+    two = [0, next].flatMap((up) => read.analysis.lines.belts.map((path) => path.map(([x, y, z]) => [x, y + up, z])));
   if (whole.length) say("NOT RIGHT IN THE GAME", name, whole.join("; "));
   if (ins.length !== version[0] || outs.length !== version[0]) say("AN ELEVATOR HAS THE WRONG NUMBER OF ENDS", name, ins.length, outs.length);
   outs.forEach((out, i) => {
@@ -2135,9 +2136,8 @@ for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
 // The files of the Utility Bridges: all is joined inside, and nothing stands in something else. Each belt starts and ends in a lane at the edge of its piece, 1 m above
 // the floor of a deck or of the ground, thus two pieces always meet.
 for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utility Bridge/.test(f.name))) {
-  const { buildings, designer } = Factory.read(name, sbp.slice().buffer),
+  const { buildings, designer, analysis } = Factory.read(name, sbp.slice().buffer),
     n = +name.match(/ x(\d)/)[1],
-    lines = linesIn(buildings),
     // In the Entry and the Exit, the belts stop on the half foundation at the top, where the lifts go.
     frame = /Entry|Exit/.test(name),
     wrong = problemsOf({ designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) }, { corner: true, grid: frame ? 4 : 8 }),
@@ -2147,7 +2147,7 @@ for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utili
     lane = (v) => ((v % 8) + 8) % 8,
     ups = new Set([2, 2 + (/Slope/.test(name) ? 8 : 0)].map((v) => v + (frame ? 16 : 0)));
   if (wrong.length) say("NOT RIGHT IN THE GAME", name, wrong.join("; "));
-  clashes(lines).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
+  analysis.clashes.forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
   if (free.length !== 2 * n) say("A BRIDGE HAS THE WRONG NUMBER OF ENDS", name, free.length);
   for (const [x, y, z] of free) {
     const at = (frame ? [0, z] : [x, z]).map(lane).filter((v) => Math.min(v, 8 - v) > 0.01);
@@ -2163,13 +2163,13 @@ for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utili
   for (const key of listed) if (!GAME_FILES.some((f) => f.dir === GENERAL && f.name.startsWith(X.PIECES[key].n))) say("NO FILE", key);
   for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && !isChecked(f.name))) {
     // The generators are 20 m wide, and all others end on the grid of the floors.
-    const { buildings, designer } = Factory.read(name, sbp.slice().buffer),
+    const { buildings, designer, analysis } = Factory.read(name, sbp.slice().buffer),
       wrong = problemsOf(
         { designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) },
         { corner: true, grid: [X.POWER.coal.n, X.POWER.gas.n].includes(name) ? 2 : 4 },
       );
     if (wrong.length) say("NOT RIGHT IN THE GAME", name, wrong.join("; "));
-    clashes(linesIn(buildings)).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
+    analysis.clashes.forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
   }
 }
 // With chained power, a blueprint is the same but for its poles, and one line goes through all of its machines, with a free connection at both ends.

@@ -3,7 +3,7 @@
 // the library. What does not fit is an error.
 import { Belt, Building, Pipe } from "satisfactory-engine/factory";
 import { iconOf, placed } from "satisfactory-engine/blueprint";
-import { RECIPES, Item } from "satisfactory-engine/plan";
+import { Recipe } from "satisfactory-engine/plan";
 import { BLUEPRINTS, HIGH, MACHINE, SIZES, deepOf, wide } from "../src/guide/data/1-blueprints.js";
 import { isFluid, recipeClass } from "../src/guide/data/2-recipes.js";
 import { ITEMS, clock, sized, slots } from "../src/guide/data/3-items.js";
@@ -403,8 +403,8 @@ export function problemsOf({ buildings, designer }, { corner = false, grid = TIL
   for (const { id, position } of buildings) if (Math.max(Math.abs(position[0]), Math.abs(position[2])) > side) found.push(`${id} is outside the designer`);
   // Each machine has a belt or a pipe for each item of its recipe.
   for (const b of buildings.filter((q) => q.recipe)) {
-    const r = RECIPES[b.recipe],
-      count = (list, pipe) => list.filter(([item]) => Item.of(item).isFluid === pipe).length;
+    const r = Recipe.of(b.recipe.key ?? b.recipe),
+      count = (list, pipe) => list.filter(([item]) => item.isFluid === pipe).length;
     for (const [way, list] of [
       ["In", r.in],
       ["Out", r.out],

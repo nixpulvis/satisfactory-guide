@@ -1,5 +1,4 @@
-import { Belt } from "satisfactory-engine/factory";
-import { powerAt, shardsFor } from "satisfactory-engine/plan";
+import { Belt, Machine } from "satisfactory-engine/factory";
 import { BLUEPRINTS, HIGH, MW, SIZES, deepOf, inFoundations, wide } from "./1-blueprints.js";
 import { clock, sized } from "./3-items.js";
 import { itemOf, product } from "./35-alternates.js";
@@ -536,8 +535,8 @@ const PHASE2 = {};
             share = a[3].O / it.o;
           for (const [id, u] of Object.entries(it.s)) {
             const speed = +(clock(u) * (/ Ingot$/.test(it.n) ? share : (a[7] ?? 1)) * k).toFixed(6);
-            mw += powerAt(MW[c.m.find((m) => m.id === id).k], speed);
-            shards += shardsFor(speed);
+            mw += MW[c.m.find((m) => m.id === id).k] * Machine.powerFactor(speed);
+            shards += Machine.powerShardsFor(speed);
           }
         }
     };

@@ -1,6 +1,5 @@
 import { MACHINE_COLORS, cssColor } from "satisfactory-engine/model";
-import { Belt, Pipe } from "satisfactory-engine/factory";
-import { powerAt, shardsFor, wiringOf, wiringSteps } from "satisfactory-engine/plan";
+import { Belt, Pipe, Machine } from "satisfactory-engine/factory";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
 import { MOST, faster, roomOf, shardsIn, speedWith, flow, frontOf, gatesOf, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
@@ -59,7 +58,7 @@ const suppliers = (it) =>
 // The speed of a machine that is not at 100%, as text.
 const atSpeed = (v) => (Math.abs(v - 1) > 0.005 ? `, ${Math.round(v * 100)}%` : "");
 // The power of a list of machines, [MW, speed], at the clock speeds of the card.
-const powerText = (l) => `${Math.round(l.reduce((a, [mw, v]) => a + powerAt(mw, v), 0))} MW`;
+const powerText = (l) => `${Math.round(l.reduce((a, [mw, v]) => a + mw * Machine.powerFactor(v), 0))} MW`;
 const power = (c, k) => MW[BLUEPRINTS[c].m.find((m) => m.id === k).k],
   press = (sel, key, val) => document.querySelectorAll(sel).forEach((b) => b.setAttribute("aria-pressed", b.dataset[key] === String(val)));
 // Lanes are numbered by place: 1 to 3 on the floor from the front to the back, then 4 and 5 above those, and 6 on the upper deck. A solid goes out on lane 3, or on lane 6 of a refinery, a blender or a manufacturer. A fluid goes out on lane 3 of a refinery and lane 2 of a blender.
@@ -163,7 +162,12 @@ function drawPower() {
     needed = ["smart-plating", "versatile-framework", "automated-wiring"].reduce((t, k) => {
       const s = stepsOf(k, 0, factory)[0],
         speed = Object.fromEntries(rowsOf(k, s).map((r) => [r.t.id, r.speed]));
-      return t + s.stamps.map(stamped).reduce((a, it) => a + Object.entries(it.s).reduce((q, [j, u]) => q + powerAt(power(it.c, j), Math.max(1, clock(u) * speed[it.id])), 0), 0);
+      return (
+        t +
+        s.stamps
+          .map(stamped)
+          .reduce((a, it) => a + Object.entries(it.s).reduce((q, [j, u]) => q + power(it.c, j) * Machine.powerFactor(Math.max(1, clock(u) * speed[it.id])), 0), 0)
+      );
     }, 0);
   $("power-needed").textContent = Math.round(needed).toLocaleString("en-US");
   const { left } = net("coalplant", shards),
@@ -282,7 +286,7 @@ function stackBox(item) {
     each = rows > 1 ? "row" : "floor",
     // What each lane needs in front of the blueprints. A lane with more than one line says it once if they are all the same.
     lines = lanesOf(item).flatMap((q) => {
-      const each = stack.feeds.filter((f) => f.port.id === "L" + q.n).map((f) => wiringOf(f, stack.floorHeight)),
+      const each = stack.feeds.filter((f) => f.port.id === "L" + q.n).map((f) => f.wiring),
         kinds = [...new Set(each.filter(Boolean))];
       return kinds.map((text) => [q, (each.length > 1 ? `${each.filter((t) => t === text).length} × ` : "") + text]);
     }),
@@ -292,7 +296,7 @@ function stackBox(item) {
         { at, rows: own } = gatesOf(item, stack, q),
         fluid = isFluid(q.item),
         // The ways of its pipe through the blueprints.
-        { row, floor } = stack.piece.ports.find((p) => p.id === "L" + q.n).through ?? {},
+        { row, floor } = stack.factory.ports.find((p) => p.id === "L" + q.n).through ?? {},
         joins = stack.lines > at.length,
         shares = sharesOf(item, stack, q),
         notes = [
@@ -314,7 +318,7 @@ function stackBox(item) {
   return `<h3>${[rows > 1 && rows + " rows", floors > 1 && floors + " floors"].filter(Boolean).join(", ")}</h3>
 <p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}. Below is the front of each lane, as in the model: what to build at each ${each}, with an arrow where a line comes in or goes out.${stack.feeds.length && !lines.length ? " You build these pipes by hand." : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>${fronts.join("")}${
     lines.length
-      ? `<details${state.steps ? " open" : ""}><summary>Lines to build by hand</summary><ol>${wiringSteps(stack)
+      ? `<details${state.steps ? " open" : ""}><summary>Lines to build by hand</summary><ol>${stack.wiringSteps
           .map((step) => `<li>${step}</li>`)
           .join(
             "",
@@ -485,7 +489,7 @@ function designInfo() {
 <h3>Blueprints to stamp</h3><ul class="stamp">${Object.values(by)
       .map((b) => `<li><b>${b.q}</b><span>${goItem(b.t.id, blueprintName(b.t))}${setting(b.t)}</span></li>`)
       .join("")}${s.spills ? `<li><b>${s.spills.length}</b><span>${late.blueprintLink("Overflow Splitter")}</span></li>` : ""}</ul>
-<ul><li><span>Floor to build first</span><span class="wrap">${floorTiles(s).length - (s.spills ?? []).length} foundations, 1 m</span></li><li><span>Power</span><span class="wrap">${powerText(mw)}</span></li>${shards ? `<li><span>Power Shards</span><span>${mw.reduce((a, [, v]) => a + shardsFor(v), 0)}</span></li>` : ""}${s.goal ? `<li><span>Time to make ${s.goal.toLocaleString("en-US")}</span><span>${time(s.goal / s.rate)}</span></li>` : ""}</ul>`;
+<ul><li><span>Floor to build first</span><span class="wrap">${floorTiles(s).length - (s.spills ?? []).length} foundations, 1 m</span></li><li><span>Power</span><span class="wrap">${powerText(mw)}</span></li>${shards ? `<li><span>Power Shards</span><span>${mw.reduce((a, [, v]) => a + Machine.powerShardsFor(v), 0)}</span></li>` : ""}${s.goal ? `<li><span>Time to make ${s.goal.toLocaleString("en-US")}</span><span>${time(s.goal / s.rate)}</span></li>` : ""}</ul>`;
   // The control above the model, and below it one strip for each lane. A strip shows the belt that the lane needs at each step.
   const ends = (n) => kinds(n, BLUEPRINTS[it.c].m[0].k),
     rowsG = growth(state.design, state.extra, shards).reverse(),

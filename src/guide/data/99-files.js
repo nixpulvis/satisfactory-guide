@@ -1,6 +1,7 @@
 import packed from "#factory";
-import { markOf, placed } from "satisfactory-engine/blueprint";
+import { placed } from "satisfactory-engine/blueprint";
 import { Factory, Belt, Pipe } from "satisfactory-engine/factory";
+import { Item } from "satisfactory-engine/plan";
 import { BLUEPRINTS } from "./1-blueprints.js";
 import { itemClass } from "./2-recipes.js";
 import { laneMap, lanesOf, middleOf, openingOf } from "./4-lanes.js";
@@ -44,7 +45,7 @@ function fileOf(it) {
       [lane] = free.filter((l) => l.port.out === out && l.port.pipe === pipe && !Object.values(lanes).includes(l)).sort((a, b) => far(a) - far(b));
     if (!lane) throw new Error(`${name} has no opening for lane ${q.n}, ${q.item} ${q.way}`);
     lanes[q.key] = lane;
-    items.set(lane.port.id, itemClass(q.item));
+    items.set(lane.port.id, Item.of(itemClass(q.item)));
   }
   const itemAt = (port) => items.get(port.id),
     flows = factory.analysis.flowsWith(itemAt);
@@ -67,7 +68,7 @@ function beltIn(it, b, lanes) {
     own = key ? laneMap(lanesOf(it))[key] : flow,
     pipe = b.type.startsWith("Pipeline"),
     least = (v) => (pipe ? Pipe : Belt).markFor(v) || (pipe ? Pipe : Belt).speeds.length,
-    mark = markOf(b);
+    { mark } = b;
   return { flow, mark: Math.max(least(flow), mark > least(own) ? mark : 1) };
 }
 /** The openings of an item for a Stack, in the places of the guide. */
@@ -92,7 +93,7 @@ function runsOf(it, stack, copy) {
   const { factory, lanes, itemAt } = fileOf(it),
     middle = middleOf(it),
     list = lanesOf(it).flatMap((q) => {
-      const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
+      const port = stack.factory.ports.find((p) => p.id === "L" + q.n),
         taps = port.pipe ? stack.taps(port, copy) : [];
       return taps.length
         ? [

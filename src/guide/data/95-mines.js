@@ -1,7 +1,7 @@
+import { Machine } from "satisfactory-engine/factory";
 import { inFoundations } from "./1-blueprints.js";
 import { around } from "./94-buildings.js";
 import { TOP, TOPT } from "./9-trains.js";
-import { powerAt } from "satisfactory-engine/plan";
 import { speedWith } from "./4-lanes.js";
 import { GENERAL } from "./92-general.js";
 import { tiles } from "./7-hypertubes.js";
@@ -83,7 +83,7 @@ import { tiles } from "./7-hypertubes.js";
       ],
       facts: [
         ["The belt", TOPT],
-        ["Power", `${Math.round(powerAt(POWER_MW[m], speedWith(shards)))} MW, plus lights`],
+        ["Power", `${Math.round(POWER_MW[m] * Machine.powerFactor(speedWith(shards)))} MW, plus lights`],
         ...(shards ? [["Power Shards", String(shards)]] : []),
         ["This node is", off ? `${Math.abs(off)} m to the ${off > 0 ? "right" : "left"} of the middle, seen from the front` : "right in the middle"],
         ["Ground you need", inFoundations(32, 48)],

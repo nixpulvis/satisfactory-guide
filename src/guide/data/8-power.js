@@ -1,5 +1,4 @@
-import { Belt, Pipe } from "satisfactory-engine/factory";
-import { powerAt, shardsFor } from "satisfactory-engine/plan";
+import { Belt, Pipe, Machine } from "satisfactory-engine/factory";
 import { MW, wide } from "./1-blueprints.js";
 import { RC } from "./2-recipes.js";
 import { itemOf } from "./35-alternates.js";
@@ -17,10 +16,10 @@ const GEN = { coal: { mw: 75, burn: 15, water: 45 }, fuel: { mw: 250, burn: 20 }
 // A machine of a blueprint that runs part of the time counts for that part. An extractor or a miner always counts in full.
 const supply = (name, n, mw, clock, always = false) => ({ name, n, mw, clock, always });
 // The power of a supply: its name on the card, how many machines, the power of one at 100% in MW, their clock speed, and if they count in full.
-const drawOf = ({ n, mw, clock, always }) => n * (clock > 1 ? powerAt(mw, clock) : always ? mw : mw * clock),
+const drawOf = ({ n, mw, clock, always }) => n * (clock > 1 ? mw * Machine.powerFactor(clock) : always ? mw : mw * clock),
   sum = (l, f) => l.reduce((a, q) => a + f(q), 0),
   // The Power Shards of the generators and of the supplies.
-  shardsOf = (n, shards, supplies) => n * shards + sum(supplies, (q) => q.n * shardsFor(q.clock));
+  shardsOf = (n, shards, supplies) => n * shards + sum(supplies, (q) => q.n * Machine.powerShardsFor(q.clock));
 const round = (v) => +v.toFixed(2),
   percent = (clock) => Math.round(clock * 100) + "%",
   // How many machines give v, if one gives one at 100% and can be as fast as k.
