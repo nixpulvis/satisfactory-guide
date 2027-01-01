@@ -1,5 +1,4 @@
 import packed from "#factory";
-import { placed } from "satisfactory-engine/blueprint";
 import { Factory, Belt, Pipe } from "satisfactory-engine/factory";
 import { Item } from "satisfactory-engine/plan";
 import { BLUEPRINTS } from "./1-blueprints.js";
@@ -52,7 +51,7 @@ function fileOf(it) {
   const tails = new Map(
     Object.entries(lanes).flatMap(([lane, { port, next, lines }]) => {
       const last = factory.buildings.find((b) => b.id === [...lines].at(-1)),
-        ends = last?.path && [placed(last, last.path[0]), placed(last, last.path.at(-1))],
+        ends = last?.path && [last.toWorld(last.path[0]), last.toWorld(last.path.at(-1))],
         far = ends?.findIndex((p) => next && Math.hypot(...p.map((v, i) => v - next[i])) < 0.05);
       return ends && far >= 0 ? [[last.id, { lane, path: (far === 1) !== port.out ? ends : ends.reverse() }]] : [];
     }),

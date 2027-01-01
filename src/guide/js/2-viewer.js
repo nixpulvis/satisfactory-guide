@@ -1,6 +1,6 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-engine. This file turns the data of the guide into models.
-import { MATERIALS, beltJoint, box, branches, createViewer, frame, groupAt } from "satisfactory-engine/model";
+import { MATERIALS, Viewer, box, frame, groupAt } from "satisfactory-engine/model";
 import { kindOf } from "satisfactory-engine/blueprint";
 import { Belt, Building, Pipe } from "satisfactory-engine/factory";
 import { Box3, Vector3 } from "three";
@@ -246,7 +246,7 @@ function drawParts(model, g, list) {
         a[6] = besides(list.filter((q) => q[0] === k).map(at), at([k, ...a]));
       }
       if (k === "b" && FLOORS.has(a[6])) noteFloor(model, g, a.slice(0, 3), a.slice(3, 6));
-      if (k === "split4" || k === "merge4") return beltJoint(g, { at: a.slice(0, 3), ports: splitterPorts(a.slice(0, 3), lines, a[3], k === "merge4") });
+      if (k === "split4" || k === "merge4") return model.beltJoint(g, { at: a.slice(0, 3), ports: splitterPorts(a.slice(0, 3), lines, a[3], k === "merge4") });
       return DRAW[k] ? DRAW[k](model, g, ...a) : drawPart(model, g, k, ...a);
     }
     const [piece, x, y, z, turns, bare] = a;
@@ -364,7 +364,7 @@ function drawDesign(model, id, l) {
       const g = deck(d),
         at = [x, HIGH[d], z];
       model.note(kind, g);
-      beltJoint(g, { at, ports: splitterPorts(at, lines, kind === "smart" && "side", kind === "merger") });
+      model.beltJoint(g, { at, ports: splitterPorts(at, lines, kind === "smart" && "side", kind === "merger") });
     });
     l.more.l.forEach(([x, z, a, b, v]) => (v === "pipe" ? pipes.push(riseAt(x, z, a, b)) : addLift(model, low, x, z, a, b, v)));
     model.pipes(low, pipes);
@@ -411,7 +411,7 @@ function drawStack(model, it, shape) {
   for (const { port, ...feed } of stack.feeds) {
     const { v } = laneOf(it, port),
       g = port.upper && split ? upper : lines;
-    branches(model, g, { ...feed, pipe: port.pipe, merges: port.out, arrows: true, style: (share) => (port.pipe ? pipeStyle : belt)(v * all * share) });
+    model.branches(g, { ...feed, pipe: port.pipe, merges: port.out, arrows: true, style: (share) => (port.pipe ? pipeStyle : belt)(v * all * share) });
     if (!port.pipe) model.note(port.out ? "merger" : "splitter", g);
   }
   for (const port of stack.factory.ports) {
@@ -470,7 +470,7 @@ function sceneOf(s) {
 // A scene has a key, a view, a name, and what to show: an item (split, built, lower or upper), a design, or a piece b (stop).
 function viewer(view, controls) {
   const panel = view.closest(".wd"),
-    v = createViewer(view, {
+    v = new Viewer(view, {
       controls,
       noGraphics: "This browser has no 3D graphics. The rates and recipes still work.",
       // The bar at the top of the panel is orange for a blueprint and blue for a design. The style uses this.

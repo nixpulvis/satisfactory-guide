@@ -2,6 +2,7 @@
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
 import { CHAINED, FACTORY, GENERAL } from "../tools/folders.mjs";
 import { categoriesChanged, changed, makeAll } from "../tools/game-files.mjs";
+import { placed } from "../tools/geometry.mjs";
 import { openEnds, shownEnds, twisted } from "../tools/faces.mjs";
 import { NO_FILE, generalBlueprints } from "../tools/pieces.mjs";
 import { connectors, factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
@@ -33,7 +34,6 @@ import { beltIn, fileOf, portsOf } from "../src/guide/data/99-files.js";
 import { linesOf, splitterPorts } from "../src/guide/js/16-ports.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
-import { placed } from "satisfactory-engine/blueprint";
 import { Factory, PowerLine, Belt, Pipe } from "satisfactory-engine/factory";
 import { clashes } from "satisfactory-engine/plan";
 

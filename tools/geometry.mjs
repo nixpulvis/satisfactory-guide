@@ -1,5 +1,4 @@
 // Places, directions and curves, for the scripts that make blueprints of the game.
-import { placed } from "satisfactory-engine/blueprint";
 import { Building } from "satisfactory-engine/factory";
 
 export const NEAR = 0.05;
@@ -37,7 +36,13 @@ export const size = (v) => Math.hypot(...v),
     aw * bw - ax * bx - ay * by - az * bz,
   ];
 export const QUARTERS = [0, 1, 2, 3].map(quarter),
-  turned = (rotation, p) => placed({ position: [0, 0, 0], rotation }, p),
+  /** A direction after a turn. */
+  turned = ([x, y, z, w], p) => {
+    const t = times(cross([x, y, z], p), 2);
+    return plus(plus(p, times(t, w)), cross([x, y, z], t));
+  },
+  /** The place of a point of a building, in its blueprint. */
+  placed = ({ position, rotation }, p) => plus(position, turned(rotation, p)),
   /** The quarter turn that points the direction a of a building to the direction b. */
   turnTo = (a, b) => QUARTERS.findIndex((r) => same(turned(r, a), b)),
   connectors = (b) => Building.from(b).ports;

@@ -1,4 +1,5 @@
-import { MATERIALS, cssColor, pipeMaterial } from "satisfactory-engine/model";
+import { MATERIALS, cssColor } from "satisfactory-engine/model";
+import { Pipe } from "satisfactory-engine/factory";
 import { state } from "../state.js";
 
 // Makes the panels. A chapter only has <div class="wd"></div>, and this file puts all the parts of a panel in it.
@@ -20,8 +21,8 @@ const PARTS = {
   mk4: ["Mk.4 belt", "#ff8a80"],
   mk5: ["Mk.5 belt", "#7bea6d"],
   mk6: ["Mk.6 belt", "#5cd6e8"],
-  pipe1: ["Pipe", colorOf(pipeMaterial(1))],
-  pipe2: ["Mk.2 pipe", colorOf(pipeMaterial(2))],
+  pipe1: ["Pipe", colorOf(Pipe.materialFor(1))],
+  pipe2: ["Mk.2 pipe", colorOf(Pipe.materialFor(2))],
   splitter: ["Splitter", color("splitter")],
   merger: ["Merger", color("splitter")],
   smart: ["Smart Splitter", color("splitter")],

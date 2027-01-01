@@ -2,7 +2,6 @@
 // the pipes run. Here each building gets the direction, the connectors and the height that it has in the game, from the measured places in
 // the library. What does not fit is an error.
 import { Belt, Building, Pipe } from "satisfactory-engine/factory";
-import { iconOf, placed } from "satisfactory-engine/blueprint";
 import { Recipe } from "satisfactory-engine/plan";
 import { BLUEPRINTS, HIGH, MACHINE, SIZES, deepOf, wide } from "../src/guide/data/1-blueprints.js";
 import { isFluid, recipeClass } from "../src/guide/data/2-recipes.js";
@@ -11,6 +10,7 @@ import { ALTS } from "../src/guide/data/35-alternates.js";
 import { UP } from "../src/guide/data/6-upgrades.js";
 import { hasUpper, lanesOf, middleOf, partsOf } from "../src/guide/data/4-lanes.js";
 import { blueprintName, saveAs } from "../src/guide/data/93-folders.js";
+import { placed, turned } from "./geometry.mjs";
 
 const TILE = 8, // The width of a foundation.
   FLOOR = 1, // The height of a foundation.
@@ -31,7 +31,6 @@ const minus = (a, b) => a.map((v, i) => v - b[i]),
   same = (a, b) => size(minus(a, b)) < NEAR,
   quarter = (n) => [0, Math.sin((n * Math.PI) / 4), 0, Math.cos((n * Math.PI) / 4)],
   QUARTERS = [0, 1, 2, 3].map(quarter),
-  turned = (rotation, p) => placed({ position: [0, 0, 0], rotation }, p),
   /** The quarter turn that points the direction a of a building to the direction b. */
   turnTo = (a, b) => QUARTERS.find((r) => same(turned(r, a), b));
 
@@ -296,7 +295,7 @@ export function toBlueprint(it) {
     name,
     description: text.join("\n"),
     color: code,
-    icon: iconOf("Build_" + MACHINE[layout.m.filter((m) => m.id).at(-1).k]),
+    icon: Building.from({ type: MACHINE[layout.m.filter((m) => m.id).at(-1).k] }).icon,
     designer: [side / TILE, side / TILE, side / TILE],
     cost: [],
     buildings,

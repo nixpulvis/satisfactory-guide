@@ -1,4 +1,4 @@
-import { MACHINE_COLORS, cssColor } from "satisfactory-engine/model";
+import { cssColor, machineMaterial } from "satisfactory-engine/model";
 import { Belt, Pipe, Machine } from "satisfactory-engine/factory";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
@@ -17,7 +17,7 @@ import { MOST_SHARDS } from "./0-panel.js";
 const KIND = Object.fromEntries(
   Object.entries({ e: "smelter", f: "foundry", c: "constructor", a: "assembler", n: "manufacturer", r: "refinery", b: "blender" }).map(([k, name]) => [
     k,
-    [name, cssColor(MACHINE_COLORS[name])],
+    [name, cssColor(machineMaterial[name].color.getHex())],
   ]),
 );
 const ICON = {
