@@ -1,8 +1,7 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-engine. This file turns the data of the guide into models.
-import { MAT, box, branches, createViewer, floorHole, frame, machineTip, smooth, splitter, turned } from "satisfactory-engine/model";
-import { drawCopy, kindOf, placed } from "satisfactory-engine/blueprint";
-import { PIPES, markFor } from "satisfactory-engine/plan";
+import { MATERIALS, Viewer, box, frame, groupAt } from "satisfactory-engine/model";
+import { Belt, Building, Pipe, kindOf } from "satisfactory-engine/factory";
 import { Box3, Vector3 } from "three";
 import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js";
 import { RC, isFluid, recipeOf } from "../data/2-recipes.js";
@@ -24,8 +23,8 @@ import { drawPart } from "./15-parts.js";
 import { linesOf, splitterPorts } from "./16-ports.js";
 
 // The style of a belt from its flow, in items per minute. A belt without a flow has no items on it.
-const belt = (flow = 0) => ({ mark: markFor(Math.abs(flow)), moving: flow > 0 });
-const pipeStyle = (flow) => ({ mark: markFor(flow, true) || PIPES.length });
+const belt = (flow = 0) => ({ mark: Belt.markFor(Math.abs(flow)), moving: flow > 0 });
+const pipeStyle = (flow) => ({ mark: Pipe.markFor(flow) || Pipe.speeds.length });
 // The floors and the lifts of each model. A lift that goes through a floor gets a floor hole there (addHoles).
 const crossings = new WeakMap();
 const crossingsOf = (model) => crossings.get(model) ?? crossings.set(model, { floors: [], lifts: [] }).get(model);
@@ -44,14 +43,22 @@ const addHoles = (model) => {
       // The hole is a part of the floor, so it moves with the upper deck.
       const middle = new Vector3(low.x, (box.min.y + box.max.y) / 2, low.z);
       model.note("hole", g);
-      floorHole(g, { at: g.worldToLocal(middle).toArray(), joins: "lift", thickness: box.max.y - box.min.y });
+      new Building("FoundationPassthrough_Lift", { at: g.worldToLocal(middle).toArray(), height: box.max.y - box.min.y }).draw(model, { group: g });
     }
   }
 };
-// A path of the data, on the level d. The points of a belt are on its top, and those of a pipe are in its middle.
+const drawBelt = (model, group, points, flow) => {
+  const { mark, moving } = belt(flow);
+  new Belt(points, { mark }).draw(model, { group, moving });
+};
+// A path of the data, on the level d. The points of a belt are where it joins, and those of a pipe are in its middle.
 const addBelt = (model, g, d, p, flow) => {
-  const path = smooth(p).map(([x, z]) => [x, HIGH[d] + 1.1, z]);
-  model.belt(g, path, belt(flow));
+  drawBelt(
+    model,
+    g,
+    p.map(([x, z]) => [x, HIGH[d] + 1, z]),
+    flow,
+  );
 };
 const PIPE_UP = 1.75, // The height of a pipe at a machine of the game, above its floor.
   inPipe = (d, [x, z]) => [x, HIGH[d] + PIPE_UP, z];
@@ -61,7 +68,7 @@ const pipeAt = (d, p) => p.map((q) => inPipe(d, q));
 const addLift = (model, g, x, z, a, b, flow) => {
   const [low, high] = [a, b].map((d) => HIGH[d]).sort((p, q) => p - q);
   noteLift(model, g, x, z, low, high + 1);
-  if (high === HIGH[1]) model.deckLift(g, { at: [x, z], down: a === 1, bottom: low, ...belt(flow) });
+  if (high === HIGH[1]) model.floorLift(g, { at: [x, z], down: a === 1, bottom: low, ...belt(flow) });
   else model.lift(g, { at: [x, z], bottom: low + 0.6, top: high + 1.6, down: HIGH[a] > HIGH[b], ...belt(flow) });
 };
 // A pipe that goes up or down, from the level a to the level b.
@@ -69,7 +76,7 @@ const riseAt = (x, z, a, b) => [a, b].map((d) => inPipe(d, [x, z]));
 // The last entry of a path in the data can be the word pipe.
 const pathOf = (p) => (p.at(-1) === "pipe" ? [p.slice(0, -1), true] : [p, false]);
 // The plate at the end of a lane.
-const lanePlate = (model, text, p, deck, sub) => model.label(text, p, { sub, deck, lane: true, out: /Out$/.test(text) });
+const lanePlate = (model, text, p, floor, sub) => model.label(text, p, { sub, floor, lane: true, out: /Out$/.test(text) });
 
 // The place and the deck of the plate of a lane. What goes in is at the start, and what goes out is at the end, on the floor too.
 const laneEnd = (it, { n, way }) => {
@@ -108,21 +115,22 @@ const topOf = ({ type, position }) => {
 let drawn = 0;
 function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMap(lanesOf(it)), joins, tall = 0, near = [false, false], back, runs } = {}) {
   drawn++;
-  const { blueprint, tails, flows } = fileOf(it),
+  const { factory, tails, flows } = fileOf(it),
     Q = deepOf(it.c),
     W = wide(it.c),
-    g = turned(parent, { at: [ox, 0, oz] }),
+    g = groupAt(parent, { at: [ox, 0, oz] }),
     middle = middleOf(it),
     outs = new Set(lanesOf(it).flatMap((q) => (q.way === "Out" ? [q.key] : []))),
     goesOn = ({ lane }) => lane === back || (joins ? joins[lane] : near[outs.has(lane) ? 0 : 1] && lanes[lane]) > 0;
-  drawCopy(model, g, blueprint, {
+  factory.drawCopy(model, {
+    group: g,
     at: middle,
     style: (b) => {
       const { flow, mark } = beltIn(it, b, lanes),
         tail = tails.get(b.id);
       return { mark, moving: tail ? goesOn(tail) : flow > 0 };
     },
-    against: (b) => flows.get(b.id) < 0,
+    against: (b) => flows.get(b.id)?.perMinute < 0,
     runs(b) {
       const tail = tails.get(b.id);
       return runs?.get(b.id) ?? (tail && [{ path: tail.lane === back ? [...tail.path].reverse() : tail.path, moving: goesOn(tail) }]);
@@ -130,23 +138,25 @@ function addBlueprint(model, parent, ox, oz, it, { whole = false, lanes = laneMa
     nameOf: (b) => NAMES[b.type],
   });
   // The place of a building in this group.
-  const machines = blueprint.buildings.filter((b) => b.recipeClass).map((b) => ({ b, shape: kindOf(b.type).shape })),
-    inGroup = (b, p) => placed(b, p).map((v, i) => v + middle[i]);
+  const { machines } = factory;
   if (!whole) {
-    for (const { b, shape } of machines) {
-      const { w: width, l: length, h: height, kind } = shape,
-        name = recipeOf(b.recipeClass),
+    for (const b of machines) {
+      const name = recipeOf(b.recipe),
         speed = (b.clock ?? 1) * (it.boost ?? 1);
-      model.label(name, inGroup(b, machineTip({ kind, at: [0, 0, 0], width, length, height })), {
-        sub: num(RC[name][1] * speed) + "/min" + atSpeed(speed),
-        deck: +(b.position[1] >= HIGH[1]),
-        color: KIND[NAMES[b.type]][1],
-      });
+      model.label(
+        name,
+        b.tip.map((v, i) => v + middle[i]),
+        {
+          sub: num(RC[name][1] * speed) + "/min" + atSpeed(speed),
+          floor: +(b.position[1] >= HIGH[1]),
+          color: KIND[NAMES[b.type]][1],
+        },
+      );
     }
     lanesOf(it).forEach((q) => lanePlate(model, lane(q.n, q.item, q.way), ...laneEnd(it, q)));
   }
   const height = tall || Q;
-  if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...blueprint.buildings.filter((b) => !b.wire).map(topOf)), Q / 2], size: Math.min(W, Q) });
+  if (whole) model.nameStamp(g, { name: blueprintName(it), at: [W / 2, Math.max(...factory.buildings.filter((b) => !b.wire).map(topOf)), Q / 2], size: Math.min(W, Q) });
   // The box stands on the floor, as the machines do.
   model.addFrame(frame(g, { size: [W, height - HIGH[0], Q], at: [W / 2, (height + HIGH[0]) / 2, Q / 2] }));
 }
@@ -166,19 +176,20 @@ function drawFloor(g, tiles) {
       from = xs[i + 1];
     });
   }
-  for (const { from, to, start, end } of boxes) box(g, { size: [to - from, 1, end - start], at: [(from + to) / 2, 0.5, (start + end) / 2], material: MAT.slab, edges: true });
+  for (const { from, to, start, end } of boxes) box(g, { size: [to - from, 1, end - start], at: [(from + to) / 2, 0.5, (start + end) / 2], material: MATERIALS.slab, edges: true });
 }
-const floorBelow = (g, it, x, z) => box(g, { size: [wide(it.c), 1, deepOf(it.c)], at: [x + wide(it.c) / 2, 0.5, z + deepOf(it.c) / 2], material: MAT.slab, edges: true });
+const floorBelow = (g, it, x, z) => box(g, { size: [wide(it.c), 1, deepOf(it.c)], at: [x + wide(it.c) / 2, 0.5, z + deepOf(it.c) / 2], material: MATERIALS.slab, edges: true });
 
 // The kinds of parts that need the data of the guide. All others are in the library.
 const DRAW = {
   belt: (model, g, d, p, v) => addBelt(model, g, d, p, v),
   // A belt in a straight line between two heights, from the floor at a to the floor at b. Both points are x, y, z, and the belt goes along x.
   beltup: (model, g, a, b, v) =>
-    model.belt(
+    drawBelt(
+      model,
       g,
-      [a, b].map(([x, y, z]) => [x, y + 1.1, z]),
-      belt(v),
+      [a, b].map(([x, y, z]) => [x, y + 1, z]),
+      v,
     ),
   lift: (model, g, x, z, a, b, v) => addLift(model, g, x, z, a, b, v),
   // tall is the height of the thin box, for a blueprint inside a building. n is the number of machines, for a blueprint that comes in sizes.
@@ -191,10 +202,10 @@ const DRAW = {
   riser(model, g, x, z, y0, y1) {
     const [low, high] = [y0, y1].sort((p, q) => p - q);
     noteLift(model, g, x, z, low, high);
-    model.lift(g, { at: [x, z], bottom: low, top: high, down: y0 > y1, mark: markFor(TOP), moving: true });
+    model.lift(g, { at: [x, z], bottom: low, top: high, down: y0 > y1, mark: Belt.markFor(TOP), moving: true });
   },
   // The arm of a lamp goes to a side, or between two sides: 0.5 is at 45 degrees.
-  lamp: (model, g, x, y, z, way) => (way % 1 ? drawPart(turned(g, { at: [x, y, z], turns: -way }), "lamp", 0, 0, 0, 0) : drawPart(g, "lamp", x, y, z, way)),
+  lamp: (model, g, x, y, z, way) => (way % 1 ? drawPart(model, groupAt(g, { at: [x, y, z], turns: -way }), "lamp", 0, 0, 0, 0) : drawPart(model, g, "lamp", x, y, z, way)),
   ride: (model, g, p, once) => model.rider(g, p, once),
 };
 // The kinds of pipes, with the points in the middle of the pipe. pipe is on one level. pipeup has points with a height, x, y, z, and y is the floor below the pipe.
@@ -204,7 +215,7 @@ const FLOORS = new Set(["conc", "light", "glassf"]);
 // The name in the legend (PARTS in 0-panel.js) of each part that has one. The belts, the pipes and the factory blueprints do this when they are drawn.
 const PART = {
   path: "tube",
-  riser: "mk" + markFor(TOP),
+  riser: "mk" + Belt.markFor(TOP),
   hq: "burner",
   ...Object.fromEntries(["pole", "outlet", "lamp", "flood", "coal", "fuel", "ext", "cont", "depot", "tank", "miner"].map((k) => [k, k])),
   b: (...a) => a[6] === "water" && "water",
@@ -234,13 +245,13 @@ function drawParts(model, g, list) {
         a[6] = besides(list.filter((q) => q[0] === k).map(at), at([k, ...a]));
       }
       if (k === "b" && FLOORS.has(a[6])) noteFloor(model, g, a.slice(0, 3), a.slice(3, 6));
-      if (k === "split4" || k === "merge4") return splitter(g, { at: a.slice(0, 3), ports: splitterPorts(a.slice(0, 3), lines, a[3], k === "merge4") });
-      return DRAW[k] ? DRAW[k](model, g, ...a) : drawPart(g, k, ...a);
+      if (k === "split4" || k === "merge4") return model.beltJoint(g, { at: a.slice(0, 3), ports: splitterPorts(a.slice(0, 3), lines, a[3], k === "merge4") });
+      return DRAW[k] ? DRAW[k](model, g, ...a) : drawPart(model, g, k, ...a);
     }
     const [piece, x, y, z, turns, bare] = a;
     drawParts(
       model,
-      turned(g, { at: [x, y, z], turns }),
+      groupAt(g, { at: [x, y, z], turns }),
       (Array.isArray(piece) ? piece : pieceOf(piece).p).filter((q) => q[0] !== "ride" && !(bare && /path|wire/.test(q[0]))),
     );
   });
@@ -272,7 +283,7 @@ const bounds = (p, o = [0, 0, 0], B = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]) => {
 function boxes(model, g, list) {
   list.forEach(([k, piece, x, y, z, turns]) => {
     if (k !== "use") return;
-    const h = turned(g, { at: [x, y, z], turns }),
+    const h = groupAt(g, { at: [x, y, z], turns }),
       l = Array.isArray(piece);
     if (l && !piece.nm) return boxes(model, h, piece);
     const s = POWER[piece] ? POWER[piece].size.match(/\d+/g).map(Number) : 0,
@@ -287,7 +298,7 @@ function boxes(model, g, list) {
 }
 // Draw a piece of one of the chapters: a blueprint, or a design with a box around each of its blueprints.
 function drawPiece(model, b) {
-  const g = turned(model.root);
+  const g = groupAt(model.root);
   drawParts(model, g, b.p);
   if (b.ex) boxes(model, g, b.p);
   b.l.forEach(([t, u, ...p]) => model.label(t, p, { sub: u }));
@@ -307,8 +318,8 @@ function drawDesign(model, id, l) {
   const rows = rowsOf(id, l),
     made = madeIn(l),
     laneAt = (z, id) => rows.find((q) => q.z === z && q.t.id === id).lanes,
-    low = turned(model.root),
-    high = turned(model.root),
+    low = groupAt(model.root),
+    high = groupAt(model.root),
     deck = (d) => (d === 1 ? high : low),
     inputs = {};
   l.stamps.forEach((q) => {
@@ -352,7 +363,7 @@ function drawDesign(model, id, l) {
       const g = deck(d),
         at = [x, HIGH[d], z];
       model.note(kind, g);
-      splitter(g, { at, ports: splitterPorts(at, lines, kind === "smart" && "side", kind === "merger") });
+      model.beltJoint(g, { at, ports: splitterPorts(at, lines, kind === "smart" && "side", kind === "merger") });
     });
     l.more.l.forEach(([x, z, a, b, v]) => (v === "pipe" ? pipes.push(riseAt(x, z, a, b)) : addLift(model, low, x, z, a, b, v)));
     model.pipes(low, pipes);
@@ -382,14 +393,14 @@ function drawStack(model, it, shape) {
     stack = stackOf(it, shape, portsOf(it)),
     all = n * rows * floors,
     // The two decks can move apart only if there is no other floor above them.
-    [lines, upper] = [turned(model.root), turned(model.root)],
+    [lines, upper] = [groupAt(model.root), groupAt(model.root)],
     split = floors === 1;
   if (split) {
-    model.lows.push(lines);
-    model.ups.push(upper);
+    model.lowerFloors.push(lines);
+    model.upperFloors.push(upper);
   }
   for (let f = 0; f < floors; f++) {
-    const floor = turned(model.root, { at: [0, f * stack.floorHeight, 0] });
+    const floor = groupAt(model.root, { at: [0, f * stack.floorHeight, 0] });
     for (let r = 0; r < rows; r++)
       rowOf(it, n).forEach(({ x, ...row }, i) => {
         floorBelow(floor, it, x, r * deepOf(it.c));
@@ -399,31 +410,30 @@ function drawStack(model, it, shape) {
   for (const { port, ...feed } of stack.feeds) {
     const { v } = laneOf(it, port),
       g = port.upper && split ? upper : lines;
-    branches(model, g, { ...feed, pipe: port.pipe, merges: port.out, arrows: true, style: (share) => (port.pipe ? pipeStyle : belt)(v * all * share) });
+    model.branches(g, { ...feed, pipe: port.pipe, merges: port.out, arrows: true, style: (share) => (port.pipe ? pipeStyle : belt)(v * all * share) });
     if (!port.pipe) model.note(port.out ? "merger" : "splitter", g);
   }
-  for (const port of stack.piece.ports) {
+  for (const port of stack.factory.ports) {
     const q = laneOf(it, port);
     for (const { at, copies } of stack.gates(port)) lanePlate(model, lane(q.n, q.item, q.way), [at[0], at[1] + 1, at[2]], +(port.upper && split), flowOf(q, copies));
   }
 }
 const laneOf = (it, port) => lanesOf(it).find((q) => "L" + q.n === port.id);
-// The start of the camera for a scene of the guide, and the height that it looks at.
+// What the viewer draws for a scene of the guide, and how it shows it: the end of the label, the camera and the light.
 function sceneOf(s) {
   const v = s.view;
   if (v === "stop") {
     const { b } = s;
-    return { label: "", sun: Math.cos(b.az) > 0 ? [50, 60, 14] : undefined, build: (model) => drawPiece(model, b), camera: () => b, height: () => b.cy };
+    return { draw: (model) => drawPiece(model, b), label: "", camera: b, sun: Math.cos(b.azimuth) > 0 ? [50, 60, 14] : undefined };
   }
   if (v === "design") {
     const [x0, x1, z0, z1] = spanOf(s.design);
     return {
+      draw: (model) => drawDesign(model, s.id, s.design),
       label: ` design, ${plural(s.design.stamps.length, "blueprint")} making ${s.design.n}`,
       wide: 1.5,
       spare: 1.2,
-      build: (model) => drawDesign(model, s.id, s.design),
-      camera: () => ({ az: -2.45, el: 0.6, dist: Math.hypot(x1 - x0, z1 - z0) * 1.2 + 24, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 }),
-      height: () => 6,
+      camera: { elevation: 0.6, distance: Math.hypot(x1 - x0, z1 - z0) * 1.2 + 24, target: [(x0 + x1) / 2, 6, (z0 + z1) / 2] },
     };
   }
   const c = BLUEPRINTS[s.item.c],
@@ -437,32 +447,27 @@ function sceneOf(s) {
     [deep, tall] = [rows * side, stack && floors > 1 ? floors * stack.floorHeight : 0],
     near = ((v === "split" ? 104 : v === "built" ? 86 : 80) * (across + 6)) / 38;
   return {
+    draw: (model) => (stack ? drawStack(model, s.item, { n, rows, floors }) : n > 1 ? drawRow(model, s.item, n) : addBlueprint(model, model.root, 0, 0, s.item)),
     label: (c.of ? ", " + c.name.toLowerCase() : " blueprint") + (n > 1 ? `, ${n} in a row` : "") + (rows > 1 ? `, ${rows} rows` : "") + (floors > 1 ? `, ${floors} floors` : ""),
     // A long row needs a camera that is farther away in a narrow view.
     ...(long > 48 || stack ? { wide: 1.5, spare: 1.2 } : {}),
-    decks: v,
+    floors: v,
     hideLower: v === "built" && c.deck?.[0] === 0,
-    build: (model) => (stack ? drawStack(model, s.item, { n, rows, floors }) : n > 1 ? drawRow(model, s.item, n) : addBlueprint(model, model.root, 0, 0, s.item)),
-    camera: () => ({
-      az: -2.45,
-      el: v === "low" || v === "up" ? 0.85 : 0.5,
-      dist: Math.max(near, (stack ? Math.hypot(long + 16, deep, tall) : long) * 1.1 + near * 0.5),
-      cx: wide(s.item.c) - long / 2,
-      cz: deep / 2,
-    }),
-    height: (gap) => (tall ? tall / 2 : v === "low" ? 4 : v === "up" ? 16 : c.deck ? 11 + gap / 2 : 5),
+    camera: {
+      elevation: v === "lower" || v === "upper" ? 0.85 : 0.5,
+      distance: Math.max(near, (stack ? Math.hypot(long + 16, deep, tall) : long) * 1.1 + near * 0.5),
+      target: [wide(s.item.c) - long / 2, tall ? tall / 2 : v === "lower" ? 4 : v === "upper" ? 16 : c.deck ? 11 : 5, deep / 2],
+    },
   };
 }
 
 // One 3D viewer. show(scene) draws a new scene. Each viewer draws only while it is on the screen.
-// A scene has a key, a view, a name, and what to show: an item (split, built, low or up), a design, or a piece b (stop).
+// A scene has a key, a view, a name, and what to show: an item (split, built, lower or upper), a design, or a piece b (stop).
 function viewer(view, controls) {
   const panel = view.closest(".wd"),
-    v = createViewer(view, {
+    v = new Viewer(view, {
       controls,
       noGraphics: "This browser has no 3D graphics. The rates and recipes still work.",
-      // The bar at the top of the panel is orange for a blueprint and blue for a design. The style uses this.
-      onShow: ({ guide: s }) => (panel.dataset.kind = s.view === "design" || (s.view === "stop" && s.b.ex) ? "design" : "blueprint"),
       onParts(n) {
         panel.querySelector(".mach").innerHTML = Object.keys(KIND)
           .filter((k) => n.has(k))
@@ -474,14 +479,22 @@ function viewer(view, controls) {
   let last, powered;
   const show = (s) => {
     last = s;
-    const scene = sceneOf(s);
-    const build = (model) => {
-      const before = drawn;
-      scene.build(model);
-      powered = drawn > before;
-      addHoles(model);
-    };
-    v.show({ ...scene, build, key: s.key, view: s.view, label: "3D model of the " + s.name.toLowerCase() + scene.label, guide: s });
+    // The bar at the top of the panel is orange for a blueprint and blue for a design. The style uses this.
+    panel.dataset.kind = s.view === "design" || (s.view === "stop" && s.b.ex) ? "design" : "blueprint";
+    const { draw, label, ...options } = sceneOf(s),
+      name = s.name.toLowerCase();
+    v.show(
+      {
+        name,
+        draw(model) {
+          const before = drawn;
+          draw(model);
+          powered = drawn > before;
+          addHoles(model);
+        },
+      },
+      { ...options, key: s.key, label: "3D model of the " + name + label },
+    );
   };
   /** Draw the model again after a change of the power setting, if it has a factory blueprint. */
   show.again = () => powered && show(last);

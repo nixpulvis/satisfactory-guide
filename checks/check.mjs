@@ -2,9 +2,10 @@
 // It finds parts that overlap, parts outside the blueprint, wrong lanes, belts that are too slow, and lines that are short of parts.
 import { CHAINED, FACTORY, GENERAL } from "../tools/folders.mjs";
 import { categoriesChanged, changed, makeAll } from "../tools/game-files.mjs";
+import { connectors, placed } from "../tools/geometry.mjs";
 import { openEnds, shownEnds, twisted } from "../tools/faces.mjs";
 import { NO_FILE, generalBlueprints } from "../tools/pieces.mjs";
-import { connectors, factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
+import { factoryItems, factoryLayouts, problemsOf, toBlueprint } from "../tools/to-blueprint.mjs";
 import * as m0 from "../src/guide/data/1-blueprints.js";
 import * as m1 from "../src/guide/data/2-recipes.js";
 import * as m2 from "../src/guide/data/3-items.js";
@@ -33,9 +34,7 @@ import { beltIn, fileOf, portsOf } from "../src/guide/data/99-files.js";
 import { linesOf, splitterPorts } from "../src/guide/js/16-ports.js";
 import "../src/guide/data/93-lighting.js";
 import fs from "node:fs";
-import { wireCurve } from "satisfactory-engine/model";
-import { placed, readBlueprint } from "satisfactory-engine/blueprint";
-import { BELTS, PIPES, clashes, linesIn, markFor } from "satisfactory-engine/plan";
+import { Factory, PowerLine, Belt, Pipe, clashes } from "satisfactory-engine/factory";
 
 // The checks below change the layouts, for example to look at rows, so these come first.
 const GAME_FILES = makeAll();
@@ -50,9 +49,9 @@ for (const it of [...factoryLayouts(), ...factoryItems()])
 // The models come from the files. Each lane of the guide has its line in the file, and each belt can carry what is on it.
 for (const it of factoryItems())
   try {
-    const { blueprint, flows } = fileOf(it),
+    const { factory, flows } = fileOf(it),
       used = m4.laneMap(m4.lanesOf(it));
-    for (const b of blueprint.buildings) {
+    for (const b of factory.buildings) {
       if (/^(Conveyor(Belt|Lift)Mk|Pipeline(MK2)?$)/.test(b.type) && !flows.has(b.id)) GAME_PROBLEMS.push(["THE FLOW IS NOT KNOWN", it.id, b.id]);
       if (/^Conveyor(Belt|Lift)Mk/.test(b.type) && beltIn(it, b, used).mark > +b.type.at(-1)) GAME_PROBLEMS.push(["BELT IS TOO SLOW", it.id, b.id]);
     }
@@ -62,7 +61,7 @@ for (const it of factoryItems())
 // Side by side, the lanes of two copies meet at exactly the same point, thus each open end has another one straight across the blueprint. No other belt
 // or pipe is open. The machines stand on a floor that is already there, so nothing in a file is below them. These are the files that a player downloads.
 for (const { name, title, dir, sbp } of GAME_FILES.filter((f) => f.dir !== GENERAL)) {
-  const { buildings } = readBlueprint(name, Uint8Array.from(sbp).buffer),
+  const { buildings } = Factory.readBlueprint(name, Uint8Array.from(sbp).buffer),
     say = (...a) => GAME_PROBLEMS.push([...a, dir, title]),
     taken = new Set(buildings.flatMap((b) => (b.ends ?? []).flatMap((e) => (e.to ? [e.to.join(), [b.id, e.name].join()] : [])))),
     open = buildings
@@ -179,9 +178,9 @@ for (const it of ITEMS) {
     if (stack.columns !== c || stack.rows !== rows || stack.floors !== floors) say("STACK SHAPE", it.id, c, rows, floors);
     if (stack.floorHeight % 16) say("STACK FLOOR", it.id, stack.floorHeight);
     X.lanesOf(it).forEach((q) => {
-      const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
+      const port = stack.factory.ports.find((p) => p.id === "L" + q.n),
         gates = stack.gates(port),
-        most = (port.pipe ? PIPES : BELTS).at(-1);
+        most = (port.pipe ? Pipe : Belt).speeds.at(-1);
       if (gates.reduce((sum, g) => sum + g.copies, 0) !== c * rows * floors) say("STACK COPIES", it.id, q.n);
       if (gates.length > 1 && q.v * c * rows * floors <= most) say("STACK SPLITS TOO EARLY", it.id, q.n);
       if (gates.some((g) => q.v * g.copies > most + 1e-6)) say("STACK LINE TOO SLOW", it.id, q.n);
@@ -203,7 +202,7 @@ for (const it of ITEMS) {
 // No belt, lift, splitter or pipe of a factory blueprint stands in another one, and no line in front of the rows and floors does.
 for (const it of factoryItems()) {
   const middle = X.middleOf(it),
-    own = linesIn(fileOf(it).blueprint.buildings);
+    own = fileOf(it).factory.layout.lines;
   for (const [n, rows, floors] of [
     [1, 1, 1],
     [1, 2, 1],
@@ -228,7 +227,7 @@ for (const it of factoryItems()) {
 // A row of copies of each factory blueprint, up to the longest one: every belt and pipe is fast enough, and the longest row is really the longest.
 for (const it of ITEMS) {
   const { n, all, lane } = X.longest(it),
-    limit = (q) => (X.isFluid(q.item) ? PIPES : BELTS).at(-1),
+    limit = (q) => (X.isFluid(q.item) ? Pipe : Belt).speeds.at(-1),
     lanes = X.lanesOf(it);
   if (!(n >= 1) || lanes.some((q) => q.v * all > limit(q) + 1e-6) || lane.v * (all + 1) <= limit(lane)) say("LONGEST ROW", it.id, n, all);
   const row = X.rowOf(it, n);
@@ -422,8 +421,8 @@ for (const it of ITEMS) {
   const top = Math.max(...L.filter((q) => !X.isFluid(q.item)).map((q) => q.v), 0),
     K = X.CARRY[it.c],
     ins = Math.max(...[...K.b, ...K.l].map((q) => X.carried(q, it, {})));
-  if (top > BELTS.at(-1)) say("TOO FAST", it.id, top);
-  if (!quiet) console.log(it.id.padEnd(28), L.map((q) => `${q.n}:${q.item} ${+q.v.toFixed(2)} ${q.way}`).join(" | "), " inside Mk" + markFor(ins));
+  if (top > Belt.speeds.at(-1)) say("TOO FAST", it.id, top);
+  if (!quiet) console.log(it.id.padEnd(28), L.map((q) => `${q.n}:${q.item} ${+q.v.toFixed(2)} ${q.way}`).join(" | "), " inside Mk" + Belt.markFor(ins));
 }
 // The designs, and the same designs with extra machines for the storage.
 // With Power Shards too: each machine then has 3 at most, and no lane needs more than the fastest belt or pipe.
@@ -453,7 +452,7 @@ for (const [id, steps, shards] of Object.keys(DESIGNS).flatMap((k) =>
     );
     for (const r of X.rowsOf(id, s)) {
       // Without Power Shards, the card of a design says so if a lane needs two pipes.
-      for (const l of r.list) if (!markFor(l.v, X.isFluid(l.item)) && (shards || !X.isFluid(l.item))) say("A LANE IS TOO SLOW", id, s.n, l.item, l.v);
+      for (const l of r.list) if (!(X.isFluid(l.item) ? Pipe : Belt).markFor(l.v) && (shards || !X.isFluid(l.item))) say("A LANE IS TOO SLOW", id, s.n, l.item, l.v);
       for (const sub of r.sub) for (const u of Object.values(sub.s)) if (X.clock(u) * r.speed > X.speedWith(shards) + 1e-6) say("TOO FEW POWER SHARDS", id, s.n, r.t.id);
     }
     for (const k in N) if (N[k] > (cap[k] || 0) + 1e-6) say("SHORT", id, s.n, k, N[k], cap[k]);
@@ -506,7 +505,7 @@ for (const it of ITEMS)
     const f = X.faster(it, n),
       k = f.boost,
       K = X.CARRY[f.c],
-      room = (v, pipe) => v <= (pipe ? PIPES : BELTS).at(-1) + 1e-6,
+      room = (v, pipe) => v <= (pipe ? Pipe : Belt).speeds.at(-1) + 1e-6,
       full = (m) => {
         const g = X.atRate(it, m);
         return !X.lanesOf(g).every((q) => room(q.v, X.isFluid(q.item))) || ![...K.b, ...K.l].every((q) => room(X.carried(q, g, X.laneMap(X.lanesOf(g))), false));
@@ -681,7 +680,7 @@ for (const [k, b, shards] of plants) {
     mw = (n * G.mw * fast).toLocaleString("en");
   // The lines between the poles of fuel generators hang over the low arms, and nobody measured in the game if they touch them.
   for (const [from, to] of wiresIn(b.p).filter((w) => kind === "coal" || w[1][1] !== w[0][1])) {
-    const curve = wireCurve({ from, to }),
+    const curve = new PowerLine(from, to).curve,
       long = curve.v0.distanceTo(curve.v2);
     for (let i = 1; i < 60; i++) {
       const { x, y, z } = curve.getPoint(i / 60),
@@ -748,7 +747,7 @@ for (const [k, b, shards] of plants) {
     wet = k === "coalplant" ? G.water * n * fast : k === "dilutedplant" ? needs("Diluted Fuel", burnt).find(([item]) => item === "Water")[1] : 0;
   if (Math.abs(water - wet) > 1e-6) say("WATER", k, n, shards, water, wet);
   for (const [name, rate] of b.facts)
-    for (const [, v] of rate.matchAll(/^([\d.]+) m³\/min/g)) if (+v > (k === "coalplant" ? 2 : 1) * PIPES.at(-1)) say("PIPE IS TOO SLOW", k, n, shards, name, v);
+    for (const [, v] of rate.matchAll(/^([\d.]+) m³\/min/g)) if (+v > (k === "coalplant" ? 2 : 1) * Pipe.speeds.at(-1)) say("PIPE IS TOO SLOW", k, n, shards, name, v);
   // Each pipe by hand starts and ends at another one, at a lane of a blueprint or at the end of the plant. A pipe is never a point.
   for (const [t, , path] of b.p) if (t === "pipe" && path.some((p, i) => i && p.join() === path[i - 1].join())) say("A PIPE WITHOUT A LENGTH", k, n, shards, path);
 }
@@ -764,8 +763,8 @@ if (
   const walk = (l, k) => {
     for (const [t, ...a] of l) {
       if (t === "use" && Array.isArray(a[0])) walk(a[0], k);
-      else if ((t === "belt" || t === "lift") && !markFor(a.at(-1))) say("PHASE 2 BELT", k, a.at(-1));
-      else if (t === "blueprint") for (const v of Object.values(a[3])) if (!markFor(v)) say("PHASE 2 LANE", k, a[0], v);
+      else if ((t === "belt" || t === "lift") && !Belt.markFor(a.at(-1))) say("PHASE 2 BELT", k, a.at(-1));
+      else if (t === "blueprint") for (const v of Object.values(a[3])) if (!Belt.markFor(v)) say("PHASE 2 LANE", k, a[0], v);
     }
   };
   // The card lists everything that the factory makes, and that is all of what is on the storage belt.
@@ -784,14 +783,18 @@ if (
   // The link to Composer has the same blueprints, at the same places, and brings the same parts to the storage.
   for (const n of [0, 3]) {
     const b = X.PHASE2.phase2.withShards(n),
-      { places, links, stored, short } = composerPlan(b),
+      {
+        plan: { places, links },
+        stored,
+        short,
+      } = composerPlan(b),
       want = Object.fromEntries(b.stored.slice(0, -1).map(([k, v]) => [k, parseFloat(v)])),
       ends = new Set(places.map((q) => q.id));
-    if (!places.some((q) => q.y === 16) || places.some((q) => q.y !== 0 && q.y !== 16)) say("COMPOSER FLOOR", n);
+    if (!places.some((q) => q.at[1] === 16) || places.some((q) => q.at[1] !== 0 && q.at[1] !== 16)) say("COMPOSER FLOOR", n);
     if (stored.length !== Object.keys(want).length || stored.some(([k, v]) => !(Math.abs(v - want[k]) < 0.06))) say("COMPOSER STORAGE", n, JSON.stringify(stored));
     if (short.length) say("COMPOSER SHORT", n, JSON.stringify(short));
     if (links.some((l) => !l.item || !ends.has(l.from) || !ends.has(l.to))) say("COMPOSER LINK", n);
-    if (places.some((q) => q.goal && !(q.goal.item && q.goal.rate > 0))) say("COMPOSER RATE", n);
+    if (places.some((q) => q.output && !(q.output.item && q.output.rate > 0))) say("COMPOSER RATE", n);
   }
   for (const [k, b] of Object.entries(X.PHASE2))
     for (const n of [1, 2, 3]) {
@@ -2094,7 +2097,8 @@ for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
     continue;
   }
   const { sbp } = file,
-    { buildings: all, designer } = readBlueprint(name, sbp.slice().buffer),
+    read = Factory.readBlueprint(name, sbp.slice().buffer),
+    { buildings: all, designer } = read,
     // A file also lists the ends that join nothing.
     buildings = all.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })),
     lifts = buildings.filter((b) => b.top),
@@ -2111,7 +2115,7 @@ for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
     next = version[1] === "Down" ? -X.FLOOR : X.FLOOR,
     [lower, upper] = next > 0 ? [ins, outs] : [outs, ins],
     whole = problemsOf({ buildings, designer }).filter((p) => !/ConveyorAny\d is open$/.test(p)),
-    two = [0, next].flatMap((up) => linesIn(buildings).belts.map((path) => path.map(([x, y, z]) => [x, y + up, z])));
+    two = [0, next].flatMap((up) => read.layout.lines.belts.map((path) => path.map(([x, y, z]) => [x, y + up, z])));
   if (whole.length) say("NOT RIGHT IN THE GAME", name, whole.join("; "));
   if (ins.length !== version[0] || outs.length !== version[0]) say("AN ELEVATOR HAS THE WRONG NUMBER OF ENDS", name, ins.length, outs.length);
   outs.forEach((out, i) => {
@@ -2135,9 +2139,8 @@ for (const { version, n: name } of X.versionsOf(X.GENERAL.elevator)) {
 // The files of the Utility Bridges: all is joined inside, and nothing stands in something else. Each belt starts and ends in a lane at the edge of its piece, 1 m above
 // the floor of a deck or of the ground, thus two pieces always meet.
 for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utility Bridge/.test(f.name))) {
-  const { buildings, designer } = readBlueprint(name, sbp.slice().buffer),
+  const { buildings, designer, layout } = Factory.readBlueprint(name, sbp.slice().buffer),
     n = +name.match(/ x(\d)/)[1],
-    lines = linesIn(buildings),
     // In the Entry and the Exit, the belts stop on the half foundation at the top, where the lifts go.
     frame = /Entry|Exit/.test(name),
     wrong = problemsOf({ designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) }, { corner: true, grid: frame ? 4 : 8 }),
@@ -2147,7 +2150,7 @@ for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utili
     lane = (v) => ((v % 8) + 8) % 8,
     ups = new Set([2, 2 + (/Slope/.test(name) ? 8 : 0)].map((v) => v + (frame ? 16 : 0)));
   if (wrong.length) say("NOT RIGHT IN THE GAME", name, wrong.join("; "));
-  clashes(lines).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
+  layout.clashes.forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
   if (free.length !== 2 * n) say("A BRIDGE HAS THE WRONG NUMBER OF ENDS", name, free.length);
   for (const [x, y, z] of free) {
     const at = (frame ? [0, z] : [x, z]).map(lane).filter((v) => Math.min(v, 8 - v) > 0.01);
@@ -2163,18 +2166,18 @@ for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && /Utili
   for (const key of listed) if (!GAME_FILES.some((f) => f.dir === GENERAL && f.name.startsWith(X.PIECES[key].n))) say("NO FILE", key);
   for (const { name, sbp } of GAME_FILES.filter((f) => f.dir === GENERAL && !isChecked(f.name))) {
     // The generators are 20 m wide, and all others end on the grid of the floors.
-    const { buildings, designer } = readBlueprint(name, sbp.slice().buffer),
+    const { buildings, designer, layout } = Factory.readBlueprint(name, sbp.slice().buffer),
       wrong = problemsOf(
         { designer, buildings: buildings.map((b) => ({ ...b, ends: b.ends?.filter((e) => e.to) })) },
         { corner: true, grid: [X.POWER.coal.n, X.POWER.gas.n].includes(name) ? 2 : 4 },
       );
     if (wrong.length) say("NOT RIGHT IN THE GAME", name, wrong.join("; "));
-    clashes(linesIn(buildings)).forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
+    layout.clashes.forEach((q) => say("ONE IN ANOTHER", name, q.what, q.at.join()));
   }
 }
 // With chained power, a blueprint is the same but for its poles, and one line goes through all of its machines, with a free connection at both ends.
 for (const f of GAME_FILES.filter((q) => q.dir === CHAINED)) {
-  const read = ({ name, sbp }) => readBlueprint(name, sbp.slice().buffer).buildings,
+  const read = ({ name, sbp }) => Factory.readBlueprint(name, sbp.slice().buffer).buildings,
     rest = (l) =>
       l
         .filter((b) => !b.wire && !b.type.startsWith("PowerPole"))

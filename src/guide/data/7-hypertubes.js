@@ -64,7 +64,7 @@ const stopBase = [
     ],
   ],
 ];
-// Each entry has a camera (az, el, dist, cx, cy, cz), the text for the card, the parts (p), the white plates (l) and the orange plates (t).
+// Each entry has a camera (azimuth, elevation, distance, target), the text for the card, the parts (p), the white plates (l) and the orange plates (t).
 // A part ['use', name, x, y, z, turns] puts a different piece at that place. A turn is 90 degrees. A 1 after the turns leaves out its tubes and wires.
 // The parts of the Hypertube Stop that stand on its floor. The End Stop uses them too.
 const PLATFORM = [],
@@ -77,12 +77,10 @@ const PLATFORM = [],
 const STOPS = {
   leg: {
     n: "Leg",
-    az: 0.75,
-    el: 0.24,
-    dist: 40,
-    cx: 4,
-    cy: 7.5,
-    cz: 4,
+    azimuth: 0.75,
+    elevation: 0.24,
+    distance: 40,
+    target: [4, 7.5, 4],
     size: "8 × 8 × 16 m",
     use: "Holds up anything that's one foundation wide. Stack them for more height, or sink one into the ground.",
     facts: [
@@ -110,12 +108,10 @@ const STOPS = {
   },
   pylon: {
     n: "Pylon",
-    az: 0.75,
-    el: 0.24,
-    dist: 40,
-    cx: 4,
-    cy: 6,
-    cz: 4,
+    azimuth: 0.75,
+    elevation: 0.24,
+    distance: 40,
+    target: [4, 6, 4],
     size: "8 × 8 × 12 m",
     use: "Goes on a leg, and carries the tube and your power line.",
     facts: [
@@ -152,12 +148,10 @@ const STOPS = {
   },
   junction: {
     n: "Junction",
-    az: 0.95,
-    el: 0.5,
-    dist: 42,
-    cx: 4,
-    cy: 5.5,
-    cz: 4,
+    azimuth: 0.95,
+    elevation: 0.5,
+    distance: 42,
+    target: [4, 5.5, 4],
     size: "9 × 14 × 12 m",
     use: "Goes on a leg, where a line splits or a stop joins.",
     facts: [
@@ -226,12 +220,10 @@ const STOPS = {
   },
   booster: {
     n: "Booster",
-    az: 0.75,
-    el: 0.24,
-    dist: 40,
-    cx: 4,
-    cy: 6,
-    cz: 4,
+    azimuth: 0.75,
+    elevation: 0.24,
+    distance: 40,
+    target: [4, 6, 4],
     size: "8 × 8 × 12 m",
     use: "A pylon with a Hypertube Regulator, to speed you up along a line.",
     facts: [
@@ -271,12 +263,10 @@ const STOPS = {
   },
   platform: {
     n: "Hypertube Stop",
-    az: 1.05,
-    el: 0.32,
-    dist: 40,
-    cx: 8,
-    cy: 4,
-    cz: 4,
+    azimuth: 1.05,
+    elevation: 0.32,
+    distance: 40,
+    target: [8, 4, 4],
     size: "16 × 8 × 10 m",
     use: "A stop along a line, on a factory floor or on legs. Where a line ends, use the End Stop.",
     facts: [
@@ -338,12 +328,10 @@ const STOPS = {
   },
   endstop: {
     n: "End Stop",
-    az: 0.8,
-    el: 0.3,
-    dist: 80,
-    cx: 15,
-    cy: 11,
-    cz: 8,
+    azimuth: 0.8,
+    elevation: 0.3,
+    distance: 80,
+    target: [15, 11, 8],
     size: "32 × 16 × 20 m",
     use: "The end of a line. You land on a covered deck and walk down the stairs.",
     facts: [
@@ -404,12 +392,10 @@ const STOPS = {
   },
   deck: {
     n: "Side Deck",
-    az: 0.8,
-    el: 0.42,
-    dist: 46,
-    cx: 8,
-    cy: 5,
-    cz: 4,
+    azimuth: 0.8,
+    elevation: 0.42,
+    distance: 46,
+    target: [8, 5, 4],
     size: "16 × 8 × 12 m",
     use: "Makes a stop wider, with a path, a bench and railings. It snaps onto the left or the right side.",
     facts: [
@@ -437,12 +423,10 @@ const STOPS = {
   ground: {
     n: "Ground Floor",
     ex: 1,
-    az: 1.02,
-    el: 0.27,
-    dist: 98,
-    cx: 23,
-    cy: 10,
-    cz: 4,
+    azimuth: 1.02,
+    elevation: 0.27,
+    distance: 98,
+    target: [23, 10, 4],
     use: "A stop on the floor of a factory, or at its front door.",
     uses: [
       [1, "Leg"],
@@ -470,12 +454,10 @@ const STOPS = {
   upper: {
     n: "Upper Floor",
     ex: 1,
-    az: 1.02,
-    el: 0.3,
-    dist: 100,
-    cx: 25,
-    cy: 13,
-    cz: 4,
+    azimuth: 1.02,
+    elevation: 0.3,
+    distance: 100,
+    target: [25, 13, 4],
     use: "A stop on a higher level, on two legs, with a walkway into the building.",
     uses: [
       [3, "Leg"],
@@ -508,12 +490,10 @@ const STOPS = {
   outpost: {
     n: "Outpost",
     ex: 1,
-    az: 0.8,
-    el: 0.22,
-    dist: 118,
-    cx: 36,
-    cy: 11,
-    cz: 4,
+    azimuth: 0.8,
+    elevation: 0.22,
+    distance: 118,
+    target: [36, 11, 4],
     use: "The end of a line at a far site, without a junction.",
     uses: [
       ["1 or more", "Leg"],

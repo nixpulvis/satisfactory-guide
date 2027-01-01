@@ -1,4 +1,4 @@
-import { BELTS, PIPES, Stack, shardsFor } from "satisfactory-engine/plan";
+import { Belt, Machine, Pipe, Stack } from "satisfactory-engine/factory";
 import { BLUEPRINTS, CARRY, HIGH, carried, deepOf, wide } from "./1-blueprints.js";
 import { clock } from "./3-items.js";
 import { product } from "./35-alternates.js";
@@ -54,14 +54,14 @@ const speedWith = (shards) => 1 + shards / 2;
 const roomOf = (it) => {
   const K = CARRY[it.c],
     inside = Math.max(...[...K.b, ...K.l].map((q) => carried(q, it, {}))),
-    ways = [...lanesOf(it).map((q) => ({ item: q.item, n: q.n, v: q.v, most: (isFluid(q.item) ? PIPES : BELTS).at(-1) })), { v: inside, most: BELTS.at(-1) }],
+    ways = [...lanesOf(it).map((q) => ({ item: q.item, n: q.n, v: q.v, most: (isFluid(q.item) ? Pipe : Belt).speeds.at(-1) })), { v: inside, most: Belt.speeds.at(-1) }],
     way = ways.reduce((a, b) => (b.most / b.v < a.most / a.v ? b : a));
   return { ...way, k: Math.floor((way.most / way.v) * 1e6 + 1e-3) / 1e6 };
 };
 // A blueprint with up to this number of Power Shards in each machine. A machine that has less to do than the others stays slower than them, and needs fewer shards.
 const faster = (it, shards) => (shards ? atRate(it, Math.min(speedWith(shards), roomOf(it).k)) : it);
 // All the Power Shards of a blueprint. share is the part of its full output that it makes.
-const shardsIn = (it, share = 1) => Object.values(it.s).reduce((n, u) => n + shardsFor(clock(u) * share), 0);
+const shardsIn = (it, share = 1) => Object.values(it.s).reduce((n, u) => n + Machine.powerShardsFor(clock(u) * share), 0);
 // The pipes of a blueprint: the lane of each one. A pipe has the lane of the pipes that it touches.
 const LANES = {};
 function pipesOf(id) {
@@ -110,7 +110,7 @@ const hasUpper = ({ b, l, m }) => b.some(([[d]]) => d === 1) || l.some(([[, , fr
 // A row of copies of one blueprint. The lanes run through all of them, thus the fastest belt and the fastest pipe set how long a row can be.
 // ROW is the longest row that the guide draws. Some items are so slow that a belt can take hundreds of copies.
 const ROW = 50,
-  fits = (q) => Math.floor((isFluid(q.item) ? PIPES : BELTS).at(-1) / q.v + 1e-9),
+  fits = (q) => Math.floor((isFluid(q.item) ? Pipe : Belt).speeds.at(-1) / q.v + 1e-9),
   // How many copies fit, and the lane that is full first.
   longest = (it) => {
     const lane = lanesOf(it).reduce((a, b) => (fits(b) < fits(a) ? b : a));
@@ -156,21 +156,22 @@ const openingOf = (it, { n, item, way }) => {
   return { id: "L" + n, out: way === "Out", pipe, upper: d === 1, at: [x, HIGH[d] + (pipe ? 1 : 1.1), ends[0]?.[1] ?? z] };
 };
 // The copies of a blueprint: n in a row, in rows and on floors. If one belt or pipe cannot carry a lane for all of them, the lane has as many as it needs.
-// ports are the openings in its file (portsOf in 99-files.js), which the model needs. The numbers on the card do not.
+// ports are the openings in its file (portsOf in 99-files.js), which the model needs. through of an opening has the ways of its pipe inside the blueprint. The numbers on the card do not.
 const stackOf = (it, { n, rows = 1, floors = 1 }, ports = lanesOf(it).map((q) => openingOf(it, q))) => {
   const lanes = lanesOf(it),
     [W, Q, all] = [wide(it.c), deepOf(it.c), n * rows * floors];
   return new Stack(
-    { min: [0, 0, 0], max: [W, tallOf(it), Q], ports },
+    { space: { min: [0, 0, 0], max: [W, tallOf(it), Q] }, ports },
     {
       ...{ copies: all, rows, floors, at: [W / 2 + (1 - n) * W, 0, Q / 2], floorHeight: Math.ceil(tallOf(it) / FLOOR) * FLOOR },
       most: Object.fromEntries(lanes.map((q) => ["L" + q.n, fits(q)])),
+      through: new Map(ports.filter((p) => p.through).map((p) => [p.id, p.through])),
     },
   );
 };
 // What the belt or the pipe that comes to each row carries, or the one that leaves it for an output: a list of rows for each floor. The model draws its lines from the same shares.
 const frontOf = (it, stack, q) => {
-  const port = stack.piece.ports.find((p) => p.id === "L" + q.n),
+  const port = stack.factory.ports.find((p) => p.id === "L" + q.n),
     deep = deepOf(it.c),
     low = stack.gate(port).at[1],
     grid = Array.from({ length: stack.floors }, () => Array(stack.rows).fill(q.v * stack.columns));
@@ -192,7 +193,7 @@ const frontOf = (it, stack, q) => {
 };
 // The row and the floor where each belt or pipe of a lane comes in or goes out, from 0. rows is how many rows one of them serves on a floor.
 const gatesOf = (it, stack, q) => {
-  const gates = stack.gates(stack.piece.ports.find((p) => p.id === "L" + q.n)),
+  const gates = stack.gates(stack.factory.ports.find((p) => p.id === "L" + q.n)),
     at = gates.map((g) => ({ row: Math.floor(g.at[2] / deepOf(it.c)), floor: Math.round((g.at[1] - gates[0].at[1]) / stack.floorHeight), copies: g.copies }));
   return { at, rows: Math.ceil(stack.rows / new Set(at.map((g) => g.row)).size), floors: Math.ceil(stack.floors / new Set(at.map((g) => g.floor)).size) };
 };

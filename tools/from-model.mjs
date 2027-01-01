@@ -1,8 +1,7 @@
 // Makes the buildings of a blueprint from the list of parts that draws it in the guide (the format is in src/guide/js/15-parts.js). Thus the model
 // and the file can't be different. A part without a rule here is an error.
-import { placed } from "satisfactory-engine/blueprint";
 import { HIGH } from "../src/guide/data/1-blueprints.js";
-import { NEAR, along, both, eased, join, minus, plus, quarter, same, size, smooth, splineOf, times, turned, unit } from "./geometry.mjs";
+import { NEAR, along, both, eased, join, minus, placed, plus, quarter, same, size, smooth, splineOf, times, turned, unit } from "./geometry.mjs";
 import { EVERY_WAY, TWO_WAYS, joinLines } from "./model-lines.mjs";
 import { joinPlatforms, joinTracks, joinTubes, tubesOf } from "./model-tubes.mjs";
 

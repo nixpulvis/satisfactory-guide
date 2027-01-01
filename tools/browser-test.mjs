@@ -5,8 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { unzipSync } from "fflate";
-import { readBlueprint } from "satisfactory-engine/blueprint";
-import { planIn } from "satisfactory-engine/plan";
+import { Factory, Plan } from "satisfactory-engine/factory";
 import { folder, launch, open } from "./browser.mjs";
 import { blueprints } from "./game-files.mjs";
 
@@ -106,8 +105,8 @@ await Promise.all([
     const plan = async () => {
         await page.waitForSelector("#phase2-info .composer[href]");
         const url = new URL(await page.getAttribute("#phase2-info .composer", "href")),
-          { name, text } = await planIn(url.hash);
-        return { page: url.origin + url.pathname, name, length: url.href.length, ...JSON.parse(text) };
+          { name, data } = await Plan.fromLink(url.href);
+        return { page: url.origin + url.pathname, name, length: url.href.length, ...data };
       },
       whole = await plan();
     check(
@@ -116,7 +115,7 @@ await Promise.all([
     );
     check(
       "phase 2 factory: the link has the motors, and the concrete on its floor",
-      whole.places.some((p) => p.source === "example:motor:1" && p.y === 0) && whole.places.some((p) => p.source === "example:concrete:3" && p.y === 16),
+      whole.places.some((p) => p.source === "example:motor:1" && p.at[1] === 0) && whole.places.some((p) => p.source === "example:concrete:3" && p.at[1] === 16),
     );
     await page.locator("#phase2 .shards button").last().click();
     check("phase 2 factory: Power Shards speed up the concrete too", /Limestone 202.5\/min/.test(await text()));
@@ -162,12 +161,12 @@ await Promise.all([
       names.every((name) => places(name.slice(0, -4)) === 1),
     );
     const [, plates] = files.find(([name]) => name === "Constructor x4.sbp");
-    check("guide: the viewer reads a downloaded file", readBlueprint("x", plates.slice().buffer).buildings.filter((b) => b.type === "ConstructorMk1" && !b.recipe).length === 4);
+    check("guide: the viewer reads a downloaded file", Factory.readBlueprint("x", plates.slice().buffer).buildings.filter((b) => b.type === "ConstructorMk1" && !b.recipe).length === 4);
 
     const poles = (l) =>
       l
         .filter(([name]) => /^(Constructor|Assembler|Smelter|Refinery).*\.sbp$/.test(name))
-        .flatMap(([name, q]) => readBlueprint(name, q.slice().buffer).buildings.filter((b) => b.type === "PowerPoleMk1")).length;
+        .flatMap(([name, q]) => Factory.readBlueprint(name, q.slice().buffer).buildings.filter((b) => b.type === "PowerPoleMk1")).length;
     check("guide: each set has the same names", other.map(([name]) => name).join() === files.map(([name]) => name).join());
     check("guide: only the base has poles at the machines", poles(files) > 0 && !poles(other));
 

@@ -313,7 +313,7 @@ def quick(browser, width):
     pick(p, "screws")
     press(p, "#blueprints-decks [data-v=split]")
     both = legend("blueprints")
-    press(p, "#blueprints-decks [data-v=up]")
+    press(p, "#blueprints-decks [data-v=upper]")
     if both[0] != "6 constructors" or "Splitter or merger" not in both or legend("blueprints")[0] != "2 constructors" or "Merger" not in legend("blueprints"):
         say(f"the legend does not follow the deck at {width}: {both} {legend('blueprints')}")
     press(p, "#blueprints-decks [data-v=split]")

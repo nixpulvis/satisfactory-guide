@@ -1,7 +1,7 @@
+import { Extractor, Machine } from "satisfactory-engine/factory";
 import { inFoundations } from "./1-blueprints.js";
 import { around } from "./94-buildings.js";
 import { TOP, TOPT } from "./9-trains.js";
-import { powerAt } from "satisfactory-engine/plan";
 import { speedWith } from "./4-lanes.js";
 import { GENERAL } from "./92-general.js";
 import { tiles } from "./7-hypertubes.js";
@@ -13,7 +13,8 @@ import { tiles } from "./7-hypertubes.js";
 {
   const MID = [8, 10],
     ROOM = 4,
-    POWER_MW = { 1: 5, 2: 15, 3: 45 },
+    // The power of a miner at 100%, which is the same for each ore.
+    powerOf = (mark) => new Extractor(`MinerMk${mark}`, { item: new Extractor(`MinerMk${mark}`).items[0] }).consumption,
     SHOP = "From the AWESOME Shop";
   // The parts of the Mine Frame. The last one is the power line of the lamp. It is exactly 24 m long, thus its posts stand on the edges of 2 x 3 foundations and in the middle (the owner, 2026-12-30).
   const FRAME = [
@@ -55,12 +56,10 @@ import { tiles } from "./7-hypertubes.js";
       ex: 1,
       open: 0,
       routes: 0,
-      az: 0.72,
-      el: 0.34,
-      dist: 90,
-      cx: 8,
-      cy: 6,
-      cz: 17,
+      azimuth: 0.72,
+      elevation: 0.34,
+      distance: 90,
+      target: [8, 6, 17],
       opts: [
         ["Miner Mk.", [1, 2, 3], m, 1],
         ["Off center", [-4, -3, -2, -1, 0, 1, 2, 3], off, 1],
@@ -83,7 +82,7 @@ import { tiles } from "./7-hypertubes.js";
       ],
       facts: [
         ["The belt", TOPT],
-        ["Power", `${Math.round(powerAt(POWER_MW[m], speedWith(shards)))} MW, plus lights`],
+        ["Power", `${Math.round(powerOf(m) * Machine.powerFactor(speedWith(shards)))} MW, plus lights`],
         ...(shards ? [["Power Shards", String(shards)]] : []),
         ["This node is", off ? `${Math.abs(off)} m to the ${off > 0 ? "right" : "left"} of the middle, seen from the front` : "right in the middle"],
         ["Ground you need", inFoundations(32, 48)],
@@ -120,12 +119,10 @@ import { tiles } from "./7-hypertubes.js";
   Object.assign(GENERAL, {
     mfloor: {
       n: "Mine Floor",
-      az: 0.72,
-      el: 0.6,
-      dist: 64,
-      cx: 8,
-      cy: 1,
-      cz: 16,
+      azimuth: 0.72,
+      elevation: 0.6,
+      distance: 64,
+      target: [8, 1, 16],
       size: "16 × 32 × 2 m",
       concrete: 1,
       use: "The floor under a miner and its belt. The orange square shows where the node has to be, and the belt bends to the middle on the last 8 m.",
@@ -151,12 +148,10 @@ import { tiles } from "./7-hypertubes.js";
     },
     mframe: {
       n: "Mine Frame",
-      az: 0.72,
-      el: 0.3,
-      dist: 66,
-      cx: 8,
-      cy: 8,
-      cz: 12,
+      azimuth: 0.72,
+      elevation: 0.3,
+      distance: 66,
+      target: [8, 8, 12],
       size: "16 × 24 × 16 m",
       use: "An open steel frame around the miner, square to your grid, with the sign for the ore at the front, and with light and power for the miner.",
       facts: [

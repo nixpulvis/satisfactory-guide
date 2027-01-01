@@ -1,6 +1,6 @@
-import { BELTS, PIPES, markFor, powerAt, shardsFor } from "satisfactory-engine/plan";
+import { Belt, Extractor, Generator, Item, Pipe, Machine } from "satisfactory-engine/factory";
 import { MW, wide } from "./1-blueprints.js";
-import { RC } from "./2-recipes.js";
+import { RC, itemClass } from "./2-recipes.js";
 import { itemOf } from "./35-alternates.js";
 import { faster, laneZ, speedWith } from "./4-lanes.js";
 import { floorOf, floorUnder } from "./5-designs.js";
@@ -9,17 +9,26 @@ import { tiles } from "./7-hypertubes.js";
 // Power blueprints and designs. They use the same format as 7-hypertubes.js, but x goes along the belts and z goes from front to back, as in the blueprints.
 // The sizes and the ports of the generators come from the clearance data of the game, in the public modding project.
 // One generator, for each minute.
-const GEN = { coal: { mw: 75, burn: 15, water: 45 }, fuel: { mw: 250, burn: 20 }, turbo: { mw: 250, burn: 7.5 } },
-  // What one takes at 100% from a normal node. The miner is a Mk.2.
-  EXT = { water: { out: 120, mw: 20 }, oil: { out: 120, mw: 40 }, miner: { out: 120, mw: 15 } };
+const generator = (type, fuel) => {
+    const g = new Generator(type, { fuel: Item.of(itemClass(fuel)) }),
+      [[, burn], [, water] = []] = g.rates.in;
+    return { mw: g.production, burn, ...(water && { water }) };
+  },
+  // What one takes at 100% from a normal node.
+  extractor = (type, item) => {
+    const e = new Extractor(type, { item: Item.of(itemClass(item)) });
+    return { out: e.rates.out[0][1], mw: e.consumption };
+  };
+const GEN = { coal: generator("GeneratorCoal", "Coal"), fuel: generator("GeneratorFuel", "Fuel"), turbo: generator("GeneratorFuel", "Turbofuel") },
+  EXT = { water: extractor("WaterPump", "Water"), oil: extractor("OilPump", "Crude Oil"), miner: extractor("MinerMk2", "Coal") };
 // Each generator burns and makes more with its clock speed, evenly. The power of all other machines grows faster than their speed. (wiki)
 // A machine of a blueprint that runs part of the time counts for that part. An extractor or a miner always counts in full.
 const supply = (name, n, mw, clock, always = false) => ({ name, n, mw, clock, always });
 // The power of a supply: its name on the card, how many machines, the power of one at 100% in MW, their clock speed, and if they count in full.
-const drawOf = ({ n, mw, clock, always }) => n * (clock > 1 ? powerAt(mw, clock) : always ? mw : mw * clock),
+const drawOf = ({ n, mw, clock, always }) => n * (clock > 1 ? mw * Machine.powerFactor(clock) : always ? mw : mw * clock),
   sum = (l, f) => l.reduce((a, q) => a + f(q), 0),
   // The Power Shards of the generators and of the supplies.
-  shardsOf = (n, shards, supplies) => n * shards + sum(supplies, (q) => q.n * shardsFor(q.clock));
+  shardsOf = (n, shards, supplies) => n * shards + sum(supplies, (q) => q.n * Machine.powerShardsFor(q.clock));
 const round = (v) => +v.toFixed(2),
   percent = (clock) => Math.round(clock * 100) + "%",
   // How many machines give v, if one gives one at 100% and can be as fast as k.
@@ -43,8 +52,8 @@ const net = (k, shards = 0) => {
 // The mark of the belt or the pipe for a flow.
 const mkb = (n) => `<span class="mk mk${n}">Mk.${n}</span>`,
   pip = '<span class="mk mkp">Pipe</span>',
-  beltFor = (v) => mkb(markFor(v)),
-  pipeFor = (v) => (markFor(v, true) > 1 ? '<span class="mk mkp mkp2">Mk.2 pipe</span>' : pip),
+  beltFor = (v) => mkb(Belt.markFor(v)),
+  pipeFor = (v) => (Pipe.markFor(v) > 1 ? '<span class="mk mkp mkp2">Mk.2 pipe</span>' : pip),
   solid = (v) => `${round(v)}/min ${beltFor(v)}`,
   fluid = (v) => `${round(v)} m³/min ${pipeFor(v)}`;
 // Two coal generators. v is the coal that comes in on lane 4, and k is the clock speed. The top is 32 m above the floor, thus this blueprint has no foundations.
@@ -90,7 +99,7 @@ const fuelP = [
   ["pole", 0.7, 1, 23.2, 7],
   ["wire", [0.7, 8, 23.2], [10, 10.2, 19.4]],
 ];
-const pcam = (dist, cx, cy, cz, az = -2.45, el = 0.5) => ({ az, el, dist, cx, cy, cz });
+const pcam = (distance, x, y, z, azimuth = -2.45, elevation = 0.5) => ({ azimuth, elevation, distance, target: [x, y, z] });
 // The lines for a line of generators on a card: how many blueprints one belt or pipe feeds, for the two slowest ones that feed any.
 const feeds = (one, speeds, mark) =>
   speeds
@@ -118,7 +127,7 @@ const coal = (shards = 0) => {
       ...shardFact(2 * shards),
       ["Lane 1: Water In", fluid(90 * k)],
       ["Lane 4: Coal In", solid(30 * k)],
-      ["Blueprints per belt", feeds(30 * k, BELTS, (i) => mkb(i + 1))],
+      ["Blueprints per belt", feeds(30 * k, Belt.speeds, (i) => mkb(i + 1))],
       ["Unlocks at", "Tier 3"],
     ],
     how: "Stamp one every 20 m on foundations you've already placed, and the belts and pipes join. The poles stand behind the generators. Connect them from copy to copy. If it doesn't work, make a blueprint of just the belt, splitters, lifts and pipe, and place the generators by hand.",
@@ -150,7 +159,7 @@ const gas = (shards = 0) => {
       ["Makes", `${250 * k} MW`],
       ...shardFact(shards),
       ["Lane 1: Fuel In", fluid(20 * k)],
-      ["Blueprints per pipe", String(Math.floor(PIPES[0] / (20 * k)))],
+      ["Blueprints per pipe", String(Math.floor(Pipe.speeds[0] / (20 * k)))],
       ["Unlocks at", "Tier 5"],
     ],
     how: `Turn a second row around so the two pipes run next to each other. The same blueprint burns turbofuel, at ${round(7.5 * k)} m³/min.`,
@@ -200,7 +209,7 @@ const oilFor = (crude, k) => {
   return { supplies: supply(some(n, "oil extractor"), n, EXT.oil.mw, clock, true), hand: [pure ? "1 or 2" : n, "Oil extractor" + at(clock)] };
 };
 // The camera of a plant that is this much shorter than the full one.
-const closer = ([dist, x, ...q], less, full) => pcam(dist * (1 - (0.6 * less) / full), x - less / 2, ...q);
+const closer = ([distance, x, ...q], less, full) => pcam(distance * (1 - (0.6 * less) / full), x - less / 2, ...q);
 // Two rows of fuel generators that face each other. The first one has a generator more if the number is odd. ends has the lengths of the rows.
 const facing = (n) => {
   const rows = [Math.ceil(n / 2), Math.floor(n / 2)],
@@ -265,8 +274,8 @@ const coalplant = (n, shards = 0) => {
       ext === 1
         ? ""
         : `Feed the water pipe from both ends: ${low(ext - 1)} extractor${ext > 2 ? "s" : ""} at one end and one at the other. ${
-            water > PIPES[0] ? `${ext > 2 ? "All three" : "Both"} together are too much for one ${water > PIPES[1] ? "Mk.2" : "basic"} pipe. ` : ""
-          }${each * (ext - 1) > PIPES[0] ? "The pipe past the generators has to be a Mk.2 too. " : ""}`
+            water > Pipe.speeds[0] ? `${ext > 2 ? "All three" : "Both"} together are too much for one ${water > Pipe.speeds[1] ? "Mk.2" : "basic"} pipe. ` : ""
+          }${each * (ext - 1) > Pipe.speeds[0] ? "The pipe past the generators has to be a Mk.2 too. " : ""}`
     }An extractor only pushes water 10 m up, so a plant on higher ground needs a pump.`,
     p: [
       ...tiles(0, 0, W, 32, 1),

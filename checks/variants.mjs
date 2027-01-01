@@ -9,7 +9,7 @@ import { factoryItems, toBlueprint } from "../tools/to-blueprint.mjs";
 const content = ({ buildings }) =>
   buildings
     .filter((b) => b.type !== "PowerLine")
-    .map((b) => [b.type, ...b.position.map((v) => Math.round(v * 100)), b.recipeClass, b.clock?.toFixed(4), b.ends?.filter((e) => e.to).length ?? 0].join(" "))
+    .map((b) => [b.type, ...b.position.map((v) => Math.round(v * 100)), b.recipe?.key ?? b.recipe, b.clock?.toFixed(4), b.ends?.filter((e) => e.to).length ?? 0].join(" "))
     .sort()
     .join("\n");
 const { fixed } = readLog(),

@@ -112,18 +112,21 @@
    "beeaa95d8118f202",
    "4a810b38e0954926",
    "d1e58ff71a2c6c12",
-   "44d17b22d3eaaaa8"
+   "44d17b22d3eaaaa8",
+   "3051b460efcc3e11"
   ],
   "Plate and Rotor Assembler": [
    "20e52949b84ce450",
    "171809e2c0405e4c",
    "74a6da4ccc4ffdde",
-   "16700ba8161f3c82"
+   "16700ba8161f3c82",
+   "b9812dbac55d28ee"
   ],
   "Modular Frame Assembler": [
    "0877dcc2a522baee",
    "4d7a848514132aba",
-   "48c6cf865437ce16"
+   "48c6cf865437ce16",
+   "ed3bf6153702c5aa"
   ],
   "Assembler x1": [
    "90553b2c8c20cbe3",
@@ -145,7 +148,8 @@
   ],
   "Manufacturer": [
    "2809250371576965",
-   "b3ee583e92aa4086"
+   "b3ee583e92aa4086",
+   "bdb55dbd67ec3d9e"
   ],
   "Smelter": [
    "b3cff16b3339450a",
@@ -161,17 +165,22 @@
   "Belt and Pipe Refinery": [
    "5e520be6a9a7620c",
    "5c744d382438ce58",
-   "b2b0c46a6802b319"
+   "b2b0c46a6802b319",
+   "6e3527b0a4ab1018",
+   "1a07d4102e41a6e6"
   ],
   "Blender": [
    "71d2e755c4fc021d",
-   "9e55221de8d15147"
+   "9e55221de8d15147",
+   "5cb40c3614f7d912",
+   "27fe29491160512d"
   ],
   "Rotor Assembler Mk.2": [
    "3c2634acdc510e4d",
    "cba18f8e3d7dc4c2",
    "b1bc0ddd865649bd",
-   "5e02815b4b604839"
+   "5e02815b4b604839",
+   "62269a8b4db3b3a3"
   ],
   "Constructor x1 (chained power)": [
    "4fd11bfc2ec97ef3",
@@ -192,17 +201,20 @@
   "Screw and Cable Constructor (chained power)": [
    "7bcb15e6bbfe8f84",
    "91ec2e9f368bfd2a",
-   "0beb9c58f44f5c46"
+   "0beb9c58f44f5c46",
+   "d4be2df2d6656a50"
   ],
   "Plate and Rotor Assembler (chained power)": [
    "4b60d87fcd1029eb",
    "4650fa0331e961e3",
-   "af25871bda323728"
+   "af25871bda323728",
+   "e1877188871610b4"
   ],
   "Modular Frame Assembler (chained power)": [
    "6e1917903db9919a",
    "7c4ab875462852d7",
-   "c2f21b5bc108d2ba"
+   "c2f21b5bc108d2ba",
+   "e01aa68c691363d9"
   ],
   "Assembler x1 (chained power)": [
    "38a4657b6b704658",
@@ -233,16 +245,19 @@
   ],
   "Belt and Pipe Refinery (chained power)": [
    "979a61b80b6fa183",
-   "1aeb48904eeb9e1f"
+   "1aeb48904eeb9e1f",
+   "06945dd29fc16b32"
   ],
   "Blender (chained power)": [
    "bd96c56131e39f24",
-   "08332f43d0745b73"
+   "08332f43d0745b73",
+   "38104f5070b26fc2"
   ],
   "Rotor Assembler Mk.2 (chained power)": [
    "3465509ae74742df",
    "a43312a8a498a637",
-   "7ea005917a8a2a72"
+   "7ea005917a8a2a72",
+   "654b2b19875238a6"
   ],
   "Belt Elevator x1": [
    "8e044e2af39b640b",
@@ -552,11 +567,13 @@
   ],
   "Double Curve": [
    "59d29602e7e0a4a8",
-   "ff1a6347691679b5"
+   "ff1a6347691679b5",
+   "431fb0cc5d6cfcd5"
   ],
   "Wide Double Curve": [
    "f7528b952c0e2353",
-   "33b995da7e092eef"
+   "33b995da7e092eef",
+   "85f6a59529e9a462"
   ],
   "Double Side Step Right": [
    "e73af9ca2e18a601",
@@ -594,25 +611,32 @@
    "a553c898549dfe41"
   ],
   "Curve": [
-   "4bf78109b886cdfc"
+   "4bf78109b886cdfc",
+   "9b4c875590e71529"
   ],
   "Switch Right": [
-   "36ad97da49e030cd"
+   "36ad97da49e030cd",
+   "53c350a49649a92e"
   ],
   "Switch Left": [
-   "5c14cc44dcdd2eb0"
+   "5c14cc44dcdd2eb0",
+   "975d4124b94e1314"
   ],
   "Roundabout Quarter": [
-   "ab91a0a32f511db5"
+   "ab91a0a32f511db5",
+   "d5d0eb3a529d04f2"
   ],
   "One-Way Quarter Right": [
-   "1cb647a83b1ed43e"
+   "1cb647a83b1ed43e",
+   "0b19e3fb1d598d0b"
   ],
   "One-Way Quarter Left": [
-   "f5602c2ad426f0b4"
+   "f5602c2ad426f0b4",
+   "65c6c2d796144cc3"
   ],
   "Closed Quarter": [
-   "37a00373afba8159"
+   "37a00373afba8159",
+   "bc429cc5fc90cf1d"
   ],
   "Crossing": [
    "308bb6e96ee2053a",
@@ -681,11 +705,13 @@
   ],
   "Port Turnoff": [
    "146266d096d413d8",
-   "724b2f12bb28fbc6"
+   "724b2f12bb28fbc6",
+   "9e7a3a87762fe6b4"
   ],
   "Port Merge": [
    "2cf193ee2568ccae",
-   "5123851fd5ce6ff7"
+   "5123851fd5ce6ff7",
+   "961c1fef8df47704"
   ],
   "Port Hypertube Stop": [
    "c965b7f17a1645b7",

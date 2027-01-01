@@ -1,4 +1,4 @@
-import { machinePower } from "satisfactory-engine/plan";
+import { Machine } from "satisfactory-engine/factory";
 import { RC, isFluid, makes } from "./2-recipes.js";
 
 // Units are meters. x runs along the belts, z runs front to back. deep is the depth of a blueprint that is not a square.
@@ -9,7 +9,7 @@ import { RC, isFluid, makes } from "./2-recipes.js";
 // A lift is [x, z] from level 0 to level 1, or [x, z, from, to]. A belt with 'pipe' as its last entry is a pipe.
 const MACHINE = { e: "SmelterMk1", f: "FoundryMk1", c: "ConstructorMk1", a: "AssemblerMk1", n: "ManufacturerMk1", r: "OilRefinery", b: "Blender" },
   // The power of each machine at 100%.
-  MW = Object.fromEntries(Object.entries(MACHINE).map(([k, type]) => [k, machinePower(type)])),
+  MW = Object.fromEntries(Object.entries(MACHINE).map(([k, type]) => [k, new Machine(type).recipes[0].consumption])),
   HIGH = [1, 12, 6, 3, 5, 18, 24, 4];
 const con = (id, d, x, z) => ({ id, k: "c", d, x, z, w: 8, l: 10, h: 8.5 });
 const asm = (id, d, x, z) => ({ id, k: "a", d, x, z, w: 9, l: 16, h: 11 });

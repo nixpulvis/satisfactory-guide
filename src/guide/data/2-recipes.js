@@ -1,4 +1,4 @@
-import { RECIPES, isGenerator, isFluid as isFluidItem, itemName } from "satisfactory-engine/plan";
+import { Recipe } from "satisfactory-engine/factory";
 
 // The recipes come from the data of the game in the library. This file only gives them the shape and the names that the guide uses.
 // The guide has shorter names for three items.
@@ -13,28 +13,24 @@ const recipeName = (name) => {
 };
 // For each recipe: [the inputs, the output, the item that it makes, the second product as [item, rate] if there is one, the key in the library]. All rates are for one machine at 100%, for each minute.
 const RC = {};
-for (const [id, r] of Object.entries(RECIPES)) {
-  // What miners and pumps bring up and what generators burn are not recipes here.
-  if (!r.in.length || isGenerator(r.machine)) continue;
+for (const r of Recipe.all) {
+  // Excited Photonic Matter comes from nothing, and the guide does not make it.
+  if (!r.in.length) continue;
   const name = recipeName(r.name),
-    [made, by] = r.out.map(([item, n]) => [short(itemName(item)), (n * 60) / r.time]),
-    inputs = r.in.map(([item, n]) => [short(itemName(item)), (n * 60) / r.time]),
+    [made, by] = r.rates.out.map(([item, rate]) => [short(item.name), rate]),
+    inputs = r.rates.in.map(([item, rate]) => [short(item.name), rate]),
     first = (FIRST[name] ?? []).map((k) => inputs.find(([item]) => item === k));
-  RC[name] = [Object.fromEntries([...first, ...inputs]), made[1], made[0], by, id];
+  RC[name] = [Object.fromEntries([...first, ...inputs]), made[1], made[0], by, r.key];
 }
 // The class of an item in the library, from its name in the guide.
-const CLASSES = Object.fromEntries(Object.values(RECIPES).flatMap((r) => [...r.in, ...r.out].map(([item]) => [short(itemName(item)), item]))),
+const USED = Recipe.all.flatMap((r) => [...r.in, ...r.out].map(([item]) => item)),
+  CLASSES = Object.fromEntries(USED.map((item) => [short(item.name), item.key])),
   itemClass = (n) => CLASSES[n];
 // Fluids go in pipes. All other items go on belts.
-const FLUIDS = new Set(
-    Object.values(RECIPES)
-      .flatMap((r) => [...r.in, ...r.out])
-      .filter(([item]) => isFluidItem(item))
-      .map(([item]) => short(itemName(item))),
-  ),
+const FLUIDS = new Set(USED.filter((item) => item.isFluid).map((item) => short(item.name))),
   isFluid = (n) => FLUIDS.has(n);
 const makes = (r) => RC[r][2],
   recipeClass = (r) => RC[r][4],
-  recipeOf = (id) => recipeName(RECIPES[id].name);
+  recipeOf = (recipe) => recipeName(recipe.name);
 
 export { RC, isFluid, itemClass, makes, recipeClass, recipeOf };

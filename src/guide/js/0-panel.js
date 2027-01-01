@@ -1,4 +1,5 @@
-import { MAT, cssColor, pipeMaterial } from "satisfactory-engine/model";
+import { MATERIALS, cssColor } from "satisfactory-engine/model";
+import { Pipe } from "satisfactory-engine/factory";
 import { state } from "../state.js";
 
 // Makes the panels. A chapter only has <div class="wd"></div>, and this file puts all the parts of a panel in it.
@@ -9,7 +10,7 @@ import { state } from "../state.js";
 // because a person does not have enough shards for everything. Another part of a chapter can have <div data-shards="factory"></div> too.
 // A chapter can put its own .pick or .info in the panel. If not, the panel makes an empty one. The Upgrades chapter has one blueprint, thus it has no list.
 const colorOf = (material) => cssColor(material.color.getHex()),
-  color = (name) => colorOf(MAT[name]);
+  color = (name) => colorOf(MATERIALS[name]);
 // The parts that a legend can show: the name and the color. The viewer notes each part that it draws, and shows only those (PART in 2-viewer.js).
 // Parts with the same color share one entry. The machines of a factory blueprint are not here. They have icons (KIND in 1-ui.js).
 // The belts have the colors of the Mk. tags (theme.css, and .mk5 and .mk6 in 01-shared.html), which are lighter so that a text on them is easy to read.
@@ -20,8 +21,8 @@ const PARTS = {
   mk4: ["Mk.4 belt", "#ff8a80"],
   mk5: ["Mk.5 belt", "#7bea6d"],
   mk6: ["Mk.6 belt", "#5cd6e8"],
-  pipe1: ["Pipe", colorOf(pipeMaterial(1))],
-  pipe2: ["Mk.2 pipe", colorOf(pipeMaterial(2))],
+  pipe1: ["Pipe", colorOf(Pipe.materialFor(1))],
+  pipe2: ["Mk.2 pipe", colorOf(Pipe.materialFor(2))],
   splitter: ["Splitter", color("splitter")],
   merger: ["Merger", color("splitter")],
   smart: ["Smart Splitter", color("splitter")],
@@ -38,12 +39,12 @@ const PARTS = {
   item: ["Freight platform", color("platform")],
   fluid: ["Fluid platform", color("extractor")],
   tank: ["Fluid buffer", color("extractor")],
-  engine: ["Engine", color("orange")],
+  engine: ["Engine", color("primary")],
   car: ["Freight car", color("steel")],
-  cont: ["Industrial storage container", color("orange")],
+  cont: ["Industrial storage container", color("primary")],
   depot: ["Dimensional Depot Uploader", color("alien")],
   tube: ["Hypertube", color("tube")],
-  block: ["Block Signal", color("orange")],
+  block: ["Block Signal", color("primary")],
   path: ["Path Signal", color("light")],
   lamp: ["Street lamp", color("light")],
   flood: ["Flood light", color("light")],
@@ -125,7 +126,7 @@ document.querySelectorAll(".wd").forEach((wd) => {
   const id = wd.closest("section").id,
     { decks, power, shards } = wd.dataset,
     own = (part, html) => wd.querySelector(":scope > ." + part)?.outerHTML ?? html;
-  const deck = Object.entries({ split: "Decks apart", built: "As built", low: "Lower deck", up: "Upper deck" })
+  const deck = Object.entries({ split: "Decks apart", built: "As built", lower: "Lower deck", upper: "Upper deck" })
     .map(([v, name]) => `<button data-v="${v}" aria-pressed="${v === "split"}">${name}</button>`)
     .join("");
   wd.innerHTML = `

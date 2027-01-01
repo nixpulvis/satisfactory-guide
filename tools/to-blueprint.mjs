@@ -1,8 +1,7 @@
 // Makes a blueprint of the game from a layout in src/guide/data/1-blueprints.js. The layout says where the machines are and how the belts and
 // the pipes run. Here each building gets the direction, the connectors and the height that it has in the game, from the measured places in
 // the library. What does not fit is an error.
-import { connectorsOf, iconOf, placed, roundedSpline } from "satisfactory-engine/blueprint";
-import { BELTS, PIPES, RECIPES, isFluid as isFluidItem, markFor } from "satisfactory-engine/plan";
+import { Belt, Building, Pipe, Recipe } from "satisfactory-engine/factory";
 import { BLUEPRINTS, HIGH, MACHINE, SIZES, deepOf, wide } from "../src/guide/data/1-blueprints.js";
 import { isFluid, recipeClass } from "../src/guide/data/2-recipes.js";
 import { ITEMS, clock, sized, slots } from "../src/guide/data/3-items.js";
@@ -10,6 +9,7 @@ import { ALTS } from "../src/guide/data/35-alternates.js";
 import { UP } from "../src/guide/data/6-upgrades.js";
 import { hasUpper, lanesOf, middleOf, partsOf } from "../src/guide/data/4-lanes.js";
 import { blueprintName, saveAs } from "../src/guide/data/93-folders.js";
+import { NEAR, QUARTERS, both, connectors, dot, minus, placed, plus, quarter, same, size, times, turnTo, turned, unit } from "./geometry.mjs";
 
 const TILE = 8, // The width of a foundation.
   FLOOR = 1, // The height of a foundation.
@@ -18,26 +18,9 @@ const TILE = 8, // The width of a foundation.
   ARM = 1, // From the middle of a junction to its connectors.
   REACH = 3, // A lift joins a machine, a splitter or a merger that is up to 3 m in front of it. With more room, there is a belt between them.
   BEND = 2, // The smallest radius of a belt.
-  POLE_WIRES = 4,
-  NEAR = 0.05;
-
-const minus = (a, b) => a.map((v, i) => v - b[i]),
-  plus = (a, b) => a.map((v, i) => v + b[i]),
-  times = (a, k) => a.map((v) => v * k),
-  size = (v) => Math.hypot(...v),
-  unit = (v) => times(v, 1 / size(v)),
-  dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0),
-  same = (a, b) => size(minus(a, b)) < NEAR,
-  quarter = (n) => [0, Math.sin((n * Math.PI) / 4), 0, Math.cos((n * Math.PI) / 4)],
-  QUARTERS = [0, 1, 2, 3].map(quarter),
-  turned = (rotation, p) => placed({ position: [0, 0, 0], rotation }, p),
-  /** The quarter turn that points the direction a of a building to the direction b. */
-  turnTo = (a, b) => QUARTERS.find((r) => same(turned(r, a), b));
+  POLE_WIRES = 4;
 
 const isFloor = ({ type }) => type.startsWith("Foundation_");
-
-/** The connectors of a building in the blueprint. */
-export const connectors = (b) => connectorsOf(b.type).map((c) => ({ ...c, at: placed(b, c.at), way: turned(b.rotation, c.way) }));
 
 /** Each item of the guide that a factory blueprint makes, with one for each size. */
 const FACTORY_ITEMS = [...ITEMS, ...ALTS, ...UP].flatMap((it) => (SIZES[it.c] ? Array.from({ length: slots(it) }, (_, i) => sized(it, i + 1)) : [it]));
@@ -104,7 +87,7 @@ export function toBlueprint(it) {
         b = joint
           ? add(m.k === "s" ? "ConveyorAttachmentSplitter" : "ConveyorAttachmentMerger", [m.x, HIGH[m.d] + BELT, m.z])
           : add(MACHINE[m.k], [m.x, HIGH[m.d], m.z], {
-              ...(it.s[m.id] && { recipeClass: recipeClass(it.s[m.id][0]), recipe: it.s[m.id][0], clock: clock(it.s[m.id]) }),
+              ...(it.s[m.id] && { recipe: recipeClass(it.s[m.id][0]), clock: clock(it.s[m.id]) }),
               slot: m.id,
               flows: {},
             });
@@ -195,7 +178,8 @@ export function toBlueprint(it) {
   }
 
   // The belts end at the real connectors, or in the middle of a lift.
-  const beltType = (flow) => (flow > BELTS.at(-1) ? fail("too much for a belt") : "ConveyorBeltMk" + markFor(flow));
+  const beltMark = (flow) => (flow > Belt.speeds.at(-1) ? fail("too much for a belt") : Belt.markFor(flow)),
+    beltType = (flow) => "ConveyorBeltMk" + beltMark(flow);
   const belt = (points, flow) => {
     points = points.filter((p, i) => !i || !same(p, points[i - 1]));
     points.slice(1).forEach((p, i) => {
@@ -205,11 +189,10 @@ export function toBlueprint(it) {
       const needs = (i > 0 ? BEND : 0) + (i < points.length - 2 ? BEND : 0);
       if (Math.hypot(x, z) < needs - NEAR) fail("no room for the bend of a belt", points[i], p);
     });
-    const spline = roundedSpline(
-      points.map((p) => minus(p, points[0])),
-      BEND,
-    );
-    return add(beltType(flow), points[0], { spline, path: spline.map((p) => p.at), ends: [] });
+    const type = beltType(flow),
+      b = { ...new Belt(points, { mark: beltMark(flow), id: `${type} ${buildings.length}`, radius: BEND, ends: [] }) };
+    buildings.push(b);
+    return b;
   };
   const placeOf = (e) => (e.joint ? e.joint.at : e.mate?.lift ? [e.x === e.mate.x ? e.x : e.mate.x, HIGH[e.d] + BELT, e.z === e.mate.z ? e.z : e.mate.z] : undefined);
   for (const q of belts) {
@@ -232,7 +215,7 @@ export function toBlueprint(it) {
         // A lift can hang right on a splitter, with no room between them.
         return size(way) < NEAR ? times(e.joint.way, -1) : unit(way);
       }),
-      rotation = turnTo([1, 0, 0], ways[0]),
+      rotation = QUARTERS[turnTo([1, 0, 0], ways[0])],
       top = QUARTERS.findIndex((r) => same(turned(rotation, turned(r, [1, 0, 0])), ways[1]));
     const type = beltType(q.flow).replace("Belt", "Lift"),
       lift = (from, to, more) => add(type, [q.x, from, q.z], { rotation, top: [0, to - from, 0], ends: [], ...more }),
@@ -271,12 +254,12 @@ export function toBlueprint(it) {
       up = ways.find((w) => Math.abs(w[1]) > NEAR),
       flat = ways.find((w) => Math.abs(w[1]) < NEAR),
       // Its arms are along x and z. Turned around x, those along z go up.
-      rotation = up ? product(turnTo([1, 0, 0], flat), [Math.SQRT1_2, 0, 0, Math.SQRT1_2]) : quarter(0);
+      rotation = up ? both(QUARTERS[turnTo([1, 0, 0], flat)], [Math.SQRT1_2, 0, 0, Math.SQRT1_2]) : quarter(0);
     n.b = add("PipelineJunction_Cross", n.at, { rotation, ends: [] });
     n.arms = n.pieces.map((q, i) => connectors(n.b).find((c) => same(c.way, ways[i])) ?? fail("a pipe junction has no arm in this direction", n.at));
   }
   const most = Math.max(0, ...(it.general ? [] : lanesOf(it)).flatMap((q) => (isFluid(q.item) ? [q.v] : []))),
-    pipeType = most > PIPES[0] ? "PipelineMK2" : "Pipeline";
+    pipeType = most > Pipe.speeds[0] ? "PipelineMK2" : "Pipeline";
   for (const { nodes: two } of pipes) {
     const piece = pipes.find((q) => q.nodes === two),
       joints = two.map((n) => (n.b ? { b: n.b, ...n.arms[n.pieces.indexOf(piece)] } : n.joint ? { b: n.box.b, ...n.joint } : { at: n.at })),
@@ -295,17 +278,12 @@ export function toBlueprint(it) {
     name,
     description: text.join("\n"),
     color: code,
-    icon: iconOf("Build_" + MACHINE[layout.m.filter((m) => m.id).at(-1).k]),
+    icon: Building.from({ type: MACHINE[layout.m.filter((m) => m.id).at(-1).k] }).icon,
     designer: [side / TILE, side / TILE, side / TILE],
     cost: [],
     buildings,
     gameBuild: 0,
   };
-}
-
-/** The product of two turns: first b, then a. */
-function product([ax, ay, az, aw], [bx, by, bz, bw]) {
-  return [aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz];
 }
 
 /** The power lines: the poles in a line, and each machine at the nearest pole that has room. */
@@ -401,9 +379,9 @@ export function problemsOf({ buildings, designer }, { corner = false, grid = TIL
   }
   for (const { id, position } of buildings) if (Math.max(Math.abs(position[0]), Math.abs(position[2])) > side) found.push(`${id} is outside the designer`);
   // Each machine has a belt or a pipe for each item of its recipe.
-  for (const b of buildings.filter((q) => q.recipeClass)) {
-    const r = RECIPES[b.recipeClass],
-      count = (list, pipe) => list.filter(([item]) => isFluidItem(item) === pipe).length;
+  for (const b of buildings.filter((q) => q.recipe)) {
+    const r = Recipe.of(b.recipe.key ?? b.recipe),
+      count = (list, pipe) => list.filter(([item]) => item.isFluid === pipe).length;
     for (const [way, list] of [
       ["In", r.in],
       ["Out", r.out],

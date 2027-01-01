@@ -1,5 +1,5 @@
-import { MACHINE_COLORS, cssColor } from "satisfactory-engine/model";
-import { BELTS, PIPES, markFor, powerAt, shardsFor, wiringOf, wiringSteps } from "satisfactory-engine/plan";
+import { cssColor, machineMaterial } from "satisfactory-engine/model";
+import { Belt, Pipe, Machine } from "satisfactory-engine/factory";
 import { ALTS, itemOf, product } from "../data/35-alternates.js";
 import { ITEMS, PHASES, clock, sized, slots } from "../data/3-items.js";
 import { MOST, faster, roomOf, shardsIn, speedWith, flow, frontOf, gatesOf, lanesOf, longest, partsOf, stackOf } from "../data/4-lanes.js";
@@ -17,7 +17,7 @@ import { MOST_SHARDS } from "./0-panel.js";
 const KIND = Object.fromEntries(
   Object.entries({ e: "smelter", f: "foundry", c: "constructor", a: "assembler", n: "manufacturer", r: "refinery", b: "blender" }).map(([k, name]) => [
     k,
-    [name, cssColor(MACHINE_COLORS[name])],
+    [name, cssColor(machineMaterial[name].color.getHex())],
   ]),
 );
 const ICON = {
@@ -58,7 +58,7 @@ const suppliers = (it) =>
 // The speed of a machine that is not at 100%, as text.
 const atSpeed = (v) => (Math.abs(v - 1) > 0.005 ? `, ${Math.round(v * 100)}%` : "");
 // The power of a list of machines, [MW, speed], at the clock speeds of the card.
-const powerText = (l) => `${Math.round(l.reduce((a, [mw, v]) => a + powerAt(mw, v), 0))} MW`;
+const powerText = (l) => `${Math.round(l.reduce((a, [mw, v]) => a + mw * Machine.powerFactor(v), 0))} MW`;
 const power = (c, k) => MW[BLUEPRINTS[c].m.find((m) => m.id === k).k],
   press = (sel, key, val) => document.querySelectorAll(sel).forEach((b) => b.setAttribute("aria-pressed", b.dataset[key] === String(val)));
 // Lanes are numbered by place: 1 to 3 on the floor from the front to the back, then 4 and 5 above those, and 6 on the upper deck. A solid goes out on lane 3, or on lane 6 of a refinery, a blender or a manufacturer. A fluid goes out on lane 3 of a refinery and lane 2 of a blender.
@@ -72,13 +72,13 @@ const goLink = ([chapter, key, version = ""], text) => `<a href="#${chapter}" da
 const goItem = (id, name, text = name) => goLink(["blueprints", id, (name.match(/ x(\d)$/) || [])[1]], text);
 const DESIGN_TAG = '<span class="tag dsg">Design</span>';
 const badge = (v) => {
-    const m = markFor(v);
+    const m = Belt.markFor(v);
     return `<span class="mk mk${m}">Mk.${m}</span>`;
   },
-  speedOf = (n, v) => (isFluid(n) ? ["2 pipes", "Pipe", "Mk.2 pipe"][markFor(v, true)] : "Mk." + markFor(v)),
+  speedOf = (n, v) => (isFluid(n) ? ["2 pipes", "Pipe", "Mk.2 pipe"][Pipe.markFor(v)] : "Mk." + Belt.markFor(v)),
   // The classes of the tag of a pipe. A Mk.2 has a color of its own, as in the models.
-  pipeTag = (v) => (markFor(v, true) === 1 ? "mkp" : "mkp mkp2"),
-  way = (n, v) => (isFluid(n) ? `<span class="mk ${pipeTag(v)}">${v > PIPES[0] ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
+  pipeTag = (v) => (Pipe.markFor(v) === 1 ? "mkp" : "mkp mkp2"),
+  way = (n, v) => (isFluid(n) ? `<span class="mk ${pipeTag(v)}">${v > Pipe.speeds[0] ? "Mk.2 pipe" : "Pipe"}</span>` : badge(v)),
   unit = (n) => (isFluid(n) ? " m³/min" : "/min");
 const rates = (l, b) => l.map(([n, v, t]) => `<strong>${num(v)}<small>${unit(n)}</small>${b ? way(n, v) : ""}</strong>${t || n}`).join("");
 const order = Object.keys(BLUEPRINTS),
@@ -150,7 +150,7 @@ function drawInputs() {
           no = p.filter((x) => !x.k);
         return `<tr><td data-l="Item"><span>${i.n}, <span style="white-space:nowrap">${num(i.o)}${unit(i.n)}</span></span></td><td data-l="Inputs"><span>${lanesOf(i)
           .filter((q) => q.way === "In")
-          .map((x) => `${x.item} ${num(x.v)}${unit(x.item)}${!isFluid(x.item) && markFor(x.v) > 1 ? " " + badge(x.v) : ""}`)
+          .map((x) => `${x.item} ${num(x.v)}${unit(x.item)}${!isFluid(x.item) && Belt.markFor(x.v) > 1 ? " " + badge(x.v) : ""}`)
           .join(", ")}</span></td><td data-l="Supply"><span>${k.map((x) => x.t).join(", ") || "Raw materials only"}</span></td></tr>`;
       })
       .join("")}</tbody></table></details>`;
@@ -162,14 +162,19 @@ function drawPower() {
     needed = ["smart-plating", "versatile-framework", "automated-wiring"].reduce((t, k) => {
       const s = stepsOf(k, 0, factory)[0],
         speed = Object.fromEntries(rowsOf(k, s).map((r) => [r.t.id, r.speed]));
-      return t + s.stamps.map(stamped).reduce((a, it) => a + Object.entries(it.s).reduce((q, [j, u]) => q + powerAt(power(it.c, j), Math.max(1, clock(u) * speed[it.id])), 0), 0);
+      return (
+        t +
+        s.stamps
+          .map(stamped)
+          .reduce((a, it) => a + Object.entries(it.s).reduce((q, [j, u]) => q + power(it.c, j) * Machine.powerFactor(Math.max(1, clock(u) * speed[it.id])), 0), 0)
+      );
     }, 0);
   $("power-needed").textContent = Math.round(needed).toLocaleString("en-US");
   const { left } = net("coalplant", shards),
     n = Math.ceil(needed / left);
   $("power-net").textContent = Math.round(left).toLocaleString("en-US");
   $("plants-needed").textContent = n === 1 ? "one is enough" : "build " + n;
-  $("power-pipe").textContent = Math.floor(PIPES[0] / (GEN.fuel.burn * speedWith(shards)));
+  $("power-pipe").textContent = Math.floor(Pipe.speeds[0] / (GEN.fuel.burn * speedWith(shards)));
   // The power that each plant leaves for the factory, as bars at the start of the power part.
   // The scale has room for three shards in each machine, so it never changes and a bar grows with the shards. The part without shards stays dark.
   const l = [
@@ -244,7 +249,7 @@ function belts(item, flows, starts = () => false) {
     if (!gap && runs.at(-1)?.b === b) runs.at(-1).n++;
     else runs.push({ b, n: 1, v, gap });
   });
-  return runs.map((u) => `<i class="mk ${isFluid(item) ? pipeTag(u.v) : "mk" + markFor(u.v)}${u.gap ? " gap" : ""}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("");
+  return runs.map((u) => `<i class="mk ${isFluid(item) ? pipeTag(u.v) : "mk" + Belt.markFor(u.v)}${u.gap ? " gap" : ""}" style="grid-column:span ${u.n}">${name(u)}</i>`).join("");
 }
 // The part of a card about the columns: the belt that each lane needs, how many columns it is enough for, and why the row ends. n is the number that shows, if there is a choice.
 function columnsBox(item, n) {
@@ -281,7 +286,7 @@ function stackBox(item) {
     each = rows > 1 ? "row" : "floor",
     // What each lane needs in front of the blueprints. A lane with more than one line says it once if they are all the same.
     lines = lanesOf(item).flatMap((q) => {
-      const each = stack.feeds.filter((f) => f.port.id === "L" + q.n).map((f) => wiringOf(f, stack.floorHeight)),
+      const each = stack.feeds.filter((f) => f.port.id === "L" + q.n).map((f) => f.wiring),
         kinds = [...new Set(each.filter(Boolean))];
       return kinds.map((text) => [q, (each.length > 1 ? `${each.filter((t) => t === text).length} × ` : "") + text]);
     }),
@@ -291,12 +296,12 @@ function stackBox(item) {
         { at, rows: own } = gatesOf(item, stack, q),
         fluid = isFluid(q.item),
         // The ways of its pipe through the blueprints.
-        { row, floor } = stack.piece.ports.find((p) => p.id === "L" + q.n).through ?? {},
+        { row, floor } = stack.factory.ports.find((p) => p.id === "L" + q.n).through ?? {},
         joins = stack.lines > at.length,
         shares = sharesOf(item, stack, q),
         notes = [
           at.length > 1 &&
-            `${num(q.v * all)}${unit(q.item)} is too much for one ${fluid ? "Mk.2 pipe" : "Mk.6 belt"}, which carries ${num((fluid ? PIPES : BELTS).at(-1))}. Build ${shares}.`,
+            `${num(q.v * all)}${unit(q.item)} is too much for one ${fluid ? "Mk.2 pipe" : "Mk.6 belt"}, which carries ${num((fluid ? Pipe : Belt).speeds.at(-1))}. Build ${shares}.`,
           joins && rows > 1 && row && "From row to row, join the free ends of the junctions inside the blueprints.",
           joins && floors > 1 && floor && "From floor to floor, a pipe goes up through a Pipeline Floor Hole.",
         ].filter(Boolean),
@@ -313,7 +318,7 @@ function stackBox(item) {
   return `<h3>${[rows > 1 && rows + " rows", floors > 1 && floors + " floors"].filter(Boolean).join(", ")}</h3>
 <p>${all} blueprints make ${num(flow(item).out * all)}${unit(made)}. Below is the front of each lane, as in the model: what to build at each ${each}, with an arrow where a line comes in or goes out.${stack.feeds.length && !lines.length ? " You build these pipes by hand." : ""}${floors > 1 && lanesOf(item).some((q) => q.way === "In" && isFluid(q.item)) ? " A fluid needs a pump to reach a higher floor." : ""}</p>${fronts.join("")}${
     lines.length
-      ? `<details${state.steps ? " open" : ""}><summary>Lines to build by hand</summary><ol>${wiringSteps(stack)
+      ? `<details${state.steps ? " open" : ""}><summary>Lines to build by hand</summary><ol>${stack.wiringSteps
           .map((step) => `<li>${step}</li>`)
           .join(
             "",
@@ -413,7 +418,7 @@ function card(item, id) {
       return `<li><span class="wrap2">${madeBy(n, r, KIND[t][0])}</span><span>${num(+o)}${unit(makes(r))}${n > 1 ? " each" : ""}, ${Math.round(clock([r, +o]) * 100)}%</span></li>`;
     })
     .join("")}
-<li><span>Power</span><span class="wrap">${mw}</span></li>${shards ? `<li><span>Power Shards</span><span>${shards}</span></li>` : ""}<li><span>Logistics</span><span>${badge(inside)}</span></li><li><span>Size (width × depth)</span><span>${wide(item.c)} × ${deepOf(item.c)} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${feeds.length ? `<li><span>Input</span><span class="wrap">${feeds.map((x) => x.t).join("<br>")}</span></li>` : ""}${others(item)}</ul>${notes.map((t) => `<p>${t}</p>`).join("")}</div>
+<li><span>Power</span><span class="wrap">${mw}</span></li>${shards ? `<li><span>Power Shards</span><span>${shards}</span></li>` : ""}<li><span>Logistics</span><span>${badge(inside)}</span></li><li><span>Size (width × length)</span><span>${wide(item.c)} × ${deepOf(item.c)} m, from ${DZ[c.size || 32][1]}</span></li><li><span>Unlocks at</span><span class="wrap">${item.u}</span></li>${fileOf(item).holes ? "<li><span>AWESOME Shop</span><span>Conveyor Lift Floor Hole</span></li>" : ""}${feeds.length ? `<li><span>Input</span><span class="wrap">${feeds.map((x) => x.t).join("<br>")}</span></li>` : ""}${others(item)}</ul>${notes.map((t) => `<p>${t}</p>`).join("")}</div>
 <div class="part">${columnsBox(item, rows ? state.copies : undefined)}</div>
 ${rows && state.rows * state.floors > 1 ? `<div class="part">${stackBox(item)}</div>` : ""}
 ${saveBox(saveAs(item))}
@@ -484,7 +489,7 @@ function designInfo() {
 <h3>Blueprints to stamp</h3><ul class="stamp">${Object.values(by)
       .map((b) => `<li><b>${b.q}</b><span>${goItem(b.t.id, blueprintName(b.t))}${setting(b.t)}</span></li>`)
       .join("")}${s.spills ? `<li><b>${s.spills.length}</b><span>${late.blueprintLink("Overflow Splitter")}</span></li>` : ""}</ul>
-<ul><li><span>Floor to build first</span><span class="wrap">${floorTiles(s).length - (s.spills ?? []).length} foundations, 1 m</span></li><li><span>Power</span><span class="wrap">${powerText(mw)}</span></li>${shards ? `<li><span>Power Shards</span><span>${mw.reduce((a, [, v]) => a + shardsFor(v), 0)}</span></li>` : ""}${s.goal ? `<li><span>Time to make ${s.goal.toLocaleString("en-US")}</span><span>${time(s.goal / s.rate)}</span></li>` : ""}</ul>`;
+<ul><li><span>Floor to build first</span><span class="wrap">${floorTiles(s).length - (s.spills ?? []).length} foundations, 1 m</span></li><li><span>Power</span><span class="wrap">${powerText(mw)}</span></li>${shards ? `<li><span>Power Shards</span><span>${mw.reduce((a, [, v]) => a + Machine.powerShardsFor(v), 0)}</span></li>` : ""}${s.goal ? `<li><span>Time to make ${s.goal.toLocaleString("en-US")}</span><span>${time(s.goal / s.rate)}</span></li>` : ""}</ul>`;
   // The control above the model, and below it one strip for each lane. A strip shows the belt that the lane needs at each step.
   const ends = (n) => kinds(n, BLUEPRINTS[it.c].m[0].k),
     rowsG = growth(state.design, state.extra, shards).reverse(),

@@ -1,8 +1,7 @@
 // Makes the blueprint of one item from the file of its layout, for example an Iron Plate Constructor x4 from the Constructor x4. The guide
 // draws its models from these. What is in the file stays: the places, the paint, and all that a player added. Only this changes: the
 // recipes and the clock speeds, the marks of the belts and the pipes, and the belts and pipes that the recipe does not use.
-import { readBlueprint } from "satisfactory-engine/blueprint";
-import { markFor } from "satisfactory-engine/plan";
+import { Factory, Belt } from "satisfactory-engine/factory";
 import { MACHINE } from "../src/guide/data/1-blueprints.js";
 import { toBlueprint } from "./to-blueprint.mjs";
 
@@ -45,7 +44,9 @@ export const missing = (machines, slotOf = (s) => s) =>
 
 /** file: the content of the .sbp file. from: its layout. to: the item of the guide. */
 export function variant(file, from, to) {
-  const b = readBlueprint("file", file),
+  const read = Factory.readBlueprint("file", file),
+    // The buildings of a factory do not change, thus these are copies.
+    b = { ...read, buildings: read.buildings.map((q) => ({ ...q })) },
     [source, target] = [from, to].map(toBlueprint),
     machines = machinesOf(b, source),
     slotOf = (s) => target.buildings.find((q) => q.slot === s.slot),
@@ -123,8 +124,8 @@ export function variant(file, from, to) {
       if (now === 0) gone.add(q);
       else if (now) {
         // A faster belt that a player chose stays.
-        const chosen = before && mark(q) !== markFor(before) ? mark(q) : 1;
-        q.type = q.type.slice(0, -1) + Math.max(chosen, markFor(now));
+        const chosen = before && mark(q) !== Belt.markFor(before) ? mark(q) : 1;
+        q.type = q.type.slice(0, -1) + Math.max(chosen, Belt.markFor(now));
       }
     } else if (isPipe(q)) {
       const at = network(q);
@@ -143,8 +144,8 @@ export function variant(file, from, to) {
   }
   if (!target.buildings.some((q) => isFloor(q) && q.position[1] > UPPER)) for (const q of b.buildings) if (isFloor(q) && q.position[1] > UPPER) gone.add(q);
   for (const [m, s] of machines) {
-    const { recipe, recipeClass, clock } = slotOf(s);
-    Object.assign(m, { recipe, recipeClass, clock });
+    const { recipe, clock } = slotOf(s);
+    Object.assign(m, { recipe, clock });
   }
   const { name, description, color, icon } = target;
   const buildings = b.buildings.filter((q) => !gone.has(q)),

@@ -272,12 +272,10 @@ const laneRadius = (long, side) => (long ** 2 + side ** 2) / (4 * Math.abs(side)
     B.side = { In: side(B, "In"), Out: side(B, "Out") };
     GENERAL["bal" + n + m] = {
       n: "Balancer " + id,
-      az: -0.6,
-      el: 0.55,
-      dist: B.long > 16 ? 58 : B.wide > 8 ? 50 : 44,
-      cx: B.long / 2,
-      cy: 5,
-      cz: B.wide / 2,
+      azimuth: -0.6,
+      elevation: 0.55,
+      distance: B.long > 16 ? 58 : B.wide > 8 ? 50 : 44,
+      target: [B.long / 2, 5, B.wide / 2],
       size: `${B.long} × ${B.wide} × ${1 + top} m`,
       use: `${n} belts in, ${m} equal belts out.`,
       facts: [

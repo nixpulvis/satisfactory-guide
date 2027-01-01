@@ -1,4 +1,4 @@
-import { BELTS, markFor, powerAt, shardsFor } from "satisfactory-engine/plan";
+import { Belt, Machine } from "satisfactory-engine/factory";
 import { BLUEPRINTS, HIGH, MW, SIZES, deepOf, inFoundations, wide } from "./1-blueprints.js";
 import { clock, sized } from "./3-items.js";
 import { itemOf, product } from "./35-alternates.js";
@@ -511,7 +511,7 @@ const PHASE2 = {};
       ? list
       : list.map((q) => {
           const [t, ...a] = q,
-            up = (v) => (v < BELTS.at(-1) ? v * k : v);
+            up = (v) => (v < Belt.speeds.at(-1) ? v * k : v);
           if (t === "use" && Array.isArray(a[0])) return [t, Object.assign(boosted(a[0], k), { nm: a[0].nm, box: a[0].box }), ...a.slice(1)];
           if (t === "belt" || t === "lift") return [t, ...a.slice(0, -1), up(a.at(-1))];
           if (t !== "blueprint") return q;
@@ -520,7 +520,7 @@ const PHASE2 = {};
         });
   // The most that one belt carries, without the storage hub.
   const busiest = (list) =>
-    Math.max(0, ...list.map(([t, ...a]) => (t === "use" && Array.isArray(a[0]) ? busiest(a[0]) : (t === "belt" || t === "lift") && a.at(-1) < BELTS.at(-1) ? a.at(-1) : 0)));
+    Math.max(0, ...list.map(([t, ...a]) => (t === "use" && Array.isArray(a[0]) ? busiest(a[0]) : (t === "belt" || t === "lift") && a.at(-1) < Belt.speeds.at(-1) ? a.at(-1) : 0)));
   // The power and the Power Shards of a list, with all machines k times as fast.
   const powerFacts = (list, k, more = "") => {
     let mw = 0,
@@ -535,8 +535,8 @@ const PHASE2 = {};
             share = a[3].O / it.o;
           for (const [id, u] of Object.entries(it.s)) {
             const speed = +(clock(u) * (/ Ingot$/.test(it.n) ? share : (a[7] ?? 1)) * k).toFixed(6);
-            mw += powerAt(MW[c.m.find((m) => m.id === id).k], speed);
-            shards += shardsFor(speed);
+            mw += MW[c.m.find((m) => m.id === id).k] * Machine.powerFactor(speed);
+            shards += Machine.powerShardsFor(speed);
           }
         }
     };
@@ -572,12 +572,10 @@ const PHASE2 = {};
       ex: 1,
       open: 0,
       routes: 0,
-      az: -0.7,
-      el: 0.42,
-      dist: 96 + 0.62 * (b.W + b.D),
-      cx: b.W / 2,
-      cy: b.F ? 8 : 4,
-      cz: b.D / 2,
+      azimuth: -0.7,
+      elevation: 0.42,
+      distance: 96 + 0.62 * (b.W + b.D),
+      target: [b.W / 2, b.F ? 8 : 4, b.D / 2],
       ...(b.F && { opts: [["Show", SHOW, show]], make: (s) => one(k, s, text, shards) }),
       withShards: (n) => one(k, show, text, n),
       ...text(b, fast),
@@ -674,12 +672,10 @@ const PHASE2 = {};
       ex: 1,
       open: 0,
       routes: 0,
-      az: 2.5,
-      el: 0.46,
-      dist: 180,
-      cx: SMELT.W / 2,
-      cy: 4,
-      cz: SMELT.D / 2,
+      azimuth: 2.5,
+      elevation: 0.46,
+      distance: 180,
+      target: [SMELT.W / 2, 4, SMELT.D / 2],
       opts: [["Show", SHOW, show]],
       make: (s) => smelting(s, shards),
       withShards: (n) => smelting(show, n),
@@ -851,7 +847,7 @@ const PHASE2 = {};
         ...[80, 96, 128, 144, 160].map((x) => ["use", "walk", x + 16, FLOOR, 168, 2]),
         ...[112, 120].map((x) => ["use", "wcross", x + 8, FLOOR, 168, 2]),
         ["rail", 112, 167.7, 122, 167.7, FLOOR + 1],
-        ["rail", 126, 167.7, 128, 167.7, FLOOR + 1],
+        ["rail", 126, 167.7, 130, 167.7, FLOOR + 1],
         // The gate of the Motor Hall is at x = 112 to 120.
         ["rail", 120, 160.3, 128, 160.3, FLOOR + 1],
         ...steps.flatMap(([y, a, b, y1]) => [flat(y, a, b, y1), ...side(y, a, b, y1)]),
@@ -886,12 +882,10 @@ const PHASE2 = {};
       ex: 1,
       open: 0,
       routes: 0,
-      az: 0.4,
-      el: 0.75,
-      dist: 370,
-      cx: WIDE / 2,
-      cy: 0,
-      cz: DEEP / 2,
+      azimuth: 0.4,
+      elevation: 0.75,
+      distance: 370,
+      target: [WIDE / 2, 0, DEEP / 2],
       opts: [["Show", SHOW, show]],
       make: (s) => site(s, shards),
       withShards: (n) => site(show, n),
@@ -909,7 +903,7 @@ const PHASE2 = {};
         ["Copper ore", `${rate(COPPER + MORE.copper)}/min`],
         ["Limestone", `${rate(lime)}/min`],
         ...powerFacts(core, fast, ", without the miners"),
-        ["Fastest belt in the factory", `Mk.${markFor(busiest(core) * fast)}`],
+        ["Fastest belt in the factory", `Mk.${Belt.markFor(busiest(core) * fast)}`],
         ["Ground you need", inFoundations(WIDE, DEEP)],
         ["Unlocks at", "Tier 4, and caterium research in the MAM"],
       ],

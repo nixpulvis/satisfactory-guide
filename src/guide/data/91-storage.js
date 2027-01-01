@@ -1,6 +1,6 @@
 import { PAINTED, tiles } from "./7-hypertubes.js";
 import { TOP, TOPT, named, straightBelt } from "./9-trains.js";
-import { BELTS } from "satisfactory-engine/plan";
+import { Belt } from "satisfactory-engine/factory";
 import { HIGH, inFoundations } from "./1-blueprints.js";
 import { SPILL, spillAt } from "./5-designs.js";
 
@@ -55,12 +55,10 @@ const STORE = {
     flip: 1,
     // This piece cannot be reflected, because the text on the sign and the ends of the container stay. Only the shared belt goes the other way.
     mirror: () => ({ p: bayP(-1), t: bayT(-1) }),
-    az: 0.95,
-    el: 0.34,
-    dist: 58,
-    cx: 4,
-    cy: 7,
-    cz: 15,
+    azimuth: 0.95,
+    elevation: 0.34,
+    distance: 58,
+    target: [4, 7, 15],
     size: "8 × 32 × 16 m",
     use: "One container for one item, with its own Dimensional Depot Uploader.",
     facts: [
@@ -82,7 +80,7 @@ const STORE = {
       "Smart Splitter",
       "Dimensional Depot Uploader",
       "Conveyor lift",
-      `3 conveyor belts, Mk.${BELTS.length} in the end`,
+      `3 conveyor belts, Mk.${Belt.speeds.length} in the end`,
       `4 foundations of 1 m for the floor, the one at the hall ${PAINTED}`,
       "2 foundations of 1 m for the deck",
       "11 metal beams, for the posts and under the next floor",
@@ -99,12 +97,10 @@ const STORE = {
   },
   door: {
     n: "Storage Entrance",
-    az: 0.95,
-    el: 0.28,
-    dist: 38,
-    cx: 4,
-    cy: 5,
-    cz: 8,
+    azimuth: 0.95,
+    elevation: 0.28,
+    distance: 38,
+    target: [4, 5, 8],
     size: "8 × 16 × 13 m",
     use: "The front of the hall, with one side open for the stairs.",
     facts: [
@@ -144,12 +140,10 @@ const STORE = {
   // The sink is 16 m wide and 14 m deep. Its input is on one side, 1 m up and 6 m from a corner. These values come from the game files. The height is from the wiki.
   sink: {
     n: "Sink",
-    az: -2.4,
-    el: 0.36,
-    dist: 66,
-    cx: 8,
-    cy: 9,
-    cz: 11,
+    azimuth: -2.4,
+    elevation: 0.36,
+    distance: 66,
+    target: [8, 9, 11],
     size: "16 × 24 × 25 m",
     use: "An AWESOME Sink in the middle of a belt. Your items carry on, and the sink takes what backs up.",
     facts: [
@@ -158,7 +152,7 @@ const STORE = {
       ["Unlocks at", "Tier 4, and caterium research in the MAM"],
     ],
     how: "Set the Smart Splitter: Any straight on, and Overflow toward the sink. The belt then never stops, so the machines before it keep running. To sink everything, set that side to Any. The sink is always on the right of the belt. It can't take fluids, and a few things jam it, such as power slugs and uranium waste.",
-    parts: ["AWESOME Sink", "Smart Splitter", `3 conveyor belts, Mk.${BELTS.length} in the end`, "6 foundations of 1 m", "Power pole", "Sign on two metal beams, 5 m high"],
+    parts: ["AWESOME Sink", "Smart Splitter", `3 conveyor belts, Mk.${Belt.speeds.length} in the end`, "6 foundations of 1 m", "Power pole", "Sign on two metal beams, 5 m high"],
     p: [
       ...tiles(0, 0, 16, 24, 1),
       ["sink", 10, 1, 15],
@@ -199,12 +193,10 @@ const STORE = {
   // It goes on the foundation at the end of a row, where the product comes out. Its middle is 6 m from its front, the same as lane 3 on that foundation.
   spill: {
     n: "Overflow Splitter",
-    az: -2.4,
-    el: 0.3,
-    dist: 38,
-    cx: 4,
-    cy: 6.5,
-    cz: 4,
+    azimuth: -2.4,
+    elevation: 0.3,
+    distance: 38,
+    target: [4, 6.5, 4],
     size: "8 × 8 × 14 m",
     use: "Goes at the end of a row. The next row is fed first, and the rest goes to storage.",
     facts: [
@@ -214,7 +206,7 @@ const STORE = {
       ["Unlocks at", "Tier 4, and caterium research in the MAM"],
     ],
     how: "Stamp it where the product comes out. Set the Smart Splitter: Any straight on, and Overflow to the side with the lift. The overflow goes up to the storage belt, which runs over the aisle. You add two things by hand: the belt to the next row, and the storage belt from one Overflow Splitter to the next.",
-    parts: ["Smart Splitter", "Merger", "Conveyor lift, 11 m", `Conveyor belt, Mk.${BELTS.length} in the end`, "1 foundation of 1 m"],
+    parts: ["Smart Splitter", "Merger", "Conveyor lift, 11 m", `Conveyor belt, Mk.${Belt.speeds.length} in the end`, "1 foundation of 1 m"],
     p: [
       ...tiles(0, 0, 8, 8, 1),
       ...(({ s, l }) => [
@@ -238,12 +230,10 @@ const STORE = {
   },
   roof: {
     n: "Storage Roof",
-    az: 0.7,
-    el: 0.35,
-    dist: 34,
-    cx: 4,
-    cy: 2,
-    cz: 8,
+    azimuth: 0.7,
+    elevation: 0.35,
+    distance: 34,
+    target: [4, 2, 8],
     size: "8 × 16 × 5 m",
     use: "Covers the hall above the top floor. One goes over each pair of bays.",
     facts: [["Unlocks at", "Tier 4"]],
@@ -290,12 +280,10 @@ const hub = (N, F) => {
     n: "Storage Hub",
     ex: 1,
     // From the side of the entrance.
-    az: -0.72,
-    el: 0.36,
-    dist: 78 + 2.2 * A + 14 * (F - 1),
-    cx: A / 2 - 8,
-    cy: 6 + 8 * (F - 1),
-    cz: 0,
+    azimuth: -0.72,
+    elevation: 0.36,
+    distance: 78 + 2.2 * A + 14 * (F - 1),
+    target: [A / 2 - 8, 6 + 8 * (F - 1), 0],
     open: 0,
     routes: 0,
     opts: [

@@ -1,5 +1,5 @@
 // Where the belts and the lifts join the splitters and the mergers that are not in a blueprint file. The arrows on them show it.
-import { portsAt } from "satisfactory-engine/model";
+import { Model } from "satisfactory-engine/model";
 import { HIGH } from "../data/1-blueprints.js";
 
 // The belts and the lifts of a list, as lines in the direction of their items. The heights are those of the top of the belts.
@@ -23,7 +23,7 @@ export function splitterPorts([x, y, z], lines, overflow, merger = false) {
     ends = lines.filter((path) => !upright(path)).flatMap((path) => [path[0], path.at(-1)]),
     // A lift that has a belt at this end does not touch the splitter.
     joins = (p, path) => (upright(path) ? near(p, middle, 3) && !ends.some((q) => near(p, q, 1)) : near(p, middle, 2)),
-    ports = portsAt(
+    ports = Model.portsAt(
       middle,
       lines.map((path) => ({ path: [...(joins(path[0], path) ? [middle] : []), ...path, ...(joins(path.at(-1), path) ? [middle] : [])] })),
       { merges: merger },
