@@ -1,8 +1,7 @@
 // What the guide shows in the 3D viewer: the factory blueprints, the designs and the pieces of the other chapters.
 // The shapes, the camera and the plates come from the library satisfactory-engine. This file turns the data of the guide into models.
 import { MATERIALS, Viewer, box, frame, groupAt } from "satisfactory-engine/model";
-import { kindOf } from "satisfactory-engine/blueprint";
-import { Belt, Building, Pipe } from "satisfactory-engine/factory";
+import { Belt, Building, Pipe, kindOf } from "satisfactory-engine/factory";
 import { Box3, Vector3 } from "three";
 import { BLUEPRINTS, HIGH, MACHINE, deepOf, wide } from "../data/1-blueprints.js";
 import { RC, isFluid, recipeOf } from "../data/2-recipes.js";
